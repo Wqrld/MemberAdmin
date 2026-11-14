@@ -1,0 +1,123 @@
+{
+  "title": "Become a member",
+  "intro": "Fill in your details and send in your application. It takes about two minutes.",
+  "optional": "(optional)",
+  "required": "This field is required",
+  "choose": "Choose…",
+  "tier": {
+    "title": "Membership",
+    "required": "Choose a membership.",
+    "free": "Free",
+    "interval": {
+      "YEARLY": "year",
+      "MONTHLY": "month",
+      "QUARTERLY": "quarter",
+      "ONCE": "once"
+    }
+  },
+  "about": {
+    "title": "About you"
+  },
+  "more": {
+    "title": "A few more questions"
+  },
+  "motivation": {
+    "title": "Anything you'd like to tell us?",
+    "label": "Why do you want to join?"
+  },
+  "fields": {
+    "firstName": "First name",
+    "namePrefix": "Name prefix",
+    "lastName": "Last name",
+    "email": "Email address",
+    "phone": "Phone",
+    "dateOfBirth": "Date of birth",
+    "studentNumber": "Student number",
+    "institution": "Institution",
+    "preferredName": "Name you go by",
+    "pronouns": "Pronouns",
+    "addressLine1": "Address",
+    "postalCode": "Postal code",
+    "city": "City",
+    "emergencyContactName": "Emergency contact name",
+    "emergencyContactPhone": "Emergency contact phone"
+  },
+  "consents": {
+    "title": "Consent and terms",
+    "required": "This consent is required to join."
+  },
+  "terms": {
+    "labelStrict": "I explicitly consent to {{name}} processing my details, including the fact that I am a member. I understand that membership may reveal sensitive information about me, that only the board can see who the members are, and that I can withdraw by resigning.",
+    "label": "I agree that {{name}} stores my details to run my membership.",
+    "required": "You need to agree to join."
+  },
+  "notes": {
+    "payment": "Once your membership is approved, the welcome email contains a link to pay your first invoice online (iDEAL when the association has enabled it)."
+  },
+  "submit": "Send application",
+  "privacy": "We only use your details for your membership.",
+  "privacyStrict": "Only the board can see that you are a member. Other members cannot see you, and every email we send goes to you alone.",
+  "notFound": {
+    "title": "This form doesn't exist",
+    "body": "The link may be old, or the form is no longer open for applications.",
+    "action": "Use the general form"
+  },
+  "submitted": {
+    "pendingTitle": "Application received",
+    "activeTitle": "Welcome, you're in!",
+    "pendingLead": "Thanks for applying to {{name}}.",
+    "activeLead": "Your membership of {{name}} is active.",
+    "next": "What happens next",
+    "stepReceipt": "We've emailed you a confirmation. Check your spam folder if it doesn't arrive.",
+    "stepBoard": "The board reviews your application.",
+    "stepDecision": "You'll get an email as soon as there is a decision. Then you can sign in.",
+    "stepWelcome": "We've emailed you a welcome message.",
+    "stepSignIn": "Sign in with your email address: we'll send you a link, no password needed.",
+    "stepMandate": "Your direct debit authorisation is saved. It becomes active when your membership is approved.",
+    "stepPayment": "Your welcome email will include a link to pay your first invoice.",
+    "home": "Back to the home page",
+    "signIn": "Sign in",
+    "paidTitle": "Payment received",
+    "paidBody": "Thanks, we received your payment of {{amount}}. It is booked against your first invoice as soon as the board approves your application.",
+    "pendingPayTitle": "Waiting for your bank",
+    "pendingPayBody": "We are waiting for confirmation of your iDEAL payment. This usually takes a few seconds.",
+    "failedTitle": "Payment did not go through",
+    "failedBody": "Your iDEAL payment of {{amount}} was cancelled or failed, so nothing was charged. Your application is saved; you can try again now or pay later with the link in our email.",
+    "stillPendingTitle": "We have not received your payment yet",
+    "stillPendingBody": "We did not get confirmation of your payment of {{amount}}. If you did pay, it may still arrive; otherwise try again.",
+    "retry": "Pay with iDEAL",
+    "retryError": "We could not start the payment. Try again in a moment.",
+    "stepPaymentInline": "If you paid, the amount is booked against your first invoice when your membership is approved. If your application is rejected, you get the money back."
+  },
+  "chooseIntro": "Choose the form that fits you.",
+  "mandate": {
+    "title": "Direct debit",
+    "lead": "Pay your membership fee by SEPA direct debit. Enter your account and authorise the association below.",
+    "iban": "IBAN",
+    "holder": "Account holder",
+    "creditor": "Creditor",
+    "creditorId": "Creditor ID",
+    "accept": "I authorise {{name}} to collect amounts from my account by direct debit, as stated above.",
+    "acceptRequired": "You must accept the direct debit authorisation.",
+    "ibanInvalid": "This IBAN is not valid."
+  },
+  "protection": {
+    "honeypot": "Leave this field empty",
+    "signup": {
+      "protection_missing": "Something went wrong preparing the form. Please try sending again.",
+      "token_invalid": "This form has expired. We prepared a fresh one: please send your application again.",
+      "too_fast": "That was very quick. Please wait a moment and send your application again.",
+      "token_expired": "This form was open for a long time. We prepared a fresh one: please send your application again.",
+      "pow_invalid": "We could not verify your browser. Please try sending again, or reload the page.",
+      "token_replayed": "This form was already submitted. Please try sending again.",
+      "too_many_pending": "There are already applications waiting for this email address. The board will get back to you."
+    }
+  },
+  "address": {
+    "title": "Address"
+  },
+  "emergency": {
+    "title": "Emergency contact",
+    "hint": "Only used if something happens during an activity."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "tab": {
+    "title": "Openstaande rekening",
+    "how": {
+      "MONTHLY": "Betaalde activiteiten komen hier op je rekening. Eens per maand wordt alles van activiteiten die al geweest zijn één factuur.",
+      "QUARTERLY": "Betaalde activiteiten komen hier op je rekening. Eens per kwartaal wordt alles van activiteiten die al geweest zijn één factuur.",
+      "MANUAL": "Betaalde activiteiten komen hier op je rekening. Het bestuur factureert af en toe alles van activiteiten die al geweest zijn in één factuur.",
+      "OFF": "Deze activiteitskosten moeten nog gefactureerd worden."
+    },
+    "empty": "Er staat niets op je rekening",
+    "emptyBody": "Betaalde activiteiten waarvoor je je aanmeldt komen hier te staan en worden achteraf gefactureerd.",
+    "total": "Totaal op je rekening",
+    "guests_one": "+{{count}} gast",
+    "guests_other": "+{{count}} gasten",
+    "credit": "Tegoed",
+    "creditHint": "Afgemeld nadat het gefactureerd was: gaat er de volgende keer af",
+    "later": "Na de activiteit",
+    "laterHint": "Wordt gefactureerd zodra de activiteit geweest is",
+    "next": "Volgende factuur op {{date}}",
+    "nextManual": "Het bestuur bepaalt wanneer er gefactureerd wordt",
+    "nextNone": "Nog geen factuurdatum gepland",
+    "nextAmount": "Dan wordt {{amount}} gefactureerd",
+    "laterAmount": "{{amount}} voor activiteiten die nog komen wordt gefactureerd als ze geweest zijn.",
+    "belowMinimum": "Dat is minder dan het minimum van {{amount}}, dus het schuift door naar de volgende keer.",
+    "method": {
+      "DIRECT_DEBIT": "Wordt via automatische incasso van je bankrekening afgeschreven.",
+      "PAYMENT_LINK": "Je krijgt de factuur per e-mail, met een link om met iDEAL te betalen."
+    },
+    "setUpDebit": "Automatisch betalen: machtiging afgeven",
+    "more_one": "en nog {{count}} post",
+    "more_other": "en nog {{count}} posten",
+    "seeAll": "Bekijk je rekening",
+    "loadError": "Je rekening kon niet worden geladen"
+  },
+  "signup": {
+    "paidTab": "{{price}} komt op je rekening. Je betaalt achteraf, in één factuur met je andere activiteiten.",
+    "paidNow": "Aanmelden maakt een betaling van {{price}} aan, die je op je betalingspagina voldoet.",
+    "onTab": "Je bent aangemeld. De kosten komen op je rekening en worden achteraf gefactureerd.",
+    "charged": "Je bent aangemeld. Betaal de kosten via je betalingspagina."
+  },
+  "resign": {
+    "title": "Je activiteitenrekening",
+    "body": "Als je lidmaatschap eindigt, wordt alles op je rekening voor activiteiten die al geweest zijn in één laatste factuur gefactureerd.",
+    "current": "Nu op je rekening: {{amount}}.",
+    "future": "Aangemeld voor activiteiten na je einddatum? Meld je daarvoor af, anders worden ze ook gefactureerd als ze geweest zijn."
+  },
+  "chargeStatus": {
+    "OPEN": "Open",
+    "PARTIALLY_PAID": "Deels betaald",
+    "PAID": "Betaald",
+    "VOID": "Geannuleerd",
+    "REFUNDED": "Terugbetaald",
+    "WRITTEN_OFF": "Afgeboekt",
+    "ON_TAB": "Op de rekening",
+    "INVOICED": "Gefactureerd"
+  },
+  "chargeSource": {
+    "MEMBERSHIP": "Contributie",
+    "ACTIVITY": "Activiteit",
+    "MANUAL": "Handmatig",
+    "TAB": "Activiteitenrekening"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "hero": {
+    "join": "Word lid",
+    "signIn": "Inloggen"
+  },
+  "upcoming": {
+    "title": "Binnenkort",
+    "all": "Alle activiteiten",
+    "empty": "Er staan nu geen openbare activiteiten gepland. Kijk binnenkort nog eens."
+  },
+  "tiers": {
+    "title": "Lidmaatschap",
+    "cta": "Meld je aan",
+    "interval": {
+      "YEARLY": "jaar",
+      "MONTHLY": "maand",
+      "QUARTERLY": "kwartaal",
+      "ONCE": "eenmalig"
+    }
+  },
+  "sponsors": "Mede mogelijk gemaakt door"
+}

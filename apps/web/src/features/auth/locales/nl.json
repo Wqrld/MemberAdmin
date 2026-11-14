@@ -1,0 +1,81 @@
+{
+  "login": {
+    "title": "Inloggen",
+    "subtitle": "Vul je e-mailadres in en we sturen je een link. Een wachtwoord is niet nodig.",
+    "email": "E-mailadres",
+    "emailPlaceholder": "jij@voorbeeld.nl",
+    "sendLink": "Mail me een inloglink",
+    "sending": "Versturen…",
+    "usePassword": "Liever met een wachtwoord",
+    "useLink": "Liever met een e-maillink",
+    "password": "Wachtwoord",
+    "signIn": "Inloggen",
+    "forgot": "Wachtwoord vergeten?",
+    "inboxTitle": "Check je inbox",
+    "inboxBody": "Als {{email}} bij een lid hoort, is er een inloglink onderweg. De link werkt één keer en verloopt snel.",
+    "otherEmail": "Ander e-mailadres gebruiken",
+    "invalidCredentials": "Dat e-mailadres en wachtwoord kloppen niet.",
+    "welcomeAt": "Inloggen bij {{name}}"
+  },
+  "callback": {
+    "signingIn": "Je wordt ingelogd…",
+    "failedTitle": "Deze link werkt niet",
+    "failedBody": "Inloglinks werken één keer en verlopen na korte tijd. Vraag een nieuwe aan om verder te gaan.",
+    "missingToken": "Deze link is onvolledig. Vraag een nieuwe inloglink aan.",
+    "requestNew": "Nieuwe link aanvragen"
+  },
+  "mfa": {
+    "title": "Tweestapsverificatie",
+    "body": "Vul de 6-cijferige code uit je authenticator-app in.",
+    "verify": "Controleren",
+    "verifying": "Controleren…",
+    "useRecovery": "Gebruik een herstelcode",
+    "useCode": "Gebruik een authenticatiecode",
+    "recoveryLabel": "Herstelcode",
+    "recoveryBody": "Vul een van de herstelcodes in die je hebt bewaard toen je tweestapsverificatie instelde. Elke code werkt één keer.",
+    "invalidCode": "Die code klopt niet. Probeer het opnieuw.",
+    "otherAccount": "Als iemand anders inloggen"
+  },
+  "forgot": {
+    "title": "Wachtwoord resetten",
+    "body": "Vul je e-mailadres in en we sturen een link om een nieuw wachtwoord te kiezen.",
+    "send": "Stuur resetlink",
+    "sentTitle": "Check je inbox",
+    "sentBody": "Als {{email}} bij een lid hoort, is er een resetlink onderweg.",
+    "back": "Terug naar inloggen"
+  },
+  "reset": {
+    "title": "Kies een nieuw wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "hint": "Gebruik minimaal 12 tekens. Als je je wachtwoord wijzigt, word je op je andere apparaten uitgelogd.",
+    "save": "Wachtwoord instellen",
+    "saving": "Opslaan…",
+    "successTitle": "Wachtwoord bijgewerkt",
+    "successBody": "Je kunt nu inloggen met je nieuwe wachtwoord. Andere apparaten zijn uitgelogd.",
+    "missingToken": "Deze resetlink is onvolledig. Vraag een nieuwe aan.",
+    "invalidToken": "Deze resetlink is verlopen of al gebruikt. Vraag een nieuwe aan.",
+    "requestNew": "Nieuwe link aanvragen"
+  },
+  "signedOut": "Je bent uitgelogd.",
+  "invite": {
+    "title": "Word lid van het bestuur van {{name}}",
+    "body": "Je bent uitgenodigd om mee te helpen de vereniging te besturen. We maken een account voor {{email}}.",
+    "bodyExisting": "Je bent uitgenodigd voor nieuwe taken. De onderstaande rollen worden toegevoegd aan je account voor {{email}}.",
+    "roles": "Rollen die je krijgt",
+    "firstName": "Voornaam",
+    "lastName": "Achternaam",
+    "nameRequired": "Vul je voor- en achternaam in",
+    "accept": "Uitnodiging accepteren",
+    "failedTitle": "Deze uitnodiging werkt niet",
+    "failedBody": "De link is mogelijk verlopen, al gebruikt of ingetrokken. Vraag het bestuur om een nieuwe uitnodiging.",
+    "toLogin": "Naar inloggen"
+  },
+  "unsubscribe": {
+    "ask": "Geen nieuwsbrieven meer sturen naar {{email}}?",
+    "done": "{{email}} is afgemeld voor nieuwsbrieven.",
+    "note": "Noodzakelijke berichten, zoals facturen en inloglinks, blijf je ontvangen. Je kunt je weer aanmelden via je profiel.",
+    "confirm": "Afmelden",
+    "failedTitle": "Deze link werkt niet",
+    "failedBody": "De afmeldlink is ongeldig of onvolledig."
+  }
+}

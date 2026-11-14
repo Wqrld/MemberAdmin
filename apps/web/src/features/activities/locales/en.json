@@ -1,0 +1,134 @@
+{
+  "agenda": {
+    "title": "Agenda",
+    "description": "Everything coming up that you can join."
+  },
+  "public": {
+    "title": "Activities",
+    "description": "What's coming up. Sign in to join in.",
+    "joinPrompt": "Want to join in? Become a member.",
+    "join": "Become a member"
+  },
+  "filters": {
+    "view": "View",
+    "list": "List",
+    "month": "Month",
+    "category": "Category",
+    "allCategories": "All categories",
+    "mine": "Only mine"
+  },
+  "month": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "empty": "Nothing planned this month.",
+    "pickDay": "Nothing on this day. Pick a day with a dot.",
+    "count_one": "{{count}} activity",
+    "count_other": "{{count}} activities"
+  },
+  "empty": {
+    "title": "Nothing scheduled yet",
+    "body": "When the board publishes an activity, it shows up here.",
+    "filteredTitle": "Nothing matches",
+    "filteredBody": "No activities match these filters."
+  },
+  "loadError": "We couldn't load the activities.",
+  "loadMore": "Show more",
+  "allDay": "All day",
+  "capacity": {
+    "label": "Places taken",
+    "of": "{{taken}} of {{capacity}} places taken",
+    "waiting": "{{count}} waiting",
+    "signedUp_one": "{{count}} signed up",
+    "signedUp_other": "{{count}} signed up"
+  },
+  "badge": {
+    "cancelled": "Cancelled",
+    "draft": "Draft",
+    "in": "You're in",
+    "waitlisted": "On the waiting list",
+    "full": "Full",
+    "fullClosed": "Full",
+    "waitlistedAt": "Waiting list ({{position}})"
+  },
+  "actions": {
+    "signUp": "Sign up",
+    "joinWaitlist": "Join waiting list",
+    "leaveWaitlist": "Leave waiting list",
+    "cancelSignup": "Cancel signup",
+    "signInToJoin": "Sign in to join",
+    "cannotCancel": "The cancellation deadline has passed.",
+    "openTeam": "Open team"
+  },
+  "cancelDialog": {
+    "title": "Cancel your signup for {{title}}?",
+    "body": "Your place goes to the next person on the waiting list, if there is one. You can sign up again while places are left.",
+    "waitlist": "You will lose your place on the waiting list."
+  },
+  "toast": {
+    "registered": "You're signed up.",
+    "waitlisted": "The activity is full. You're on the waiting list (position {{position}}).",
+    "cancelled": "Signup cancelled."
+  },
+  "back": {
+    "agenda": "Agenda",
+    "activities": "All activities"
+  },
+  "manage": "Manage",
+  "about": "About this activity",
+  "facts": {
+    "closes": "Sign up until {{when}}"
+  },
+  "card": {
+    "places": "Places",
+    "in": "You're in",
+    "waitlisted": "You're on the waiting list ({{position}})",
+    "inUnknown": "You're signed up for this activity.",
+    "paid": "Signing up creates a charge of {{price}}, payable from your payments page.",
+    "cancelUntil": "You can cancel until {{when}}."
+  },
+  "availability_msg": {
+    "unlimited": "Sign up is open.",
+    "left_one": "{{count}} place left.",
+    "left_other": "{{count}} places left.",
+    "waitlist": "This activity is full. You can join the waiting list.",
+    "full": "This activity is full.",
+    "notOpen": "Signing up opens {{when}}.",
+    "closed": "Signing up has closed.",
+    "past": "This activity has ended.",
+    "cancelled": "This activity was cancelled."
+  },
+  "cancelledNotice": {
+    "title": "This activity was cancelled"
+  },
+  "form": {
+    "more": "Bring guests or leave a note",
+    "guests": "Guests you're bringing",
+    "comment": "Note for the organisers"
+  },
+  "availability": {
+    "title": "Will you be there?",
+    "body": "Let the organisers know, so they can plan.",
+    "YES": "Yes",
+    "MAYBE": "Maybe",
+    "NO": "No"
+  },
+  "notFound": {
+    "title": "Activity not found",
+    "body": "It may have been removed, or you may need to sign in to see it.",
+    "back": "See all activities"
+  },
+  "share": {
+    "button": "Share",
+    "text": "Come along to {{title}}? {{when}}",
+    "copied": "Link copied. Paste it in your group chat.",
+    "membersOnly": "This activity is for members, so friends need an account to open it.",
+    "failed": "Could not copy the link."
+  },
+  "calendar": {
+    "button": "Add to calendar",
+    "ics": "Apple Calendar or other (.ics file)",
+    "google": "Google Calendar",
+    "outlook": "Outlook"
+  }
+}

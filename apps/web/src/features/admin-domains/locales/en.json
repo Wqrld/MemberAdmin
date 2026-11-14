@@ -1,0 +1,90 @@
+{
+  "common": { "cancel": "Cancel" },
+  "title": "Your own domain",
+  "description": "Let members open your association at your own address, such as leden.vereniging.nl. The free address below keeps working.",
+  "empty": {
+    "title": "No own domain yet",
+    "body": "Members now use the address above. Add your own domain to make links in emails and invoices look like they come from you. You need access to your domain's DNS settings, usually at the company where you registered it."
+  },
+  "builtIn": {
+    "body": "Always available. This address cannot be removed."
+  },
+  "limit": "You have reached the maximum of {{count}} custom domains. Remove one to add another.",
+  "add": {
+    "button": "Add domain",
+    "title": "Add your domain",
+    "description": "Enter the address members should use. In the next step we show the DNS records to add.",
+    "label": "Domain",
+    "hint": "A subdomain such as leden.vereniging.nl works with every registrar. A bare domain (vereniging.nl) needs an A record instead of a CNAME.",
+    "invalid": "Enter a domain such as leden.vereniging.nl, without https:// or a path.",
+    "submit": "Continue",
+    "added": "Domain added. Now add the DNS records below."
+  },
+  "status": {
+    "builtIn": "Built in",
+    "primary": "Primary",
+    "active": "Active",
+    "waiting": "Waiting for DNS",
+    "attention": "Needs attention"
+  },
+  "steps": {
+    "type": "Type",
+    "name": "Name / host",
+    "value": "Value",
+    "target": "Points to",
+    "addressV4": "IPv4 address",
+    "addressV6": "IPv6 address",
+    "ownership": {
+      "title": "Prove the domain is yours",
+      "body": "Add this TXT record at your DNS provider. Some providers want only the part before your domain as the name."
+    },
+    "routing": {
+      "title": "Point the domain at us",
+      "cname": "Add a CNAME record so {{hostname}} loads your association.",
+      "address": "Add these A (IPv4) and AAAA (IPv6) records so the domain loads your association.",
+      "orAddress": "For a bare domain that cannot have a CNAME, use these A and AAAA records instead."
+    }
+  },
+  "reasons": {
+    "ownership_missing": "We cannot see the TXT record yet. DNS changes can take a few hours to spread.",
+    "ownership_mismatch": "There is a TXT record, but with a different value. Check that you copied the whole value.",
+    "routing_missing": "The ownership record is right, but the domain does not point to us yet. Add the record from step 2.",
+    "dns_unavailable": "We could not reach the DNS servers. Try again in a moment.",
+    "taken": "Another association already uses this domain. Remove it here; if this is your domain, contact support."
+  },
+  "gaveUp": "We checked automatically for 7 days. Use “Check now” once your DNS is updated.",
+  "lastChecked": "Last checked {{when}}",
+  "records": { "summary": "Show DNS records" },
+  "actions": {
+    "check": "Check now",
+    "makePrimary": "Make primary",
+    "remove": "Remove"
+  },
+  "check": {
+    "verified": "{{hostname}} is verified. It is now live.",
+    "notYet": "Not ready yet. DNS changes can take a few hours; we keep checking every few minutes."
+  },
+  "primary": {
+    "title": "Make {{hostname}} your primary address?",
+    "body": "Links in new emails (sign-in links, invoices, payment links) will use {{hostname}}. Members sign in separately on each address, so they have to sign in again on this one. Your other addresses keep working.",
+    "confirm": "Make primary",
+    "done": "{{hostname}} is now your primary address."
+  },
+  "remove": {
+    "title": "Remove {{hostname}}?",
+    "body": "{{hostname}} stops opening your association. Links already sent to this address will no longer work.",
+    "bodyPrimary": "{{hostname}} is your primary address. After removing it, links in new emails use your built-in address again, and links already sent to {{hostname}} will no longer work.",
+    "confirm": "Remove domain",
+    "done": "Domain removed."
+  },
+  "errors": {
+    "domain": {
+      "reserved": "That address belongs to the platform. Use your own domain.",
+      "already_added": "You already added this domain.",
+      "taken": "Another association already uses this domain.",
+      "limit_reached": "You have reached the maximum number of custom domains.",
+      "not_verified": "Verify the domain before making it primary.",
+      "canonical_protected": "The built-in address cannot be removed."
+    }
+  }
+}

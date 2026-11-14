@@ -1,0 +1,76 @@
+{
+  "title": "Teams",
+  "description": "Seizoenen, teams en wie ze trainen.",
+  "common": {
+    "cancel": "Annuleren"
+  },
+  "attention_one": "{{count}} team heeft aandacht nodig.",
+  "attention_other": "{{count}} teams hebben aandacht nodig.",
+  "start": {
+    "title": "Begin met een seizoen",
+    "body": "Teams horen bij een seizoen, zoals 2026-27. De selectie verhuist elk jaar met één klik mee.",
+    "create": "Seizoen {{name}} aanmaken",
+    "custom": "Andere data kiezen"
+  },
+  "season": {
+    "new": "Nieuw seizoen",
+    "pick": "Seizoen",
+    "current": "nu",
+    "newTitle": "Nieuw seizoen",
+    "newHelp": "Meestal september tot augustus.",
+    "name": "Naam",
+    "startsOn": "Begint op",
+    "endsOn": "Eindigt op",
+    "create": "Seizoen aanmaken",
+    "created": "Seizoen {{name}} aangemaakt"
+  },
+  "empty": {
+    "title": "Geen teams in dit seizoen",
+    "body": "Maak een team, geef het een trainer, en de trainer voegt de selectie toe en plant de trainingen."
+  },
+  "new": {
+    "button": "Nieuw team",
+    "title": "Nieuw team",
+    "help": "Teams zijn gebouwd op een groep, dus filters, mails en activiteiten werken er ook mee.",
+    "name": "Teamnaam",
+    "namePlaceholder": "Heren 1",
+    "season": "Seizoen",
+    "trainers": "Trainers",
+    "addTrainer": "Trainer toevoegen",
+    "removeTrainer": "Verwijder {{name}}",
+    "trainersHelp": "Trainers beheren hun eigen team: selectie, trainingen en aanwezigheid. Ze hebben geen andere rechten nodig.",
+    "create": "Team aanmaken",
+    "created": "{{name}} aangemaakt"
+  },
+  "row": {
+    "archived": "Gearchiveerd",
+    "noTrainer": "Geen trainer",
+    "emptyRoster": "Geen spelers",
+    "noTrainerName": "Nog geen trainer",
+    "players_one": "{{count}} speler",
+    "players_other": "{{count}} spelers",
+    "next": "Volgende: {{when}}",
+    "nothingPlanned": "Niets gepland",
+    "menu": "Opties voor {{name}}",
+    "rollover": "Naar een ander seizoen…",
+    "archive": "Archiveren",
+    "restore": "Herstellen",
+    "restored": "Team hersteld",
+    "archivedToast": "Team gearchiveerd",
+    "archiveTitle": "{{name}} archiveren?",
+    "archiveBody": "Het team verdwijnt uit ieders lijsten. Selectie, trainingen en aanwezigheid blijven bewaard."
+  },
+  "rollover": {
+    "title": "{{name}} naar een nieuw seizoen",
+    "help": "Maakt hetzelfde team aan in het andere seizoen. Het oude seizoen blijft precies zoals het was.",
+    "to": "Verhuizen naar",
+    "noSeason": "Maak eerst een ander seizoen aan, dan kun je het team verhuizen.",
+    "roster_one": "Neem de {{count}} speler mee",
+    "roster_other": "Neem de {{count}} spelers mee",
+    "rosterHelp": "Leden die niet meer actief zijn blijven achter.",
+    "staff_one": "Neem de {{count}} trainer of aanvoerder mee",
+    "staff_other": "Neem de {{count}} trainers en aanvoerders mee",
+    "confirm": "Team verhuizen",
+    "done": "Verhuisd: {{copied}} spelers meegenomen, {{skipped}} achtergelaten."
+  }
+}

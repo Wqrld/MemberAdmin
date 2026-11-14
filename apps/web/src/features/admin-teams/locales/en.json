@@ -1,0 +1,76 @@
+{
+  "title": "Teams",
+  "description": "Seasons, teams and who trains them.",
+  "common": {
+    "cancel": "Cancel"
+  },
+  "attention_one": "{{count}} team needs attention.",
+  "attention_other": "{{count}} teams need attention.",
+  "start": {
+    "title": "Start with a season",
+    "body": "Teams live in a season, like 2026-27. The roster moves along each year with one click.",
+    "create": "Create season {{name}}",
+    "custom": "Choose other dates"
+  },
+  "season": {
+    "new": "New season",
+    "pick": "Season",
+    "current": "now",
+    "newTitle": "New season",
+    "newHelp": "Usually September to August.",
+    "name": "Name",
+    "startsOn": "Starts on",
+    "endsOn": "Ends on",
+    "create": "Create season",
+    "created": "Season {{name}} created"
+  },
+  "empty": {
+    "title": "No teams in this season",
+    "body": "Create a team, give it a trainer, and the trainer adds the squad and plans the trainings."
+  },
+  "new": {
+    "button": "New team",
+    "title": "New team",
+    "help": "Teams are built on a group, so filters, emails and activities work with them too.",
+    "name": "Team name",
+    "namePlaceholder": "Men's 1",
+    "season": "Season",
+    "trainers": "Trainers",
+    "addTrainer": "Add a trainer",
+    "removeTrainer": "Remove {{name}}",
+    "trainersHelp": "Trainers manage their own team: roster, trainings and attendance. They don't need any other permission.",
+    "create": "Create team",
+    "created": "{{name}} created"
+  },
+  "row": {
+    "archived": "Archived",
+    "noTrainer": "No trainer",
+    "emptyRoster": "No players",
+    "noTrainerName": "No trainer yet",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "next": "Next: {{when}}",
+    "nothingPlanned": "Nothing planned",
+    "menu": "Options for {{name}}",
+    "rollover": "Move to another season…",
+    "archive": "Archive",
+    "restore": "Restore",
+    "restored": "Team restored",
+    "archivedToast": "Team archived",
+    "archiveTitle": "Archive {{name}}?",
+    "archiveBody": "The team disappears from everyone's lists. Roster, trainings and attendance are kept."
+  },
+  "rollover": {
+    "title": "Move {{name}} to a new season",
+    "help": "Creates the same team in the other season. The old season stays exactly as it was.",
+    "to": "Move to",
+    "noSeason": "Create another season first, then you can move the team.",
+    "roster_one": "Bring the {{count}} player",
+    "roster_other": "Bring the {{count}} players",
+    "rosterHelp": "Members who are no longer active are left behind.",
+    "staff_one": "Bring the {{count}} trainer or captain",
+    "staff_other": "Bring the {{count}} trainers and captains",
+    "confirm": "Move team",
+    "done": "Moved: {{copied}} players brought along, {{skipped}} left behind."
+  }
+}

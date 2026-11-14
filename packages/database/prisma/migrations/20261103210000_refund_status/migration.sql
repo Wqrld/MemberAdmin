@@ -1,0 +1,4 @@
+-- AlterEnum
+ALTER TYPE "RefundStatus" ADD VALUE 'QUEUED';
+ALTER TYPE "RefundStatus" ADD VALUE 'PROCESSING';
+ALTER TYPE "RefundStatus" ADD VALUE 'CANCELED';

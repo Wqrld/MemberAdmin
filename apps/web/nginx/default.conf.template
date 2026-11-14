@@ -1,0 +1,147 @@
+# Rendered by envsubst at container start: ${LISTEN}, ${API_UPSTREAM}.
+
+# TLS terminates at the ingress; keep its scheme if it told us.
+map $http_x_forwarded_proto $fwd_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+# /join/<slug> may be embedded by the origins the API returns for that form.
+# Empty (auth_request failed, or no header) fails closed.
+map $frame_ancestors_raw $frame_ancestors {
+    default $frame_ancestors_raw;
+    ""      "'none'";
+}
+
+# Slug of /join/<slug>[/...][?...]; empty for anything else (=> 'none').
+# Keyed on $request_uri, which an auth_request subrequest inherits from the
+# original request (auth_request itself takes a literal URI, no variables).
+map $request_uri $join_slug {
+    "~^/join/([a-z0-9][a-z0-9-]{0,62})(?:[/?]|$)" $1;
+    default "";
+}
+server {
+    listen ${LISTEN};
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+    client_max_body_size 25m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    include /etc/nginx/snippets/csp-base.conf;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # --- API: preserve Host so the API resolves the tenant from it -----------
+    location ~ ^/(api/|provisioning(/|$)) {
+        proxy_pass ${API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_read_timeout 120s;
+    }
+
+    # --- Per-form embedding ---------------------------------------------------
+    location = /_frame_policy {
+        internal;
+        proxy_pass ${API_UPSTREAM}/api/signup-forms/$join_slug/frame-policy;
+        proxy_http_version 1.1;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $fwd_proto;
+        proxy_set_header Cookie "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+        # API errors (unknown tenant, rate limit, down) must not break the page:
+        # answer 204 without the header, which the map turns into 'none'.
+        proxy_intercept_errors on;
+        error_page 400 401 403 404 405 429 500 502 503 504 = @frame_none;
+    }
+
+    location @frame_none {
+        return 204;
+    }
+
+    # /join/<slug>[/...]: no X-Frame-Options, frame-ancestors from the API.
+    location /join/ {
+        auth_request /_frame_policy;
+        auth_request_set $frame_ancestors_raw $upstream_http_x_frame_ancestors;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Content-Security-Policy "${csp_base}; frame-ancestors ${frame_ancestors}" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =404;
+    }
+
+    # --- Link previews ---------------------------------------------------------------
+    # The SPA is client-rendered, so WhatsApp/Slack/iMessage would see the same empty page for
+    # every URL. These pages are fetched through the API, which returns index.html with
+    # per-page Open Graph tags (public, published activities only; everything else gets the
+    # association's generic tags). `rewrite ... break` + a URI-less proxy_pass keeps the
+    # upstream host static, so no `resolver` is needed. @spa below is the fail-open fallback.
+    location = / {
+        rewrite ^ /api/pwa/shell/home break;
+        proxy_pass ${API_UPSTREAM};
+        include /etc/nginx/snippets/shell-proxy.conf;
+    }
+
+    location = /activities {
+        rewrite ^ /api/pwa/shell/activities break;
+        proxy_pass ${API_UPSTREAM};
+        include /etc/nginx/snippets/shell-proxy.conf;
+    }
+
+    location ~ "^/activities/[0-9a-fA-F-]{36}/?$" {
+        rewrite "^/activities/([0-9a-fA-F-]{36})/?$" /api/pwa/shell/activities/$1 break;
+        proxy_pass ${API_UPSTREAM};
+        include /etc/nginx/snippets/shell-proxy.conf;
+    }
+
+    # Plain SPA: what every other path gets, and what the shell locations fall back to.
+    location @spa {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Content-Security-Policy "${csp_base}; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /index.html =404;
+    }
+
+    # The service worker must never be served stale: a long-cached sw.js can never be replaced.
+    location = /sw.js {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Content-Security-Policy "${csp_base}; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /sw.js =404;
+    }
+
+    # --- Static ------------------------------------------------------------------
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Content-Security-Policy "${csp_base}; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Content-Security-Policy "${csp_base}; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

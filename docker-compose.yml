@@ -1,0 +1,138 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: memberadmin
+      POSTGRES_PASSWORD: memberadmin
+      POSTGRES_DB: memberadmin
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U memberadmin']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Catches all outbound mail in development. UI at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+
+  # --- Whole stack in containers: `docker compose --profile full up --build` ---
+  # Everything is published on loopback only. Open http://demo.localhost:8080
+  # (tenant = subdomain; *.localhost resolves to 127.0.0.1 in browsers).
+  # Run migrations first: `npm run db:deploy` against the postgres above.
+  # Host ports are overridable (POSTGRES_PORT, REDIS_PORT, MAILPIT_SMTP_PORT, MAILPIT_UI_PORT, WEB_PORT).
+  api:
+    profiles: ['full']
+    build: { context: ., dockerfile: Dockerfile }
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    volumes:
+      - storage-data:/data/storage
+    environment: &app-env
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3000'
+      ROOT_DOMAIN: localhost
+      APP_URL_TEMPLATE: 'http://{tenant}.localhost:${WEB_PORT:-8080}'
+      DATABASE_URL: postgresql://memberadmin_app:memberadmin_app@postgres:5432/memberadmin?schema=public&connection_limit=10
+      DATABASE_MIGRATION_URL: postgresql://memberadmin:memberadmin@postgres:5432/memberadmin?schema=public
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:-compose-only-secret-change-me-32-bytes}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM_NAME: MemberAdmin
+      MAIL_FROM_ADDRESS: noreply@memberadmin.test
+      MOLLIE_API_KEY: test_replace_me
+      MOLLIE_WEBHOOK_URL: http://localhost:3000/webhooks/mollie
+      STORAGE_ENDPOINT: http://localhost:9000
+      STORAGE_BUCKET: memberadmin
+      LOCAL_STORAGE_DIR: /data/storage
+
+  worker:
+    profiles: ['full']
+    build: { context: ., dockerfile: Dockerfile }
+    command: ['node', '--enable-source-maps', 'apps/worker/dist/index.js']
+    volumes:
+      - storage-data:/data/storage
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    environment: *app-env
+
+  web:
+    profiles: ['full']
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_ROOT_DOMAIN: localhost
+    depends_on: [api]
+    environment:
+      API_UPSTREAM: http://api:3000
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:8080'
+
+  # Vite dev server with hot reload: `docker compose --profile dev up -d web-dev`, then open
+  # http://<slug>.localhost:5173 (the tenant comes from the hostname). Source is bind-mounted.
+  web-dev:
+    profiles: ['dev']
+    image: node:22-bookworm-slim
+    working_dir: /app/apps/web
+    command: ['npx', 'vite']
+    volumes:
+      - .:/app
+    depends_on: [api]
+    environment:
+      VITE_DEV_HOST: 0.0.0.0
+      VITE_API_PROXY: http://api:3000
+      VITE_ROOT_DOMAIN: localhost
+    ports:
+      - '127.0.0.1:${WEB_DEV_PORT:-5173}:5173'
+
+  # --- Daily encrypted backups: `docker compose --profile backup up -d backup` ---
+  # See docs/deploy.md "Backups & restore". Needs BACKUP_* / AGE_RECIPIENT in the environment
+  # (e.g. an env file) and a role that can read every row (BACKUP_DATABASE_URL).
+  backup:
+    profiles: ['backup']
+    build: { context: ops/backup }
+    restart: unless-stopped
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      BACKUP_DATABASE_URL: ${BACKUP_DATABASE_URL:-postgresql://memberadmin:memberadmin@postgres:5432/memberadmin}
+      LOCAL_STORAGE_DIR: /data/storage
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      AGE_RECIPIENT: ${AGE_RECIPIENT:-}
+      BACKUP_AT: ${BACKUP_AT:-02:30}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+      BACKUP_KEEP_MONTHLY: ${BACKUP_KEEP_MONTHLY:-12}
+      HEALTHCHECK_URL: ${HEALTHCHECK_URL:-}
+      RCLONE_CONFIG_S3EU_TYPE: s3
+      RCLONE_CONFIG_S3EU_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      RCLONE_CONFIG_S3EU_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_S3EU_REGION: ${BACKUP_S3_REGION:-}
+      RCLONE_CONFIG_S3EU_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_S3EU_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+    volumes:
+      - storage-data:/data/storage:ro
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:

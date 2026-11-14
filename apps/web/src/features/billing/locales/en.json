@@ -1,0 +1,63 @@
+{
+  "tab": {
+    "title": "Open tab",
+    "how": {
+      "MONTHLY": "Paid activities add up here. Once a month, everything for activities that have taken place becomes one invoice.",
+      "QUARTERLY": "Paid activities add up here. Once a quarter, everything for activities that have taken place becomes one invoice.",
+      "MANUAL": "Paid activities add up here. The board bills everything for activities that have taken place in one invoice, from time to time.",
+      "OFF": "These activity costs are still waiting to be billed."
+    },
+    "empty": "Nothing on your tab",
+    "emptyBody": "Paid activities you sign up for are added here, and billed afterwards.",
+    "total": "Total on your tab",
+    "guests_one": "+{{count}} guest",
+    "guests_other": "+{{count}} guests",
+    "credit": "Credit",
+    "creditHint": "Cancelled after it was billed: deducted next time",
+    "later": "After the activity",
+    "laterHint": "Billed once the activity has taken place",
+    "next": "Next invoice on {{date}}",
+    "nextManual": "The board decides when to bill",
+    "nextNone": "No billing date planned yet",
+    "nextAmount": "{{amount}} will be billed then",
+    "laterAmount": "{{amount}} for activities still to come is billed after they have taken place.",
+    "belowMinimum": "That is below the minimum of {{amount}}, so it rolls over to the next time.",
+    "method": {
+      "DIRECT_DEBIT": "Collected by direct debit from your bank account.",
+      "PAYMENT_LINK": "You get the invoice by email, with a link to pay by iDEAL."
+    },
+    "setUpDebit": "Pay automatically: set up direct debit",
+    "more_one": "and {{count}} more item",
+    "more_other": "and {{count}} more items",
+    "seeAll": "See your tab",
+    "loadError": "Your tab could not be loaded"
+  },
+  "signup": {
+    "paidTab": "{{price}} goes on your tab. You pay afterwards, in one invoice with your other activities.",
+    "paidNow": "Signing up creates a charge of {{price}}, payable from your payments page.",
+    "onTab": "You're signed up. The cost goes on your tab and is billed afterwards.",
+    "charged": "You're signed up. Pay the cost from your payments page."
+  },
+  "resign": {
+    "title": "Your activity tab",
+    "body": "When your membership ends, everything on your tab for activities that have taken place is billed in one final invoice.",
+    "current": "On your tab now: {{amount}}.",
+    "future": "Signed up for activities after your end date? Cancel those signups, or they are billed too once they have taken place."
+  },
+  "chargeStatus": {
+    "OPEN": "Open",
+    "PARTIALLY_PAID": "Partly paid",
+    "PAID": "Paid",
+    "VOID": "Cancelled",
+    "REFUNDED": "Refunded",
+    "WRITTEN_OFF": "Written off",
+    "ON_TAB": "On the tab",
+    "INVOICED": "Invoiced"
+  },
+  "chargeSource": {
+    "MEMBERSHIP": "Contribution",
+    "ACTIVITY": "Activity",
+    "MANUAL": "Manual",
+    "TAB": "Activity tab"
+  }
+}

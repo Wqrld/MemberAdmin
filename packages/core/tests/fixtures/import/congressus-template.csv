@@ -1,0 +1,5 @@
+﻿Member ID;Member From;Sex;Titel;Voorletters;Roepnaam;Voorna(a)m(en);Tussenvoegsel achternaam;Achternaam;Email address;Adres;Postcode;Woonplaats;Land;Mobile Phone Number;Home Phone Number;Date of Birth;IBAN;BIC;Groups
+2001;2020-09-01;f;;S.M.;Sanne;Sanne Marie;de;Vries;Sanne@Example.nl;Oudegracht 12 A;3511 AB;Utrecht;Nederland;+31 6 12345678;;2001-03-14;NL91 ABNA 0417 1643 00;ABNANL2A;"Commissies/Feestcommissie [2021-01-01#2021-12-31],Sport/Voetbal"
+2002;2019;m;;J.;Jos;Jos;;Visser;jos@example.nl;Kerkstraat 3;1012AB;Amsterdam;;0698765432;0201234567;1999-11-30;NL86INGB0002445588;;Voetbal
+;;;;;;;;;;;;;;;;;;;
+2003;2022-01-15;o;;R.;René;René;van der;Pól-Müller;jos@example.nl;Zuidlaan 8;9712 CD;Groningen;Belgie;;;2000-01-05;;;

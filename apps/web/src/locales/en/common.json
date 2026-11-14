@@ -1,0 +1,118 @@
+{
+  "actions": {
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "back": "Back",
+    "close": "Close",
+    "home": "Go to home",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "clearFilters": "Clear filters"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "loading": "Loading…",
+  "reference": "Reference: {{id}}",
+  "shell": {
+    "jumpTo": "Jump to…",
+    "nothingMatches": "Nothing matches that.",
+    "profile": "Profile",
+    "notFound": "Not found",
+    "skipToContent": "Skip to content",
+    "commandTitle": "Command palette",
+    "commandDescription": "Search for a page to open"
+  },
+  "time": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "todayLower": "today"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has moved."
+  },
+  "forbidden": {
+    "title": "You don't have access to this page",
+    "body": "Your role doesn't include this area. If you think that's a mistake, ask a board member."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "We couldn't load this page. Try again, and if it keeps happening, quote the reference below to the board."
+  },
+  "unknownHost": {
+    "title": "We can't find this association",
+    "body": "There is no association at {{host}}. Check the address, or ask your board for the right link."
+  },
+  "bootstrapError": {
+    "title": "We couldn't reach the server",
+    "body": "Check your connection and try again."
+  },
+  "errors": {
+    "unauthenticated": "Please sign in to continue.",
+    "mfa_required": "Two-step verification is required.",
+    "missing_permission": "You don't have permission to do that.",
+    "forbidden": "You don't have permission to do that.",
+    "validation_failed": "Some of the details aren't valid.",
+    "not_found": "We couldn't find that.",
+    "conflict": "That conflicts with something that already exists.",
+    "rate_limited": "Too many attempts. Try again in {{seconds}} seconds.",
+    "rate_limited_unknown": "Too many attempts. Please wait a moment and try again.",
+    "network_error": "Couldn't reach the server. Check your connection.",
+    "internal_error": "Something went wrong on our side.",
+    "unknown": "Something went wrong."
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "This value isn't valid",
+    "email": "Enter a valid email address",
+    "tooSmall": "Must be at least {{count}}",
+    "tooBig": "Must be at most {{count}}",
+    "iban": "Not a valid IBAN",
+    "password12": "Use at least 12 characters",
+    "creditorId": "Not a valid SEPA creditor identifier",
+    "slug": "Lowercase letters, digits, dash or underscore",
+    "snakeCase": "Lowercase letters, digits and underscores",
+    "upperSnake": "Use UPPER_SNAKE_CASE, e.g. NEWSLETTER"
+  },
+  "table": {
+    "noResults": "No results",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}",
+    "loadMore": "Load more"
+  },
+  "confirm": {
+    "title": "Are you sure?"
+  },
+  "inactiveNotice": {
+    "title": "Your membership is inactive",
+    "body": "Your contribution was not paid in time and {{amount}} is still open. As soon as you have paid, you become an active member again automatically.",
+    "bodyNoAmount": "Your contribution was not paid in time. As soon as you have paid, you become an active member again automatically.",
+    "pay": "Pay now"
+  },
+  "pwa": {
+    "install": {
+      "menu": "Install app",
+      "title": "Install the app",
+      "description": "Open the portal from your home screen, full screen, like any other app.",
+      "iosStep1": "Tap the Share button in the toolbar of Safari.",
+      "iosStep2": "Scroll down and choose “Add to Home Screen”.",
+      "iosStep3": "Tap “Add”. The app appears on your home screen.",
+      "done": "Got it"
+    },
+    "update": {
+      "available": "A new version of the app is ready.",
+      "refresh": "Refresh"
+    },
+    "offline": {
+      "title": "You are offline",
+      "body": "You are looking at saved information. Changes cannot be saved until you are back online."
+    }
+  }
+}

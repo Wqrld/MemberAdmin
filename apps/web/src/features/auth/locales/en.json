@@ -1,0 +1,81 @@
+{
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Enter your email and we'll send you a link. No password needed.",
+    "email": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "sendLink": "Email me a sign-in link",
+    "sending": "Sending…",
+    "usePassword": "Use a password instead",
+    "useLink": "Use an email link instead",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgot": "Forgot your password?",
+    "inboxTitle": "Check your inbox",
+    "inboxBody": "If {{email}} belongs to a member, a sign-in link is on its way. The link works once and expires soon.",
+    "otherEmail": "Use a different email",
+    "invalidCredentials": "That email and password don't match.",
+    "welcomeAt": "Sign in to {{name}}"
+  },
+  "callback": {
+    "signingIn": "Signing you in…",
+    "failedTitle": "This link didn't work",
+    "failedBody": "Sign-in links work once and expire after a short while. Request a new one to continue.",
+    "missingToken": "This link is incomplete. Request a new sign-in link.",
+    "requestNew": "Request a new link"
+  },
+  "mfa": {
+    "title": "Two-step verification",
+    "body": "Enter the 6-digit code from your authenticator app.",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "useRecovery": "Use a recovery code instead",
+    "useCode": "Use an authenticator code instead",
+    "recoveryLabel": "Recovery code",
+    "recoveryBody": "Enter one of the recovery codes you saved when you set up two-step verification. Each code works once.",
+    "invalidCode": "That code isn't right. Try again.",
+    "otherAccount": "Sign in as someone else"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "body": "Enter your email and we'll send a link to choose a new password.",
+    "send": "Send reset link",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If {{email}} belongs to a member, a reset link is on its way.",
+    "back": "Back to sign in"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "newPassword": "New password",
+    "hint": "Use at least 12 characters. Changing your password signs you out on your other devices.",
+    "save": "Set password",
+    "saving": "Saving…",
+    "successTitle": "Password updated",
+    "successBody": "You can now sign in with your new password. Any other devices were signed out.",
+    "missingToken": "This reset link is incomplete. Request a new one.",
+    "invalidToken": "This reset link has expired or was already used. Request a new one.",
+    "requestNew": "Request a new link"
+  },
+  "signedOut": "You've been signed out.",
+  "invite": {
+    "title": "Join {{name}}",
+    "body": "You've been invited to help run the association. We'll create your account for {{email}}.",
+    "bodyExisting": "You've been invited to take on new responsibilities. The roles below will be added to your account for {{email}}.",
+    "roles": "Roles you will get",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "nameRequired": "Enter your first and last name",
+    "accept": "Accept invitation",
+    "failedTitle": "This invitation didn't work",
+    "failedBody": "The link may have expired, been used already or been withdrawn. Ask the board to send a new invitation.",
+    "toLogin": "Go to sign in"
+  },
+  "unsubscribe": {
+    "ask": "Stop sending newsletters to {{email}}?",
+    "done": "{{email}} is unsubscribed from newsletters.",
+    "note": "You will still receive messages that are necessary, like invoices and sign-in links. You can opt back in from your profile.",
+    "confirm": "Unsubscribe",
+    "failedTitle": "This link didn't work",
+    "failedBody": "The unsubscribe link is invalid or incomplete."
+  }
+}

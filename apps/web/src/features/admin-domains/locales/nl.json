@@ -1,0 +1,90 @@
+{
+  "common": { "cancel": "Annuleren" },
+  "title": "Eigen domein",
+  "description": "Laat leden je vereniging openen op je eigen adres, zoals leden.vereniging.nl. Het gratis adres hieronder blijft gewoon werken.",
+  "empty": {
+    "title": "Nog geen eigen domein",
+    "body": "Leden gebruiken nu het adres hierboven. Voeg je eigen domein toe, dan lijken links in e-mails en facturen van jullie zelf te komen. Je hebt toegang nodig tot de DNS-instellingen van je domein, meestal bij het bedrijf waar je het hebt geregistreerd."
+  },
+  "builtIn": {
+    "body": "Altijd beschikbaar. Dit adres kun je niet verwijderen."
+  },
+  "limit": "Je hebt het maximum van {{count}} eigen domeinen bereikt. Verwijder er een om een ander toe te voegen.",
+  "add": {
+    "button": "Domein toevoegen",
+    "title": "Voeg je domein toe",
+    "description": "Vul het adres in dat leden moeten gebruiken. In de volgende stap laten we zien welke DNS-records je moet toevoegen.",
+    "label": "Domein",
+    "hint": "Een subdomein zoals leden.vereniging.nl werkt bij elke registrar. Voor een kaal domein (vereniging.nl) heb je een A-record nodig in plaats van een CNAME.",
+    "invalid": "Vul een domein in zoals leden.vereniging.nl, zonder https:// of pad.",
+    "submit": "Verder",
+    "added": "Domein toegevoegd. Voeg nu de DNS-records hieronder toe."
+  },
+  "status": {
+    "builtIn": "Standaard",
+    "primary": "Hoofdadres",
+    "active": "Actief",
+    "waiting": "Wacht op DNS",
+    "attention": "Aandacht nodig"
+  },
+  "steps": {
+    "type": "Type",
+    "name": "Naam / host",
+    "value": "Waarde",
+    "target": "Wijst naar",
+    "addressV4": "IPv4-adres",
+    "addressV6": "IPv6-adres",
+    "ownership": {
+      "title": "Bewijs dat het domein van jou is",
+      "body": "Voeg dit TXT-record toe bij je DNS-provider. Sommige providers willen als naam alleen het deel vóór je domein."
+    },
+    "routing": {
+      "title": "Laat het domein naar ons wijzen",
+      "cname": "Voeg een CNAME-record toe zodat {{hostname}} je vereniging laadt.",
+      "address": "Voeg deze A- (IPv4) en AAAA-records (IPv6) toe zodat het domein je vereniging laadt.",
+      "orAddress": "Kan je kale domein geen CNAME hebben? Gebruik dan deze A- en AAAA-records."
+    }
+  },
+  "reasons": {
+    "ownership_missing": "We zien het TXT-record nog niet. DNS-wijzigingen kunnen enkele uren duren.",
+    "ownership_mismatch": "Er staat een TXT-record, maar met een andere waarde. Controleer of je de hele waarde hebt gekopieerd.",
+    "routing_missing": "Het eigendomsrecord klopt, maar het domein wijst nog niet naar ons. Voeg het record uit stap 2 toe.",
+    "dns_unavailable": "We konden de DNS-servers niet bereiken. Probeer het zo nog eens.",
+    "taken": "Een andere vereniging gebruikt dit domein al. Verwijder het hier; is dit wel jouw domein, neem dan contact op met support."
+  },
+  "gaveUp": "We hebben 7 dagen automatisch gecontroleerd. Gebruik “Nu controleren” zodra je DNS is bijgewerkt.",
+  "lastChecked": "Laatst gecontroleerd {{when}}",
+  "records": { "summary": "DNS-records tonen" },
+  "actions": {
+    "check": "Nu controleren",
+    "makePrimary": "Hoofdadres maken",
+    "remove": "Verwijderen"
+  },
+  "check": {
+    "verified": "{{hostname}} is geverifieerd en nu live.",
+    "notYet": "Nog niet klaar. DNS-wijzigingen kunnen enkele uren duren; we blijven om de paar minuten controleren."
+  },
+  "primary": {
+    "title": "{{hostname}} je hoofdadres maken?",
+    "body": "Links in nieuwe e-mails (inloglinks, facturen, betaallinks) gebruiken dan {{hostname}}. Leden loggen op elk adres apart in, dus ze moeten op dit adres opnieuw inloggen. Je andere adressen blijven werken.",
+    "confirm": "Hoofdadres maken",
+    "done": "{{hostname}} is nu je hoofdadres."
+  },
+  "remove": {
+    "title": "{{hostname}} verwijderen?",
+    "body": "{{hostname}} opent je vereniging niet meer. Links die al naar dit adres zijn gestuurd, werken niet meer.",
+    "bodyPrimary": "{{hostname}} is je hoofdadres. Na verwijderen gebruiken links in nieuwe e-mails weer je standaardadres, en links die al naar {{hostname}} zijn gestuurd werken niet meer.",
+    "confirm": "Domein verwijderen",
+    "done": "Domein verwijderd."
+  },
+  "errors": {
+    "domain": {
+      "reserved": "Dat adres is van het platform. Gebruik je eigen domein.",
+      "already_added": "Je hebt dit domein al toegevoegd.",
+      "taken": "Een andere vereniging gebruikt dit domein al.",
+      "limit_reached": "Je hebt het maximum aantal eigen domeinen bereikt.",
+      "not_verified": "Verifieer het domein voordat je het hoofdadres maakt.",
+      "canonical_protected": "Het standaardadres kun je niet verwijderen."
+    }
+  }
+}

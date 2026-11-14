@@ -1,0 +1,569 @@
+{
+  "save": "Save changes",
+  "back": "Back",
+  "unsaved": "You have unsaved changes",
+  "upToDate": "Everything is saved",
+  "nav": {
+    "groups": {
+      "association": "Association",
+      "members": "Members",
+      "money": "Billing and email",
+      "developers": "Data and integrations"
+    },
+    "label": "Association settings",
+    "general": "General",
+    "modules": "Modules",
+    "branding": "Branding",
+    "domains": "Domain",
+    "forms": "Sign-up forms",
+    "billing": "Billing",
+    "fields": "Custom fields",
+    "templates": "System emails",
+    "data": "Your data",
+    "apiKeys": "API keys",
+    "webhooks": "Webhooks",
+    "memberFields": "Details"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "failed": "Couldn't copy. Select the text and copy it by hand."
+  },
+  "overview": {
+    "title": "Admin",
+    "greeting": "Hi {{name}}, here is what needs the board today.",
+    "needsYou": "Needs you",
+    "allClear": "All clear",
+    "failed": "Couldn't load",
+    "applications": "Applications waiting",
+    "applicationsHint": "to review",
+    "resignations": "Resignation requests",
+    "resignationsHint": "waiting for a decision",
+    "overdue": "Members with overdue payments",
+    "overdueHint": "to follow up",
+    "drafts": "Unpublished activities",
+    "draftsHint": "still drafts",
+    "setup": "Set up your association",
+    "settingsLink": "Settings",
+    "settingsBody": "Name, contact details, language and approval.",
+    "brandingLink": "Branding",
+    "brandingBody": "Colours, logo, banner and welcome text.",
+    "formsLink": "Sign-up forms",
+    "formsBody": "One form per membership type, to share or embed.",
+    "recent": "Recent activity",
+    "noActivity": "Nothing has happened yet.",
+    "system": "System",
+    "nothing": "Nothing needs you right now. Use the menu to open the areas you manage.",
+    "attention": {
+      "pendingApplications": "Applications waiting",
+      "pendingApplicationsHint": "to review",
+      "pendingResignations": "Resignation requests",
+      "pendingResignationsHint": "waiting for a decision",
+      "overdueInvoices": "Overdue invoices",
+      "overdueInvoicesHint": "to follow up",
+      "unmatchedBankLines": "Unmatched bank lines",
+      "unmatchedBankLinesHint": "to match",
+      "openCollections": "Open direct debits",
+      "openCollectionsHint": "in progress",
+      "draftActivities": "Unpublished activities",
+      "draftActivitiesHint": "still drafts",
+      "autoDeactivated": "Deactivated automatically",
+      "autoDeactivatedHint": "unpaid, review"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "How your association appears and how new members join.",
+    "saved": "Settings saved",
+    "identity": "Identity",
+    "address": "Your members reach you at {{slug}}.",
+    "name": "Name",
+    "legalName": "Legal name",
+    "legalNameHint": "As registered, used on invoices and mandates. Optional.",
+    "contactEmail": "Contact email",
+    "contactEmailHint": "Shown to members and used as the reply address.",
+    "regional": "Language and region",
+    "locale": "Default language",
+    "localeHint": "Used for members who haven't chosen a language themselves.",
+    "locales": {
+      "nl-NL": "Nederlands (Netherlands)",
+      "en-GB": "English (UK)",
+      "nl": "Nederlands",
+      "en": "English"
+    },
+    "timezone": "Time zone",
+    "currency": "Currency",
+    "currencyHint": "Fixed when the association is created.",
+    "membership": "Membership",
+    "requiresApproval": "New members need board approval",
+    "requiresApprovalBody": "Applications wait in the approval queue until someone on the board accepts them. Individual sign-up forms can override this.",
+    "signIn": "Signing in",
+    "passwordLogin": "Members can also sign in with a password",
+    "passwordLoginBody": "A sign-in link by email always works. Switched off, nobody can use or reset a password; passwords that were set are kept for when you switch it back on."
+  },
+  "branding": {
+    "title": "Branding",
+    "description": "Make the site look like your association.",
+    "saved": "Branding saved",
+    "reset": "Discard changes",
+    "colorsTitle": "Colours",
+    "colorsBody": "Everything else is derived from these, including readable text colours.",
+    "colors": {
+      "primary": "Primary",
+      "primaryHint": "Buttons, the active menu item and the logo tile.",
+      "primaryWarn": "Only {{ratio}}:1 against white. As a fill this is fine, but it is too light to use as text or a border, so your secondary colour is used for those instead.",
+      "secondary": "Secondary",
+      "secondaryHint": "Text and neutral surfaces. Pick a dark, calm colour.",
+      "secondaryWarn": "Only {{ratio}}:1 against white. Text in this colour will be hard to read.",
+      "accent": "Accent",
+      "accentHint": "Highlights and small details.",
+      "accentWarn": "Only {{ratio}}:1 against white. It works for fills but not for text.",
+      "ratio": "Contrast against white: {{ratio}}:1",
+      "invalid": "Enter a colour like #1a73e8."
+    },
+    "imagesTitle": "Images",
+    "images": {
+      "logo": "Logo",
+      "logoHint": "Square works best. PNG, JPEG, WebP or SVG, up to 5 MB.",
+      "banner": "Banner",
+      "bannerHint": "A wide band above the welcome text. Keep faces and text away from the edges.",
+      "favicon": "Browser tab icon",
+      "faviconHint": "A small square image, shown in the browser tab.",
+      "upload": "Upload",
+      "replace": "Replace",
+      "remove": "Remove",
+      "notImage": "That file isn't an image.",
+      "tooBig": "That image is larger than 5 MB.",
+      "serverUnsupported": "Image uploads aren't working on the server yet. Colours and text still save."
+    },
+    "welcomeTitle": "Welcome text",
+    "welcomeBody": "Shown under your name on the home page.",
+    "previewTitle": "Preview",
+    "previewNote": "A sketch of your home page with these settings. Nothing changes for members until you save.",
+    "preview": {
+      "signIn": "Sign in",
+      "join": "Become a member",
+      "tier": "Membership",
+      "badge": "Accent"
+    }
+  },
+  "forms": {
+    "title": "Sign-up forms",
+    "description": "One form per membership type. Share the link or embed it on your own site.",
+    "new": "New form",
+    "newTitle": "New sign-up form",
+    "editTitle": "Edit sign-up form",
+    "emptyTitle": "No sign-up forms yet",
+    "emptyBody": "Without one, people use the general form at /join. Create a form to give a membership type its own link, questions and consents.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "noTier": "No fixed membership",
+    "consentCount_one": "{{count}} consent",
+    "consentCount_other": "{{count}} consents",
+    "fieldCount_one": "{{count}} question",
+    "fieldCount_other": "{{count}} questions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete \"{{title}}\"?",
+    "deleteBody": "The link stops working immediately. People who already applied are not affected.",
+    "deleted": "Form deleted",
+    "saved": "Form saved",
+    "cancel": "Cancel",
+    "fields": {
+      "title": "Title",
+      "slug": "Link name",
+      "slugHint": "The form lives at /join/<link name>. Lowercase letters, numbers and hyphens.",
+      "slugChangeHint": "Changing this breaks links and embeds that already use it.",
+      "intro": "Introduction",
+      "tier": "Membership",
+      "tierNone": "Let the applicant choose",
+      "tierHint": "A fixed membership is applied automatically. Only memberships offered on the public sign-up are listed.",
+      "approval": "Board approval",
+      "approvalInherit": "Follow the association ({{state}})",
+      "approvalOn": "required",
+      "approvalOff": "not required",
+      "approvalYes": "Always required",
+      "approvalNo": "Never required",
+      "origins": "Websites that may embed this form",
+      "originsHint": "One address per line, like https://www.example.nl. Leave empty to allow only this site.",
+      "originsInvalid": "Each line must be an address like https://www.example.nl."
+    },
+    "questionsTitle": "Extra questions",
+    "questionsBody": "Pick the custom fields this form asks. Define fields under Custom fields.",
+    "noFields": "No custom fields exist yet.",
+    "consentsTitle": "Consent checkboxes",
+    "consentsBody": "Each answer is stored with the exact wording the applicant saw.",
+    "consent": {
+      "purpose": "Purpose",
+      "label": "Text next to the checkbox",
+      "required": "Required to join",
+      "remove": "Remove",
+      "add": "Add consent"
+    },
+    "optionsTitle": "Options",
+    "flags": {
+      "payment": "Include a pay link after approval",
+      "paymentBody": "The welcome email links to the first invoice, payable online (iDEAL once Mollie is connected). Not used when the applicant signs a direct debit mandate.",
+      "mandate": "Ask for a direct debit mandate",
+      "mandateBody": "Applicants enter their IBAN and sign the SEPA authorisation. It becomes an active mandate when the board approves.",
+      "active": "Open for applications",
+      "activeBody": "An inactive form shows \"not found\" to visitors.",
+      "mandateNoCreditor": "Your incassant-ID (creditor ID) is not set in the billing settings, so applicants will not see the mandate section."
+    },
+    "shareTitle": "Share and embed",
+    "shareLink": "Link",
+    "embedSnippet": "Embed code",
+    "open": "Open form",
+    "showPreview": "Preview embed",
+    "hidePreview": "Hide preview",
+    "previewTitle": "Embedded form preview",
+    "shareAfterSave": "Save the form to get its link and embed code.",
+    "blocked_one": "{{count}} spam submission blocked",
+    "blocked_other": "{{count}} spam submissions blocked",
+    "blockedLast": "last on {{date}}",
+    "spamTitle": "Spam protection",
+    "spamBody": "This form is protected without third parties: a hidden trap field, a signed form token, a small proof-of-work solved by the browser, and limits per IP address and email address. Blocked submissions never reach the approval queue."
+  },
+  "fields": {
+    "title": "Custom fields",
+    "description": "Extra details you keep about members.",
+    "new": "New field",
+    "newTitle": "New custom field",
+    "editTitle": "Edit custom field",
+    "emptyTitle": "No custom fields yet",
+    "emptyBody": "Add the extra details your association needs, such as a study programme or a shirt size.",
+    "label": "Label",
+    "key": "Key",
+    "keyHint": "Lowercase letters, numbers and underscores, starting with a letter. It cannot be changed later.",
+    "keyTaken": "That key is already in use.",
+    "type": "Type",
+    "options": "Choices",
+    "optionsHint": "One choice per line.",
+    "optionsRequired": "Add at least one choice.",
+    "position": "Order",
+    "positionHint": "Lower numbers come first.",
+    "types": {
+      "TEXT": "Short text",
+      "TEXTAREA": "Long text",
+      "NUMBER": "Number",
+      "DATE": "Date",
+      "BOOLEAN": "Yes/no",
+      "SELECT": "Single choice",
+      "MULTI_SELECT": "Multiple choice"
+    },
+    "requiredBadge": "Required",
+    "onSignupBadge": "On sign-up",
+    "flags": {
+      "required": "Required",
+      "requiredBody": "Must be answered when asked.",
+      "onSignup": "Ask on the general sign-up form",
+      "onSignupBody": "Shown on /join. Specific sign-up forms choose their own questions.",
+      "memberEditable": "Members can edit it",
+      "memberEditableBody": "Shown on their profile page."
+    },
+    "archive": "Archive",
+    "archiveTitle": "Archive \"{{label}}\"?",
+    "archiveBody": "The field disappears from forms and profiles. Existing answers are kept.",
+    "archived": "Field archived",
+    "saved": "Field saved"
+  },
+  "setup": {
+    "title": "Get ready for September",
+    "doneTitle": "Setup complete",
+    "pageTitle": "Setup checklist",
+    "pageDescription": "Everything your association needs before the new members arrive.",
+    "progress": "{{done}} of {{total}} steps done",
+    "collapse": "Collapse",
+    "expand": "Show steps",
+    "hide": "Hide checklist",
+    "showOnOverview": "Show on overview",
+    "reopen": "Open setup checklist",
+    "nothing": "There are no setup steps for your role.",
+    "review": "Review",
+    "undo": "Undo",
+    "sendTest": "Send test email",
+    "shareLink": "Sign-up link",
+    "embedCode": "Embed code for your website",
+    "state": {
+      "done": "Done",
+      "skipped": "Skipped",
+      "todo": "To do"
+    },
+    "welcome": {
+      "title": "Welcome! Let's set up your association",
+      "body": "Nine short steps take you from an empty account to a sign-up form you can share. You can do them in any order, and the list ticks itself off.",
+      "start": "Start with the first step"
+    },
+    "steps": {
+      "branding": {
+        "title": "Branding",
+        "why": "Your logo and colours make the portal, emails and sign-up form recognisably yours.",
+        "cta": "Set branding"
+      },
+      "tiers": {
+        "title": "Membership types",
+        "why": "New members pick a type when they join, for example Member or Alumnus.",
+        "cta": "Add a type"
+      },
+      "dues": {
+        "title": "Dues",
+        "why": "A dues rule sets the yearly or termly fee per type, so invoices can be created automatically.",
+        "cta": "Set dues",
+        "skip": "No dues"
+      },
+      "billing": {
+        "title": "Billing and direct debit",
+        "why": "Your creditor ID (incassant-ID) and IBAN are required before you can collect by SEPA direct debit.",
+        "cta": "Add details",
+        "skip": "Not now"
+      },
+      "import": {
+        "title": "Import existing members",
+        "why": "Bring your member list from Excel, Congressus or Conscribo so nobody has to sign up twice.",
+        "cta": "Import members",
+        "skip": "Start fresh"
+      },
+      "signupForm": {
+        "title": "Sign-up form",
+        "why": "Publish a form so new members can join. Share the link or embed it on your website.",
+        "cta": "Create form"
+      },
+      "board": {
+        "title": "Invite the board",
+        "why": "Give the treasurer, secretary and others their own account and role, so you are not the only one who can act.",
+        "cta": "Invite board",
+        "skip": "Later"
+      },
+      "dpa": {
+        "title": "Processing agreement",
+        "why": "As controller of your members' data you need a signed data processing agreement (verwerkersovereenkomst).",
+        "cta": "Sign agreement"
+      },
+      "email": {
+        "title": "Check your emails",
+        "why": "Members get welcome and payment emails in your name. Send yourself a test or adjust the texts.",
+        "cta": "Edit emails",
+        "skip": "Skip"
+      }
+    }
+  },
+  "memberFields": {
+    "title": "Information we ask",
+    "description": "Choose which personal details you ask for when someone signs up and in members' profiles.",
+    "minimisation": "Details you don't ask for are details you don't have to protect. Only ask what you really use; you can always ask for more later.",
+    "always": {
+      "title": "Always asked",
+      "body": "First name, last name and email address. They let members sign in and let you recognise them."
+    },
+    "groups": {
+      "name": "Name",
+      "contact": "Contact",
+      "student": "Study",
+      "safety": "Safety"
+    },
+    "states": {
+      "REQUIRED": "Required",
+      "OPTIONAL": "Optional",
+      "HIDDEN_AT_SIGNUP": "Later",
+      "OFF": "Don't ask"
+    },
+    "stateHelp": {
+      "REQUIRED": "Must be filled in when signing up and can no longer be cleared.",
+      "OPTIONAL": "Asked when signing up, but may be left empty.",
+      "HIDDEN_AT_SIGNUP": "Not on the sign-up form. Members and the board can add it later.",
+      "OFF": "Not collected anywhere. The field disappears from forms and new values are ignored."
+    },
+    "fields": {
+      "namePrefix": {
+        "label": "Name prefix",
+        "why": "Like ‘van’ or ‘de’. Keeps member lists sorted properly."
+      },
+      "preferredName": {
+        "label": "Name they go by",
+        "why": "When someone is addressed differently from their first name."
+      },
+      "pronouns": {
+        "label": "Pronouns",
+        "why": "For example he/him, she/her or they/them."
+      },
+      "phone": {
+        "label": "Phone",
+        "why": "For quick contact, for example when an activity is cancelled."
+      },
+      "dateOfBirth": {
+        "label": "Date of birth",
+        "why": "Needed for age discounts and activities with a minimum age."
+      },
+      "address": {
+        "label": "Address",
+        "why": "Street, postal code and city. For post, and sometimes for grants or member registration."
+      },
+      "studentNumber": {
+        "label": "Student number",
+        "why": "To check whether someone is a student."
+      },
+      "institution": {
+        "label": "Institution",
+        "why": "The member's university or college."
+      },
+      "emergencyContact": {
+        "label": "Emergency contact",
+        "why": "Only used if something happens during an activity. Sensitive: only ask if you really need it."
+      }
+    },
+    "filled_one": "Filled in for {{count}} of {{total}} members",
+    "filled_other": "Filled in for {{count}} of {{total}} members",
+    "filledNone": "Not filled in by anyone yet",
+    "warn": {
+      "off_one": "{{count}} member has already filled this in. The value is kept, but no longer shown.",
+      "off_other": "{{count}} members have already filled this in. Those values are kept, but no longer shown.",
+      "required_one": "{{count}} member hasn't filled this in yet. Existing members aren't forced to; they just can't clear a value once it's filled in.",
+      "required_other": "{{count}} members haven't filled this in yet. Existing members aren't forced to; they just can't clear a value once it's filled in."
+    },
+    "existingKept": "Changes apply to new data. Existing values are kept and never deleted.",
+    "unsaved": "Unsaved changes",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes",
+    "discard": "Reset",
+    "save": "Save",
+    "saved": "Saved",
+    "preview": {
+      "title": "What sign-up looks like",
+      "note": "A sketch of the sign-up form. Custom questions and consents aren't shown here.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email address",
+      "street": "Address",
+      "postalCode": "Postal code",
+      "city": "City",
+      "contactName": "Emergency contact name",
+      "contactPhone": "Emergency contact phone",
+      "optional": "(optional)"
+    }
+  },
+  "modules": {
+    "title": "Modules",
+    "description": "Switch on what your association uses. What is off disappears from the menus, pages and emails.",
+    "dataKept": "Switching a module off hides it; nothing is deleted. Switch it back on and everything is where you left it.",
+    "requires": "Needs: {{list}}",
+    "alsoOff": "This also switches off: {{list}}",
+    "unsaved": "Unsaved changes",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes",
+    "discard": "Reset",
+    "save": "Save",
+    "saved": "Saved",
+    "groups": {
+      "activities": "Activities",
+      "association": "Association",
+      "finance": "Finance",
+      "communication": "Communication",
+      "platform": "Integrations"
+    },
+    "items": {
+      "activities": {
+        "name": "Activities",
+        "body": "Agenda, sign-ups, waiting lists, recurring trainings and calendar links."
+      },
+      "checkin": {
+        "name": "Check-in at the door",
+        "body": "Tickets with a QR code, scanning at the door and walk-in guests."
+      },
+      "ticketing": {
+        "name": "Public ticket sales",
+        "body": "Sell tickets to non-members per activity: ticket types, iDEAL at checkout, QR tickets by email and refunds."
+      },
+      "teams": {
+        "name": "Teams",
+        "body": "Seasons, teams with staff, and attendance at trainings."
+      },
+      "committees": {
+        "name": "Committees",
+        "body": "Committees with their members, and committees organising activities."
+      },
+      "resignations": {
+        "name": "Resignations",
+        "body": "Members request to resign themselves; the board approves with an end date."
+      },
+      "memberImport": {
+        "name": "Member import",
+        "body": "Import members from a spreadsheet."
+      },
+      "sponsors": {
+        "name": "Sponsors",
+        "body": "Sponsor logos and links on your pages."
+      },
+      "invoicing": {
+        "name": "Invoicing",
+        "body": "Invoices, debtors, payment reminders and the bookkeeping export."
+      },
+      "dues": {
+        "name": "Membership dues",
+        "body": "Dues rules and billing runs that invoice members per period."
+      },
+      "onlinePayments": {
+        "name": "Online payments",
+        "body": "Members pay invoices with iDEAL via Mollie, including payment links."
+      },
+      "signupPayment": {
+        "name": "Pay when signing up",
+        "body": "New members pay their first dues on the sign-up form."
+      },
+      "sepa": {
+        "name": "Direct debit (SEPA)",
+        "body": "Mandates and collection batches for your bank."
+      },
+      "bank": {
+        "name": "Bank reconciliation",
+        "body": "Import bank statements and match payments to invoices."
+      },
+      "tab": {
+        "name": "Activity tab",
+        "body": "Collect activity costs on a tab and invoice them together."
+      },
+      "campaigns": {
+        "name": "Email campaigns",
+        "body": "Newsletters and mailings to members, with bounce handling."
+      },
+      "customDomains": {
+        "name": "Own domain",
+        "body": "Use your association's own web address."
+      },
+      "publicApi": {
+        "name": "API and webhooks",
+        "body": "API keys and webhooks to connect other systems."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy mode",
+    "on": "On",
+    "off": "Off",
+    "description": "For associations where just being a member says something sensitive about a person, such as their religion or sexual orientation (GDPR art. 9).",
+    "whatChanges": "When privacy mode is on:",
+    "effects": {
+      "directory": "Members cannot see who else is a member.",
+      "committees": "Committee rosters are only visible to the board and the committee itself.",
+      "teams": "Players see their trainer and captain, not their teammates.",
+      "activities": "Activities show how many people are going, never who.",
+      "mail": "Every email goes to one person; recipients never see each other's address.",
+      "notifications": "Notifications never mention other members by name.",
+      "public": "Ticket pages and link previews show no names, and search engines are asked not to index the site.",
+      "consent": "The sign-up form asks for explicit consent (stricter wording)."
+    },
+    "boardStill": "People with permission to read members (the board, the treasurer) keep seeing everything they see now, also through the API. Trainers and captains keep the contact details of their own team.",
+    "strictConsent": "Strict consent wording",
+    "strictConsentBody": "Applicants explicitly agree that their membership may reveal sensitive information. On by default while privacy mode is on.",
+    "changed": "Last changed on {{date}} by {{name}}.",
+    "someone": "someone",
+    "neverChanged": "Never changed.",
+    "turnOn": "Turn on privacy mode",
+    "turnOff": "Turn off privacy mode",
+    "turnedOn": "Privacy mode is on",
+    "turnedOff": "Privacy mode is off",
+    "confirmOnTitle": "Turn on privacy mode?",
+    "confirmOnBody": "Members will no longer see each other in committees, teams, check-in or anywhere else, and the sign-up form switches to the strict consent wording. The change is recorded in the audit log.",
+    "confirmOffTitle": "Turn off privacy mode?",
+    "confirmOffBody": "Committee and team rosters become visible to members again. Only do this if being a member of this association reveals nothing sensitive. The change is recorded in the audit log."
+  }
+}

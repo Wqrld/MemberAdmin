@@ -1,0 +1,46 @@
+{
+  "ctaShort": "Start yours",
+  "cta": "Start your own association",
+  "banner": {
+    "label": "Demo environment",
+    "text": "Demo — changes are wiped after {{hours}} hours.",
+    "left": "{{time}} left.",
+    "expired": "This demo has expired.",
+    "mailbox": "Demo mailbox",
+    "reset": "Start over",
+    "resetAs": "Start over as {{role}}"
+  },
+  "gate": {
+    "title": "Try the demo",
+    "body": "Look around a fully set-up association with members, activities, invoices and a bank statement. You get your own copy: nobody else sees what you do, and everything is wiped after {{hours}} hours.",
+    "start": "Try as {{role}}",
+    "preparing": "Preparing your demo…",
+    "busy": "The demo is very busy right now. Please try again in a few minutes.",
+    "rateLimited": "You started the demo too often. Please try again later.",
+    "failed": "The demo could not be started. Please try again.",
+    "note": "Emails end up in the Demo mailbox (nothing is sent) and payments are simulated."
+  },
+  "roles": {
+    "board": {
+      "title": "Board",
+      "body": "Member register, approving applications, activities, settings and everything a board member does."
+    },
+    "treasurer": {
+      "title": "Treasurer",
+      "body": "Collect dues, invoices, SEPA direct debit, match the bank statement and follow up debtors."
+    },
+    "member": {
+      "title": "Member",
+      "body": "The member portal: sign up for activities, your own details, mandate and payments."
+    }
+  },
+  "mailbox": {
+    "title": "Demo mailbox",
+    "body": "Every email this demo would send. Nothing actually leaves the building.",
+    "empty": "No emails yet. Do something that sends one, like sending an invoice.",
+    "back": "Back to the list",
+    "to": "To: {{to}}",
+    "attachments": "Attachments: {{names}}",
+    "noSubject": "(no subject)"
+  }
+}

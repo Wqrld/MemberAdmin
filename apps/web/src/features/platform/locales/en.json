@@ -1,0 +1,64 @@
+{
+  "brand": "MemberAdmin",
+  "nav": { "start": "Start your association" },
+  "footer": "Member administration for student associations.",
+  "hero": {
+    "title": "Run your student association without the spreadsheet.",
+    "body": "Members, activities, payments and email in one place. Your association gets its own address, your colours and your logo, ready in a minute.",
+    "cta": "Start your association",
+    "hint": "No credit card. You'll get a sign-in link by email."
+  },
+  "features": {
+    "title": "Built for associations like yours",
+    "members": {
+      "title": "A member register that stays current",
+      "body": "Applications the board approves, tiers, groups and committees, and a clean hand-over every board year."
+    },
+    "activities": {
+      "title": "Activities with capacity and waiting lists",
+      "body": "Publish, let members sign up from their phone, and take attendance on the day."
+    },
+    "payments": {
+      "title": "Fees and payments",
+      "body": "Membership fees and activity prices, with a clear view of who still owes what."
+    },
+    "email": {
+      "title": "Email that reaches the right people",
+      "body": "Announcements to members, a group or a committee, in their own language."
+    }
+  },
+  "closing": {
+    "title": "Set up in a minute",
+    "body": "Pick a name and an address, tell us who the first board member is, and you're in."
+  },
+  "start": {
+    "title": "Start your association",
+    "body": "Create your association's space. You can change everything later, including the look and feel.",
+    "association": "Your association",
+    "owner": "First board member",
+    "ownerBody": "This person gets a sign-in link by email and can set everything up.",
+    "submit": "Create association"
+  },
+  "fields": {
+    "name": "Association name",
+    "slug": "Web address",
+    "contactEmail": "Contact email",
+    "contactEmailHint": "Shown to members and used for replies.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "ownerEmail": "Email address"
+  },
+  "slug": {
+    "hint": "Lowercase letters, numbers and hyphens.",
+    "invalid": "Use only lowercase letters, numbers and hyphens, at least 2 characters.",
+    "checking": "Checking availability…",
+    "available": "{{host}} is available",
+    "taken": "That address is taken. Try another.",
+    "error": "Couldn't check availability right now. You can still try to create it."
+  },
+  "done": {
+    "title": "Your association is ready",
+    "body": "We've emailed a sign-in link to {{email}}. Open it to finish setting up.",
+    "cta": "Go to your association"
+  }
+}

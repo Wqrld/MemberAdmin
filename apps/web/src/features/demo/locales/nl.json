@@ -1,0 +1,46 @@
+{
+  "ctaShort": "Start je vereniging",
+  "cta": "Start je eigen vereniging",
+  "banner": {
+    "label": "Demo-omgeving",
+    "text": "Demo — wijzigingen worden na {{hours}} uur gewist.",
+    "left": "Nog {{time}}.",
+    "expired": "Deze demo is verlopen.",
+    "mailbox": "Demo-mailbox",
+    "reset": "Opnieuw beginnen",
+    "resetAs": "Opnieuw als {{role}}"
+  },
+  "gate": {
+    "title": "Probeer de demo",
+    "body": "Kijk rond in een volledig ingerichte vereniging met leden, activiteiten, facturen en een bankafschrift. Jij krijgt een eigen kopie: niemand anders ziet wat je doet en na {{hours}} uur wordt alles gewist.",
+    "start": "Probeer als {{role}}",
+    "preparing": "Demo wordt voorbereid…",
+    "busy": "De demo is op dit moment druk bezet. Probeer het over een paar minuten opnieuw.",
+    "rateLimited": "Je hebt de demo te vaak gestart. Probeer het later opnieuw.",
+    "failed": "De demo kon niet gestart worden. Probeer het opnieuw.",
+    "note": "E-mails komen in de Demo-mailbox terecht (er wordt niets verstuurd) en betalingen worden gesimuleerd."
+  },
+  "roles": {
+    "board": {
+      "title": "Bestuur",
+      "body": "Ledenregister, aanmeldingen goedkeuren, activiteiten, instellingen en alles wat een bestuurslid doet."
+    },
+    "treasurer": {
+      "title": "Penningmeester",
+      "body": "Contributie innen, facturen, SEPA-incasso, bankafschrift koppelen en debiteuren opvolgen."
+    },
+    "member": {
+      "title": "Lid",
+      "body": "Het ledenportaal: aanmelden voor activiteiten, eigen gegevens, machtiging en betalingen."
+    }
+  },
+  "mailbox": {
+    "title": "Demo-mailbox",
+    "body": "Alle e-mails die deze demo zou versturen. Er gaat niets echt de deur uit.",
+    "empty": "Nog geen e-mails. Doe iets dat een mail verstuurt, zoals een factuur versturen.",
+    "back": "Terug naar de lijst",
+    "to": "Aan: {{to}}",
+    "attachments": "Bijlagen: {{names}}",
+    "noSubject": "(geen onderwerp)"
+  }
+}

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>STMT-20261109</MsgId><CreDtTm>2026-11-10T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>20261110-001</Id>
+      <FrToDt><FrDtTm>2026-11-09T00:00:00</FrDtTm><ToDtTm>2026-11-09T23:59:59</ToDtTm></FrToDt>
+      <Acct><Id><IBAN>{{ACCOUNT_IBAN}}</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <!-- 1. direct debit credit, booked per transaction: matched by end-to-end id -->
+      <Ntry>
+        <NtryRef>1</NtryRef>
+        <Amt Ccy="EUR">125.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt>
+        <AcctSvcrRef>REF-0001</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E_DD1}}</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>S. Jansen</Nm></Dbtr><DbtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></DbtrAcct></RltdPties>
+          <RmtInf><Ustrd>Volledig lidmaatschap 2026</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 2. second direct debit, same style -->
+      <Ntry>
+        <NtryRef>2</NtryRef>
+        <Amt Ccy="EUR">75.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt>
+        <AcctSvcrRef>REF-0002</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E_DD2}}</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>F. Meijer</Nm></Dbtr><DbtrAcct><Id><IBAN>NL02ABNA0123456789</IBAN></Id></DbtrAcct></RltdPties>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 3. manual transfer quoting the invoice number in the remittance info -->
+      <Ntry>
+        <NtryRef>3</NtryRef>
+        <Amt Ccy="EUR">125.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt>
+        <AcctSvcrRef>REF-0003</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>NOTPROVIDED</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>A. Bakker</Nm></Dbtr><DbtrAcct><Id><IBAN>NL44RABO0123456789</IBAN></Id></DbtrAcct></RltdPties>
+          <RmtInf><Ustrd>Contributie {{NUM_TRANSFER}}</Ustrd><Ustrd>bedankt</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 4. transfer without any reference but from a known IBAN with the exact amount -->
+      <Ntry>
+        <NtryRef>4</NtryRef>
+        <Amt Ccy="EUR">125.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt>
+        <AcctSvcrRef>REF-0004</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <RltdPties><Dbtr><Nm>Lid Acht</Nm></Dbtr><DbtrAcct><Id><IBAN>{{KNOWN_IBAN}}</IBAN></Id></DbtrAcct></RltdPties>
+          <RmtInf><Ustrd>lidgeld</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 5. unrelated credit: ends up in the manual queue -->
+      <Ntry>
+        <NtryRef>5</NtryRef>
+        <Amt Ccy="EUR">40.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt><ValDt><Dt>2026-11-09</Dt></ValDt>
+        <AcctSvcrRef>REF-0005</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <RltdPties><Dbtr><Nm>Onbekend</Nm></Dbtr><DbtrAcct><Id><IBAN>NL86INGB0002445588</IBAN></Id></DbtrAcct></RltdPties>
+          <RmtInf><Ustrd>Donatie</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 6. outgoing payment: ignored -->
+      <Ntry>
+        <NtryRef>6</NtryRef>
+        <Amt Ccy="EUR">19.95</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt>
+        <AcctSvcrRef>REF-0006</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <RltdPties><Cdtr><Nm>Webhoster</Nm></Cdtr><CdtrAcct><Id><IBAN>NL86INGB0002445588</IBAN></Id></CdtrAcct></RltdPties>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 7. direct debit batch booked as one line: matched through PmtInfId -->
+      <Ntry>
+        <NtryRef>7</NtryRef>
+        <Amt Ccy="EUR">{{BATCH_TOTAL}}</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-09</Dt></BookgDt>
+        <AcctSvcrRef>REF-0007</AcctSvcrRef>
+        <NtryDtls><Btch><PmtInfId>{{PMTINF_ID}}</PmtInfId><NbOfTxs>{{BATCH_COUNT}}</NbOfTxs></Btch></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

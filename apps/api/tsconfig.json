@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "baseUrl": "../..",
+    "paths": {
+      "@memberadmin/contracts": ["packages/contracts/src/index.ts"],
+      "@memberadmin/database": ["packages/database/src/index.ts"],
+      "@memberadmin/core": ["packages/core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

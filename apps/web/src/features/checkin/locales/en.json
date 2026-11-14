@@ -1,0 +1,207 @@
+{
+  "ticket": {
+    "show": "Show ticket",
+    "showHint": "Show this code at the door. It works without a connection once loaded.",
+    "qrLabel": "Entry code for {{title}}",
+    "party_one": "{{count}} person",
+    "party_other": "Party of {{count}}",
+    "justYou": "Just you",
+    "checkedIn": "Checked in",
+    "checkedInAt": "Checked in at {{time}}",
+    "fullScreen": "Open full screen"
+  },
+  "mine": {
+    "title": "Tickets",
+    "description": "Your entry codes for the coming activities. Show one at the door.",
+    "empty": {
+      "title": "No tickets yet",
+      "body": "Sign up for an activity and its ticket appears here.",
+      "action": "See the agenda"
+    }
+  },
+  "public": {
+    "ticketFor": "Ticket for",
+    "yourTicket": "Your ticket",
+    "hint": "Turn your screen brightness up and hold the code in front of the scanner.",
+    "state": {
+      "VALID": "Valid",
+      "CHECKED_IN": "Already checked in",
+      "WAITLISTED": "You are on the waiting list: this ticket does not get you in yet",
+      "CANCELLED": "This signup was cancelled",
+      "ACTIVITY_CANCELLED": "This activity has been cancelled"
+    },
+    "notFound": {
+      "title": "Ticket not found",
+      "body": "The link is incomplete or belongs to another association. Open it again from the email."
+    }
+  },
+  "picker": {
+    "description": "Pick the activity you are checking people in for.",
+    "empty": {
+      "title": "Nothing to check in right now",
+      "body": "Activities you run appear here from a day and a half before they start until six hours after."
+    }
+  },
+  "scan": {
+    "title": "Scan tickets",
+    "close": "Close scanner",
+    "pick": "Pick an activity",
+    "byName": "By name",
+    "typeCode": "Type code",
+    "fallbacks": "Other ways to check in",
+    "cancelled": "This activity has been cancelled. Scans will say so.",
+    "notAllowed": {
+      "title": "You cannot check in here",
+      "body": "This activity does not exist or you do not run it. The board, trainers and the organising committee can check people in."
+    },
+    "teamEvent": {
+      "title": "Team training",
+      "body": "Team trainings use the attendance sheet on the team page, not tickets."
+    },
+    "camera": {
+      "label": "Camera view",
+      "starting": "Starting camera",
+      "denied": "Camera access was refused",
+      "missing": "No camera found on this device",
+      "failed": "The camera could not start",
+      "fallback": "Allow the camera in your browser settings, or check people in by name or by typing the code.",
+      "retry": "Try again",
+      "flashOn": "Turn on the light",
+      "flashOff": "Turn off the light"
+    }
+  },
+  "counter": {
+    "label": "Head count",
+    "inside": "Inside",
+    "ofExpected": "of {{count}}",
+    "signups": "Signups checked in",
+    "signupsValue": "{{done}} of {{total}} signups",
+    "guests": "Guests without a name",
+    "guestsValue_one": "incl. {{count}} guest at the door",
+    "guestsValue_other": "incl. {{count}} guests at the door"
+  },
+  "guests": {
+    "title": "Guests at the door",
+    "hint": "No name, no ticket: just count them",
+    "add": "Add a guest",
+    "remove": "Remove a guest"
+  },
+  "recent": {
+    "title": "Latest check-ins",
+    "empty": "Nobody checked in yet."
+  },
+  "entry": {
+    "undoHint": "Correct how many came, or undo the check-in.",
+    "walkInUndo": "Added at the door: undoing removes the signup and any charge again."
+  },
+  "method": {
+    "QR": "QR",
+    "MANUAL": "By name",
+    "WALKIN": "Walk-in"
+  },
+  "typeCode": {
+    "title": "Type the code",
+    "description": "Paste the ticket link or type the code from the ticket.",
+    "label": "Code or ticket link",
+    "submit": "Check in"
+  },
+  "manual": {
+    "title": "Check in by name",
+    "description": "Signed up? They are checked in. Not signed up? Add them as a walk-in.",
+    "placeholder": "Search a name",
+    "hint": "Type at least two letters.",
+    "none": "Nobody found for “{{q}}”.",
+    "restricted": "Searching by name is only for the board while privacy mode is on. Scan the ticket or type its code.",
+    "offline": "Searching needs a connection.",
+    "checkIn": "Check in",
+    "walkIn": "Walk-in",
+    "addWalkIn": "Add and check in",
+    "walkInNote": "A paid activity is charged as a normal signup.",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "state": {
+      "NOT_SIGNED_UP": "Not signed up",
+      "REGISTERED": "Signed up",
+      "CHECKED_IN": "Checked in",
+      "WAITLISTED": "Waiting list"
+    }
+  },
+  "outcome": {
+    "CHECKED_IN": { "title": "Welcome!", "body": "" },
+    "ALREADY_CHECKED_IN": {
+      "title": "Already inside",
+      "body": "This ticket was used before."
+    },
+    "NOT_REGISTERED": {
+      "title": "Not signed up",
+      "body": "This signup was cancelled. Add them by name as a walk-in if they may come in."
+    },
+    "WAITLISTED": {
+      "title": "On the waiting list",
+      "body": "This person has no seat. Let them in only if there is room."
+    },
+    "WRONG_ACTIVITY": {
+      "title": "Other activity",
+      "body": "This ticket is for a different activity."
+    },
+    "ACTIVITY_CANCELLED": {
+      "title": "Activity cancelled",
+      "body": "This activity has been cancelled."
+    },
+    "INVALID_CODE": {
+      "title": "Not a valid ticket",
+      "body": "This code is not a ticket of this association."
+    },
+    "TICKET_NOT_PAID": {
+      "title": "Not paid",
+      "body": "This ticket order has not been paid (or the hold expired). Send them to the payment link or let the board decide."
+    },
+    "TICKET_CANCELLED": {
+      "title": "Ticket cancelled",
+      "body": "This ticket was cancelled or refunded."
+    }
+  },
+  "result": {
+    "party_one": "{{count}} person",
+    "party_other": "Group of {{count}}",
+    "single": "1 person",
+    "howMany": "How many came?",
+    "ofExpected": "{{arrived}}/{{expected}}",
+    "fewer": "One fewer",
+    "more": "One more",
+    "alreadyAt": "Checked in at {{time}}.",
+    "alreadyBy": "Checked in at {{time}} by {{name}}.",
+    "otherActivity": "This ticket is for: {{title}}",
+    "paymentOpen": "Still to pay: {{amount}}",
+    "onTab": "Billed afterwards on their tab.",
+    "findByName": "Find by name",
+    "undo": "Undo check-in",
+    "undone": "Check-in of {{name}} undone.",
+    "next": "Next",
+    "failed": "Could not check in",
+    "queued": {
+      "title": "Saved offline",
+      "body_one": "No connection. The scan is saved and sent as soon as there is signal.",
+      "body_other": "No connection. {{count}} scans are saved and sent as soon as there is signal."
+    }
+  },
+  "queue": {
+    "pending_one": "{{count}} waiting",
+    "pending_other": "{{count}} waiting",
+    "offline": "Offline",
+    "offlinePending_one": "Offline · {{count}} saved",
+    "offlinePending_other": "Offline · {{count}} saved",
+    "sendNow_one": "{{count}} saved action waiting, send now",
+    "sendNow_other": "{{count}} saved actions waiting, send now",
+    "offlineLabel_one": "Offline, {{count}} action saved",
+    "offlineLabel_other": "Offline, {{count}} actions saved",
+    "replayed": "Sent: {{name}} – {{outcome}}",
+    "someone": "ticket",
+    "dropped": "A saved scan was refused: {{message}}",
+    "unavailable": "No connection and this browser cannot save scans. Check in by name once the connection is back."
+  },
+  "live": {
+    "title": "Check-in",
+    "open": "Scan tickets"
+  }
+}

@@ -1,0 +1,693 @@
+{
+  "save": "Wijzigingen opslaan",
+  "back": "Terug",
+  "unsaved": "Je hebt niet-opgeslagen wijzigingen",
+  "upToDate": "Alles is opgeslagen",
+  "nav": {
+    "groups": {
+      "association": "Vereniging",
+      "members": "Leden",
+      "money": "Facturatie en mail",
+      "developers": "Data en koppelingen"
+    },
+    "label": "Verenigingsinstellingen",
+    "general": "Algemeen",
+    "modules": "Modules",
+    "branding": "Huisstijl",
+    "domains": "Domein",
+    "forms": "Aanmeldformulieren",
+    "billing": "Facturatie",
+    "fields": "Extra velden",
+    "templates": "Systeemmails",
+    "data": "Jouw gegevens",
+    "apiKeys": "API-sleutels",
+    "webhooks": "Webhooks",
+    "memberFields": "Gegevens"
+  },
+  "copy": {
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "failed": "Kopiëren lukt niet. Selecteer de tekst en kopieer handmatig."
+  },
+  "overview": {
+    "title": "Beheer",
+    "greeting": "Hoi {{name}}, dit heeft het bestuur vandaag nodig.",
+    "needsYou": "Hier ben jij nodig",
+    "allClear": "Niets te doen",
+    "failed": "Laden mislukt",
+    "applications": "Aanmeldingen in de wacht",
+    "applicationsHint": "te beoordelen",
+    "resignations": "Opzegverzoeken",
+    "resignationsHint": "wachten op een besluit",
+    "overdue": "Leden met achterstallige betalingen",
+    "overdueHint": "om op te volgen",
+    "drafts": "Ongepubliceerde activiteiten",
+    "draftsHint": "nog concept",
+    "setup": "Richt je vereniging in",
+    "settingsLink": "Instellingen",
+    "settingsBody": "Naam, contactgegevens, taal en goedkeuring.",
+    "brandingLink": "Huisstijl",
+    "brandingBody": "Kleuren, logo, banner en welkomsttekst.",
+    "formsLink": "Aanmeldformulieren",
+    "formsBody": "Eén formulier per lidmaatschapstype, om te delen of in te sluiten.",
+    "recent": "Recente activiteit",
+    "noActivity": "Er is nog niets gebeurd.",
+    "system": "Systeem",
+    "nothing": "Er is nu niets dat jouw aandacht vraagt. Gebruik het menu voor de onderdelen die je beheert.",
+    "attention": {
+      "pendingApplications": "Aanmeldingen in afwachting",
+      "pendingApplicationsHint": "te beoordelen",
+      "pendingResignations": "Opzeggingen",
+      "pendingResignationsHint": "wachten op besluit",
+      "overdueInvoices": "Achterstallige facturen",
+      "overdueInvoicesHint": "op te volgen",
+      "unmatchedBankLines": "Niet gekoppelde bankregels",
+      "unmatchedBankLinesHint": "te koppelen",
+      "openCollections": "Lopende incasso's",
+      "openCollectionsHint": "onderweg",
+      "draftActivities": "Niet-gepubliceerde activiteiten",
+      "draftActivitiesHint": "nog concept",
+      "autoDeactivated": "Automatisch inactief gezet",
+      "autoDeactivatedHint": "onbetaald, bekijken"
+    },
+    "audit": {
+      "entity": {
+        "member": "Lid",
+        "activity": "Activiteit",
+        "activity_series": "Activiteitenreeks",
+        "apikey": "API-sleutel",
+        "auth": "Sessie",
+        "bank": "Bankregel",
+        "billing_run": "Factuurrun",
+        "billing": "Factuurinstellingen",
+        "calendar": "Agenda-abonnement",
+        "campaign": "Mailing",
+        "charge": "Kosten",
+        "collection": "Incasso",
+        "committee": "Commissie",
+        "custom_field": "Eigen veld",
+        "dpa": "Verwerkersovereenkomst",
+        "dues_rule": "Contributieregel",
+        "email": "E-mail",
+        "email_template": "E-mailsjabloon",
+        "file": "Bestand",
+        "group": "Groep",
+        "handover": "Overdracht",
+        "import": "Import",
+        "invite": "Uitnodiging",
+        "invoice": "Factuur",
+        "mandate": "Machtiging",
+        "membership": "Lidmaatschap",
+        "mfa": "Tweestapsverificatie",
+        "payment": "Betaling",
+        "resignation": "Opzegging",
+        "role": "Rol",
+        "saved_filter": "Opgeslagen filter",
+        "signup": "Aanmelding",
+        "signup_form": "Aanmeldformulier",
+        "sponsor": "Sponsor",
+        "tenant": "Vereniging",
+        "tier": "Lidmaatschapstype",
+        "webhook": "Webhook",
+        "verification": "Verificatie",
+        "create": "Aangemaakt",
+        "export": "Export"
+      },
+      "verb": {
+        "created": "aangemaakt",
+        "bulk_created": "in bulk aangemaakt",
+        "cancelled": "geannuleerd",
+        "published": "gepubliceerd",
+        "updated": "bijgewerkt",
+        "revoked": "ingetrokken",
+        "all_sessions_revoked": "alle sessies beëindigd",
+        "password_set": "wachtwoord ingesteld",
+        "session_created": "ingelogd",
+        "session_revoked": "sessie beëindigd",
+        "line_ignored": "genegeerd",
+        "line_matched": "gekoppeld",
+        "statement_uploaded": "geüpload",
+        "completed": "afgerond",
+        "settings_updated": "bijgewerkt",
+        "subscription_created": "aangemaakt",
+        "subscription_revoked": "ingetrokken",
+        "scheduled": "ingepland",
+        "sent": "verzonden",
+        "downloaded": "gedownload",
+        "item_reversed": "post teruggeboekt",
+        "processed": "verwerkt",
+        "submitted": "ingediend",
+        "archived": "gearchiveerd",
+        "member_added": "lid toegevoegd",
+        "member_removed": "lid verwijderd",
+        "member_updated": "lid bijgewerkt",
+        "deleted": "verwijderd",
+        "signed": "ondertekend",
+        "suppressed": "onderdrukt",
+        "suppression_removed": "onderdrukking opgeheven",
+        "reset": "hersteld",
+        "unsubscribed": "afgemeld",
+        "uploaded": "geüpload",
+        "created_by_import": "aangemaakt via import",
+        "membership_updated": "lidmaatschap bijgewerkt",
+        "cancelled_": "geannuleerd",
+        "committed": "doorgevoerd",
+        "accepted": "geaccepteerd",
+        "credited": "gecrediteerd",
+        "resent": "opnieuw verstuurd",
+        "voided": "vernietigd",
+        "anonymised": "geanonimiseerd",
+        "bulk_action": "bulkactie",
+        "created_by_board": "aangemaakt door bestuur",
+        "note_added": "notitie toegevoegd",
+        "note_deleted": "notitie verwijderd",
+        "restored": "hersteld",
+        "roles_changed": "rollen gewijzigd",
+        "assigned": "toegewezen",
+        "signed_up": "aangemeld",
+        "trashed": "naar prullenbak",
+        "updated_by_board": "bijgewerkt door bestuur",
+        "updated_by_import": "bijgewerkt via import",
+        "disabled": "uitgezet",
+        "enabled": "aangezet",
+        "enroll_started": "instellen gestart",
+        "recovery_code_used": "herstelcode gebruikt",
+        "checkout_started": "checkout gestart",
+        "paylink_started": "betaallink gestart",
+        "recorded": "vastgelegd",
+        "recorded_manually": "handmatig vastgelegd",
+        "refunded": "terugbetaald",
+        "reversed": "teruggeboekt",
+        "status_changed": "status gewijzigd",
+        "applied": "doorgevoerd",
+        "requested": "aangevraagd",
+        "withdrawn": "ingetrokken",
+        "attendance_recorded": "aanwezigheid vastgelegd",
+        "triggered": "gestart",
+        "endpoint_created": "endpoint aangemaakt",
+        "endpoint_deleted": "endpoint verwijderd",
+        "endpoint_updated": "endpoint bijgewerkt",
+        "redelivered": "opnieuw bezorgd",
+        "branding_updated": "huisstijl bijgewerkt",
+        "provisioned": "aangemaakt",
+        "expired_unpaid": "automatisch verlopen (onbetaald)",
+        "reactivated_after_payment": "automatisch heractiveerd na betaling"
+      }
+    }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "description": "Hoe je vereniging eruitziet en hoe nieuwe leden zich aanmelden.",
+    "saved": "Instellingen opgeslagen",
+    "identity": "Identiteit",
+    "address": "Je leden vinden je op {{slug}}.",
+    "name": "Naam",
+    "legalName": "Statutaire naam",
+    "legalNameHint": "Zoals ingeschreven, gebruikt op facturen en machtigingen. Optioneel.",
+    "contactEmail": "Contact-e-mailadres",
+    "contactEmailHint": "Zichtbaar voor leden en gebruikt als antwoordadres.",
+    "regional": "Taal en regio",
+    "locale": "Standaardtaal",
+    "localeHint": "Gebruikt voor leden die zelf geen taal hebben gekozen.",
+    "locales": {
+      "nl-NL": "Nederlands (Nederland)",
+      "en-GB": "Engels (VK)",
+      "nl": "Nederlands",
+      "en": "Engels"
+    },
+    "timezone": "Tijdzone",
+    "currency": "Valuta",
+    "currencyHint": "Staat vast bij het aanmaken van de vereniging.",
+    "membership": "Lidmaatschap",
+    "requiresApproval": "Nieuwe leden hebben goedkeuring van het bestuur nodig",
+    "requiresApprovalBody": "Aanmeldingen wachten in de goedkeuringswachtrij tot iemand van het bestuur ze accepteert. Losse aanmeldformulieren kunnen dit overschrijven.",
+    "signIn": "Inloggen",
+    "passwordLogin": "Leden kunnen ook inloggen met een wachtwoord",
+    "passwordLoginBody": "Een inloglink per mail werkt altijd. Staat dit uit, dan kan niemand een wachtwoord gebruiken of herstellen; ingestelde wachtwoorden blijven bewaard voor als je het weer aanzet."
+  },
+  "branding": {
+    "title": "Huisstijl",
+    "description": "Laat de site eruitzien als jullie vereniging.",
+    "saved": "Huisstijl opgeslagen",
+    "reset": "Wijzigingen verwerpen",
+    "colorsTitle": "Kleuren",
+    "colorsBody": "Al het andere wordt hieruit afgeleid, inclusief leesbare tekstkleuren.",
+    "colors": {
+      "primary": "Primair",
+      "primaryHint": "Knoppen, het actieve menu-item en het logo-vlak.",
+      "primaryWarn": "Slechts {{ratio}}:1 tegen wit. Als vlak is dat prima, maar het is te licht voor tekst of randen; daarvoor wordt je secundaire kleur gebruikt.",
+      "secondary": "Secundair",
+      "secondaryHint": "Tekst en neutrale vlakken. Kies een donkere, rustige kleur.",
+      "secondaryWarn": "Slechts {{ratio}}:1 tegen wit. Tekst in deze kleur wordt moeilijk leesbaar.",
+      "accent": "Accent",
+      "accentHint": "Accenten en kleine details.",
+      "accentWarn": "Slechts {{ratio}}:1 tegen wit. Werkt voor vlakken maar niet voor tekst.",
+      "ratio": "Contrast tegen wit: {{ratio}}:1",
+      "invalid": "Vul een kleur in zoals #1a73e8."
+    },
+    "imagesTitle": "Afbeeldingen",
+    "images": {
+      "logo": "Logo",
+      "logoHint": "Vierkant werkt het best. PNG, JPEG, WebP of SVG, tot 5 MB.",
+      "banner": "Banner",
+      "bannerHint": "Een brede strook boven de welkomsttekst. Houd gezichten en tekst weg van de randen.",
+      "favicon": "Icoon in browsertab",
+      "faviconHint": "Een klein vierkant plaatje, zichtbaar in het browsertabblad.",
+      "upload": "Uploaden",
+      "replace": "Vervangen",
+      "remove": "Verwijderen",
+      "notImage": "Dat bestand is geen afbeelding.",
+      "tooBig": "Die afbeelding is groter dan 5 MB.",
+      "serverUnsupported": "Afbeeldingen uploaden werkt op de server nog niet. Kleuren en tekst worden wel opgeslagen."
+    },
+    "welcomeTitle": "Welkomsttekst",
+    "welcomeBody": "Staat onder je naam op de startpagina.",
+    "previewTitle": "Voorbeeld",
+    "previewNote": "Een schets van je startpagina met deze instellingen. Voor leden verandert er niets tot je opslaat.",
+    "preview": {
+      "signIn": "Inloggen",
+      "join": "Word lid",
+      "tier": "Lidmaatschap",
+      "badge": "Accent"
+    }
+  },
+  "forms": {
+    "title": "Aanmeldformulieren",
+    "description": "Eén formulier per lidmaatschapstype. Deel de link of sluit het in op je eigen site.",
+    "new": "Nieuw formulier",
+    "newTitle": "Nieuw aanmeldformulier",
+    "editTitle": "Aanmeldformulier bewerken",
+    "emptyTitle": "Nog geen aanmeldformulieren",
+    "emptyBody": "Zonder formulier gebruiken mensen het algemene formulier op /join. Maak een formulier om een lidmaatschapstype een eigen link, vragen en toestemmingen te geven.",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "noTier": "Geen vast lidmaatschap",
+    "consentCount_one": "{{count}} toestemming",
+    "consentCount_other": "{{count}} toestemmingen",
+    "fieldCount_one": "{{count}} vraag",
+    "fieldCount_other": "{{count}} vragen",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "deleteTitle": "\"{{title}}\" verwijderen?",
+    "deleteBody": "De link werkt meteen niet meer. Mensen die zich al hebben aangemeld, merken hier niets van.",
+    "deleted": "Formulier verwijderd",
+    "saved": "Formulier opgeslagen",
+    "cancel": "Annuleren",
+    "fields": {
+      "title": "Titel",
+      "slug": "Linknaam",
+      "slugHint": "Het formulier staat op /join/<linknaam>. Kleine letters, cijfers en streepjes.",
+      "slugChangeHint": "Wijzigen breekt links en embeds die dit al gebruiken.",
+      "intro": "Introductie",
+      "tier": "Lidmaatschap",
+      "tierNone": "Aanvrager laten kiezen",
+      "tierHint": "Een vast lidmaatschap wordt automatisch toegepast. Alleen lidmaatschappen die publiek worden aangeboden staan in de lijst.",
+      "approval": "Goedkeuring door het bestuur",
+      "approvalInherit": "Volg de vereniging ({{state}})",
+      "approvalOn": "vereist",
+      "approvalOff": "niet vereist",
+      "approvalYes": "Altijd vereist",
+      "approvalNo": "Nooit vereist",
+      "origins": "Websites die dit formulier mogen insluiten",
+      "originsHint": "Eén adres per regel, zoals https://www.example.nl. Laat leeg om alleen deze site toe te staan.",
+      "originsInvalid": "Elke regel moet een adres zijn zoals https://www.example.nl."
+    },
+    "questionsTitle": "Extra vragen",
+    "questionsBody": "Kies welke extra velden dit formulier vraagt. Velden definieer je onder Extra velden.",
+    "noFields": "Er zijn nog geen extra velden.",
+    "consentsTitle": "Toestemmingsvakjes",
+    "consentsBody": "Elk antwoord wordt bewaard met de exacte tekst die de aanvrager zag.",
+    "consent": {
+      "purpose": "Doel",
+      "label": "Tekst naast het vakje",
+      "required": "Verplicht om lid te worden",
+      "remove": "Verwijderen",
+      "add": "Toestemming toevoegen"
+    },
+    "optionsTitle": "Opties",
+    "flags": {
+      "payment": "Stuur na goedkeuring een betaallink mee",
+      "paymentBody": "De welkomstmail bevat een link naar de eerste factuur, online te betalen (iDEAL zodra Mollie is gekoppeld). Vervalt als de aanvrager een machtiging afgeeft.",
+      "mandate": "Vraag om een machtiging voor automatische incasso",
+      "mandateBody": "Aanvragers vullen hun IBAN in en ondertekenen de SEPA-machtiging. Bij goedkeuring door het bestuur wordt het een actieve machtiging.",
+      "active": "Open voor aanmeldingen",
+      "activeBody": "Bij een inactief formulier zien bezoekers \"niet gevonden\".",
+      "mandateNoCreditor": "Het incassant-ID is nog niet ingesteld bij de facturatie-instellingen, dus aanvragers zien het machtigingsgedeelte niet."
+    },
+    "shareTitle": "Delen en insluiten",
+    "shareLink": "Link",
+    "embedSnippet": "Embedcode",
+    "open": "Formulier openen",
+    "showPreview": "Embed bekijken",
+    "hidePreview": "Voorbeeld verbergen",
+    "previewTitle": "Voorbeeld van het ingesloten formulier",
+    "shareAfterSave": "Sla het formulier op om de link en embedcode te krijgen.",
+    "blocked_one": "{{count}} spam-aanmelding geblokkeerd",
+    "blocked_other": "{{count}} spam-aanmeldingen geblokkeerd",
+    "blockedLast": "laatst op {{date}}",
+    "spamTitle": "Spambeveiliging",
+    "spamBody": "Dit formulier is beveiligd zonder externe partijen: een verborgen valstrikveld, een ondertekend formuliertoken, een kleine rekenpuzzel die de browser oplost en limieten per IP-adres en e-mailadres. Geblokkeerde aanmeldingen komen nooit in de goedkeuringswachtrij."
+  },
+  "fields": {
+    "title": "Extra velden",
+    "description": "Extra gegevens die je van leden bijhoudt.",
+    "new": "Nieuw veld",
+    "newTitle": "Nieuw extra veld",
+    "editTitle": "Extra veld bewerken",
+    "emptyTitle": "Nog geen extra velden",
+    "emptyBody": "Voeg de extra gegevens toe die jullie nodig hebben, zoals een studie of een shirtmaat.",
+    "label": "Label",
+    "key": "Sleutel",
+    "keyHint": "Kleine letters, cijfers en underscores, beginnend met een letter. Dit kan later niet meer worden gewijzigd.",
+    "keyTaken": "Die sleutel is al in gebruik.",
+    "type": "Type",
+    "options": "Keuzes",
+    "optionsHint": "Eén keuze per regel.",
+    "optionsRequired": "Voeg minstens één keuze toe.",
+    "position": "Volgorde",
+    "positionHint": "Lagere nummers komen eerst.",
+    "types": {
+      "TEXT": "Korte tekst",
+      "TEXTAREA": "Lange tekst",
+      "NUMBER": "Getal",
+      "DATE": "Datum",
+      "BOOLEAN": "Ja/nee",
+      "SELECT": "Enkele keuze",
+      "MULTI_SELECT": "Meerdere keuzes"
+    },
+    "requiredBadge": "Verplicht",
+    "onSignupBadge": "Bij aanmelding",
+    "flags": {
+      "required": "Verplicht",
+      "requiredBody": "Moet worden ingevuld als ernaar gevraagd wordt.",
+      "onSignup": "Vraag op het algemene aanmeldformulier",
+      "onSignupBody": "Staat op /join. Specifieke aanmeldformulieren kiezen zelf hun vragen.",
+      "memberEditable": "Leden kunnen het zelf wijzigen",
+      "memberEditableBody": "Staat op hun profielpagina."
+    },
+    "archive": "Archiveren",
+    "archiveTitle": "\"{{label}}\" archiveren?",
+    "archiveBody": "Het veld verdwijnt uit formulieren en profielen. Bestaande antwoorden blijven bewaard.",
+    "archived": "Veld gearchiveerd",
+    "saved": "Veld opgeslagen"
+  },
+  "setup": {
+    "title": "Klaar voor september",
+    "doneTitle": "Alles staat klaar",
+    "pageTitle": "Startchecklist",
+    "pageDescription": "Alles wat je vereniging nodig heeft voordat de nieuwe leden komen.",
+    "progress": "{{done}} van {{total}} stappen gedaan",
+    "collapse": "Inklappen",
+    "expand": "Toon stappen",
+    "hide": "Checklist verbergen",
+    "showOnOverview": "Toon op overzicht",
+    "reopen": "Open de startchecklist",
+    "nothing": "Er zijn geen startstappen voor jouw rol.",
+    "review": "Bekijken",
+    "undo": "Ongedaan maken",
+    "sendTest": "Stuur testmail",
+    "shareLink": "Aanmeldlink",
+    "embedCode": "Insluitcode voor je website",
+    "state": {
+      "done": "Klaar",
+      "skipped": "Overgeslagen",
+      "todo": "Te doen"
+    },
+    "welcome": {
+      "title": "Welkom! Laten we je vereniging inrichten",
+      "body": "Negen korte stappen brengen je van een lege omgeving naar een aanmeldformulier dat je kunt delen. De volgorde maakt niet uit en de lijst vinkt zichzelf af.",
+      "start": "Begin met de eerste stap"
+    },
+    "steps": {
+      "branding": {
+        "title": "Huisstijl",
+        "why": "Met je logo en kleuren zijn het portaal, de mails en het aanmeldformulier direct herkenbaar.",
+        "cta": "Huisstijl instellen"
+      },
+      "tiers": {
+        "title": "Lidmaatschapstypes",
+        "why": "Nieuwe leden kiezen bij het aanmelden een type, zoals Lid of Alumnus.",
+        "cta": "Type toevoegen"
+      },
+      "dues": {
+        "title": "Contributie",
+        "why": "Met een contributieregel leg je het bedrag per type vast, zodat facturen automatisch kunnen worden gemaakt.",
+        "cta": "Contributie instellen",
+        "skip": "Geen contributie"
+      },
+      "billing": {
+        "title": "Facturatie en incasso",
+        "why": "Je incassant-ID en IBAN heb je nodig om via SEPA-incasso te kunnen innen.",
+        "cta": "Gegevens invullen",
+        "skip": "Nu niet"
+      },
+      "import": {
+        "title": "Bestaande leden importeren",
+        "why": "Neem je ledenlijst mee uit Excel, Congressus of Conscribo, dan hoeft niemand zich opnieuw aan te melden.",
+        "cta": "Leden importeren",
+        "skip": "Begin met een schone lei"
+      },
+      "signupForm": {
+        "title": "Aanmeldformulier",
+        "why": "Publiceer een formulier waarmee nieuwe leden zich aanmelden. Deel de link of sluit het in op je website.",
+        "cta": "Formulier maken"
+      },
+      "board": {
+        "title": "Bestuur uitnodigen",
+        "why": "Geef penningmeester, secretaris en anderen een eigen account en rol, zodat jij niet de enige bent die kan handelen.",
+        "cta": "Bestuur uitnodigen",
+        "skip": "Later"
+      },
+      "dpa": {
+        "title": "Verwerkersovereenkomst",
+        "why": "Als verwerkingsverantwoordelijke voor de gegevens van je leden heb je een getekende verwerkersovereenkomst nodig.",
+        "cta": "Overeenkomst tekenen"
+      },
+      "email": {
+        "title": "Controleer je e-mails",
+        "why": "Leden krijgen welkomst- en betaalmails uit naam van jouw vereniging. Stuur jezelf een test of pas de teksten aan.",
+        "cta": "E-mails bewerken",
+        "skip": "Overslaan"
+      }
+    }
+  },
+  "memberFields": {
+    "title": "Gegevens die we vragen",
+    "description": "Bepaal welke persoonsgegevens je bij aanmelding en in het profiel van leden vraagt.",
+    "minimisation": "Gegevens die je niet vraagt, hoef je ook niet te beveiligen. Vraag alleen wat je echt gebruikt; je kunt het later altijd uitbreiden.",
+    "always": {
+      "title": "Altijd gevraagd",
+      "body": "Voornaam, achternaam en e-mailadres. Daarmee kunnen leden inloggen en herken je ze."
+    },
+    "groups": {
+      "name": "Naam",
+      "contact": "Contact",
+      "student": "Studie",
+      "safety": "Veiligheid"
+    },
+    "states": {
+      "REQUIRED": "Verplicht",
+      "OPTIONAL": "Optioneel",
+      "HIDDEN_AT_SIGNUP": "Later",
+      "OFF": "Niet vragen"
+    },
+    "stateHelp": {
+      "REQUIRED": "Moet bij het aanmelden worden ingevuld en kan niet meer worden gewist.",
+      "OPTIONAL": "Wordt gevraagd bij het aanmelden, maar mag leeg blijven.",
+      "HIDDEN_AT_SIGNUP": "Staat niet in het aanmeldformulier. Leden en bestuur kunnen het later aanvullen.",
+      "OFF": "Wordt nergens verzameld. Het veld verdwijnt uit formulieren en nieuwe waarden worden genegeerd."
+    },
+    "fields": {
+      "namePrefix": {
+        "label": "Tussenvoegsel",
+        "why": "Zoals ‘van’ of ‘de’. Zorgt voor goed gesorteerde ledenlijsten."
+      },
+      "preferredName": {
+        "label": "Roepnaam",
+        "why": "Als iemand anders wordt aangesproken dan de voornaam."
+      },
+      "pronouns": {
+        "label": "Voornaamwoorden",
+        "why": "Bijvoorbeeld hij/hem, zij/haar of die/hen."
+      },
+      "phone": {
+        "label": "Telefoon",
+        "why": "Voor snel contact, bijvoorbeeld als een activiteit wordt afgelast."
+      },
+      "dateOfBirth": {
+        "label": "Geboortedatum",
+        "why": "Nodig voor leeftijdskortingen en activiteiten met een minimumleeftijd."
+      },
+      "address": {
+        "label": "Adres",
+        "why": "Straat, postcode en plaats. Voor post, en soms voor subsidies of ledenregistratie."
+      },
+      "studentNumber": {
+        "label": "Studentnummer",
+        "why": "Om te controleren of iemand student is."
+      },
+      "institution": {
+        "label": "Onderwijsinstelling",
+        "why": "De universiteit of hogeschool van het lid."
+      },
+      "emergencyContact": {
+        "label": "Noodcontact",
+        "why": "Alleen gebruikt als er tijdens een activiteit iets gebeurt. Gevoelig: vraag het alleen als je het echt nodig hebt."
+      }
+    },
+    "filled_one": "Bij {{count}} van {{total}} leden ingevuld",
+    "filled_other": "Bij {{count}} van {{total}} leden ingevuld",
+    "filledNone": "Nog bij niemand ingevuld",
+    "warn": {
+      "off_one": "{{count}} lid heeft dit al ingevuld. Die waarde blijft bewaard, maar wordt niet meer getoond.",
+      "off_other": "{{count}} leden hebben dit al ingevuld. Die waarden blijven bewaard, maar worden niet meer getoond.",
+      "required_one": "{{count}} lid heeft dit nog niet ingevuld. Bestaande leden worden er niet toe verplicht; ze kunnen een ingevulde waarde alleen niet meer wissen.",
+      "required_other": "{{count}} leden hebben dit nog niet ingevuld. Bestaande leden worden er niet toe verplicht; ze kunnen een ingevulde waarde alleen niet meer wissen."
+    },
+    "existingKept": "Wijzigingen gelden voor nieuwe gegevens. Bestaande waarden blijven bewaard en worden nooit verwijderd.",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "changes_one": "{{count}} wijziging",
+    "changes_other": "{{count}} wijzigingen",
+    "discard": "Terugzetten",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "preview": {
+      "title": "Zo ziet de aanmelding eruit",
+      "note": "Een voorbeeld van het aanmeldformulier. Eigen vragen en toestemmingen zijn hier niet getoond.",
+      "firstName": "Voornaam",
+      "lastName": "Achternaam",
+      "email": "E-mailadres",
+      "street": "Adres",
+      "postalCode": "Postcode",
+      "city": "Plaats",
+      "contactName": "Naam noodcontact",
+      "contactPhone": "Telefoon noodcontact",
+      "optional": "(optioneel)"
+    }
+  },
+  "modules": {
+    "title": "Modules",
+    "description": "Zet aan wat jullie vereniging gebruikt. Wat uit staat verdwijnt uit menu's, pagina's en mails.",
+    "dataKept": "Een module uitzetten verbergt hem; er wordt niets verwijderd. Zet hem weer aan en alles staat er nog.",
+    "requires": "Heeft nodig: {{list}}",
+    "alsoOff": "Hiermee gaat ook uit: {{list}}",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "changes_one": "{{count}} wijziging",
+    "changes_other": "{{count}} wijzigingen",
+    "discard": "Terugzetten",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "groups": {
+      "activities": "Activiteiten",
+      "association": "Vereniging",
+      "finance": "Financiën",
+      "communication": "Communicatie",
+      "platform": "Koppelingen"
+    },
+    "items": {
+      "activities": {
+        "name": "Activiteiten",
+        "body": "Agenda, inschrijvingen, wachtlijsten, terugkerende trainingen en agendalinks."
+      },
+      "checkin": {
+        "name": "Inchecken bij de deur",
+        "body": "Tickets met QR-code, scannen bij de deur en gasten zonder inschrijving."
+      },
+      "ticketing": {
+        "name": "Openbare kaartverkoop",
+        "body": "Verkoop kaartjes aan niet-leden per activiteit: tickettypes, iDEAL bij het afrekenen, QR-tickets per mail en terugbetalingen."
+      },
+      "teams": {
+        "name": "Teams",
+        "body": "Seizoenen, teams met staf, en aanwezigheid bij trainingen."
+      },
+      "committees": {
+        "name": "Commissies",
+        "body": "Commissies met hun leden, en commissies die activiteiten organiseren."
+      },
+      "resignations": {
+        "name": "Opzeggingen",
+        "body": "Leden zeggen zelf op; het bestuur keurt goed met een einddatum."
+      },
+      "memberImport": {
+        "name": "Leden importeren",
+        "body": "Leden importeren uit een spreadsheet."
+      },
+      "sponsors": {
+        "name": "Sponsors",
+        "body": "Sponsorlogo's en -links op jullie pagina's."
+      },
+      "invoicing": {
+        "name": "Facturatie",
+        "body": "Facturen, debiteuren, betaalherinneringen en de boekhoudexport."
+      },
+      "dues": {
+        "name": "Contributie",
+        "body": "Contributieregels en factuurrondes die leden per periode factureren."
+      },
+      "onlinePayments": {
+        "name": "Online betalen",
+        "body": "Leden betalen facturen met iDEAL via Mollie, ook via betaallinks."
+      },
+      "signupPayment": {
+        "name": "Betalen bij aanmelden",
+        "body": "Nieuwe leden betalen hun eerste contributie op het aanmeldformulier."
+      },
+      "sepa": {
+        "name": "Automatische incasso (SEPA)",
+        "body": "Machtigingen en incassobestanden voor jullie bank."
+      },
+      "bank": {
+        "name": "Bankafschriften",
+        "body": "Bankafschriften importeren en betalingen aan facturen koppelen."
+      },
+      "tab": {
+        "name": "Activiteitenrekening",
+        "body": "Kosten van activiteiten op een rekening zetten en samen factureren."
+      },
+      "campaigns": {
+        "name": "Mailings",
+        "body": "Nieuwsbrieven en mailings aan leden, met afhandeling van bounces."
+      },
+      "customDomains": {
+        "name": "Eigen domein",
+        "body": "Gebruik het eigen webadres van jullie vereniging."
+      },
+      "publicApi": {
+        "name": "API en webhooks",
+        "body": "API-sleutels en webhooks om andere systemen te koppelen."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacymodus",
+    "on": "Aan",
+    "off": "Uit",
+    "description": "Voor verenigingen waar alleen al lid zijn iets gevoeligs over iemand zegt, zoals geloof of seksuele oriëntatie (AVG art. 9).",
+    "whatChanges": "Als de privacymodus aan staat:",
+    "effects": {
+      "directory": "Leden zien niet wie er nog meer lid is.",
+      "committees": "Wie in een commissie zit, zien alleen het bestuur en de commissie zelf.",
+      "teams": "Spelers zien hun trainer en aanvoerder, niet hun teamgenoten.",
+      "activities": "Bij activiteiten staat hoeveel mensen gaan, nooit wie.",
+      "mail": "Elke e-mail gaat naar één persoon; ontvangers zien elkaars adres nooit.",
+      "notifications": "Meldingen noemen nooit andere leden bij naam.",
+      "public": "Ticketpagina's en linkvoorbeelden tonen geen namen, en zoekmachines wordt gevraagd de site niet te indexeren.",
+      "consent": "Het inschrijfformulier vraagt om uitdrukkelijke toestemming (strengere tekst)."
+    },
+    "boardStill": "Wie leden mag inzien (het bestuur, de penningmeester) blijft alles zien wat hij nu ziet, ook via de API. Trainers en aanvoerders houden de contactgegevens van hun eigen team.",
+    "strictConsent": "Strenge toestemmingstekst",
+    "strictConsentBody": "Aanmelders geven uitdrukkelijk toestemming en weten dat hun lidmaatschap gevoelige informatie kan prijsgeven. Standaard aan zolang de privacymodus aan staat.",
+    "changed": "Laatst gewijzigd op {{date}} door {{name}}.",
+    "someone": "iemand",
+    "neverChanged": "Nooit gewijzigd.",
+    "turnOn": "Privacymodus aanzetten",
+    "turnOff": "Privacymodus uitzetten",
+    "turnedOn": "Privacymodus staat aan",
+    "turnedOff": "Privacymodus staat uit",
+    "confirmOnTitle": "Privacymodus aanzetten?",
+    "confirmOnBody": "Leden zien elkaar niet meer in commissies, teams, bij het inchecken of waar dan ook, en het inschrijfformulier gebruikt de strenge toestemmingstekst. De wijziging komt in het auditlog.",
+    "confirmOffTitle": "Privacymodus uitzetten?",
+    "confirmOffBody": "Commissie- en teamleden worden weer zichtbaar voor leden. Doe dit alleen als lid zijn van deze vereniging niets gevoeligs prijsgeeft. De wijziging komt in het auditlog."
+  }
+}

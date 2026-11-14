@@ -1,0 +1,42 @@
+# Example ingress for MemberAdmin with custom domains (Caddy 2.x).
+#
+# Two kinds of hosts reach the same web container:
+#   1. the platform's own names (<root domain> and *.<root domain>): one wildcard
+#      certificate, issued with the DNS-01 challenge;
+#   2. associations' own domains: certificates issued on demand, but only for
+#      hostnames the API says are VERIFIED (see "ask" below).
+#
+# Environment: ROOT_DOMAIN, CADDY_ASK_SECRET (same value as the API's
+# CADDY_ASK_SECRET), ACME_EMAIL, and the DNS provider token for the wildcard.
+# Build Caddy with your DNS provider's module (xcaddy build --with ...).
+
+{
+	email {$ACME_EMAIL}
+
+	on_demand_tls {
+		# Caddy appends ?domain=<hostname> and treats 200 as "issue a certificate".
+		# The API answers 200 only for a VERIFIED custom domain of a live association,
+		# and refuses without the secret. Keep this URL on the internal network and
+		# out of access logs: it carries the secret.
+		ask http://api:3000/internal/domain-allowed?key={$CADDY_ASK_SECRET}
+	}
+}
+
+# 1. Platform names: wildcard certificate (DNS-01).
+{$ROOT_DOMAIN}, *.{$ROOT_DOMAIN} {
+	tls {
+		dns cloudflare {env.DNS_API_TOKEN}
+	}
+	reverse_proxy web:8080
+}
+
+# 2. Everything else: association domains, certificate on first request.
+# Host is passed through unchanged, which is how the API finds the association.
+https:// {
+	tls {
+		on_demand
+	}
+	reverse_proxy web:8080
+}
+
+# Plain HTTP: redirect (Caddy does this automatically for the sites above).

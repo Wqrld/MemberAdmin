@@ -1,0 +1,42 @@
+{
+  "name": "memberadmin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant SaaS for university sports & culture association management",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace @memberadmin/api",
+    "dev:worker": "npm run dev --workspace @memberadmin/worker",
+    "db:generate": "npm run generate --workspace @memberadmin/database",
+    "db:migrate": "npm run migrate --workspace @memberadmin/database",
+    "db:deploy": "npm run deploy --workspace @memberadmin/database",
+    "db:seed": "npm run seed --workspace @memberadmin/database",
+    "db:reset": "npm run reset --workspace @memberadmin/database",
+    "demo:template": "npm run demo:template --workspace @memberadmin/database --",
+    "typecheck": "tsc --noEmit",
+    "openapi": "npm run openapi --workspace @memberadmin/api",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "e2e": "npm run e2e -w @memberadmin/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@types/node": "^22.9.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^9.15.0",
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.15.0",
+    "vitest": "^2.1.5"
+  }
+}

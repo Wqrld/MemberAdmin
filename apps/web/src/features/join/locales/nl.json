@@ -1,0 +1,123 @@
+{
+  "title": "Word lid",
+  "intro": "Vul je gegevens in en stuur je aanmelding op. Het kost ongeveer twee minuten.",
+  "optional": "(optioneel)",
+  "required": "Dit veld is verplicht",
+  "choose": "Kies…",
+  "tier": {
+    "title": "Lidmaatschap",
+    "required": "Kies een lidmaatschap.",
+    "free": "Gratis",
+    "interval": {
+      "YEARLY": "jaar",
+      "MONTHLY": "maand",
+      "QUARTERLY": "kwartaal",
+      "ONCE": "eenmalig"
+    }
+  },
+  "about": {
+    "title": "Over jou"
+  },
+  "more": {
+    "title": "Nog een paar vragen"
+  },
+  "motivation": {
+    "title": "Wil je nog iets kwijt?",
+    "label": "Waarom wil je lid worden?"
+  },
+  "fields": {
+    "firstName": "Voornaam",
+    "namePrefix": "Tussenvoegsel",
+    "lastName": "Achternaam",
+    "email": "E-mailadres",
+    "phone": "Telefoon",
+    "dateOfBirth": "Geboortedatum",
+    "studentNumber": "Studentnummer",
+    "institution": "Onderwijsinstelling",
+    "preferredName": "Roepnaam",
+    "pronouns": "Voornaamwoorden",
+    "addressLine1": "Adres",
+    "postalCode": "Postcode",
+    "city": "Plaats",
+    "emergencyContactName": "Naam noodcontact",
+    "emergencyContactPhone": "Telefoon noodcontact"
+  },
+  "consents": {
+    "title": "Toestemming en voorwaarden",
+    "required": "Deze toestemming is nodig om lid te worden."
+  },
+  "terms": {
+    "labelStrict": "Ik geef {{name}} uitdrukkelijk toestemming mijn gegevens te verwerken, ook het feit dat ik lid ben. Ik begrijp dat mijn lidmaatschap gevoelige informatie over mij kan prijsgeven, dat alleen het bestuur kan zien wie lid is, en dat ik deze toestemming intrek door mijn lidmaatschap op te zeggen.",
+    "label": "Ik ga ermee akkoord dat {{name}} mijn gegevens opslaat voor mijn lidmaatschap.",
+    "required": "Je moet akkoord gaan om lid te worden."
+  },
+  "notes": {
+    "payment": "Zodra je lidmaatschap is goedgekeurd, staat in de welkomstmail een link om je eerste factuur online te betalen (iDEAL, als de vereniging dat heeft ingeschakeld)."
+  },
+  "submit": "Aanmelding versturen",
+  "privacy": "We gebruiken je gegevens alleen voor je lidmaatschap.",
+  "privacyStrict": "Alleen het bestuur kan zien dat je lid bent. Andere leden zien jou niet, en elke e-mail die we sturen gaat alleen naar jou.",
+  "notFound": {
+    "title": "Dit formulier bestaat niet",
+    "body": "De link is misschien verouderd, of het formulier staat niet meer open voor aanmeldingen.",
+    "action": "Gebruik het algemene formulier"
+  },
+  "submitted": {
+    "pendingTitle": "Aanmelding ontvangen",
+    "activeTitle": "Welkom, je bent lid!",
+    "pendingLead": "Bedankt voor je aanmelding bij {{name}}.",
+    "activeLead": "Je lidmaatschap van {{name}} is actief.",
+    "next": "Wat gebeurt er nu",
+    "stepReceipt": "We hebben je een bevestiging gemaild. Kijk in je spammap als die niet aankomt.",
+    "stepBoard": "Het bestuur beoordeelt je aanmelding.",
+    "stepDecision": "Je krijgt een e-mail zodra er een besluit is. Daarna kun je inloggen.",
+    "stepWelcome": "We hebben je een welkomstmail gestuurd.",
+    "stepSignIn": "Log in met je e-mailadres: je krijgt een link, een wachtwoord is niet nodig.",
+    "stepMandate": "Je machtiging is opgeslagen. Die gaat in zodra je lidmaatschap is goedgekeurd.",
+    "stepPayment": "In je welkomstmail staat een link om je eerste factuur te betalen.",
+    "home": "Terug naar de startpagina",
+    "signIn": "Inloggen",
+    "paidTitle": "Betaling ontvangen",
+    "paidBody": "Bedankt, we hebben je betaling van {{amount}} ontvangen. Zodra het bestuur je aanmelding goedkeurt, wordt die verrekend met je eerste factuur.",
+    "pendingPayTitle": "We wachten op je bank",
+    "pendingPayBody": "We wachten op bevestiging van je iDEAL-betaling. Dat duurt meestal maar een paar seconden.",
+    "failedTitle": "De betaling is niet gelukt",
+    "failedBody": "Je iDEAL-betaling van {{amount}} is geannuleerd of mislukt, er is niets afgeschreven. Je aanmelding is opgeslagen: je kunt het nu opnieuw proberen of later betalen via de link in onze e-mail.",
+    "stillPendingTitle": "We hebben je betaling nog niet ontvangen",
+    "stillPendingBody": "We hebben geen bevestiging van je betaling van {{amount}} gekregen. Als je wel hebt betaald, kan die nog binnenkomen. Anders kun je het opnieuw proberen.",
+    "retry": "Betaal met iDEAL",
+    "retryError": "De betaling kon niet worden gestart. Probeer het zo nog een keer.",
+    "stepPaymentInline": "Als je hebt betaald, verrekenen we het bedrag met je eerste factuur zodra je lidmaatschap is goedgekeurd. Wordt je aanmelding afgewezen, dan krijg je het geld terug."
+  },
+  "chooseIntro": "Kies het formulier dat bij je past.",
+  "mandate": {
+    "title": "Automatische incasso",
+    "lead": "Betaal je contributie via SEPA-incasso. Vul je rekening in en geef hieronder machtiging aan de vereniging.",
+    "iban": "IBAN",
+    "holder": "Naam rekeninghouder",
+    "creditor": "Incassant",
+    "creditorId": "Incassant-ID",
+    "accept": "Ik machtig {{name}} om bedragen van mijn rekening af te schrijven via incasso, zoals hierboven vermeld.",
+    "acceptRequired": "Je moet de machtiging voor automatische incasso accepteren.",
+    "ibanInvalid": "Dit IBAN is niet geldig."
+  },
+  "protection": {
+    "honeypot": "Laat dit veld leeg",
+    "signup": {
+      "protection_missing": "Het formulier kon niet worden voorbereid. Probeer het nog eens te versturen.",
+      "token_invalid": "Dit formulier was verlopen. We hebben een nieuw formulier voorbereid: verstuur je aanmelding nog eens.",
+      "too_fast": "Dat ging erg snel. Wacht even en verstuur je aanmelding opnieuw.",
+      "token_expired": "Dit formulier stond erg lang open. We hebben een nieuw formulier voorbereid: verstuur je aanmelding nog eens.",
+      "pow_invalid": "We konden je browser niet controleren. Probeer het opnieuw te versturen of laad de pagina opnieuw.",
+      "token_replayed": "Dit formulier is al verstuurd. Probeer het opnieuw te versturen.",
+      "too_many_pending": "Er staan al aanmeldingen te wachten voor dit e-mailadres. Het bestuur neemt contact met je op."
+    }
+  },
+  "address": {
+    "title": "Adres"
+  },
+  "emergency": {
+    "title": "Noodcontact",
+    "hint": "Alleen gebruikt als er tijdens een activiteit iets gebeurt."
+  }
+}

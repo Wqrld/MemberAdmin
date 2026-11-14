@@ -1,0 +1,96 @@
+{
+  "title": "Sponsors",
+  "description": "Laat zien welke organisaties jullie vereniging steunen. Leden zien ze op de startpagina en op hun dashboard.",
+  "add": "Sponsor toevoegen",
+  "saved": "Sponsor opgeslagen",
+  "created": "Sponsor toegevoegd",
+  "deleted": "Sponsor verwijderd",
+  "loadError": "We konden de sponsors niet laden.",
+  "empty": {
+    "title": "Nog geen sponsors",
+    "body": "Voeg een sponsor toe met een logo en een link. Je kunt een begin- en einddatum instellen die bij het contract past."
+  },
+  "state": {
+    "active": "Nu zichtbaar",
+    "scheduled": "Gepland",
+    "ended": "Verlopen"
+  },
+  "placements": {
+    "footer": {
+      "name": "Onderaan de pagina",
+      "hint": "Zichtbaar onderaan de startpagina en op het dashboard van elk lid. Voor de meeste sponsors de beste keuze.",
+      "where": "Zichtbaar onderaan de startpagina en op het ledendashboard."
+    },
+    "header": {
+      "name": "Bovenaan de startpagina",
+      "hint": "Zichtbaar boven alles op de openbare startpagina. Bezoekers die niet zijn ingelogd zien dit als eerste.",
+      "where": "Zichtbaar bovenaan de openbare startpagina."
+    },
+    "sidebar": {
+      "name": "Naast de startpagina",
+      "hint": "Zichtbaar naast de activiteiten op de openbare startpagina. Op een telefoon komt het eronder.",
+      "where": "Zichtbaar naast de activiteiten op de openbare startpagina."
+    }
+  },
+  "list": {
+    "edit": "Bewerken",
+    "delete": "{{name}} verwijderen",
+    "always": "Altijd zichtbaar",
+    "period": "{{from}} – {{until}}",
+    "noStart": "nu",
+    "noEnd": "geen einddatum"
+  },
+  "preview": {
+    "label": "Dit zien leden",
+    "placeholderName": "Naam van de sponsor"
+  },
+  "form": {
+    "newTitle": "Sponsor toevoegen",
+    "editTitle": "Sponsor bewerken",
+    "intro": "Een logo en een link zijn genoeg. De rest heeft een verstandige standaardwaarde.",
+    "cancel": "Annuleren",
+    "create": "Sponsor toevoegen",
+    "save": "Wijzigingen opslaan",
+    "name": {
+      "label": "Naam",
+      "required": "Vul de naam van de sponsor in"
+    },
+    "image": {
+      "label": "Logo",
+      "choose": "Afbeelding kiezen",
+      "replace": "Afbeelding vervangen",
+      "remove": "Afbeelding verwijderen",
+      "hint": "PNG, JPEG, WebP of GIF, maximaal 2 MB. Zonder logo wordt de naam getoond.",
+      "notImage": "Kies een PNG-, JPEG-, WebP- of GIF-afbeelding.",
+      "tooBig": "Die afbeelding is groter dan 2 MB."
+    },
+    "link": {
+      "label": "Website (optioneel)",
+      "hint": "Waar leden heen gaan als ze op de sponsor tikken.",
+      "invalid": "Vul een webadres in, bijvoorbeeld voorbeeld.nl."
+    },
+    "placement": {
+      "label": "Waar tonen"
+    },
+    "order": {
+      "label": "Volgorde",
+      "first": "Eerst tonen",
+      "normal": "Normaal",
+      "later": "Later tonen",
+      "custom": "Aangepast ({{weight}})",
+      "hint": "Sponsors met “eerst tonen” staan vóór de andere sponsors op dezelfde plek."
+    },
+    "window": {
+      "legend": "Looptijd van het contract (optioneel)",
+      "from": "Tonen vanaf",
+      "until": "Tonen tot en met",
+      "hint": "Laat beide leeg om de sponsor te tonen totdat je hem verwijdert.",
+      "order": "De einddatum kan niet voor de begindatum liggen."
+    }
+  },
+  "delete": {
+    "title": "{{name}} verwijderen?",
+    "body": "De sponsor en het logo verdwijnen direct van de site. Dit kan niet ongedaan worden gemaakt.",
+    "confirm": "Sponsor verwijderen"
+  }
+}

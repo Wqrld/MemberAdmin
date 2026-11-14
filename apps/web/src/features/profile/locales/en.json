@@ -1,0 +1,246 @@
+{
+  "nav": {
+    "label": "Your account",
+    "details": "Your details",
+    "notifications": "Email preferences",
+    "calendar": "Calendar",
+    "mandate": "Direct debit",
+    "consent": "Consent",
+    "resign": "Resign",
+    "security": "Security"
+  },
+  "details": {
+    "title": "Your details",
+    "description": "Keep these current so the board can reach you and bill you correctly."
+  },
+  "sections": {
+    "identity": "Who you are",
+    "contact": "Contact and address",
+    "contactBody": "Your sign-in email is {{email}}. Ask the board to change it.",
+    "study": "Study",
+    "emergency": "Emergency contact",
+    "emergencyBody": "Only used if something happens during an activity.",
+    "bank": "Bank details",
+    "bankBody": "So the board can collect your contribution by direct debit and send refunds. Only you and the people who handle payments can see the full number.",
+    "custom": "More about you",
+    "preferences": "Preferences"
+  },
+  "fields": {
+    "firstName": "First name",
+    "namePrefix": "Prefix (van, de, …)",
+    "lastName": "Last name",
+    "preferredName": "Name you go by",
+    "pronouns": "Pronouns",
+    "dateOfBirth": "Date of birth",
+    "phone": "Phone",
+    "addressLine1": "Address",
+    "addressLine2": "Address (second line)",
+    "postalCode": "Postal code",
+    "city": "City",
+    "country": "Country code",
+    "countryHint": "Two letters, e.g. NL",
+    "studentNumber": "Student number",
+    "institution": "Institution",
+    "emergencyContactName": "Name",
+    "emergencyContactPhone": "Phone",
+    "iban": "IBAN",
+    "ibanHint": "For example NL91 ABNA 0417 1643 00",
+    "ibanValid": "This IBAN checks out.",
+    "ibanInvalid": "That doesn't look like a valid IBAN. Check for typos.",
+    "bic": "BIC (optional)",
+    "bicHint": "Only needed for non-SEPA banks.",
+    "accountHolder": "Account holder",
+    "photoConsent": "The association may use photos of me",
+    "photoConsentBody": "On its website and social media. You can change your mind at any time.",
+    "locale": "Language",
+    "localeDefault": "Follow the association"
+  },
+  "form": {
+    "required": "This field is required",
+    "optional": "(optional)",
+    "choose": "Choose…",
+    "save": "Save changes",
+    "saved": "Your details are saved.",
+    "discard": "Discard",
+    "unsaved": "You have unsaved changes.",
+    "upToDate": "All changes saved."
+  },
+  "notifications": {
+    "title": "Email preferences",
+    "description": "Choose which emails reach you. Messages about your account, like sign-in links, always arrive.",
+    "newsletters": {
+      "label": "Newsletters and announcements",
+      "body": "News from the board. Off means no more general mailings, but you'll still hear about your own signups."
+    },
+    "activityReminders": {
+      "label": "Activity reminders",
+      "body": "A nudge before an activity you signed up for. Off means you may forget to show up."
+    },
+    "paymentReminders": {
+      "label": "Payment reminders",
+      "body": "A reminder when a charge is almost due or overdue. The charge itself stays open."
+    },
+    "waitlistAlerts": {
+      "label": "Waiting-list alerts",
+      "body": "A message when a place opens up for you. Off means you might miss your turn."
+    }
+  },
+  "calendar": {
+    "title": "Calendar subscription",
+    "description": "See your activities in Google Calendar, Apple Calendar or Outlook, and have them update by themselves.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the link and copy it by hand.",
+    "clients": {
+      "google": {
+        "name": "Google Calendar",
+        "steps": "On a computer: Other calendars (+) → From URL → paste the link."
+      },
+      "apple": {
+        "name": "Apple Calendar",
+        "steps": "File → New Calendar Subscription → paste the link. On iPhone: Settings → Calendar → Accounts → Add Subscribed Calendar."
+      },
+      "outlook": {
+        "name": "Outlook",
+        "steps": "Add calendar → Subscribe from web → paste the link."
+      }
+    },
+    "lastUsed": "Last used {{when}}",
+    "neverUsed": "Never used",
+    "mine": {
+      "title": "My activities",
+      "body": "Only the activities you are signed up for. This is a private link: anyone who has it can see them, so don't share it."
+    },
+    "all": {
+      "title": "All activities",
+      "body": "Every published activity of the association. This is a private link: don't share it."
+    },
+    "howTitle": "Add it to your calendar",
+    "howBody": "Add the link as a subscription (a URL calendar), not as a one-off import.",
+    "reset": "New link",
+    "resetTitle": "Create a new link?",
+    "resetBody": "The current link stops working. Calendar apps that use it will need to be set up again.",
+    "resetDone": "New link created"
+  },
+  "consent": {
+    "title": "Consent",
+    "description": "What you've agreed to, when, and how. You can change your mind at any time.",
+    "given": "Given",
+    "notGiven": "Not given",
+    "givenOn": "Given on {{date}} via {{source}}",
+    "withdrawnOn": "Withdrawn on {{date}}",
+    "never": "You haven't been asked yet.",
+    "give": "Give consent",
+    "withdraw": "Withdraw",
+    "linked": "Newsletter consent is the same setting as the newsletter switch under Email preferences, and photo consent is the same as on Your details.",
+    "history": "History",
+    "historyLine": "Given {{given}} via {{source}}",
+    "purpose": {
+      "NEWSLETTER": "Newsletter",
+      "PHOTO": "Photos and video",
+      "PARTNER_MAILINGS": "Mailings from partners",
+      "DATA_SHARING": "Sharing data with third parties"
+    },
+    "source": {
+      "SIGNUP_FORM": "the sign-up form",
+      "PROFILE": "your profile",
+      "IMPORT": "an import by the board",
+      "ADMIN": "the board",
+      "API": "an integration"
+    }
+  },
+  "resign": {
+    "title": "Resign membership",
+    "description": "Ask the board to end your membership.",
+    "formTitle": "End your membership of {{name}}",
+    "endDate": "End date",
+    "reason": "Reason",
+    "requestedOn": "Requested on",
+    "dateRequired": "Choose an end date",
+    "invoices": "Resigning does not cancel invoices that are already open. You will still need to pay those.",
+    "submit": "Request resignation",
+    "confirmTitle": "Request resignation?",
+    "confirmBody": "The board will review your request. Until they confirm, you remain a member and you can still withdraw the request.",
+    "submitted": "Resignation requested",
+    "pendingTitle": "Your resignation request",
+    "pendingBody": "The board has not decided yet. You remain a member until they confirm.",
+    "approvedBody": "The board has approved your resignation. Your membership ends on the date above.",
+    "status": {
+      "PENDING": "Waiting for the board",
+      "APPROVED": "Approved"
+    },
+    "outcome": {
+      "REJECTED": "Your last resignation request was declined.",
+      "APPLIED": "Your last resignation request has been processed."
+    },
+    "cancel": "Withdraw request",
+    "cancelTitle": "Withdraw your request?",
+    "cancelBody": "You stay a member and nothing changes.",
+    "cancelConfirm": "Withdraw request",
+    "cancelled": "Request withdrawn"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "security": {
+    "title": "Sign-in & security",
+    "description": "Your password, two-step verification and the devices that are signed in.",
+    "password": {
+      "title": "Password",
+      "body": "Optional: you can always sign in with an email link. Set a password if you prefer one.",
+      "warnTitle": "Other devices are signed out",
+      "warnBody": "Changing your password signs out every other device. This one stays signed in.",
+      "new": "New password",
+      "confirm": "Repeat new password",
+      "hint": "At least 12 characters.",
+      "tooShort": "Use at least 12 characters",
+      "mismatch": "The passwords don't match",
+      "save": "Change password",
+      "done": "Password changed. Other devices were signed out.",
+      "current": "Current password",
+      "currentHint": "Leave empty if you have never set a password. Then you must have signed in within the last 15 minutes."
+    },
+    "mfa": {
+      "title": "Two-step verification",
+      "on": "On",
+      "off": "Off",
+      "body": "Ask for a 6-digit code from an authenticator app after signing in. Strongly recommended for anyone on the board.",
+      "enable": "Set up two-step verification",
+      "disable": "Turn off",
+      "disableTitle": "Turn off two-step verification?",
+      "disableBody": "Your account will be protected by your sign-in link or password only. Your recovery codes stop working.",
+      "disabled": "Two-step verification is off",
+      "setupTitle": "Set up two-step verification",
+      "setupBody": "Scan the code with an authenticator app such as Google Authenticator, 1Password or Aegis.",
+      "qrAlt": "QR code to add this account to your authenticator app",
+      "manual": "Can't scan? Enter this key by hand:",
+      "enterCode": "Enter the 6-digit code from the app",
+      "activate": "Activate",
+      "codesTitle": "Save your recovery codes",
+      "codesBody": "Each code works once if you lose your phone. They are shown only now, so store them somewhere safe, like a password manager.",
+      "download": "Download",
+      "codesSaved": "I have stored these codes somewhere safe",
+      "done": "Done",
+      "disableCode": "Code",
+      "disableCodeHint": "The 6-digit code from your authenticator app, or one of your recovery codes."
+    },
+    "sessions": {
+      "title": "Signed-in devices",
+      "body": "Everywhere your account is currently signed in. Remove anything you don't recognise.",
+      "current": "This device",
+      "halfOpen": "Waiting for code",
+      "active": "Active {{when}}",
+      "revoke": "Sign out",
+      "signOut": "Sign out here",
+      "revokeTitle": "Sign out this device?",
+      "revokeBody": "That device is signed out immediately.",
+      "signOutTitle": "Sign out of this device?",
+      "signOutBody": "You will be taken to the sign-in page.",
+      "revoked": "Device signed out",
+      "revokeOthers": "Sign out all other devices",
+      "revokeOthersTitle": "Sign out other devices?",
+      "revokeOthersBody_one": "{{count}} other device is signed out immediately.",
+      "revokeOthersBody_other": "{{count}} other devices are signed out immediately."
+    }
+  }
+}

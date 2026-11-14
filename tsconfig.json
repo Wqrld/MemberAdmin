@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/*/src/**/*.ts",
+    "apps/*/src/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "apps/*/tests/**/*.ts",
+    "packages/*/scripts/**/*.ts",
+    "apps/*/scripts/**/*.ts"
+  ],
+  // `apps/web` is a browser workspace: it has its own tsconfig with DOM libs and
+  // JSX, and is typechecked by `npm run typecheck --workspace @memberadmin/web`.
+  "exclude": ["node_modules", "**/dist/**", "apps/web/**"]
+}

@@ -1,0 +1,22 @@
+{
+  "hero": {
+    "join": "Become a member",
+    "signIn": "Sign in"
+  },
+  "upcoming": {
+    "title": "Coming up",
+    "all": "All activities",
+    "empty": "No public activities planned right now. Check back soon."
+  },
+  "tiers": {
+    "title": "Membership",
+    "cta": "Join now",
+    "interval": {
+      "YEARLY": "year",
+      "MONTHLY": "month",
+      "QUARTERLY": "quarter",
+      "ONCE": "once"
+    }
+  },
+  "sponsors": "Supported by"
+}

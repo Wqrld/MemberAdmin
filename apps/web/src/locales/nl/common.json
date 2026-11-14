@@ -1,0 +1,118 @@
+{
+  "actions": {
+    "retry": "Opnieuw proberen",
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen",
+    "save": "Opslaan",
+    "back": "Terug",
+    "close": "Sluiten",
+    "home": "Naar home",
+    "signOut": "Uitloggen",
+    "signIn": "Inloggen",
+    "clearFilters": "Filters wissen"
+  },
+  "language": {
+    "label": "Taal",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "loading": "Laden…",
+  "reference": "Referentie: {{id}}",
+  "shell": {
+    "jumpTo": "Ga naar…",
+    "nothingMatches": "Niets gevonden.",
+    "profile": "Profiel",
+    "notFound": "Niet gevonden",
+    "skipToContent": "Naar inhoud",
+    "commandTitle": "Opdrachtenpalet",
+    "commandDescription": "Zoek een pagina om te openen"
+  },
+  "time": {
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "yesterday": "Gisteren",
+    "todayLower": "vandaag"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "body": "De pagina die je zoekt bestaat niet of is verplaatst."
+  },
+  "forbidden": {
+    "title": "Je hebt geen toegang tot deze pagina",
+    "body": "Jouw rol geeft geen toegang tot dit onderdeel. Denk je dat dit niet klopt? Vraag het een bestuurslid."
+  },
+  "error": {
+    "title": "Er ging iets mis",
+    "body": "We konden deze pagina niet laden. Probeer het opnieuw en noem de referentie hieronder aan het bestuur als het blijft gebeuren."
+  },
+  "unknownHost": {
+    "title": "We kunnen deze vereniging niet vinden",
+    "body": "Er is geen vereniging op {{host}}. Controleer het adres of vraag je bestuur om de juiste link."
+  },
+  "bootstrapError": {
+    "title": "We konden de server niet bereiken",
+    "body": "Controleer je verbinding en probeer het opnieuw."
+  },
+  "errors": {
+    "unauthenticated": "Log in om verder te gaan.",
+    "mfa_required": "Tweestapsverificatie is vereist.",
+    "missing_permission": "Je hebt hier geen toestemming voor.",
+    "forbidden": "Je hebt hier geen toestemming voor.",
+    "validation_failed": "Een aantal gegevens is niet geldig.",
+    "not_found": "We konden dit niet vinden.",
+    "conflict": "Dit botst met iets dat al bestaat.",
+    "rate_limited": "Te veel pogingen. Probeer het over {{seconds}} seconden opnieuw.",
+    "rate_limited_unknown": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+    "network_error": "De server is niet bereikbaar. Controleer je verbinding.",
+    "internal_error": "Er ging iets mis aan onze kant.",
+    "unknown": "Er ging iets mis."
+  },
+  "validation": {
+    "required": "Dit veld is verplicht",
+    "invalid": "Deze waarde is niet geldig",
+    "email": "Vul een geldig e-mailadres in",
+    "tooSmall": "Moet minimaal {{count}} zijn",
+    "tooBig": "Mag maximaal {{count}} zijn",
+    "iban": "Dit is geen geldig IBAN",
+    "password12": "Gebruik minimaal 12 tekens",
+    "creditorId": "Dit is geen geldig incassant-ID",
+    "slug": "Kleine letters, cijfers, streepje of underscore",
+    "snakeCase": "Kleine letters, cijfers en underscores",
+    "upperSnake": "Gebruik HOOFDLETTERS_MET_UNDERSCORE, bijv. NEWSLETTER"
+  },
+  "table": {
+    "noResults": "Geen resultaten",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "page": "Pagina {{page}}",
+    "loadMore": "Meer laden"
+  },
+  "confirm": {
+    "title": "Weet je het zeker?"
+  },
+  "inactiveNotice": {
+    "title": "Je lidmaatschap is inactief",
+    "body": "Je contributie is niet op tijd betaald. Er staat nog {{amount}} open. Zodra je hebt betaald, word je automatisch weer actief lid.",
+    "bodyNoAmount": "Je contributie is niet op tijd betaald. Zodra je hebt betaald, word je automatisch weer actief lid.",
+    "pay": "Nu betalen"
+  },
+  "pwa": {
+    "install": {
+      "menu": "App installeren",
+      "title": "Installeer de app",
+      "description": "Open het portaal vanaf je beginscherm, schermvullend, zoals elke andere app.",
+      "iosStep1": "Tik op de deelknop in de werkbalk van Safari.",
+      "iosStep2": "Scrol omlaag en kies “Zet op beginscherm”.",
+      "iosStep3": "Tik op “Voeg toe”. De app staat nu op je beginscherm.",
+      "done": "Begrepen"
+    },
+    "update": {
+      "available": "Er is een nieuwe versie van de app.",
+      "refresh": "Vernieuwen"
+    },
+    "offline": {
+      "title": "Je bent offline",
+      "body": "Je ziet opgeslagen gegevens. Wijzigingen worden pas opgeslagen als je weer online bent."
+    }
+  }
+}

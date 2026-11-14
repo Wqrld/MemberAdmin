@@ -1,0 +1,207 @@
+{
+  "ticket": {
+    "show": "Toon ticket",
+    "showHint": "Laat deze code zien bij de deur. Eenmaal geladen werkt hij ook zonder verbinding.",
+    "qrLabel": "Toegangscode voor {{title}}",
+    "party_one": "{{count}} persoon",
+    "party_other": "Groep van {{count}}",
+    "justYou": "Alleen jij",
+    "checkedIn": "Ingecheckt",
+    "checkedInAt": "Ingecheckt om {{time}}",
+    "fullScreen": "Volledig scherm"
+  },
+  "mine": {
+    "title": "Tickets",
+    "description": "Je toegangscodes voor de komende activiteiten. Laat er een zien bij de deur.",
+    "empty": {
+      "title": "Nog geen tickets",
+      "body": "Meld je aan voor een activiteit en het ticket verschijnt hier.",
+      "action": "Naar de agenda"
+    }
+  },
+  "public": {
+    "ticketFor": "Ticket voor",
+    "yourTicket": "Jouw ticket",
+    "hint": "Zet je scherm op fel en houd de code voor de scanner.",
+    "state": {
+      "VALID": "Geldig",
+      "CHECKED_IN": "Al ingecheckt",
+      "WAITLISTED": "Je staat op de wachtlijst: met dit ticket kom je nog niet binnen",
+      "CANCELLED": "Deze aanmelding is afgemeld",
+      "ACTIVITY_CANCELLED": "Deze activiteit is geannuleerd"
+    },
+    "notFound": {
+      "title": "Ticket niet gevonden",
+      "body": "De link is onvolledig of hoort bij een andere vereniging. Open hem opnieuw vanuit de e-mail."
+    }
+  },
+  "picker": {
+    "description": "Kies de activiteit waarvoor je mensen incheckt.",
+    "empty": {
+      "title": "Nu niets om in te checken",
+      "body": "Activiteiten die jij draait staan hier vanaf anderhalve dag voor de start tot zes uur erna."
+    }
+  },
+  "scan": {
+    "title": "Tickets scannen",
+    "close": "Scanner sluiten",
+    "pick": "Kies een activiteit",
+    "byName": "Op naam",
+    "typeCode": "Code typen",
+    "fallbacks": "Andere manieren om in te checken",
+    "cancelled": "Deze activiteit is geannuleerd. Scans melden dat.",
+    "notAllowed": {
+      "title": "Je kunt hier niet inchecken",
+      "body": "Deze activiteit bestaat niet of jij draait hem niet. Het bestuur, trainers en de organiserende commissie kunnen mensen inchecken."
+    },
+    "teamEvent": {
+      "title": "Teamtraining",
+      "body": "Teamtrainingen gebruiken de presentielijst op de teampagina, geen tickets."
+    },
+    "camera": {
+      "label": "Camerabeeld",
+      "starting": "Camera wordt gestart",
+      "denied": "Toegang tot de camera is geweigerd",
+      "missing": "Geen camera gevonden op dit apparaat",
+      "failed": "De camera kon niet starten",
+      "fallback": "Sta de camera toe in je browserinstellingen, of check mensen in op naam of door de code te typen.",
+      "retry": "Opnieuw proberen",
+      "flashOn": "Lamp aan",
+      "flashOff": "Lamp uit"
+    }
+  },
+  "counter": {
+    "label": "Aantal binnen",
+    "inside": "Binnen",
+    "ofExpected": "van {{count}}",
+    "signups": "Aanmeldingen ingecheckt",
+    "signupsValue": "{{done}} van {{total}} aanmeldingen",
+    "guests": "Gasten zonder naam",
+    "guestsValue_one": "incl. {{count}} gast aan de deur",
+    "guestsValue_other": "incl. {{count}} gasten aan de deur"
+  },
+  "guests": {
+    "title": "Gasten aan de deur",
+    "hint": "Geen naam, geen ticket: alleen tellen",
+    "add": "Gast erbij",
+    "remove": "Gast eraf"
+  },
+  "recent": {
+    "title": "Laatst ingecheckt",
+    "empty": "Nog niemand ingecheckt."
+  },
+  "entry": {
+    "undoHint": "Pas aan hoeveel er kwamen, of maak de check-in ongedaan.",
+    "walkInUndo": "Aan de deur toegevoegd: ongedaan maken haalt de aanmelding en een eventuele betaling weer weg."
+  },
+  "method": {
+    "QR": "QR",
+    "MANUAL": "Op naam",
+    "WALKIN": "Aan de deur"
+  },
+  "typeCode": {
+    "title": "Code typen",
+    "description": "Plak de ticketlink of typ de code van het ticket.",
+    "label": "Code of ticketlink",
+    "submit": "Inchecken"
+  },
+  "manual": {
+    "title": "Inchecken op naam",
+    "description": "Aangemeld? Dan worden ze ingecheckt. Niet aangemeld? Voeg ze toe aan de deur.",
+    "placeholder": "Zoek een naam",
+    "hint": "Typ minstens twee letters.",
+    "none": "Niemand gevonden voor “{{q}}”.",
+    "restricted": "Zoeken op naam kan alleen voor het bestuur zolang de privacymodus aan staat. Scan het ticket of typ de code.",
+    "offline": "Zoeken kan alleen met verbinding.",
+    "checkIn": "Inchecken",
+    "walkIn": "Aan de deur",
+    "addWalkIn": "Toevoegen en inchecken",
+    "walkInNote": "Bij een betaalde activiteit wordt dit als gewone aanmelding in rekening gebracht.",
+    "people_one": "{{count}} persoon",
+    "people_other": "{{count}} personen",
+    "state": {
+      "NOT_SIGNED_UP": "Niet aangemeld",
+      "REGISTERED": "Aangemeld",
+      "CHECKED_IN": "Ingecheckt",
+      "WAITLISTED": "Wachtlijst"
+    }
+  },
+  "outcome": {
+    "CHECKED_IN": { "title": "Welkom!", "body": "" },
+    "ALREADY_CHECKED_IN": {
+      "title": "Al binnen",
+      "body": "Dit ticket is al gebruikt."
+    },
+    "NOT_REGISTERED": {
+      "title": "Niet aangemeld",
+      "body": "Deze aanmelding is afgemeld. Voeg ze op naam toe aan de deur als ze binnen mogen."
+    },
+    "WAITLISTED": {
+      "title": "Op de wachtlijst",
+      "body": "Deze persoon heeft geen plek. Alleen binnenlaten als er ruimte is."
+    },
+    "WRONG_ACTIVITY": {
+      "title": "Andere activiteit",
+      "body": "Dit ticket is voor een andere activiteit."
+    },
+    "ACTIVITY_CANCELLED": {
+      "title": "Activiteit geannuleerd",
+      "body": "Deze activiteit is geannuleerd."
+    },
+    "INVALID_CODE": {
+      "title": "Geen geldig ticket",
+      "body": "Deze code is geen ticket van deze vereniging."
+    },
+    "TICKET_NOT_PAID": {
+      "title": "Niet betaald",
+      "body": "Deze ticketbestelling is niet betaald (of de reservering is verlopen). Verwijs naar de betaallink of laat het bestuur beslissen."
+    },
+    "TICKET_CANCELLED": {
+      "title": "Ticket geannuleerd",
+      "body": "Dit ticket is geannuleerd of terugbetaald."
+    }
+  },
+  "result": {
+    "party_one": "{{count}} persoon",
+    "party_other": "Groep van {{count}}",
+    "single": "1 persoon",
+    "howMany": "Hoeveel zijn er gekomen?",
+    "ofExpected": "{{arrived}}/{{expected}}",
+    "fewer": "Eén minder",
+    "more": "Eén meer",
+    "alreadyAt": "Ingecheckt om {{time}}.",
+    "alreadyBy": "Ingecheckt om {{time}} door {{name}}.",
+    "otherActivity": "Dit ticket is voor: {{title}}",
+    "paymentOpen": "Nog te betalen: {{amount}}",
+    "onTab": "Wordt achteraf op de rekening gezet.",
+    "findByName": "Zoek op naam",
+    "undo": "Check-in ongedaan maken",
+    "undone": "Check-in van {{name}} ongedaan gemaakt.",
+    "next": "Volgende",
+    "failed": "Inchecken lukte niet",
+    "queued": {
+      "title": "Offline bewaard",
+      "body_one": "Geen verbinding. De scan is bewaard en gaat weg zodra er bereik is.",
+      "body_other": "Geen verbinding. {{count}} scans zijn bewaard en gaan weg zodra er bereik is."
+    }
+  },
+  "queue": {
+    "pending_one": "{{count}} wacht",
+    "pending_other": "{{count}} wachten",
+    "offline": "Offline",
+    "offlinePending_one": "Offline · {{count}} bewaard",
+    "offlinePending_other": "Offline · {{count}} bewaard",
+    "sendNow_one": "{{count}} bewaarde actie wacht, nu versturen",
+    "sendNow_other": "{{count}} bewaarde acties wachten, nu versturen",
+    "offlineLabel_one": "Offline, {{count}} actie bewaard",
+    "offlineLabel_other": "Offline, {{count}} acties bewaard",
+    "replayed": "Verstuurd: {{name}} – {{outcome}}",
+    "someone": "ticket",
+    "dropped": "Een bewaarde scan is geweigerd: {{message}}",
+    "unavailable": "Geen verbinding en deze browser kan scans niet bewaren. Check op naam in zodra de verbinding terug is."
+  },
+  "live": {
+    "title": "Inchecken",
+    "open": "Tickets scannen"
+  }
+}

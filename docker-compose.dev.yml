@@ -1,0 +1,128 @@
+# Dev stack with live reload. Only ONE port is published: 127.0.0.1:${DEV_PORT:-58180}.
+#
+#   docker compose -f docker-compose.dev.yml up -d      # first run installs deps, migrates, seeds
+#   docker compose -f docker-compose.dev.yml logs -f web api worker
+#   docker compose -f docker-compose.dev.yml down       # keep data   (add -v to reset everything)
+#
+# Open http://demo.localhost:58180 (tenant = subdomain; *.localhost resolves to loopback).
+# Sign-in mails: http://demo.localhost:58180/mailpit/ (proxied through Vite, so no extra port).
+# Seeded users: voorzitter@demo.test (board), trainer@demo.test, lid0@demo.test.
+#
+# Source is bind-mounted: web = Vite HMR, api/worker = `tsx watch`. node_modules live in named
+# volumes (not on the host) so native binaries always match the container.
+name: maas-dev
+
+x-node: &node
+  image: maas-dev-node
+  build:
+    dockerfile_inline: |
+      FROM node:22-bookworm-slim
+      RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends openssl ca-certificates \
+          && rm -rf /var/lib/apt/lists/*
+  working_dir: /app
+  volumes:
+    - .:/app
+    - node-modules:/app/node_modules
+    - web-node-modules:/app/apps/web/node_modules
+    - storage-data:/data/storage
+
+x-env: &env
+  NODE_ENV: development
+  LOG_LEVEL: debug
+  HOST: 0.0.0.0
+  PORT: '3000'
+  ROOT_DOMAIN: localhost
+  APP_URL_TEMPLATE: 'http://{tenant}.localhost:${DEV_PORT:-58180}'
+  DATABASE_URL: postgresql://memberadmin_app:memberadmin_app@postgres:5432/memberadmin?schema=public&connection_limit=10
+  DATABASE_MIGRATION_URL: postgresql://memberadmin:memberadmin@postgres:5432/memberadmin?schema=public
+  REDIS_URL: redis://redis:6379
+  SESSION_SECRET: dev-only-secret-change-me-32-bytes-long
+  ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  SMTP_URL: smtp://mailpit:1025
+  MAIL_FROM_NAME: MemberAdmin
+  MAIL_FROM_ADDRESS: noreply@memberadmin.test
+  MOLLIE_API_KEY: test_replace_me
+  MOLLIE_WEBHOOK_URL: http://localhost:3000/webhooks/mollie
+  STORAGE_ENDPOINT: http://localhost:9000
+  STORAGE_BUCKET: memberadmin
+  LOCAL_STORAGE_DIR: /data/storage
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: memberadmin
+      POSTGRES_PASSWORD: memberadmin
+      POSTGRES_DB: memberadmin
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U memberadmin']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_WEBROOT: /mailpit/
+
+  # One-shot: install deps, generate the Prisma client, migrate (+RLS), seed on first run only.
+  setup:
+    <<: *node
+    environment: *env
+    depends_on:
+      postgres: { condition: service_healthy }
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        npm ci
+        npx prisma generate --schema packages/database/prisma/schema.prisma
+        npm run db:deploy
+        if [ ! -f /app/node_modules/.seeded ]; then npm run db:seed && touch /app/node_modules/.seeded; fi
+
+  api:
+    <<: *node
+    environment: *env
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    command: ['npm', 'run', 'dev:api']
+
+  worker:
+    <<: *node
+    environment: *env
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    command: ['npm', 'run', 'dev:worker']
+
+  web:
+    <<: *node
+    working_dir: /app/apps/web
+    environment:
+      VITE_DEV_HOST: 0.0.0.0
+      VITE_API_PROXY: http://api:3000
+      VITE_MAILPIT_PROXY: http://mailpit:8025
+      VITE_ROOT_DOMAIN: localhost
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    command: ['npx', 'vite', '--port', '5173', '--strictPort']
+    ports:
+      - '127.0.0.1:${DEV_PORT:-58180}:5173'
+
+volumes:
+  postgres-data:
+  node-modules:
+  web-node-modules:
+  storage-data:

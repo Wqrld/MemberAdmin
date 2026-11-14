@@ -1,0 +1,60 @@
+{
+  "greeting": {
+    "night": "Nog wakker",
+    "morning": "Goedemorgen",
+    "afternoon": "Goedemiddag",
+    "evening": "Goedenavond"
+  },
+  "welcome": {
+    "title": "{{greeting}}, {{name}}",
+    "browse": "Bekijk activiteiten",
+    "nextIs": "Je volgende activiteit is {{when}}.",
+    "nothing": "Op dit moment staat er niets in je agenda."
+  },
+  "next": {
+    "title": "Eerstvolgende",
+    "places": "Bezette plaatsen",
+    "placesOf": "{{taken}} van {{capacity}} plaatsen bezet",
+    "full": " · vol, {{count}} op de wachtlijst",
+    "location": "Locatie onbekend",
+    "onlyLeft_one": " · nog {{count}} plek over",
+    "onlyLeft_other": " · nog {{count}} plekken over"
+  },
+  "signup": {
+    "in": "Je doet mee",
+    "signUp": "Aanmelden",
+    "waitlisted": "Wachtlijst",
+    "waitlistedAt": "Wachtlijst #{{position}}"
+  },
+  "upcoming": {
+    "title": "Binnenkort",
+    "agenda": "Hele agenda",
+    "emptyTitle": "Nog niets gepland",
+    "emptyBody": "Zodra het bestuur een activiteit publiceert, zie je die hier.",
+    "browse": "Bekijk activiteiten"
+  },
+  "payments": {
+    "title": "Betalingen",
+    "clear": "Niets openstaand",
+    "clearBody": "Je hebt geen openstaande betalingen.",
+    "due": "Te betalen",
+    "open_one": "{{count}} openstaande betaling",
+    "open_other": "{{count}} openstaande betalingen",
+    "overdue": "Te laat",
+    "dueIn": "Uiterlijk",
+    "pastDue_one": "Eén betaling is over de vervaldatum.",
+    "pastDue_other": "{{count}} betalingen zijn over de vervaldatum.",
+    "pay": "Betaal {{amount}}"
+  },
+  "membership": {
+    "title": "Jouw lidmaatschap",
+    "details": "Jouw gegevens",
+    "detailsBody": "Contactgegevens, noodcontact, toestemming foto's",
+    "calendar": "Agenda-abonnement",
+    "calendarBody": "Zie activiteiten in je eigen agenda-app",
+    "notifications": "E-mailvoorkeuren",
+    "notificationsBody": "Kies welke herinneringen je krijgt"
+  },
+  "sponsors": "Mogelijk gemaakt door",
+  "loadError": "We konden je activiteiten niet laden."
+}

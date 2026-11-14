@@ -1,0 +1,60 @@
+{
+  "greeting": {
+    "night": "Still up",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "welcome": {
+    "title": "{{greeting}}, {{name}}",
+    "browse": "Browse activities",
+    "nextIs": "Your next activity is {{when}}.",
+    "nothing": "Nothing on your calendar right now."
+  },
+  "next": {
+    "title": "Next up",
+    "places": "Places taken",
+    "placesOf": "{{taken}} of {{capacity}} places taken",
+    "full": " · full, {{count}} on the waiting list",
+    "location": "Location unknown",
+    "onlyLeft_one": " · only {{count}} left",
+    "onlyLeft_other": " · only {{count}} left"
+  },
+  "signup": {
+    "in": "You're in",
+    "signUp": "Sign up",
+    "waitlisted": "Waiting list",
+    "waitlistedAt": "Waiting list #{{position}}"
+  },
+  "upcoming": {
+    "title": "Coming up",
+    "agenda": "Full agenda",
+    "emptyTitle": "Nothing scheduled yet",
+    "emptyBody": "When your board publishes an activity, it shows up here.",
+    "browse": "Browse activities"
+  },
+  "payments": {
+    "title": "Payments",
+    "clear": "Nothing outstanding",
+    "clearBody": "You have no open charges.",
+    "due": "Amount due",
+    "open_one": "{{count}} open charge",
+    "open_other": "{{count}} open charges",
+    "overdue": "Overdue",
+    "dueIn": "Due",
+    "pastDue_one": "One charge is past the due date.",
+    "pastDue_other": "{{count}} charges are past the due date.",
+    "pay": "Pay {{amount}}"
+  },
+  "membership": {
+    "title": "Your membership",
+    "details": "Your details",
+    "detailsBody": "Contact details, emergency contact, photo consent",
+    "calendar": "Calendar subscription",
+    "calendarBody": "Get activities in your own calendar app",
+    "notifications": "Email preferences",
+    "notificationsBody": "Choose which reminders you get"
+  },
+  "sponsors": "Supported by",
+  "loadError": "We couldn't load your activities."
+}

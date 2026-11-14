@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>STMT-RETURN</MsgId><CreDtTm>2026-11-20T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>20261120-001</Id>
+      <Acct><Id><IBAN>{{ACCOUNT_IBAN}}</IBAN></Id></Acct>
+      <!-- R-transaction: the collection for {{E2E}} was returned (insufficient funds) -->
+      <Ntry>
+        <Amt Ccy="EUR">{{AMOUNT}}</Amt><CdtDbtInd>DBIT</CdtDbtInd><RvslInd>true</RvslInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>2026-11-20</Dt></BookgDt>
+        <AcctSvcrRef>REF-RTN-1</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>IDDT</Cd><SubFmlyCd>UPDD</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E}}</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>Lid</Nm></Dbtr><DbtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></DbtrAcct></RltdPties>
+          <RtrInf><Rsn><Cd>MS03</Cd></Rsn></RtrInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

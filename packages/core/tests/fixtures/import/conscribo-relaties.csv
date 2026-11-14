@@ -1,0 +1,6 @@
+Relatienummer;Voornaam;Tussenvoegsel;Achternaam;Straat;Huisnummer;Toevoeging;Postcode;Plaats;Land;E-mailadres;Telefoon;Mobiel;Geboortedatum;Bankrekeningnummer;Ten name van;Soort;Status;Ingangsdatum lidmaatschap;Einddatum lidmaatschap;Opmerkingen
+1;Sanne;de;Vries;Oudegracht;12;A;3511 AB;Utrecht;Nederland;sanne@example.nl;030-1234567;+31612345678;14-03-2001;NL91 ABNA 0417 1643 00;S.M. de Vries;Volledig lidmaatschap;Actief;01-09-2020;;Kocht "extra" pas, ë test
+2;Jos;;Visser;Kerkstraat;3;;1012AB;Amsterdam;Nederland;jos@example.nl;;0698765432;30-11-1999;NL86 INGB 0002 4455 88;;Volledig lidmaatschap;Oud-lid;01-09-2019;31-08-2022;
+;;;;;;;;;;;;;;;;;;;;
+3;René;van der;Pól-Müller;Zuidlaan;8;bis;9712 CD;Groningen;België;rene@example.nl;;;05-01-2000;;;Donateur;Actief;15-01-2022;;Café-eigenaar
+4;Eva;;Smit;Dorpsstraat;1;;1234 SS;Zwolle;Nederland;JOS@example.nl;;;31-02-2000;NL00 XXXX 0000 0000 00;;Volledig lidmaatschap;Geschorst;01-01-2023;;

@@ -1,0 +1,134 @@
+{
+  "agenda": {
+    "title": "Agenda",
+    "description": "Alles wat eraan komt en waar je aan mee kunt doen."
+  },
+  "public": {
+    "title": "Activiteiten",
+    "description": "Wat er aan komt. Log in om mee te doen.",
+    "joinPrompt": "Zin om mee te doen? Word lid.",
+    "join": "Word lid"
+  },
+  "filters": {
+    "view": "Weergave",
+    "list": "Lijst",
+    "month": "Maand",
+    "category": "Categorie",
+    "allCategories": "Alle categorieën",
+    "mine": "Alleen mijn aanmeldingen"
+  },
+  "month": {
+    "previous": "Vorige maand",
+    "next": "Volgende maand",
+    "today": "Vandaag",
+    "empty": "Deze maand staat niets gepland.",
+    "pickDay": "Op deze dag is niets. Kies een dag met een stipje.",
+    "count_one": "{{count}} activiteit",
+    "count_other": "{{count}} activiteiten"
+  },
+  "empty": {
+    "title": "Nog niets gepland",
+    "body": "Zodra het bestuur een activiteit publiceert, staat die hier.",
+    "filteredTitle": "Niets gevonden",
+    "filteredBody": "Geen activiteiten die bij deze filters passen."
+  },
+  "loadError": "We konden de activiteiten niet laden.",
+  "loadMore": "Toon meer",
+  "allDay": "Hele dag",
+  "capacity": {
+    "label": "Bezette plaatsen",
+    "of": "{{taken}} van {{capacity}} plaatsen bezet",
+    "waiting": "{{count}} op de wachtlijst",
+    "signedUp_one": "{{count}} aanmelding",
+    "signedUp_other": "{{count}} aanmeldingen"
+  },
+  "badge": {
+    "cancelled": "Afgelast",
+    "draft": "Concept",
+    "in": "Je doet mee",
+    "waitlisted": "Op de wachtlijst",
+    "full": "Vol",
+    "fullClosed": "Vol",
+    "waitlistedAt": "Wachtlijst ({{position}})"
+  },
+  "actions": {
+    "signUp": "Aanmelden",
+    "joinWaitlist": "Op de wachtlijst",
+    "leaveWaitlist": "Van de wachtlijst af",
+    "cancelSignup": "Afmelden",
+    "signInToJoin": "Log in om mee te doen",
+    "cannotCancel": "De afmeldtermijn is verstreken.",
+    "openTeam": "Naar het team"
+  },
+  "cancelDialog": {
+    "title": "Afmelden voor {{title}}?",
+    "body": "Je plaats gaat naar de volgende op de wachtlijst, als die er is. Je kunt je opnieuw aanmelden zolang er plaats is.",
+    "waitlist": "Je verliest je plek op de wachtlijst."
+  },
+  "toast": {
+    "registered": "Je bent aangemeld.",
+    "waitlisted": "De activiteit zit vol. Je staat op de wachtlijst (plek {{position}}).",
+    "cancelled": "Afgemeld."
+  },
+  "back": {
+    "agenda": "Agenda",
+    "activities": "Alle activiteiten"
+  },
+  "manage": "Beheren",
+  "about": "Over deze activiteit",
+  "facts": {
+    "closes": "Aanmelden kan tot {{when}}"
+  },
+  "card": {
+    "places": "Plaatsen",
+    "in": "Je doet mee",
+    "waitlisted": "Je staat op de wachtlijst ({{position}})",
+    "inUnknown": "Je bent aangemeld voor deze activiteit.",
+    "paid": "Aanmelden maakt een betaling van {{price}} aan, die je op je betalingspagina voldoet.",
+    "cancelUntil": "Afmelden kan tot {{when}}."
+  },
+  "availability_msg": {
+    "unlimited": "Aanmelden is open.",
+    "left_one": "Nog {{count}} plek.",
+    "left_other": "Nog {{count}} plekken.",
+    "waitlist": "Deze activiteit zit vol. Je kunt je op de wachtlijst zetten.",
+    "full": "Deze activiteit zit vol.",
+    "notOpen": "Aanmelden opent {{when}}.",
+    "closed": "Aanmelden is gesloten.",
+    "past": "Deze activiteit is afgelopen.",
+    "cancelled": "Deze activiteit is afgelast."
+  },
+  "cancelledNotice": {
+    "title": "Deze activiteit is afgelast"
+  },
+  "form": {
+    "more": "Gasten meenemen of een opmerking achterlaten",
+    "guests": "Aantal gasten dat je meeneemt",
+    "comment": "Opmerking voor de organisatie"
+  },
+  "availability": {
+    "title": "Ben je erbij?",
+    "body": "Laat de organisatie weten of je er bent, zodat ze kunnen plannen.",
+    "YES": "Ja",
+    "MAYBE": "Misschien",
+    "NO": "Nee"
+  },
+  "notFound": {
+    "title": "Activiteit niet gevonden",
+    "body": "Hij is misschien verwijderd, of je moet inloggen om hem te zien.",
+    "back": "Alle activiteiten"
+  },
+  "share": {
+    "button": "Delen",
+    "text": "Ga je mee naar {{title}}? {{when}}",
+    "copied": "Link gekopieerd. Plak hem in je groepsapp.",
+    "membersOnly": "Deze activiteit is voor leden: vrienden hebben een account nodig om hem te openen.",
+    "failed": "De link kon niet worden gekopieerd."
+  },
+  "calendar": {
+    "button": "Zet in agenda",
+    "ics": "Apple Agenda of andere (.ics-bestand)",
+    "google": "Google Agenda",
+    "outlook": "Outlook"
+  }
+}

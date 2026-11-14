@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+apps/web/e2e
+apps/web/test-results
+apps/web/playwright-report
+storage

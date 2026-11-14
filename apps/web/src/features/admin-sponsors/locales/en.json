@@ -1,0 +1,96 @@
+{
+  "title": "Sponsors",
+  "description": "Show the organisations that support your association. Members see them on the home page and on their dashboard.",
+  "add": "Add sponsor",
+  "saved": "Sponsor saved",
+  "created": "Sponsor added",
+  "deleted": "Sponsor removed",
+  "loadError": "We couldn't load your sponsors.",
+  "empty": {
+    "title": "No sponsors yet",
+    "body": "Add a sponsor with a logo and a link. You can set a start and end date to match the contract."
+  },
+  "state": {
+    "active": "Showing now",
+    "scheduled": "Scheduled",
+    "ended": "Ended"
+  },
+  "placements": {
+    "footer": {
+      "name": "Bottom of the page",
+      "hint": "Shown at the bottom of the home page and on every member's dashboard. The best choice for most sponsors.",
+      "where": "Shown at the bottom of the home page and on the member dashboard."
+    },
+    "header": {
+      "name": "Top of the home page",
+      "hint": "Shown above everything else on the public home page. Visitors who are not signed in see it first.",
+      "where": "Shown at the top of the public home page."
+    },
+    "sidebar": {
+      "name": "Side of the home page",
+      "hint": "Shown next to the activities on the public home page. On a phone it moves below them.",
+      "where": "Shown beside the activities on the public home page."
+    }
+  },
+  "list": {
+    "edit": "Edit",
+    "delete": "Remove {{name}}",
+    "always": "Always showing",
+    "period": "{{from}} – {{until}}",
+    "noStart": "now",
+    "noEnd": "no end date"
+  },
+  "preview": {
+    "label": "What members will see",
+    "placeholderName": "Sponsor name"
+  },
+  "form": {
+    "newTitle": "Add sponsor",
+    "editTitle": "Edit sponsor",
+    "intro": "A logo and a link are enough. Everything else has a sensible default.",
+    "cancel": "Cancel",
+    "create": "Add sponsor",
+    "save": "Save changes",
+    "name": {
+      "label": "Name",
+      "required": "Enter the sponsor's name"
+    },
+    "image": {
+      "label": "Logo",
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove image",
+      "hint": "PNG, JPEG, WebP or GIF, up to 2 MB. Without a logo the name is shown instead.",
+      "notImage": "Choose a PNG, JPEG, WebP or GIF image.",
+      "tooBig": "That image is larger than 2 MB."
+    },
+    "link": {
+      "label": "Website (optional)",
+      "hint": "Where members go when they tap the sponsor.",
+      "invalid": "Enter a web address such as example.com."
+    },
+    "placement": {
+      "label": "Where to show it"
+    },
+    "order": {
+      "label": "Order",
+      "first": "Show first",
+      "normal": "Normal",
+      "later": "Show later",
+      "custom": "Custom ({{weight}})",
+      "hint": "Sponsors set to “show first” appear before the others in the same place."
+    },
+    "window": {
+      "legend": "Contract period (optional)",
+      "from": "Show from",
+      "until": "Show until and including",
+      "hint": "Leave both empty to show the sponsor until you remove it.",
+      "order": "The end date cannot be before the start date."
+    }
+  },
+  "delete": {
+    "title": "Remove {{name}}?",
+    "body": "The sponsor and its logo disappear from the site straight away. This can't be undone.",
+    "confirm": "Remove sponsor"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@memberadmin/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "dotenv -e ../../.env -- prisma migrate dev && npm run rls",
+    "deploy": "dotenv -e ../../.env -- prisma migrate deploy && npm run rls",
+    "reset": "dotenv -e ../../.env -- prisma migrate reset --force --skip-seed && npm run rls && npm run seed",
+    "rls": "dotenv -e ../../.env -- tsx scripts/apply-rls.ts",
+    "seed": "dotenv -e ../../.env -- tsx src/seed.ts",
+    "demo:template": "dotenv -e ../../.env -- tsx src/demo-template.ts",
+    "studio": "dotenv -e ../../.env -- prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.1.0"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^7.4.4",
+    "prisma": "^6.1.0"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  }
+}

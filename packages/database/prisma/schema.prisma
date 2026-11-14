@@ -1,0 +1,2710 @@
+// MemberAdmin data model
+// ---------------------------------------------------------------------------
+// Conventions (see docs/data-model.md for the reasoning):
+//
+//  * Every tenant-owned table carries `tenantId` and is protected by a
+//    PostgreSQL row-level-security policy (prisma/rls.sql).
+//  * Relations between tenant-owned rows use a COMPOSITE foreign key
+//    (tenantId, id). Foreign key checks are not subject to RLS, so a plain
+//    single-column FK would still allow pointing at another tenant's row.
+//  * Referential actions encode ownership: a relation to the row that OWNS this
+//    one cascades (a signup dies with its activity), while a relation that
+//    merely REFERENCES another row is NoAction (deleting a committee must not
+//    delete the activities it organised — committees are archived instead).
+//    The consequence is that dropping a tenant needs the reference-holding
+//    tables removed first; `purgeTenant` in src/purge.ts does exactly that.
+//  * Money is stored as integer minor units (`*Cents`) plus an ISO-4217 code.
+//    Never floats.
+//  * All timestamps are `timestamptz`. Wall-clock scheduling additionally
+//    stores the IANA timezone it was authored in.
+//  * Table and column names are snake_case in the database, camelCase in TS.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Runtime connection: the unprivileged application role, so every query is
+  // subject to the row-level-security policies in prisma/../scripts/apply-rls.ts.
+  url       = env("DATABASE_URL")
+  // Prisma Migrate and the CLI connect as the schema owner instead — the app
+  // role is deliberately not allowed to alter (or bypass) the schema.
+  directUrl = env("DATABASE_MIGRATION_URL")
+}
+
+// ===========================================================================
+// Enums
+// ===========================================================================
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+}
+
+enum DomainVerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum MemberStatus {
+  /// Known to the association but has not applied (imported lead, newsletter signup).
+  PROSPECT
+  /// Applied, waiting for board approval.
+  PENDING_APPROVAL
+  /// Approved and (as far as membership goes) in good standing.
+  ACTIVE
+  /// Temporarily not participating (year abroad, injury) but still on the books.
+  INACTIVE
+  /// Former member.
+  ALUMNUS
+  REJECTED
+  /// Blocked by the board; may not sign in.
+  BLOCKED
+}
+
+enum AuthTokenPurpose {
+  LOGIN
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  INVITATION
+}
+
+enum MfaMethod {
+  TOTP
+}
+
+enum CommitteeRole {
+  CHAIR
+  SECRETARY
+  TREASURER
+  MEMBER
+}
+
+/// Staff role on a team. Trainers run the team; captains help with attendance.
+enum TeamStaffRole {
+  TRAINER
+  CAPTAIN
+}
+
+enum TeamAttendanceStatus {
+  PRESENT
+  ABSENT
+  /// Absent with notice. Not counted against the member in the overview.
+  EXCUSED
+}
+
+enum MemberGroupKind {
+  /// Structural grouping, e.g. "Team 1", "Recreational".
+  GROUP
+  /// Free-form label, e.g. "Sport level A".
+  TAG
+}
+
+enum CustomFieldType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  DATE
+  BOOLEAN
+  SELECT
+  MULTI_SELECT
+}
+
+enum ApplicationDecision {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum VerificationProviderKind {
+  LDAP
+  HTTP
+  MANUAL
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  EXPIRED
+}
+
+enum BillingInterval {
+  ONE_TIME
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum ChargeSource {
+  MEMBERSHIP
+  ACTIVITY
+  MANUAL
+  /// Payable side of an invoice that rolls up a member's activity tab.
+  TAB
+}
+
+enum ChargeStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  VOID
+  REFUNDED
+  WRITTEN_OFF
+  /// Activity cost (or credit) on the member's tab, not invoiced yet. Not a debt
+  /// until the roll-up run bills it, so debtors/reminders/pay views ignore it.
+  ON_TAB
+  /// Rolled into a tab invoice (`rolled_up_into_id`); the invoice's own charge carries the payment.
+  INVOICED
+}
+
+/// How activity costs are collected. OFF keeps the old behaviour: a paid signup
+/// creates a charge the member pays straight away.
+enum TabMode {
+  OFF
+  MONTHLY
+  QUARTERLY
+  /// Items collect on the tab; the board bills them with "bill now".
+  MANUAL
+}
+
+enum PaymentProvider {
+  MOLLIE
+  SEPA_DIRECT_DEBIT
+  BANK_TRANSFER
+  CASH
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  EXPIRED
+  CANCELLED
+  REFUNDED
+  CHARGED_BACK
+}
+
+enum MandateStatus {
+  PENDING
+  VALID
+  INVALID
+  REVOKED
+}
+
+enum RefundStatus {
+  PENDING
+  REFUNDED
+  FAILED
+  QUEUED
+  PROCESSING
+  CANCELED
+}
+
+enum ActivityStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum ActivityVisibility {
+  /// Visible to anonymous visitors on the public site.
+  PUBLIC
+  /// Visible to every signed-in member.
+  MEMBERS
+  /// Visible only to the audiences listed in ActivityAudience.
+  RESTRICTED
+}
+
+enum AudienceKind {
+  GROUP
+  COMMITTEE
+  ROLE
+}
+
+enum SignupStatus {
+  REGISTERED
+  WAITLISTED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+enum AvailabilityResponse {
+  YES
+  NO
+  MAYBE
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  FAILED
+}
+
+enum EmailKind {
+  TRANSACTIONAL
+  CAMPAIGN
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  BOUNCED
+  COMPLAINED
+  FAILED
+  /// Not sent on purpose: the recipient opted out or was suppressed after queueing.
+  SKIPPED
+}
+
+enum FilePurpose {
+  LOGO
+  BANNER
+  SPONSOR
+  MEMBER_PHOTO
+  EMAIL_ATTACHMENT
+  EXPORT
+  DOCUMENT
+  IMPORT
+  DPA
+}
+
+enum ResignationStatus {
+  PENDING
+  APPROVED
+  APPLIED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ImportStatus {
+  UPLOADED
+  VALIDATED
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum ActorType {
+  MEMBER
+  API_KEY
+  /// A caller with no session, e.g. someone submitting the public signup form.
+  ANONYMOUS
+  SYSTEM
+  PLATFORM_ADMIN
+}
+
+enum OutboxStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+}
+
+enum WebhookDeliveryStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXHAUSTED
+}
+
+// ===========================================================================
+// Platform level (NOT tenant scoped, no RLS)
+// ===========================================================================
+
+/// Staff of the SaaS operator. Separate identity space from members so that
+/// operator access can never be granted by a tenant administrator.
+model PlatformAdmin {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique @db.VarChar(320)
+  name         String    @db.VarChar(200)
+  passwordHash String    @map("password_hash")
+  totpSecret   String?   @map("totp_secret")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(3)
+  disabledAt   DateTime? @map("disabled_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("platform_admins")
+}
+
+// ===========================================================================
+// Tenancy
+// ===========================================================================
+
+/// An association. The tenant boundary for every other table.
+model Tenant {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  /// Subdomain label: <slug>.memberadmin.app
+  slug             String       @unique @db.VarChar(63)
+  name             String       @db.VarChar(200)
+  legalName        String?      @map("legal_name") @db.VarChar(200)
+  status           TenantStatus @default(TRIAL)
+  /// Default IANA timezone for scheduling, e.g. "Europe/Amsterdam".
+  timezone         String       @default("Europe/Amsterdam") @db.VarChar(64)
+  locale           String       @default("nl-NL") @db.VarChar(10)
+  currency         String       @default("EUR") @db.Char(3)
+  contactEmail     String       @map("contact_email") @db.VarChar(320)
+  /// Whether new signups require board approval before becoming ACTIVE.
+  requiresApproval Boolean      @default(true) @map("requires_approval")
+  /// Which personal details the association asks for; only states that differ from the
+  /// defaults are stored (`field-policy.ts` in contracts). Null = defaults.
+  memberFieldPolicy Json?       @map("member_field_policy")
+  /// Optional modules switched on or off (`modules.ts` in contracts). Null = every
+  /// module on, which is what associations created before modules existed get.
+  modules         Json?
+  /// Privacy mode (docs/privacy-mode.md): `{enabled, strictConsent, changedAt, changedById}`.
+  /// Null = off, standard consent wording.
+  privacyMode     Json?        @map("privacy_mode")
+  /// Members may also sign in with a password (magic links always work). Off keeps
+  /// existing passwords, so switching it back on restores them.
+  passwordLoginEnabled Boolean @default(true) @map("password_login_enabled")
+  trialEndsAt     DateTime?    @map("trial_ends_at") @db.Timestamptz(3)
+  /// Public-demo TEMPLATE: never modified by visitors, spawns sandboxes (docs/deploy.md "Public demo").
+  isDemo           Boolean      @default(false) @map("is_demo")
+  /// Set on an ephemeral demo SANDBOX: the template it was created from.
+  demoTemplateId   String?      @map("demo_template_id") @db.Uuid
+  /// Sandbox only: after this moment the host stops resolving and the worker purges it.
+  demoExpiresAt    DateTime?    @map("demo_expires_at") @db.Timestamptz(3)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt        DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  domains                TenantDomain[]
+  branding               TenantBranding?
+  sponsors               Sponsor[]
+  integrations           TenantIntegration[]
+  members                Member[]
+  roles                  Role[]
+  committees             Committee[]
+  groups                 MemberGroup[]
+  teamSeasons            TeamSeason[]
+  teams                  Team[]
+  customFields           CustomFieldDefinition[]
+  membershipTiers        MembershipTier[]
+  memberships            Membership[]
+  charges                Charge[]
+  payments               Payment[]
+  activitySeries         ActivitySeries[]
+  activities             Activity[]
+  campaigns              EmailCampaign[]
+  files                  FileObject[]
+  apiKeys                ApiKey[]
+  webhookEndpoints       WebhookEndpoint[]
+  outboxEvents           OutboxEvent[]
+  auditLogs              AuditLog[]
+  signupForms            SignupForm[]
+  importJobs             ImportJob[]
+  billingSettings        BillingSettings?
+  billingCounters        BillingCounter[]
+  duesRules              DuesRule[]
+  billingRuns            BillingRun[]
+  invoices               Invoice[]
+  sepaMandates           SepaMandate[]
+  collectionBatches      CollectionBatch[]
+  bankStatements         BankStatement[]
+  bankLines              BankLine[]
+  emailSuppressions      EmailSuppression[]
+  emailTemplateOverrides EmailTemplateOverride[]
+  setupState             TenantSetupState?
+  invites                Invite[]
+  handovers              Handover[]
+  dpaSignatures          DpaSignature[]
+  demoMailbox            DemoMailboxMessage[]
+
+  @@index([status])
+  @@index([demoExpiresAt])
+  @@map("tenants")
+}
+
+/// Hostnames routed to a tenant: the canonical subdomain plus any custom
+/// domains. Resolved on every request before a tenant context exists, so the
+/// resolver reads this through the system (RLS-bypassing) client.
+///
+/// Several tenants may *claim* the same hostname (PENDING), but only one can
+/// *own* it: the partial unique index `tenant_domains_one_verified_per_hostname`
+/// (see migration `custom_domains`) allows a single VERIFIED row per hostname,
+/// so nobody can squat on a domain another association is about to verify.
+/// A second partial index allows one primary row per tenant.
+model TenantDomain {
+  id                 String                   @id @default(uuid(7)) @db.Uuid
+  tenantId           String                   @map("tenant_id") @db.Uuid
+  hostname           String                   @db.VarChar(253)
+  isPrimary          Boolean                  @default(false) @map("is_primary")
+  verificationStatus DomainVerificationStatus @default(PENDING) @map("verification_status")
+  /// TXT record value the association must publish to prove ownership.
+  verificationToken  String?                  @map("verification_token") @db.VarChar(64)
+  verifiedAt         DateTime?                @map("verified_at") @db.Timestamptz(3)
+  /// Last DNS check, and why it did not pass (a stable code, translated in the UI).
+  lastCheckedAt      DateTime?                @map("last_checked_at") @db.Timestamptz(3)
+  failureReason      String?                  @map("failure_reason") @db.VarChar(64)
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, hostname])
+  @@index([hostname])
+  @@index([tenantId])
+  @@map("tenant_domains")
+}
+
+/// Per-association look & feel. Colors are stored as hex and rendered into CSS
+/// custom properties by the SPA at boot.
+model TenantBranding {
+  tenantId       String   @id @map("tenant_id") @db.Uuid
+  primaryColor   String   @default("#1d4ed8") @map("primary_color") @db.VarChar(9)
+  secondaryColor String   @default("#0f172a") @map("secondary_color") @db.VarChar(9)
+  accentColor    String   @default("#f59e0b") @map("accent_color") @db.VarChar(9)
+  logoFileId     String?  @map("logo_file_id") @db.Uuid
+  bannerFileId   String?  @map("banner_file_id") @db.Uuid
+  faviconFileId  String?  @map("favicon_file_id") @db.Uuid
+  /// Short HTML/markdown blurb shown on the public landing page.
+  welcomeText    String?  @map("welcome_text")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  logoFile   FileObject? @relation("BrandingLogo", fields: [tenantId, logoFileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  bannerFile FileObject? @relation("BrandingBanner", fields: [tenantId, bannerFileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("tenant_branding")
+}
+
+/// Paid or partner banners rendered in the association's site chrome.
+model Sponsor {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  name        String    @db.VarChar(200)
+  imageFileId String?   @map("image_file_id") @db.Uuid
+  targetUrl   String?   @map("target_url") @db.VarChar(2048)
+  /// Named slot in the layout, e.g. "sidebar", "footer".
+  placement   String    @default("footer") @db.VarChar(40)
+  /// Higher weight wins when more sponsors than slots are active.
+  weight      Int       @default(0)
+  startsAt    DateTime? @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime? @map("ends_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  imageFile FileObject? @relation("SponsorImage", fields: [tenantId, imageFileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, placement])
+  @@map("sponsors")
+}
+
+/// Configuration for an external system the association plugs in, currently
+/// student-status verification (LDAP query or HTTP endpoint). `config` holds
+/// non-secret settings; `secretsEncrypted` holds envelope-encrypted credentials.
+model TenantIntegration {
+  id               String                   @id @default(uuid(7)) @db.Uuid
+  tenantId         String                   @map("tenant_id") @db.Uuid
+  kind             VerificationProviderKind
+  enabled          Boolean                  @default(false)
+  config           Json                     @default("{}")
+  secretsEncrypted Bytes?                   @map("secrets_encrypted")
+  /// How long a successful verification stays valid.
+  validityDays     Int                      @default(365) @map("validity_days")
+  createdAt        DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, kind])
+  @@map("tenant_integrations")
+}
+
+// ===========================================================================
+// People & identity
+// ===========================================================================
+
+/// A person within one association. Identity is tenant-scoped on purpose: you
+/// sign in on the association's own hostname, and no row is ever shared across
+/// tenants. The same human joining two associations gets two Member rows.
+model Member {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  tenantId        String       @map("tenant_id") @db.Uuid
+  /// Always stored lowercase; unique per tenant.
+  email           String       @db.VarChar(320)
+  emailVerifiedAt DateTime?    @map("email_verified_at") @db.Timestamptz(3)
+  status          MemberStatus @default(PROSPECT)
+
+  firstName     String  @map("first_name") @db.VarChar(100)
+  /// Dutch "tussenvoegsel" (van, de, van der). Sorted on `lastName`.
+  namePrefix    String? @map("name_prefix") @db.VarChar(40)
+  lastName      String  @map("last_name") @db.VarChar(100)
+  /// What the member wants to be called; falls back to firstName.
+  preferredName String? @map("preferred_name") @db.VarChar(100)
+  pronouns      String? @db.VarChar(40)
+
+  phone       String?   @db.VarChar(32)
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+
+  addressLine1 String? @map("address_line1") @db.VarChar(200)
+  addressLine2 String? @map("address_line2") @db.VarChar(200)
+  postalCode   String? @map("postal_code") @db.VarChar(16)
+  city         String? @db.VarChar(120)
+  country      String? @db.Char(2)
+
+  /// University-issued identifier, used by the verification integration.
+  studentNumber String? @map("student_number") @db.VarChar(64)
+  institution   String? @db.VarChar(200)
+
+  photoFileId String? @map("photo_file_id") @db.Uuid
+  locale      String? @db.VarChar(10)
+
+  emergencyContactName  String? @map("emergency_contact_name") @db.VarChar(200)
+  emergencyContactPhone String? @map("emergency_contact_phone") @db.VarChar(32)
+
+  /// Bank account for direct debit. The IBAN is personal data: it is stored
+  /// AES-GCM encrypted (`encryptSecret`) and never returned in list views.
+  ibanEncrypted Bytes?  @map("iban_encrypted")
+  /// Keyed HMAC-SHA256 of the normalised IBAN, so bank statement lines can be
+  /// matched to members (CAMT) without decrypting every row.
+  ibanHash      String? @map("iban_hash") @db.VarChar(64)
+  bic           String? @db.VarChar(11)
+  accountHolder String? @map("account_holder") @db.VarChar(200)
+
+  /// Legacy single-field notes. Superseded by the dated `MemberNote` log but
+  /// still readable and writable for backwards compatibility.
+  internalNotes String? @map("internal_notes")
+
+  termsAcceptedAt DateTime? @map("terms_accepted_at") @db.Timestamptz(3)
+  photoConsent    Boolean   @default(false) @map("photo_consent")
+  /// Set when the nightly job made this member INACTIVE because dues stayed
+  /// unpaid; cleared by any later status change. Only a member with this set is
+  /// reactivated automatically on payment, never one the board made INACTIVE.
+  unpaidExpiredAt DateTime? @map("unpaid_expired_at") @db.Timestamptz(3)
+  /// The board exempts this member from automatic deactivation.
+  expiryExempt    Boolean   @default(false) @map("expiry_exempt")
+
+  joinedAt DateTime? @map("joined_at") @db.Timestamptz(3)
+  leftAt   DateTime? @map("left_at") @db.Timestamptz(3)
+
+  lastSeenAt   DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+  /// Set when personal data has been erased under GDPR art. 17 while
+  /// financial records must be retained.
+  anonymizedAt DateTime? @map("anonymized_at") @db.Timestamptz(3)
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  photoFile FileObject? @relation("MemberPhoto", fields: [tenantId, photoFileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  credential             MemberCredential?
+  notificationPreference NotificationPreference?
+  mfaCredentials         MfaCredential[]
+  authTokens             AuthToken[]
+  sessions               Session[]
+  calendarSubscriptions  CalendarSubscription[]
+  roles                  MemberRole[]
+  committeeMemberships   CommitteeMembership[]
+  teamStaff              TeamStaff[]
+  teamAttendance         TeamAttendance[]
+  groupMemberships       MemberGroupMembership[]
+  statusChanges          MemberStatusChange[]
+  notes                  MemberNote[]
+  consents               Consent[]
+  resignations           ResignationRequest[]
+  savedFilters           SavedFilter[]
+  customFieldValues      CustomFieldValue[]
+  application            MembershipApplication?
+  verifications          StudentVerification[]
+  memberships            Membership[]
+  charges                Charge[]
+  payments               Payment[]
+  mandates               PaymentMandate[]
+  signups                ActivitySignup[]
+  availability           ActivityAvailability[]
+  emails                 EmailMessage[]
+  uploadedFiles          FileObject[]            @relation("FileUploader")
+  createdActivities      Activity[]              @relation("ActivityCreator")
+  ticketOrders           TicketOrder[]
+
+  invoices     Invoice[]
+  sepaMandates SepaMandate[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, email])
+  @@index([tenantId, status])
+  @@index([tenantId, lastName])
+  @@index([tenantId, studentNumber])
+  @@index([tenantId, ibanHash])
+  @@index([tenantId, deletedAt])
+  @@map("members")
+}
+
+/// Append-only history of a member's status, with the date it took effect.
+/// `fromStatus` is null for the first entry. Written on signup, board
+/// decision, board edit, admin creation and anonymisation.
+model MemberStatusChange {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  tenantId       String        @map("tenant_id") @db.Uuid
+  memberId       String        @map("member_id") @db.Uuid
+  fromStatus     MemberStatus? @map("from_status")
+  toStatus       MemberStatus  @map("to_status")
+  effectiveAt    DateTime      @default(now()) @map("effective_at") @db.Timestamptz(3)
+  /// Member who made the change; null for the system or the member's own signup.
+  changedBy      String?       @map("changed_by") @db.Uuid
+  changedByLabel String?       @map("changed_by_label") @db.VarChar(200)
+  reason         String?       @db.VarChar(500)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId, effectiveAt])
+  @@map("member_status_changes")
+}
+
+/// Dated board-only note on a member.
+model MemberNote {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  memberId    String   @map("member_id") @db.Uuid
+  authorId    String?  @map("author_id") @db.Uuid
+  authorLabel String   @map("author_label") @db.VarChar(200)
+  body        String   @db.VarChar(5000)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId, createdAt])
+  @@map("member_notes")
+}
+
+/// Optional password credential. The primary flow is passwordless email links;
+/// members who prefer a password (and the board, who sign in often) can set
+/// one. Hash is scrypt with a per-credential salt, encoded in the string.
+model MemberCredential {
+  memberId          String    @id @map("member_id") @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  passwordHash      String    @map("password_hash")
+  passwordUpdatedAt DateTime  @default(now()) @map("password_updated_at") @db.Timestamptz(3)
+  failedAttempts    Int       @default(0) @map("failed_attempts")
+  lockedUntil       DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, memberId])
+  @@map("member_credentials")
+}
+
+model MfaCredential {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  tenantId           String    @map("tenant_id") @db.Uuid
+  memberId           String    @map("member_id") @db.Uuid
+  method             MfaMethod @default(TOTP)
+  /// Envelope-encrypted TOTP secret.
+  secretEncrypted    Bytes     @map("secret_encrypted")
+  /// Hashed single-use recovery codes.
+  recoveryCodeHashes String[]  @map("recovery_code_hashes")
+  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  lastUsedAt         DateTime? @map("last_used_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId])
+  @@map("mfa_credentials")
+}
+
+/// Single-use tokens for magic-link login, email verification, password reset
+/// and board invitations. Only the hash is stored; the plaintext lives in the
+/// emailed URL.
+model AuthToken {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  tenantId   String           @map("tenant_id") @db.Uuid
+  memberId   String           @map("member_id") @db.Uuid
+  purpose    AuthTokenPurpose
+  tokenHash  String           @unique @map("token_hash") @db.VarChar(64)
+  expiresAt  DateTime         @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?        @map("consumed_at") @db.Timestamptz(3)
+  /// Where the user should land after the token is redeemed.
+  redirectTo String?          @map("redirect_to") @db.VarChar(2048)
+  requestIp  String?          @map("request_ip") @db.VarChar(45)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId, purpose])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+/// Server-side session. PostgreSQL is the source of truth (so sessions survive
+/// a Redis flush and the board can audit/revoke devices); Redis caches the
+/// lookup with the same TTL.
+model Session {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  memberId       String    @map("member_id") @db.Uuid
+  /// SHA-256 of the opaque cookie value.
+  tokenHash      String    @unique @map("token_hash") @db.VarChar(64)
+  /// Set once the second factor has been satisfied, when the member has MFA.
+  mfaSatisfiedAt DateTime? @map("mfa_satisfied_at") @db.Timestamptz(3)
+  ipAddress      String?   @map("ip_address") @db.VarChar(45)
+  userAgent      String?   @map("user_agent") @db.VarChar(512)
+  lastActiveAt   DateTime  @default(now()) @map("last_active_at") @db.Timestamptz(3)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Secret URL a member subscribes to from their calendar app. Each member has
+/// at most two: one per scope (`includeAll` false = my signups, true = every
+/// published activity). The token is stored hashed for feed lookup and
+/// encrypted so the page can show the link again; resetting replaces it.
+model CalendarSubscription {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  memberId       String    @map("member_id") @db.Uuid
+  tokenHash      String    @unique @map("token_hash") @db.VarChar(64)
+  tokenEncrypted Bytes     @map("token_encrypted")
+  includeAll     Boolean   @default(false) @map("include_all")
+  lastAccessedAt DateTime? @map("last_accessed_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, memberId, includeAll])
+  @@map("calendar_subscriptions")
+}
+
+// ===========================================================================
+// Authorization
+// ===========================================================================
+
+/// A named bundle of permissions inside one association. System roles (board,
+/// trainer, member) are seeded per tenant and cannot be deleted, but their
+/// permission set can be adjusted.
+model Role {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  key         String   @db.VarChar(40)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  /// Permission strings from packages/contracts/src/permissions.ts, e.g.
+  /// "members:write". Kept as a string array rather than a join table because
+  /// the vocabulary is defined in code and versioned with it.
+  permissions String[]
+  isSystem    Boolean  @default(false) @map("is_system")
+  /// Assigned to every newly approved member.
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  members   MemberRole[]
+  audiences ActivityAudience[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, key])
+  @@map("roles")
+}
+
+model MemberRole {
+  tenantId  String    @map("tenant_id") @db.Uuid
+  memberId  String    @map("member_id") @db.Uuid
+  roleId    String    @map("role_id") @db.Uuid
+  grantedAt DateTime  @default(now()) @map("granted_at") @db.Timestamptz(3)
+  grantedBy String?   @map("granted_by") @db.Uuid
+  /// Board terms are seasonal; an expired grant stops conveying permissions.
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  role   Role   @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, memberId, roleId])
+  @@index([tenantId, roleId])
+  @@map("member_roles")
+}
+
+// ===========================================================================
+// Structure: committees, groups, custom fields
+// ===========================================================================
+
+model Committee {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  name        String    @db.VarChar(150)
+  slug        String    @db.VarChar(80)
+  description String?
+  email       String?   @db.VarChar(320)
+  /// Committees are archived rather than deleted so historic minutes and
+  /// activity ownership keep resolving.
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships CommitteeMembership[]
+  activities  Activity[]
+  audiences   ActivityAudience[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("committees")
+}
+
+model CommitteeMembership {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  tenantId    String        @map("tenant_id") @db.Uuid
+  committeeId String        @map("committee_id") @db.Uuid
+  memberId    String        @map("member_id") @db.Uuid
+  role        CommitteeRole @default(MEMBER)
+  startedAt   DateTime      @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt     DateTime?     @map("ended_at") @db.Timestamptz(3)
+
+  committee Committee @relation(fields: [tenantId, committeeId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member    Member    @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, committeeId])
+  @@index([tenantId, memberId])
+  @@map("committee_memberships")
+}
+
+model MemberGroup {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  kind        MemberGroupKind @default(TAG)
+  name        String          @db.VarChar(100)
+  slug        String          @db.VarChar(80)
+  color       String?         @db.VarChar(9)
+  description String?         @db.VarChar(500)
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant      Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships MemberGroupMembership[]
+  audiences   ActivityAudience[]
+  tiers       MembershipTier[]        @relation("TierGrantsGroup")
+  team        Team?
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("member_groups")
+}
+
+model MemberGroupMembership {
+  tenantId  String    @map("tenant_id") @db.Uuid
+  groupId   String    @map("group_id") @db.Uuid
+  memberId  String    @map("member_id") @db.Uuid
+  addedAt   DateTime  @default(now()) @map("added_at") @db.Timestamptz(3)
+  addedBy   String?   @map("added_by") @db.Uuid
+  /// Period the membership covers. A row with `endedAt` in the past is history.
+  startedAt DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+
+  group  MemberGroup @relation(fields: [tenantId, groupId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member Member      @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, groupId, memberId])
+  @@index([tenantId, memberId])
+  @@map("member_group_memberships")
+}
+
+/// Associations always need one or two fields nobody anticipated (shirt size,
+/// dietary needs, student association of origin). Definitions are per tenant;
+/// values hang off the member.
+model CustomFieldDefinition {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  tenantId       String          @map("tenant_id") @db.Uuid
+  key            String          @db.VarChar(60)
+  label          String          @db.VarChar(150)
+  type           CustomFieldType
+  /// Choice list for SELECT / MULTI_SELECT.
+  options        String[]
+  required       Boolean         @default(false)
+  /// Shown on the public signup form.
+  onSignupForm   Boolean         @default(false) @map("on_signup_form")
+  /// Members may see and edit their own value.
+  memberEditable Boolean         @default(true) @map("member_editable")
+  position       Int             @default(0)
+  archivedAt     DateTime?       @map("archived_at") @db.Timestamptz(3)
+
+  tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  values CustomFieldValue[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, key])
+  @@map("custom_field_definitions")
+}
+
+model CustomFieldValue {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  fieldId   String   @map("field_id") @db.Uuid
+  memberId  String   @map("member_id") @db.Uuid
+  /// Shape depends on the definition's type; validated by Zod at the edge.
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  field  CustomFieldDefinition @relation(fields: [tenantId, fieldId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member Member                @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, fieldId, memberId])
+  @@index([tenantId, memberId])
+  @@map("custom_field_values")
+}
+
+// ===========================================================================
+// Joining the association
+// ===========================================================================
+
+/// One application per member; retained after a decision so the board can see
+/// what someone answered when they joined.
+model MembershipApplication {
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  tenantId             String              @map("tenant_id") @db.Uuid
+  memberId             String              @unique @map("member_id") @db.Uuid
+  requestedTierId      String?             @map("requested_tier_id") @db.Uuid
+  /// Answers to custom signup questions, snapshotted at submission time.
+  answers              Json                @default("{}")
+  motivation           String?
+  decision             ApplicationDecision @default(PENDING)
+  decisionReason       String?             @map("decision_reason") @db.VarChar(500)
+  reviewedById         String?             @map("reviewed_by_id") @db.Uuid
+  reviewedAt           DateTime?           @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt          DateTime            @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  /// SEPA mandate signed on the sign-up form. The IBAN is encrypted and dropped
+  /// when the application is decided (approval copies it into a mandate).
+  mandateIbanEncrypted Bytes?              @map("mandate_iban_encrypted")
+  mandateIbanHash      String?             @map("mandate_iban_hash") @db.VarChar(64)
+  mandateAccountHolder String?             @map("mandate_account_holder") @db.VarChar(200)
+  mandateConsentText   String?             @map("mandate_consent_text")
+  mandateCreditorId    String?             @map("mandate_creditor_id") @db.VarChar(35)
+  mandateSignedAt      DateTime?           @map("mandate_signed_at") @db.Timestamptz(3)
+  mandateConsentIp     String?             @map("mandate_consent_ip") @db.VarChar(64)
+  /// The form asked for a first payment (pay link in the welcome mail).
+  paymentRequested     Boolean             @default(false) @map("payment_requested")
+  /// Capability for the anonymous `/join/submitted` page to read and retry the sign-up payment.
+  payToken             String?             @unique @map("pay_token") @db.VarChar(64)
+
+  member        Member          @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  requestedTier MembershipTier? @relation(fields: [tenantId, requestedTierId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, memberId])
+  @@index([tenantId, decision])
+  @@map("membership_applications")
+}
+
+/// Result of an external student-status check. Kept as history so the board
+/// can prove why someone was admitted at student rates.
+model StudentVerification {
+  id            String                   @id @default(uuid(7)) @db.Uuid
+  tenantId      String                   @map("tenant_id") @db.Uuid
+  memberId      String                   @map("member_id") @db.Uuid
+  provider      VerificationProviderKind
+  status        VerificationStatus       @default(PENDING)
+  /// Non-identifying evidence returned by the provider (matched attributes,
+  /// enrolment year). Never store raw directory dumps.
+  evidence      Json?
+  failureReason String?                  @map("failure_reason") @db.VarChar(500)
+  checkedAt     DateTime?                @map("checked_at") @db.Timestamptz(3)
+  expiresAt     DateTime?                @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId])
+  @@index([tenantId, status, expiresAt])
+  @@map("student_verifications")
+}
+
+// ===========================================================================
+// Membership & money
+// ===========================================================================
+
+model MembershipTier {
+  id                          String          @id @default(uuid(7)) @db.Uuid
+  tenantId                    String          @map("tenant_id") @db.Uuid
+  name                        String          @db.VarChar(150)
+  description                 String?
+  priceCents                  Int             @map("price_cents")
+  currency                    String          @default("EUR") @db.Char(3)
+  billingInterval             BillingInterval @default(YEARLY) @map("billing_interval")
+  /// Public signup form offers this tier.
+  selfServe                   Boolean         @default(true) @map("self_serve")
+  requiresApproval            Boolean         @default(true) @map("requires_approval")
+  requiresStudentVerification Boolean         @default(false) @map("requires_student_verification")
+  /// Members on this tier are automatically added to this group.
+  grantsGroupId               String?         @map("grants_group_id") @db.Uuid
+  position                    Int             @default(0)
+  archivedAt                  DateTime?       @map("archived_at") @db.Timestamptz(3)
+  createdAt                   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  duesRules    DuesRule[]
+  tenant       Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  grantsGroup  MemberGroup?            @relation("TierGrantsGroup", fields: [tenantId, grantsGroupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  memberships  Membership[]
+  applications MembershipApplication[]
+  signupForms  SignupForm[]
+
+  @@unique([tenantId, id])
+  @@map("membership_tiers")
+}
+
+/// A member's subscription to a tier for one period. Renewal creates a new row
+/// so history stays intact.
+model Membership {
+  id       String           @id @default(uuid(7)) @db.Uuid
+  tenantId String           @map("tenant_id") @db.Uuid
+  memberId String           @map("member_id") @db.Uuid
+  tierId   String           @map("tier_id") @db.Uuid
+  status   MembershipStatus @default(PENDING)
+
+  startsAt           DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt             DateTime? @map("ends_at") @db.Timestamptz(3)
+  /// Period the most recent charge covers.
+  currentPeriodStart DateTime? @map("current_period_start") @db.Timestamptz(3)
+  currentPeriodEnd   DateTime? @map("current_period_end") @db.Timestamptz(3)
+
+  /// Mollie subscription id when billing is automated through a mandate.
+  providerSubscriptionId String?   @map("provider_subscription_id") @db.VarChar(64)
+  cancelledAt            DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancellationReason     String?   @map("cancellation_reason") @db.VarChar(500)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member  Member         @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  tier    MembershipTier @relation(fields: [tenantId, tierId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  charges Charge[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, memberId])
+  @@index([tenantId, status, currentPeriodEnd])
+  @@map("memberships")
+}
+
+/// Something a member owes: a membership fee or an activity contribution.
+/// Separating "what is owed" from "money that moved" keeps partial payments,
+/// bank transfers and refunds honest.
+model Charge {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @map("tenant_id") @db.Uuid
+  memberId    String       @map("member_id") @db.Uuid
+  source      ChargeSource
+  status      ChargeStatus @default(OPEN)
+  description String       @db.VarChar(300)
+  amountCents Int          @map("amount_cents")
+  currency    String       @default("EUR") @db.Char(3)
+  /// Denormalised sum of allocated payments; maintained inside the same
+  /// transaction as the allocation rows.
+  paidCents   Int          @default(0) @map("paid_cents")
+  dueAt       DateTime?    @map("due_at") @db.Timestamptz(3)
+
+  membershipId String? @map("membership_id") @db.Uuid
+  signupId     String? @map("signup_id") @db.Uuid
+  /// The invoice this charge is the payable side of (one invoice = one charge).
+  invoiceId    String? @map("invoice_id") @db.Uuid
+  /// For tab items billed on an invoice: the roll-up charge (source TAB) that carries the payment.
+  rolledUpIntoId String? @map("rolled_up_into_id") @db.Uuid
+
+  voidedAt  DateTime? @map("voided_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member              @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  membership  Membership?         @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  signup      ActivitySignup?     @relation(fields: [tenantId, signupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  invoice     Invoice?            @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  allocations PaymentAllocation[]
+  rolledUpInto Charge?            @relation("TabRollup", fields: [tenantId, rolledUpIntoId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  tabItems     Charge[]           @relation("TabRollup")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, invoiceId])
+  @@index([tenantId, rolledUpIntoId])
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, status, dueAt])
+  @@map("charges")
+}
+
+/// An attempt to move money. Provider-agnostic; Mollie is one adapter.
+model Payment {
+  id       String          @id @default(uuid(7)) @db.Uuid
+  tenantId String          @map("tenant_id") @db.Uuid
+  memberId String?         @map("member_id") @db.Uuid
+  provider PaymentProvider @default(MOLLIE)
+  status   PaymentStatus   @default(PENDING)
+
+  amountCents   Int    @map("amount_cents")
+  currency      String @default("EUR") @db.Char(3)
+  /// Amount refunded so far, in the same currency.
+  refundedCents Int    @default(0) @map("refunded_cents")
+
+  /// Mollie payment id (tr_xxx). Unique per tenant.
+  providerPaymentId String? @map("provider_payment_id") @db.VarChar(64)
+  providerMethod    String? @map("provider_method") @db.VarChar(40)
+  mandateId         String? @map("mandate_id") @db.Uuid
+  checkoutUrl       String? @map("checkout_url") @db.VarChar(2048)
+
+  /// Client-supplied key that makes "create a payment" retry-safe.
+  idempotencyKey String? @map("idempotency_key") @db.VarChar(120)
+  /// Set for a payment made while signing up: it belongs to the application
+  /// until approval allocates it to the first invoice (no charge exists yet).
+  applicationId  String? @map("application_id") @db.Uuid
+  /// Set for a public ticket purchase: the order this payment pays (docs/public-ticketing.md).
+  ticketOrderId  String? @map("ticket_order_id") @db.Uuid
+
+  description   String?   @db.VarChar(300)
+  failureReason String?   @map("failure_reason") @db.VarChar(300)
+  paidAt        DateTime? @map("paid_at") @db.Timestamptz(3)
+  expiresAt     DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member?             @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  mandate     PaymentMandate?     @relation(fields: [tenantId, mandateId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  allocations PaymentAllocation[]
+  refunds     Refund[]
+  ticketOrder TicketOrder?        @relation(fields: [tenantId, ticketOrderId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, providerPaymentId])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, applicationId])
+  @@index([tenantId, ticketOrderId])
+  @@map("payments")
+}
+
+/// Which charge(s) a payment settles, and for how much. Allows one payment to
+/// cover several charges and a charge to be settled in instalments.
+model PaymentAllocation {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  paymentId   String   @map("payment_id") @db.Uuid
+  chargeId    String   @map("charge_id") @db.Uuid
+  amountCents Int      @map("amount_cents")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  payment Payment @relation(fields: [tenantId, paymentId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  charge  Charge  @relation(fields: [tenantId, chargeId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, paymentId, chargeId])
+  @@index([tenantId, chargeId])
+  @@map("payment_allocations")
+}
+
+model Refund {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  tenantId         String       @map("tenant_id") @db.Uuid
+  paymentId        String       @map("payment_id") @db.Uuid
+  amountCents      Int          @map("amount_cents")
+  currency         String       @default("EUR") @db.Char(3)
+  status           RefundStatus @default(PENDING)
+  reason           String?      @db.VarChar(300)
+  providerRefundId String?      @map("provider_refund_id") @db.VarChar(64)
+  requestedById    String?      @map("requested_by_id") @db.Uuid
+  refundedAt       DateTime?    @map("refunded_at") @db.Timestamptz(3)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  payment Payment @relation(fields: [tenantId, paymentId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, providerRefundId])
+  @@index([tenantId, paymentId])
+  @@map("refunds")
+}
+
+/// A SEPA direct-debit / card mandate held at the provider, enabling recurring
+/// membership charges without the member being present.
+model PaymentMandate {
+  id                 String          @id @default(uuid(7)) @db.Uuid
+  tenantId           String          @map("tenant_id") @db.Uuid
+  memberId           String          @map("member_id") @db.Uuid
+  provider           PaymentProvider @default(MOLLIE)
+  providerCustomerId String          @map("provider_customer_id") @db.VarChar(64)
+  providerMandateId  String          @map("provider_mandate_id") @db.VarChar(64)
+  status             MandateStatus   @default(PENDING)
+  method             String?         @db.VarChar(40)
+  /// Masked account reference for display, e.g. "NL** **** **** 1234".
+  accountLabel       String?         @map("account_label") @db.VarChar(64)
+  signedAt           DateTime?       @map("signed_at") @db.Timestamptz(3)
+  revokedAt          DateTime?       @map("revoked_at") @db.Timestamptz(3)
+  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  member   Member    @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  payments Payment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, providerMandateId])
+  @@index([tenantId, memberId])
+  @@map("payment_mandates")
+}
+
+/// Inbound provider notifications, recorded before processing so a replayed
+/// Mollie webhook can never double-apply.
+model ProviderEvent {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  tenantId    String?         @map("tenant_id") @db.Uuid
+  provider    PaymentProvider
+  /// Provider's own event/resource id; the deduplication key.
+  externalId  String          @map("external_id") @db.VarChar(120)
+  payload     Json
+  receivedAt  DateTime        @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime?       @map("processed_at") @db.Timestamptz(3)
+  error       String?
+
+  @@unique([provider, externalId])
+  @@index([processedAt])
+  @@map("provider_events")
+}
+
+// ===========================================================================
+// Activities
+// ===========================================================================
+
+/// Recurrence template. Occurrences are materialised as Activity rows by the
+/// scheduler up to `generatedUntil`, so a single training can be cancelled or
+/// moved without breaking the series.
+model ActivitySeries {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  title           String    @db.VarChar(200)
+  description     String?
+  /// RFC 5545 RRULE, e.g. "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1".
+  rrule           String    @db.VarChar(500)
+  timezone        String    @db.VarChar(64)
+  /// First occurrence start, interpreted in `timezone`.
+  startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
+  durationMinutes Int       @map("duration_minutes")
+  until           DateTime? @db.Timestamptz(3)
+  /// Horizon the materialiser has already produced.
+  generatedUntil  DateTime? @map("generated_until") @db.Timestamptz(3)
+
+  locationName    String?            @map("location_name") @db.VarChar(200)
+  locationAddress String?            @map("location_address") @db.VarChar(300)
+  capacity        Int?
+  priceCents      Int?               @map("price_cents")
+  waitlistEnabled Boolean            @default(true) @map("waitlist_enabled")
+  visibility      ActivityVisibility @default(MEMBERS)
+
+  category                  String?        @db.VarChar(60)
+  requiresPayment           Boolean        @default(false) @map("requires_payment")
+  collectAvailability       Boolean        @default(false) @map("collect_availability")
+  /// Signup windows as offsets from each occurrence start, so every occurrence
+  /// gets its own window ("opens 14 days before", "closes 2 hours before").
+  signupOpensMinutesBefore  Int?           @map("signup_opens_minutes_before")
+  signupClosesMinutesBefore Int?           @map("signup_closes_minutes_before")
+  cancellationMinutesBefore Int?           @map("cancellation_minutes_before")
+  /// Status new occurrences start in (DRAFT lets the board review a season).
+  initialStatus             ActivityStatus @default(PUBLISHED) @map("initial_status")
+  /// [{ kind: 'GROUP'|'COMMITTEE'|'ROLE', id }] copied to each occurrence.
+  audiences                 Json           @default("[]")
+
+  committeeId String?   @map("committee_id") @db.Uuid
+  /// Team this series trains (set for team trainings and matches).
+  teamId      String?   @map("team_id") @db.Uuid
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  team       Team?      @relation(fields: [tenantId, teamId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  activities Activity[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, generatedUntil])
+  @@map("activity_series")
+}
+
+/// A single occurrence: a training, a lecture, a party. Everything a member
+/// signs up for is an Activity, whether or not it belongs to a series.
+model Activity {
+  id       String         @id @default(uuid(7)) @db.Uuid
+  tenantId String         @map("tenant_id") @db.Uuid
+  seriesId String?        @map("series_id") @db.Uuid
+  status   ActivityStatus @default(DRAFT)
+
+  title       String  @db.VarChar(200)
+  slug        String  @db.VarChar(120)
+  description String?
+  category    String? @db.VarChar(60)
+
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+  /// Timezone the organiser authored the times in; needed to keep recurring
+  /// events at the same wall-clock time across DST.
+  timezone String   @db.VarChar(64)
+  allDay   Boolean  @default(false) @map("all_day")
+
+  locationName    String? @map("location_name") @db.VarChar(200)
+  locationAddress String? @map("location_address") @db.VarChar(300)
+
+  /// null means unlimited.
+  capacity        Int?
+  waitlistEnabled Boolean @default(true) @map("waitlist_enabled")
+  /// Denormalised count of REGISTERED signups, kept in sync inside the signup
+  /// transaction. Lets the list endpoint show availability without N+1 counts.
+  registeredCount Int     @default(0) @map("registered_count")
+  waitlistCount   Int     @default(0) @map("waitlist_count")
+
+  signupOpensAt        DateTime? @map("signup_opens_at") @db.Timestamptz(3)
+  signupClosesAt       DateTime? @map("signup_closes_at") @db.Timestamptz(3)
+  cancellationDeadline DateTime? @map("cancellation_deadline") @db.Timestamptz(3)
+
+  /// Contribution per participant; null means free.
+  priceCents      Int?    @map("price_cents")
+  currency        String  @default("EUR") @db.Char(3)
+  /// Charge is created on signup and must be settled to keep the spot.
+  requiresPayment Boolean @default(false) @map("requires_payment")
+
+  visibility          ActivityVisibility @default(MEMBERS)
+  /// Ask members to indicate availability (yes/no/maybe) instead of, or on top
+  /// of, hard signups.
+  collectAvailability Boolean            @default(false) @map("collect_availability")
+
+  committeeId       String? @map("committee_id") @db.Uuid
+  /// Set for a team training or match: the roster is the expected attendee
+  /// list, members answer via availability and nobody signs up.
+  teamId            String? @map("team_id") @db.Uuid
+  createdByMemberId String? @map("created_by_member_id") @db.Uuid
+
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancellationReason String?   @map("cancellation_reason") @db.VarChar(500)
+  publishedAt        DateTime? @map("published_at") @db.Timestamptz(3)
+  /// Unregistered guests staff counted at the door (check-in); on top of signups.
+  walkInGuestCount   Int       @default(0) @map("walk_in_guest_count")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  series         ActivitySeries?        @relation(fields: [tenantId, seriesId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  committee      Committee?             @relation(fields: [tenantId, committeeId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  team           Team?                  @relation(fields: [tenantId, teamId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  teamAttendance TeamAttendance[]
+  createdBy      Member?                @relation("ActivityCreator", fields: [tenantId, createdByMemberId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  audiences      ActivityAudience[]
+  signups        ActivitySignup[]
+  availability   ActivityAvailability[]
+  ticketTypes    TicketType[]
+  ticketOrders   TicketOrder[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug, startsAt])
+  @@index([tenantId, startsAt])
+  @@index([tenantId, status, startsAt])
+  @@index([tenantId, seriesId])
+  @@index([tenantId, teamId, startsAt])
+  @@map("activities")
+}
+
+/// Restricts a RESTRICTED activity to a group, committee or role.
+model ActivityAudience {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @map("tenant_id") @db.Uuid
+  activityId  String       @map("activity_id") @db.Uuid
+  kind        AudienceKind
+  groupId     String?      @map("group_id") @db.Uuid
+  committeeId String?      @map("committee_id") @db.Uuid
+  roleId      String?      @map("role_id") @db.Uuid
+
+  activity  Activity     @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  group     MemberGroup? @relation(fields: [tenantId, groupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  committee Committee?   @relation(fields: [tenantId, committeeId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  role      Role?        @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, activityId])
+  @@map("activity_audiences")
+}
+
+/// A member's place in an activity. The waiting list is modelled as a status
+/// plus `waitlistPosition` rather than a separate table: promotion off the
+/// waitlist then never has to move a row between tables, and "one row per
+/// member per activity" is enforceable by a unique index.
+model ActivitySignup {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  tenantId   String       @map("tenant_id") @db.Uuid
+  activityId String       @map("activity_id") @db.Uuid
+  memberId   String       @map("member_id") @db.Uuid
+  status     SignupStatus @default(REGISTERED)
+
+  /// 1-based rank within the waiting list; null unless status = WAITLISTED.
+  waitlistPosition Int? @map("waitlist_position")
+  /// Extra people the member brings (e.g. introductions). Counts against
+  /// capacity as `1 + guestCount`.
+  guestCount       Int  @default(0) @map("guest_count")
+
+  comment String? @db.VarChar(500)
+
+  registeredAt DateTime  @default(now()) @map("registered_at") @db.Timestamptz(3)
+  promotedAt   DateTime? @map("promoted_at") @db.Timestamptz(3)
+  cancelledAt  DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancelledBy  String?   @map("cancelled_by") @db.Uuid
+  attendedAt   DateTime? @map("attended_at") @db.Timestamptz(3)
+  /// Check-in: how many people actually came (the member plus guests); null until checked in.
+  arrivedCount  Int?      @map("arrived_count")
+  /// Who checked this signup in at the door (member id) and how: QR | MANUAL.
+  checkedInBy   String?   @map("checked_in_by") @db.Uuid
+  checkInMethod String?   @map("check_in_method") @db.VarChar(10)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  activity Activity @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member   Member   @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  charges  Charge[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, activityId, memberId])
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, activityId, status, waitlistPosition])
+  @@map("activity_signups")
+}
+
+/// "Can you make it?" poll, separate from a binding signup.
+model ActivityAvailability {
+  tenantId    String               @map("tenant_id") @db.Uuid
+  activityId  String               @map("activity_id") @db.Uuid
+  memberId    String               @map("member_id") @db.Uuid
+  response    AvailabilityResponse
+  comment     String?              @db.VarChar(300)
+  respondedAt DateTime             @default(now()) @map("responded_at") @db.Timestamptz(3)
+
+  activity Activity @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member   Member   @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, activityId, memberId])
+  @@index([tenantId, memberId])
+  @@map("activity_availability")
+}
+
+// ===========================================================================
+// Public ticketing (docs/public-ticketing.md)
+// ===========================================================================
+
+enum TicketOrderStatus {
+  /// Seats held while the buyer pays; released at `holdExpiresAt`.
+  PENDING
+  PAID
+  /// The hold ran out without a payment.
+  EXPIRED
+  /// Cancelled by the board or with the activity; a paid order is refunded.
+  CANCELLED
+}
+
+/// A kind of ticket sold to the public for one activity ("Non-member", "Student").
+model TicketType {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  tenantId    String  @map("tenant_id") @db.Uuid
+  activityId  String  @map("activity_id") @db.Uuid
+  name        String  @db.VarChar(80)
+  description String? @db.VarChar(300)
+  priceCents  Int     @map("price_cents")
+  currency    String  @default("EUR") @db.Char(3)
+  /// null = only the activity capacity limits this type.
+  quota       Int?
+  /// Seats held + sold; only changed under the activity row lock, like registered_count.
+  takenCount  Int     @default(0) @map("taken_count")
+  /// Member price: only signed-in members of the association may buy it.
+  membersOnly Boolean @default(false) @map("members_only")
+  maxPerOrder Int     @default(10) @map("max_per_order")
+
+  salesStartAt DateTime? @map("sales_start_at") @db.Timestamptz(3)
+  salesEndAt   DateTime? @map("sales_end_at") @db.Timestamptz(3)
+  sortOrder    Int       @default(0) @map("sort_order")
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  activity Activity      @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  orders   TicketOrder[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, activityId])
+  @@map("ticket_types")
+}
+
+/// One purchase: one ticket type x quantity, one QR code for the whole party. The
+/// order is the receivable (buyers are not members, so there is no Charge); the
+/// money is in `payments.ticket_order_id`.
+model TicketOrder {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  tenantId     String            @map("tenant_id") @db.Uuid
+  activityId   String            @map("activity_id") @db.Uuid
+  ticketTypeId String            @map("ticket_type_id") @db.Uuid
+  /// Set when a signed-in member bought it.
+  memberId     String?           @map("member_id") @db.Uuid
+  status       TicketOrderStatus @default(PENDING)
+
+  quantity       Int
+  unitPriceCents Int    @map("unit_price_cents")
+  totalCents     Int    @map("total_cents")
+  currency       String @default("EUR") @db.Char(3)
+
+  /// Buyer data, kept minimal and cleared by the purge job (`purgedAt`).
+  buyerName  String? @map("buyer_name") @db.VarChar(120)
+  buyerEmail String? @map("buyer_email") @db.VarChar(320)
+  locale     String? @db.VarChar(10)
+
+  holdExpiresAt DateTime  @map("hold_expires_at") @db.Timestamptz(3)
+  paidAt        DateTime? @map("paid_at") @db.Timestamptz(3)
+  expiredAt     DateTime? @map("expired_at") @db.Timestamptz(3)
+  cancelledAt   DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason  String?   @map("cancel_reason") @db.VarChar(300)
+  purgedAt      DateTime? @map("purged_at") @db.Timestamptz(3)
+
+  /// Check-in at the door, same meaning as on activity_signups.
+  checkedInAt   DateTime? @map("checked_in_at") @db.Timestamptz(3)
+  arrivedCount  Int?      @map("arrived_count")
+  checkedInBy   String?   @map("checked_in_by") @db.Uuid
+  checkInMethod String?   @map("check_in_method") @db.VarChar(10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  activity   Activity   @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  ticketType TicketType @relation(fields: [tenantId, ticketTypeId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  member     Member?    @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  payments   Payment[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, activityId, status])
+  @@index([tenantId, ticketTypeId])
+  @@index([tenantId, memberId])
+  @@index([status, holdExpiresAt])
+  @@map("ticket_orders")
+}
+
+// ===========================================================================
+// Teams
+// ===========================================================================
+
+/// An academic year ("2026-27"). Teams belong to one season; a rollover copies
+/// a team's roster into the next season.
+model TeamSeason {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  name      String   @db.VarChar(40)
+  startsOn  DateTime @map("starts_on") @db.Date
+  endsOn    DateTime @map("ends_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teams  Team[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+  @@map("team_seasons")
+}
+
+/// A team is a group (the roster, with start and end dates per member) plus a
+/// season and staff. The group keeps working everywhere groups work: audiences,
+/// filters, bulk actions, email.
+model Team {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  seasonId       String    @map("season_id") @db.Uuid
+  groupId        String    @map("group_id") @db.Uuid
+  name           String    @db.VarChar(100)
+  description    String?   @db.VarChar(500)
+  /// The same team in the previous season (set by a rollover).
+  previousTeamId String?   @map("previous_team_id") @db.Uuid
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  season     TeamSeason       @relation(fields: [tenantId, seasonId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  group      MemberGroup      @relation(fields: [tenantId, groupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  staff      TeamStaff[]
+  activities Activity[]
+  series     ActivitySeries[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, groupId])
+  @@index([tenantId, seasonId])
+  @@map("teams")
+}
+
+model TeamStaff {
+  tenantId String        @map("tenant_id") @db.Uuid
+  teamId   String        @map("team_id") @db.Uuid
+  memberId String        @map("member_id") @db.Uuid
+  role     TeamStaffRole
+  addedAt  DateTime      @default(now()) @map("added_at") @db.Timestamptz(3)
+
+  team   Team   @relation(fields: [tenantId, teamId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, teamId, memberId])
+  @@index([tenantId, memberId])
+  @@map("team_staff")
+}
+
+/// Who was at a team training. Rows exist only once somebody marked them;
+/// "not marked yet" is the absence of a row.
+model TeamAttendance {
+  tenantId   String               @map("tenant_id") @db.Uuid
+  activityId String               @map("activity_id") @db.Uuid
+  memberId   String               @map("member_id") @db.Uuid
+  status     TeamAttendanceStatus
+  reason     String?              @db.VarChar(200)
+  markedBy   String?              @map("marked_by") @db.Uuid
+  markedAt   DateTime             @default(now()) @map("marked_at") @db.Timestamptz(3)
+
+  activity Activity @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member   Member   @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tenantId, activityId, memberId])
+  @@index([tenantId, memberId])
+  @@map("team_attendance")
+}
+
+// ===========================================================================
+// Communication
+// ===========================================================================
+
+model EmailCampaign {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  status            CampaignStatus @default(DRAFT)
+  subject           String         @db.VarChar(300)
+  /// Rendered HTML from the WYSIWYG editor.
+  bodyHtml          String         @map("body_html")
+  /// Plain-text alternative, auto-derived when not supplied.
+  bodyText          String?        @map("body_text")
+  /// Audience selector, e.g. { "status": ["ACTIVE"], "groupIds": [...] }.
+  /// Resolved to concrete recipients when sending starts.
+  audience          Json           @default("{}")
+  attachmentFileIds String[]       @map("attachment_file_ids") @db.Uuid
+  /// Where replies go. Null = the association's contact address.
+  replyTo           String?        @map("reply_to") @db.VarChar(320)
+
+  scheduledAt    DateTime? @map("scheduled_at") @db.Timestamptz(3)
+  sentAt         DateTime? @map("sent_at") @db.Timestamptz(3)
+  /// Set when the last queued message reached a final state (status SENDING -> SENT).
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(3)
+  recipientCount Int       @default(0) @map("recipient_count")
+  /// Matched members left out when sending: { noNewsletterConsent, suppressed, noEmail }. Null before sending.
+  excluded       Json?
+
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  messages EmailMessage[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status, scheduledAt])
+  @@map("email_campaigns")
+}
+
+/// Every outbound email, transactional or campaign. One place to answer "did
+/// this member get the reminder?".
+model EmailMessage {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  tenantId          String      @map("tenant_id") @db.Uuid
+  kind              EmailKind   @default(TRANSACTIONAL)
+  campaignId        String?     @map("campaign_id") @db.Uuid
+  memberId          String?     @map("member_id") @db.Uuid
+  toEmail           String      @map("to_email") @db.VarChar(320)
+  subject           String      @db.VarChar(300)
+  /// Template identifier for transactional mail, e.g. "activity.reminder".
+  template          String?     @db.VarChar(80)
+  /// Template variables. The body is rendered by the worker at send time, so a
+  /// queued mail always reflects the template that is actually deployed.
+  payload           Json?
+  status            EmailStatus @default(QUEUED)
+  providerMessageId String?     @map("provider_message_id") @db.VarChar(200)
+  error             String?
+  sentAt            DateTime?   @map("sent_at") @db.Timestamptz(3)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  campaign EmailCampaign? @relation(fields: [tenantId, campaignId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  member   Member?        @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId, createdAt])
+  @@index([tenantId, campaignId, status])
+  @@index([providerMessageId])
+  @@map("email_messages")
+}
+
+/// Per-member opt-outs. Transactional mail (login links, payment receipts)
+/// ignores these; announcements and reminders respect them.
+model NotificationPreference {
+  memberId          String   @id @map("member_id") @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  newsletters       Boolean  @default(true)
+  activityReminders Boolean  @default(true) @map("activity_reminders")
+  paymentReminders  Boolean  @default(true) @map("payment_reminders")
+  waitlistAlerts    Boolean  @default(true) @map("waitlist_alerts")
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, memberId])
+  @@map("notification_preferences")
+}
+
+// ===========================================================================
+// Files & exports
+// ===========================================================================
+
+model FileObject {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  tenantId     String      @map("tenant_id") @db.Uuid
+  purpose      FilePurpose
+  /// Object-storage key; the bucket is deployment configuration.
+  storageKey   String      @unique @map("storage_key") @db.VarChar(500)
+  filename     String      @db.VarChar(255)
+  contentType  String      @map("content_type") @db.VarChar(150)
+  sizeBytes    Int         @map("size_bytes")
+  checksum     String?     @db.VarChar(64)
+  /// Publicly readable without a session (logos, sponsor banners).
+  isPublic     Boolean     @default(false) @map("is_public")
+  uploadedById String?     @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(3)
+
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  uploadedBy Member? @relation("FileUploader", fields: [tenantId, uploadedById], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  brandingLogos   TenantBranding[] @relation("BrandingLogo")
+  brandingBanners TenantBranding[] @relation("BrandingBanner")
+  sponsorImages   Sponsor[]        @relation("SponsorImage")
+  memberPhotos    Member[]         @relation("MemberPhoto")
+  exports         ExportJob[]
+  imports         ImportJob[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, purpose])
+  @@map("files")
+}
+
+/// Asynchronous CSV export. The generated file lands in object storage and is
+/// handed out through a short-lived signed URL.
+model ExportJob {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  kind          String    @db.VarChar(40)
+  params        Json      @default("{}")
+  status        JobStatus @default(PENDING)
+  fileId        String?   @map("file_id") @db.Uuid
+  rowCount      Int?      @map("row_count")
+  error         String?
+  requestedById String?   @map("requested_by_id") @db.Uuid
+  startedAt     DateTime? @map("started_at") @db.Timestamptz(3)
+  completedAt   DateTime? @map("completed_at") @db.Timestamptz(3)
+  /// Exports contain personal data, so they are purged on a short clock.
+  expiresAt     DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  file FileObject? @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, status])
+  @@map("export_jobs")
+}
+
+// ===========================================================================
+// Public API & webhooks (Phase 2)
+// ===========================================================================
+
+model ApiKey {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  name              String    @db.VarChar(150)
+  /// First 8 characters of the key, shown in the UI to identify it.
+  prefix            String    @unique @db.VarChar(16)
+  keyHash           String    @map("key_hash") @db.VarChar(64)
+  /// Same permission vocabulary as roles, restricted to what the API exposes.
+  scopes            String[]
+  rateLimitPerHour  Int       @default(1000) @map("rate_limit_per_hour")
+  /// Optional role: the key acts with the role's permissions in addition to `scopes`.
+  /// Plain column (no FK): a deleted role fails closed, the key keeps only its scopes.
+  roleId            String?   @map("role_id") @db.Uuid
+  /// When non-empty the key only sees persons holding a membership of these tiers.
+  membershipTierIds String[]  @default([]) @map("membership_tier_ids")
+  /// Date-based API version the key is pinned to (`Api-Version` header overrides per request).
+  apiVersion        String?   @map("api_version") @db.VarChar(10)
+  lastUsedAt        DateTime? @map("last_used_at") @db.Timestamptz(3)
+  expiresAt         DateTime? @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdById       String?   @map("created_by_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("api_keys")
+}
+
+model WebhookEndpoint {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  url             String    @db.VarChar(2048)
+  description     String?   @db.VarChar(300)
+  /// Envelope-encrypted HMAC-SHA256 signing secret.
+  secretEncrypted Bytes     @map("secret_encrypted")
+  /// Event types to deliver, e.g. ["member.created", "payment.received"].
+  eventTypes      String[]  @map("event_types")
+  active          Boolean   @default(true)
+  /// Set when consecutive failures cross the threshold; requires manual
+  /// re-enabling so we stop hammering dead endpoints.
+  disabledAt      DateTime? @map("disabled_at") @db.Timestamptz(3)
+  failureStreak   Int       @default(0) @map("failure_streak")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, active])
+  @@map("webhook_endpoints")
+}
+
+model WebhookDelivery {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  tenantId       String                @map("tenant_id") @db.Uuid
+  endpointId     String                @map("endpoint_id") @db.Uuid
+  eventId        String                @map("event_id") @db.Uuid
+  eventType      String                @map("event_type") @db.VarChar(80)
+  payload        Json
+  status         WebhookDeliveryStatus @default(PENDING)
+  attempt        Int                   @default(0)
+  responseStatus Int?                  @map("response_status")
+  responseBody   String?               @map("response_body") @db.VarChar(2000)
+  error          String?
+  nextAttemptAt  DateTime?             @map("next_attempt_at") @db.Timestamptz(3)
+  deliveredAt    DateTime?             @map("delivered_at") @db.Timestamptz(3)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  endpoint WebhookEndpoint @relation(fields: [tenantId, endpointId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, endpointId, eventId])
+  @@index([tenantId, status, nextAttemptAt])
+  @@map("webhook_deliveries")
+}
+
+// ===========================================================================
+// Cross-cutting: outbox & audit
+// ===========================================================================
+
+/// Transactional outbox. Domain events are written in the same transaction as
+/// the state change that produced them; a relay publishes them to the queue
+/// afterwards. Guarantees "state changed => event eventually delivered"
+/// without distributed transactions.
+model OutboxEvent {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  tenantId      String       @map("tenant_id") @db.Uuid
+  type          String       @db.VarChar(80)
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  /// Correlates the event with the HTTP request or job that caused it.
+  correlationId String?      @map("correlation_id") @db.VarChar(64)
+  occurredAt    DateTime     @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  publishedAt   DateTime?    @map("published_at") @db.Timestamptz(3)
+  lastError     String?      @map("last_error")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([status, occurredAt])
+  @@index([tenantId, type, occurredAt])
+  @@map("outbox_events")
+}
+
+/// Append-only record of everything that mattered. Never updated or deleted by
+/// the application; retention is enforced by a scheduled job.
+model AuditLog {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  actorType  ActorType @map("actor_type")
+  actorId    String?   @map("actor_id") @db.Uuid
+  /// Human-readable actor at the time of the action ("Jane de Vries",
+  /// "api-key: Ledenimport"), so the log stays readable after deletions.
+  actorLabel String?   @map("actor_label") @db.VarChar(200)
+  action     String    @db.VarChar(80)
+  entityType String    @map("entity_type") @db.VarChar(60)
+  entityId   String?   @map("entity_id") @db.Uuid
+  /// Changed fields only, redacted of secrets.
+  before     Json?
+  after      Json?
+  ipAddress  String?   @map("ip_address") @db.VarChar(45)
+  userAgent  String?   @map("user_agent") @db.VarChar(512)
+  requestId  String?   @map("request_id") @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entityType, entityId])
+  @@index([tenantId, actorId, createdAt])
+  @@map("audit_logs")
+}
+
+/// Makes non-GET public-API requests replay-safe: the first response is stored
+/// and returned verbatim for repeats of the same key.
+model IdempotencyKey {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  key          String    @db.VarChar(200)
+  /// Hash of method + path + body, so the same key with different content is
+  /// rejected instead of silently returning the wrong answer.
+  requestHash  String    @map("request_hash") @db.VarChar(64)
+  responseCode Int?      @map("response_code")
+  responseBody Json?     @map("response_body")
+  lockedAt     DateTime  @default(now()) @map("locked_at") @db.Timestamptz(3)
+  completedAt  DateTime? @map("completed_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+
+  @@unique([tenantId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// A stored member filter (`docs/filter-language.md`). `ownerId` null = shared
+/// with everyone who can read members; otherwise personal to the owner.
+model SavedFilter {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  ownerId     String?  @map("owner_id") @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  /// Entity the filter applies to; only `MEMBER` today.
+  entity      String   @default("MEMBER") @db.VarChar(20)
+  definition  Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner Member? @relation(fields: [tenantId, ownerId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, entity, ownerId])
+  @@map("saved_filters")
+}
+
+/// One row per time a member gave consent for a purpose. Withdrawing sets
+/// `withdrawnAt`; giving again inserts a new row, so the history stays intact.
+model Consent {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  memberId     String    @map("member_id") @db.Uuid
+  purpose      String    @db.VarChar(60)
+  givenAt      DateTime  @default(now()) @map("given_at") @db.Timestamptz(3)
+  withdrawnAt  DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+  /// SIGNUP_FORM | PROFILE | IMPORT | ADMIN | API
+  source       String    @db.VarChar(20)
+  /// E.g. the sign-up form id.
+  sourceRef    String?   @map("source_ref") @db.VarChar(100)
+  textVersion  String?   @map("text_version") @db.VarChar(40)
+  /// The label the member saw when agreeing.
+  textSnapshot String?   @map("text_snapshot") @db.VarChar(500)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, memberId, purpose])
+  @@index([tenantId, purpose, withdrawnAt])
+  @@map("consents")
+}
+
+model ResignationRequest {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  tenantId       String            @map("tenant_id") @db.Uuid
+  memberId       String            @map("member_id") @db.Uuid
+  status         ResignationStatus @default(PENDING)
+  desiredEndDate DateTime          @map("desired_end_date") @db.Timestamptz(3)
+  reason         String?           @db.VarChar(1000)
+  /// Date the resignation takes effect once approved (board may override the desired date).
+  effectiveAt    DateTime?         @map("effective_at") @db.Timestamptz(3)
+  decidedById    String?           @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?         @map("decided_at") @db.Timestamptz(3)
+  decisionNote   String?           @map("decision_note") @db.VarChar(1000)
+  appliedAt      DateTime?         @map("applied_at") @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, status])
+  @@index([tenantId, memberId])
+  @@index([status, effectiveAt])
+  @@map("resignation_requests")
+}
+
+model SignupForm {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  slug                String    @db.VarChar(63)
+  title               String    @db.VarChar(150)
+  introText           String?   @map("intro_text")
+  tierId              String?   @map("tier_id") @db.Uuid
+  customFieldIds      String[]  @map("custom_field_ids") @db.Uuid
+  /// [{ purpose, label, required, textVersion? }]
+  consents            Json      @default("[]")
+  /// null follows the tier / association setting.
+  requiresApproval    Boolean?  @map("requires_approval")
+  paymentOnSignup     Boolean   @default(false) @map("payment_on_signup")
+  mandateOnSignup     Boolean   @default(false) @map("mandate_on_signup")
+  embedAllowedOrigins String[]  @map("embed_allowed_origins")
+  active              Boolean   @default(true)
+  /// Submissions dropped by the spam protection (honeypot, token, proof-of-work, per-email limits).
+  blockedCount        Int       @default(0) @map("blocked_count")
+  lastBlockedAt       DateTime? @map("last_blocked_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tier   MembershipTier? @relation(fields: [tenantId, tierId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("signup_forms")
+}
+
+model ImportJob {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  tenantId      String       @map("tenant_id") @db.Uuid
+  fileId        String       @map("file_id") @db.Uuid
+  filename      String       @db.VarChar(255)
+  /// GENERIC | CONGRESSUS | CONSCRIBO
+  preset        String       @default("GENERIC") @db.VarChar(20)
+  sheet         String?      @db.VarChar(100)
+  status        ImportStatus @default(UPLOADED)
+  headers       Json         @default("[]")
+  /// First rows, for the mapping screen.
+  sample        Json         @default("[]")
+  /// { "<source column>": "<target>" | null }
+  mapping       Json         @default("{}")
+  options       Json         @default("{}")
+  totalRows     Int          @default(0) @map("total_rows")
+  /// Rows already handled by the commit; a retried job resumes from here.
+  processedRows Int          @default(0) @map("processed_rows")
+  /// Dry-run report (ImportReport).
+  report        Json?
+  /// Commit outcome (ImportCommitResult).
+  result        Json?
+  error         String?
+  requestedById String?      @map("requested_by_id") @db.Uuid
+  startedAt     DateTime?    @map("started_at") @db.Timestamptz(3)
+  completedAt   DateTime?    @map("completed_at") @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  file   FileObject @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("import_jobs")
+}
+
+// --- Dues, invoices, SEPA direct debit, bank reconciliation (B3) ------------
+
+enum DuesPeriod {
+  YEARLY
+  SEMESTER
+  QUARTERLY
+  MONTHLY
+  ONE_TIME
+}
+
+enum InvoiceStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  VOID
+  CREDITED
+}
+
+enum BillingRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum SepaMandateStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum SepaSequence {
+  FRST
+  RCUR
+}
+
+enum MandateSignedVia {
+  APP
+  PAPER
+  IMPORT
+}
+
+enum CollectionBatchStatus {
+  CREATED
+  SUBMITTED
+  PROCESSED
+  CANCELLED
+}
+
+enum CollectionItemStatus {
+  PENDING
+  COLLECTED
+  REVERSED
+  REJECTED
+}
+
+enum BankLineStatus {
+  MATCHED
+  UNMATCHED
+  IGNORED
+}
+
+enum BankLineDirection {
+  CREDIT
+  DEBIT
+}
+
+/// One row per association: the association's own billing identity. Also
+/// printed on invoices and written into pain.008 files.
+model BillingSettings {
+  tenantId              String   @id @map("tenant_id") @db.Uuid
+  /// SEPA creditor identifier (incassant-ID), e.g. NL02ZZZ123456780000.
+  creditorId            String?  @map("creditor_id") @db.VarChar(35)
+  creditorName          String?  @map("creditor_name") @db.VarChar(70)
+  creditorIbanEncrypted Bytes?   @map("creditor_iban_encrypted")
+  creditorBic           String?  @map("creditor_bic") @db.VarChar(11)
+  addressLine1          String?  @map("address_line1") @db.VarChar(200)
+  addressLine2          String?  @map("address_line2") @db.VarChar(200)
+  postalCode            String?  @map("postal_code") @db.VarChar(16)
+  city                  String?  @db.VarChar(120)
+  country               String?  @db.Char(2)
+  kvkNumber             String?  @map("kvk_number") @db.VarChar(20)
+  paymentTermDays       Int      @default(14) @map("payment_term_days")
+  invoiceFooter         String?  @map("invoice_footer") @db.VarChar(1000)
+  /// Minimum days between creating a batch and the requested collection date.
+  collectionLeadDays    Int      @default(2) @map("collection_lead_days")
+  /// SEPA pre-notification period (2..30 days): debtors are told amount, date,
+  /// mandate and creditor ID this many days before a collection.
+  preNotificationDays   Int      @default(14) @map("pre_notification_days")
+  /// Days after the invoice date on which direct debit invoices are planned to
+  /// be collected; null = unknown, a separate notice follows at batch creation.
+  collectionOffsetDays  Int?     @map("collection_offset_days")
+  /// When on, a nightly job marks members INACTIVE (and their membership
+  /// EXPIRED) once a dues invoice has been unpaid for `expireUnpaidGraceDays`
+  /// past its due date. Off by default: the board opts in.
+  expireUnpaidEnabled   Boolean  @default(false) @map("expire_unpaid_enabled")
+  expireUnpaidGraceDays Int      @default(30) @map("expire_unpaid_grace_days")
+  /// Activity costs on a tab, billed in one invoice per member (see `TabMode`).
+  tabMode               TabMode  @default(OFF) @map("tab_mode")
+  /// Day of the month (1..28) on which the scheduled tab run bills.
+  tabBillingDay         Int      @default(1) @map("tab_billing_day")
+  /// A member's tab below this amount rolls over to the next run.
+  tabMinimumCents       Int      @default(0) @map("tab_minimum_cents")
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("billing_settings")
+}
+
+/// Gapless per-association counters (invoice numbers per year, mandate
+/// references). Incremented with a single atomic upsert, so the row lock
+/// serialises concurrent allocations until the owning transaction commits.
+model BillingCounter {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  key      String @db.VarChar(40)
+  value    Int    @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key])
+  @@map("billing_counters")
+}
+
+/// What a tier costs per billing period, plus optional age-based discounts.
+model DuesRule {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  tenantId         String     @map("tenant_id") @db.Uuid
+  tierId           String     @map("tier_id") @db.Uuid
+  name             String     @db.VarChar(150)
+  amountCents      Int        @map("amount_cents")
+  period           DuesPeriod @default(YEARLY)
+  /// [{ maxAge: 17, amountCents: 1500 }, ...]: members at most `maxAge` on the
+  /// reference date pay `amountCents`; the lowest matching maxAge wins.
+  ageDiscounts     Json       @default("[]") @map("age_discounts")
+  /// "MM-DD" the age is measured on; null = first day of the billed period.
+  ageReferenceDate String?    @map("age_reference_date") @db.VarChar(5)
+  proRata          Boolean    @default(false) @map("pro_rata")
+  archivedAt       DateTime?  @map("archived_at") @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tier   MembershipTier @relation(fields: [tenantId, tierId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, tierId])
+  @@map("dues_rules")
+}
+
+model BillingRun {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  tenantId      String           @map("tenant_id") @db.Uuid
+  /// 2026, 2026-S1, 2026-Q3, 2026-03 or "once".
+  periodKey     String           @map("period_key") @db.VarChar(16)
+  status        BillingRunStatus @default(PENDING)
+  params        Json             @default("{}")
+  candidates    Int              @default(0)
+  invoicedCount Int              @default(0) @map("invoiced_count")
+  skippedCount  Int              @default(0) @map("skipped_count")
+  totalCents    Int              @default(0) @map("total_cents")
+  currency      String           @default("EUR") @db.Char(3)
+  /// Skipped members with reason (first 500).
+  skipped       Json             @default("[]")
+  error         String?
+  createdById   String?          @map("created_by_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt     DateTime?        @map("started_at") @db.Timestamptz(3)
+  finishedAt    DateTime?        @map("finished_at") @db.Timestamptz(3)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoices Invoice[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, createdAt])
+  @@map("billing_runs")
+}
+
+model Invoice {
+  id                    String        @id @default(uuid(7)) @db.Uuid
+  tenantId              String        @map("tenant_id") @db.Uuid
+  memberId              String        @map("member_id") @db.Uuid
+  /// "2026-0042": gapless per association and calendar year of issue.
+  number                String        @db.VarChar(40)
+  year                  Int
+  sequence              Int
+  status                InvoiceStatus @default(OPEN)
+  issueDate             DateTime      @map("issue_date") @db.Date
+  dueAt                 DateTime      @map("due_at") @db.Timestamptz(3)
+  currency              String        @default("EUR") @db.Char(3)
+  totalCents            Int           @map("total_cents")
+  /// Mirrors the linked charge's paidCents.
+  paidCents             Int           @default(0) @map("paid_cents")
+  description           String?       @db.VarChar(300)
+  /// Name/address as of issue, so a reprint never changes.
+  billTo                Json          @default("{}") @map("bill_to")
+  billingRunId          String?       @map("billing_run_id") @db.Uuid
+  tierId                String?       @map("tier_id") @db.Uuid
+  periodKey             String?       @map("period_key") @db.VarChar(16)
+  /// `${tierId}:${periodKey}` while the invoice counts as "already billed".
+  /// Cleared on void/credit so the period can be billed again on purpose.
+  dedupeKey             String?       @map("dedupe_key") @db.VarChar(80)
+  /// Capability token behind the public pay link.
+  payToken              String        @unique @map("pay_token") @db.VarChar(64)
+  sentAt                DateTime?     @map("sent_at") @db.Timestamptz(3)
+  /// Collection date announced in the invoice mail (pre-notification), if any.
+  plannedCollectionDate DateTime?     @map("planned_collection_date") @db.Date
+  preNotifiedAt         DateTime?     @map("pre_notified_at") @db.Timestamptz(3)
+  /// Amount announced; a collection of more than this needs a new notice.
+  preNotifiedCents      Int?          @map("pre_notified_cents")
+  paidAt                DateTime?     @map("paid_at") @db.Timestamptz(3)
+  voidedAt              DateTime?     @map("voided_at") @db.Timestamptz(3)
+  voidReason            String?       @map("void_reason") @db.VarChar(300)
+  createdById           String?       @map("created_by_id") @db.Uuid
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member          Member           @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  run             BillingRun?      @relation(fields: [tenantId, billingRunId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  lines           InvoiceLine[]
+  charges         Charge[]
+  collectionItems CollectionItem[]
+  bankLines       BankLine[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, number])
+  @@unique([tenantId, memberId, dedupeKey])
+  @@index([tenantId, status, dueAt])
+  @@index([tenantId, memberId])
+  @@index([tenantId, billingRunId])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id          String @id @default(uuid(7)) @db.Uuid
+  tenantId    String @map("tenant_id") @db.Uuid
+  invoiceId   String @map("invoice_id") @db.Uuid
+  position    Int
+  description String @db.VarChar(300)
+  quantity    Int    @default(1)
+  unitCents   Int    @map("unit_cents")
+  amountCents Int    @map("amount_cents")
+
+  invoice Invoice @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([tenantId, invoiceId])
+  @@map("invoice_lines")
+}
+
+/// An own-bank SEPA direct-debit mandate. Separate from `PaymentMandate`,
+/// which models a Mollie-held mandate.
+model SepaMandate {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  memberId        String            @map("member_id") @db.Uuid
+  /// UMR, unique per association, <= 35 chars of the SEPA character set.
+  reference       String            @db.VarChar(35)
+  ibanEncrypted   Bytes             @map("iban_encrypted")
+  ibanHash        String            @map("iban_hash") @db.VarChar(64)
+  bic             String?           @db.VarChar(11)
+  accountHolder   String            @map("account_holder") @db.VarChar(200)
+  signedAt        DateTime          @map("signed_at") @db.Date
+  signedVia       MandateSignedVia  @map("signed_via")
+  sequence        SepaSequence      @default(FRST)
+  status          SepaMandateStatus @default(ACTIVE)
+  revokedAt       DateTime?         @map("revoked_at") @db.Timestamptz(3)
+  revokedReason   String?           @map("revoked_reason") @db.VarChar(300)
+  /// Wording the member agreed to, and the creditor it named.
+  consentText     String?           @map("consent_text")
+  creditorId      String?           @map("creditor_id") @db.VarChar(35)
+  consentIp       String?           @map("consent_ip") @db.VarChar(64)
+  lastCollectedAt DateTime?         @map("last_collected_at") @db.Timestamptz(3)
+  createdById     String?           @map("created_by_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member          Member           @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  collectionItems CollectionItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, reference])
+  @@index([tenantId, memberId, status])
+  @@index([tenantId, ibanHash])
+  @@map("sepa_mandates")
+}
+
+model CollectionBatch {
+  id                      String                @id @default(uuid(7)) @db.Uuid
+  tenantId                String                @map("tenant_id") @db.Uuid
+  /// pain.008 MsgId: unique per association.
+  messageId               String                @map("message_id") @db.VarChar(35)
+  status                  CollectionBatchStatus @default(CREATED)
+  requestedCollectionDate DateTime              @map("requested_collection_date") @db.Date
+  itemCount               Int                   @default(0) @map("item_count")
+  totalCents              Int                   @default(0) @map("total_cents")
+  currency                String                @default("EUR") @db.Char(3)
+  /// Creditor identity at creation time, so a re-download is byte-identical.
+  creditor                Json                  @default("{}")
+  createdById             String?               @map("created_by_id") @db.Uuid
+  submittedAt             DateTime?             @map("submitted_at") @db.Timestamptz(3)
+  processedAt             DateTime?             @map("processed_at") @db.Timestamptz(3)
+  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  CollectionItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, messageId])
+  @@index([tenantId, status])
+  @@map("collection_batches")
+}
+
+model CollectionItem {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  tenantId      String               @map("tenant_id") @db.Uuid
+  batchId       String               @map("batch_id") @db.Uuid
+  invoiceId     String               @map("invoice_id") @db.Uuid
+  mandateId     String               @map("mandate_id") @db.Uuid
+  sequence      SepaSequence
+  amountCents   Int                  @map("amount_cents")
+  endToEndId    String               @map("end_to_end_id") @db.VarChar(35)
+  remittance    String               @db.VarChar(140)
+  status        CollectionItemStatus @default(PENDING)
+  paymentId     String?              @map("payment_id") @db.Uuid
+  returnReason  String?              @map("return_reason") @db.VarChar(300)
+  /// When the debtor was told (own notice, or the invoice mail that already announced it).
+  preNotifiedAt DateTime?            @map("pre_notified_at") @db.Timestamptz(3)
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  batch   CollectionBatch @relation(fields: [tenantId, batchId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  invoice Invoice         @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  mandate SepaMandate     @relation(fields: [tenantId, mandateId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, endToEndId, batchId])
+  @@index([tenantId, endToEndId])
+  @@index([tenantId, invoiceId])
+  @@index([tenantId, batchId])
+  @@map("collection_items")
+}
+
+/// An uploaded CAMT.053 file.
+model BankStatement {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  filename       String    @db.VarChar(255)
+  /// SHA-256 of the file: uploading the identical file twice is a no-op.
+  fileHash       String    @map("file_hash") @db.VarChar(64)
+  accountIban    String?   @map("account_iban") @db.VarChar(34)
+  statementRef   String?   @map("statement_ref") @db.VarChar(100)
+  fromDate       DateTime? @map("from_date") @db.Date
+  toDate         DateTime? @map("to_date") @db.Date
+  lineCount      Int       @default(0) @map("line_count")
+  newCount       Int       @default(0) @map("new_count")
+  duplicateCount Int       @default(0) @map("duplicate_count")
+  matchedCount   Int       @default(0) @map("matched_count")
+  unmatchedCount Int       @default(0) @map("unmatched_count")
+  uploadedById   String?   @map("uploaded_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines  BankLine[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, createdAt])
+  @@map("bank_statements")
+}
+
+model BankLine {
+  id                        String            @id @default(uuid(7)) @db.Uuid
+  tenantId                  String            @map("tenant_id") @db.Uuid
+  statementId               String            @map("statement_id") @db.Uuid
+  /// Dedupe key: hash over account + servicer reference + position + amount.
+  uniqueKey                 String            @map("unique_key") @db.VarChar(64)
+  direction                 BankLineDirection
+  amountCents               Int               @map("amount_cents")
+  currency                  String            @default("EUR") @db.Char(3)
+  bookingDate               DateTime?         @map("booking_date") @db.Date
+  valueDate                 DateTime?         @map("value_date") @db.Date
+  counterpartyName          String?           @map("counterparty_name") @db.VarChar(200)
+  counterpartyIbanEncrypted Bytes?            @map("counterparty_iban_encrypted")
+  counterpartyIbanHash      String?           @map("counterparty_iban_hash") @db.VarChar(64)
+  endToEndId                String?           @map("end_to_end_id") @db.VarChar(100)
+  /// pain.008 PmtInfId of a batch-level credit, when the bank reports one.
+  batchRef                  String?           @map("batch_ref") @db.VarChar(100)
+  remittance                String?           @db.VarChar(500)
+  isReturn                  Boolean           @default(false) @map("is_return")
+  returnReason              String?           @map("return_reason") @db.VarChar(300)
+  status                    BankLineStatus    @default(UNMATCHED)
+  matchMethod               String?           @map("match_method") @db.VarChar(20)
+  matchedInvoiceId          String?           @map("matched_invoice_id") @db.Uuid
+  paymentId                 String?           @map("payment_id") @db.Uuid
+  note                      String?           @db.VarChar(300)
+  createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt                DateTime?         @map("resolved_at") @db.Timestamptz(3)
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  statement BankStatement @relation(fields: [tenantId, statementId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  invoice   Invoice?      @relation(fields: [tenantId, matchedInvoiceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, uniqueKey])
+  @@index([tenantId, status])
+  @@index([tenantId, statementId])
+  @@map("bank_lines")
+}
+
+// ===========================================================================
+// Email deliverability, board handover, data processing agreement (B4)
+// ===========================================================================
+
+enum SuppressionReason {
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+  MANUAL
+}
+
+/// Addresses that must not receive marketing mail (campaigns). Transactional
+/// mail ignores the list, except for hard bounces and complaints which are
+/// never retried either.
+model EmailSuppression {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  tenantId  String            @map("tenant_id") @db.Uuid
+  /// Lower-cased.
+  email     String            @db.VarChar(320)
+  reason    SuppressionReason
+  /// Free text: "one-click", "webhook:ses", "board".
+  source    String?           @db.VarChar(100)
+  detail    String?           @db.VarChar(500)
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, email])
+  @@map("email_suppressions")
+}
+
+/// Per-association replacement for a built-in system email, one row per
+/// template key and language (en / nl). No row means the built-in default.
+model EmailTemplateOverride {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  key         String   @db.VarChar(80)
+  locale      String   @db.VarChar(5)
+  subject     String   @db.VarChar(300)
+  heading     String?  @db.VarChar(300)
+  bodyHtml    String   @map("body_html")
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key, locale])
+  @@map("email_template_overrides")
+}
+
+enum HandoverMode {
+  IMMEDIATE
+  ON_ACCEPTANCE
+  AT_DATE
+}
+
+enum HandoverStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+/// "Swap the board in one step": invites the incoming board and takes the
+/// outgoing roles away from the outgoing members, now, once every invite has
+/// been accepted, or at a fixed date.
+model Handover {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  mode              HandoverMode
+  effectiveAt       DateTime?      @map("effective_at") @db.Timestamptz(3)
+  outgoingMemberIds String[]       @map("outgoing_member_ids") @db.Uuid
+  outgoingRoleIds   String[]       @map("outgoing_role_ids") @db.Uuid
+  status            HandoverStatus @default(PENDING)
+  note              String?        @db.VarChar(500)
+  createdById       String?        @map("created_by_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt       DateTime?      @map("completed_at") @db.Timestamptz(3)
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invites Invite[]
+
+  @@index([tenantId, status])
+  @@map("handovers")
+}
+
+/// Emailed offer of one or more roles. The token is single use and only its
+/// hash is stored.
+model Invite {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  email            String    @db.VarChar(320)
+  firstName        String?   @map("first_name") @db.VarChar(100)
+  lastName         String?   @map("last_name") @db.VarChar(100)
+  roleIds          String[]  @map("role_ids") @db.Uuid
+  tokenHash        String    @unique @map("token_hash") @db.VarChar(64)
+  invitedById      String?   @map("invited_by_id") @db.Uuid
+  handoverId       String?   @map("handover_id") @db.Uuid
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt       DateTime? @map("accepted_at") @db.Timestamptz(3)
+  acceptedMemberId String?   @map("accepted_member_id") @db.Uuid
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  handover Handover? @relation(fields: [handoverId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, email])
+  @@index([tenantId, handoverId])
+  @@map("invites")
+}
+
+/// Signed processing agreement (verwerkersovereenkomst). One row per version
+/// the association has signed; the text itself lives in code, versioned, and
+/// its hash is stored so the record proves what was signed.
+model DpaSignature {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  version        String   @db.VarChar(20)
+  locale         String   @db.VarChar(5)
+  textHash       String   @map("text_hash") @db.VarChar(64)
+  signerName     String   @map("signer_name") @db.VarChar(200)
+  signerTitle    String?  @map("signer_title") @db.VarChar(200)
+  signerMemberId String?  @map("signer_member_id") @db.Uuid
+  ipAddress      String?  @map("ip_address") @db.VarChar(45)
+  userAgent      String?  @map("user_agent") @db.VarChar(512)
+  signedAt       DateTime @default(now()) @map("signed_at") @db.Timestamptz(3)
+  pdfFileId      String?  @map("pdf_file_id") @db.Uuid
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, version])
+  @@map("dpa_signatures")
+}
+
+/// First-run checklist state per association: steps the board skipped, whether
+/// the checklist is hidden, and whether a test email was sent. Completion
+/// itself is never stored; it is derived from the real data.
+model TenantSetupState {
+  tenantId        String    @id @map("tenant_id") @db.Uuid
+  /// { "<stepKey>": { "dismissedAt": ISO } }
+  steps           Json      @default("{}")
+  hiddenAt        DateTime? @map("hidden_at") @db.Timestamptz(3)
+  testEmailSentAt DateTime? @map("test_email_sent_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_setup_state")
+}
+
+// ===========================================================================
+// Public demo
+// ===========================================================================
+
+/// Mail "sent" by a demo tenant. Nothing leaves the building: the in-app
+/// Demo-mailbox shows these instead. Purged with the sandbox.
+model DemoMailboxMessage {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  toEmail     String   @map("to_email") @db.VarChar(320)
+  fromName    String?  @map("from_name") @db.VarChar(200)
+  subject     String   @db.VarChar(500)
+  html        String
+  text        String?
+  attachments String[] @default([])
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@map("demo_mailbox_messages")
+}

@@ -1,0 +1,64 @@
+{
+  "brand": "MemberAdmin",
+  "nav": { "start": "Start je vereniging" },
+  "footer": "Ledenadministratie voor studentenverenigingen.",
+  "hero": {
+    "title": "Run je studentenvereniging zonder spreadsheet.",
+    "body": "Leden, activiteiten, betalingen en e-mail op één plek. Je vereniging krijgt een eigen adres, jullie kleuren en jullie logo, in een minuut klaar.",
+    "cta": "Start je vereniging",
+    "hint": "Geen creditcard nodig. Je krijgt per e-mail een inloglink."
+  },
+  "features": {
+    "title": "Gemaakt voor verenigingen zoals die van jou",
+    "members": {
+      "title": "Een ledenregister dat actueel blijft",
+      "body": "Aanmeldingen die het bestuur goedkeurt, lidmaatschapstypes, groepen en commissies, en een nette overdracht elk bestuursjaar."
+    },
+    "activities": {
+      "title": "Activiteiten met capaciteit en wachtlijst",
+      "body": "Publiceer, laat leden zich aanmelden vanaf hun telefoon en registreer de aanwezigheid ter plekke."
+    },
+    "payments": {
+      "title": "Contributie en betalingen",
+      "body": "Contributie en activiteitsprijzen, met een helder overzicht van wie nog wat verschuldigd is."
+    },
+    "email": {
+      "title": "E-mail die de juiste mensen bereikt",
+      "body": "Berichten aan alle leden, een groep of een commissie, in hun eigen taal."
+    }
+  },
+  "closing": {
+    "title": "In een minuut ingericht",
+    "body": "Kies een naam en een adres, vertel wie het eerste bestuurslid is, en je bent binnen."
+  },
+  "start": {
+    "title": "Start je vereniging",
+    "body": "Maak de omgeving van je vereniging aan. Je kunt later alles aanpassen, ook het uiterlijk.",
+    "association": "Je vereniging",
+    "owner": "Eerste bestuurslid",
+    "ownerBody": "Deze persoon krijgt per e-mail een inloglink en kan alles inrichten.",
+    "submit": "Vereniging aanmaken"
+  },
+  "fields": {
+    "name": "Naam van de vereniging",
+    "slug": "Webadres",
+    "contactEmail": "Contact-e-mailadres",
+    "contactEmailHint": "Zichtbaar voor leden en gebruikt voor antwoorden.",
+    "firstName": "Voornaam",
+    "lastName": "Achternaam",
+    "ownerEmail": "E-mailadres"
+  },
+  "slug": {
+    "hint": "Kleine letters, cijfers en streepjes.",
+    "invalid": "Gebruik alleen kleine letters, cijfers en streepjes, minimaal 2 tekens.",
+    "checking": "Beschikbaarheid controleren…",
+    "available": "{{host}} is beschikbaar",
+    "taken": "Dat adres is al in gebruik. Probeer een ander.",
+    "error": "Beschikbaarheid controleren lukt nu niet. Je kunt het aanmaken wel proberen."
+  },
+  "done": {
+    "title": "Je vereniging staat klaar",
+    "body": "We hebben een inloglink gemaild naar {{email}}. Open die om het inrichten af te ronden.",
+    "cta": "Naar je vereniging"
+  }
+}

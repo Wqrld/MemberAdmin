@@ -1,0 +1,219 @@
+{
+  "title": "Mijn teams",
+  "description": "Je trainingen, je selectie en wie er komt.",
+  "back": "Mijn teams",
+  "menu": "Teamopties",
+  "archived": "Gearchiveerd",
+  "archive": "Team archiveren",
+  "restore": "Team herstellen",
+  "restored": "Team hersteld",
+  "archiveDialog": {
+    "title": "{{name}} archiveren?",
+    "body": "Het team verdwijnt uit ieders lijsten. Selectie, eerdere trainingen en aanwezigheid blijven bewaard en je kunt het team altijd herstellen."
+  },
+  "common": {
+    "cancel": "Annuleren",
+    "save": "Opslaan"
+  },
+  "role": {
+    "TRAINER": "Trainer",
+    "CAPTAIN": "Aanvoerder",
+    "PLAYER": "Speler"
+  },
+  "kind": {
+    "TRAINING": "Training",
+    "MATCH": "Wedstrijd",
+    "OTHER": "Overig"
+  },
+  "tabs": {
+    "trainings": "Trainingen",
+    "team_one": "Team ({{count}})",
+    "team_other": "Team ({{count}})",
+    "season": "Seizoen"
+  },
+  "warnings": {
+    "title": "Dit team moet nog ingericht worden",
+    "NO_TRAINER": "Er is nog geen trainer.",
+    "EMPTY_ROSTER": "Er staat nog niemand in de selectie."
+  },
+  "list": {
+    "emptyTitle": "Je zit nog niet in een team",
+    "emptyBody": "Zodra een trainer of het bestuur je aan een team toevoegt, zie je hier je trainingen.",
+    "manage": "Teams beheren",
+    "players_one": "{{count}} speler",
+    "players_other": "{{count}} spelers"
+  },
+  "next": {
+    "label": "Volgende training"
+  },
+  "answer": {
+    "prompt": "Ben je erbij?",
+    "yes": "Ik kom",
+    "maybe": "Misschien",
+    "no": "Kan niet",
+    "yesShort": "Ik kom",
+    "maybeShort": "Misschien",
+    "noShort": "Kan niet",
+    "noteLabel": "Reden (optioneel)",
+    "notePlaceholder": "Reden, dan weet je trainer het (optioneel)"
+  },
+  "availability": {
+    "summary": "{{yes}} komen · {{maybe}} misschien · {{no}} kunnen niet · {{unanswered}} niet gereageerd",
+    "short": "{{yes}} komen · {{no}} kunnen niet · {{unanswered}} open"
+  },
+  "trainings": {
+    "emptyTitle": "Geen trainingen gepland",
+    "emptyBody": "Je trainer zet ze hier neer. Reageren kan dan met één tik.",
+    "emptyBodyManage": "Plan de eerste training. Met een wekelijkse herhaling staat het hele seizoen in één keer klaar.",
+    "schedule": "Training plannen",
+    "later": "Hierna",
+    "showAll": "Toon alle {{count}}",
+    "past": "Eerdere trainingen",
+    "noPast": "Nog niets."
+  },
+  "session": {
+    "menu": "Trainingopties",
+    "edit": "Tijd of plek wijzigen",
+    "cancel": "Deze training annuleren",
+    "cancelled": "Geannuleerd",
+    "cancelledTitle": "Deze training gaat niet door",
+    "attendanceSummary": "{{present}} aanwezig · {{absent}} afwezig · {{excused}} afgemeld",
+    "notTaken": "Aanwezigheid niet bijgehouden"
+  },
+  "training": {
+    "newTitle": "Training plannen",
+    "newHelp": "Eén keer, of elke week tot een datum naar keuze.",
+    "editTitle": "Training wijzigen",
+    "kind": "Wat is het?",
+    "date": "Datum",
+    "time": "Begint om",
+    "duration": "Duur",
+    "minutes_one": "{{count}} minuut",
+    "minutes_other": "{{count}} minuten",
+    "location": "Waar",
+    "locationPlaceholder": "Sporthal",
+    "notes": "Bericht voor het team",
+    "notesPlaceholder": "Neem zaalschoenen mee, we beginnen met een warming-up…",
+    "repeat": "Elke week herhalen",
+    "until": "Laatste training op",
+    "repeatSummary_one": "Dat is {{count}} training.",
+    "repeatSummary_other": "Dat zijn {{count}} trainingen, steeds op dezelfde tijd.",
+    "notify": "Mail het team over deze wijziging",
+    "schedule": "Inplannen",
+    "scheduleMany_one": "{{count}} training inplannen",
+    "scheduleMany_other": "{{count}} trainingen inplannen",
+    "created_one": "{{count}} training ingepland",
+    "created_other": "{{count}} trainingen ingepland",
+    "saved": "Training bijgewerkt",
+    "errors": {
+      "when": "Kies een geldige datum en tijd."
+    }
+  },
+  "cancelDialog": {
+    "title": "Deze training annuleren?",
+    "reason": "Reden",
+    "reasonPlaceholder": "Zaal dicht, trainer ziek…",
+    "notify_one": "Mail de {{count}} persoon in het team",
+    "notify_other": "Mail de {{count}} mensen in het team",
+    "keep": "Laten staan",
+    "confirm": "Training annuleren",
+    "done": "Training geannuleerd"
+  },
+  "attendance": {
+    "take": "Aanwezigheid bijhouden",
+    "progress": "{{done}} van {{total}} gemarkeerd",
+    "saving": "Opslaan…",
+    "filter": "Toon",
+    "all": "Iedereen ({{count}})",
+    "todo": "Nog te doen ({{count}})",
+    "addPlayer": "Speler toevoegen",
+    "everyonePresent": "Iedereen is er",
+    "restPresent": "Rest aanwezig ({{count}})",
+    "restAbsent": "Rest afwezig",
+    "allDone": "Iedereen is gemarkeerd.",
+    "noRoster": "Er staat nog niemand in de selectie. Voeg eerst spelers toe.",
+    "finish": "Klaar",
+    "summary": "{{present}} aanwezig · {{absent}} afwezig · {{excused}} afgemeld",
+    "present": "Aanwezig",
+    "absent": "Afwezig",
+    "excused": "Afgemeld",
+    "presentNamed": "{{name}}: aanwezig",
+    "absentNamed": "{{name}}: afwezig",
+    "excusedNamed": "{{name}}: afgemeld",
+    "markFor": "Aanwezigheid van {{name}}",
+    "noAnswer": "Nog niet gereageerd",
+    "answered": {
+      "yes": "Zei: ik kom",
+      "maybe": "Zei: misschien",
+      "no": "Zei: kan niet"
+    },
+    "streak_one": "{{count}} keer op rij afwezig",
+    "streak_other": "{{count}} keer op rij afwezig",
+    "reason": "Reden (optioneel)",
+    "reasonFor": "Reden voor {{name}}"
+  },
+  "roster": {
+    "hidden": "Teamgenoten zijn in deze vereniging alleen zichtbaar voor de staf en het bestuur. Je ziet jezelf en je trainers.",
+    "staff": "Trainers & aanvoerders",
+    "noStaff": "Nog geen trainer. Het bestuur kan er een aanwijzen.",
+    "players_one": "{{count}} speler",
+    "players_other": "{{count}} spelers",
+    "addPlayers": "Spelers toevoegen",
+    "addTrainer": "Trainer",
+    "addCaptain": "Aanvoerder",
+    "pick": {
+      "TRAINER": "Trainer toevoegen",
+      "CAPTAIN": "Aanvoerder toevoegen"
+    },
+    "addTitle": "Spelers toevoegen",
+    "addHelp": "Zoek op naam. Alleen actieve leden kunnen in een team.",
+    "search": "Zoek op naam",
+    "searchHint": "Typ minstens twee letters.",
+    "none": "Geen actieve leden gevonden die nog niet in dit team zitten.",
+    "add": "Toevoegen",
+    "added": "Toegevoegd",
+    "emptyTitle": "Nog geen spelers",
+    "emptyBody": "De selectie is nog leeg.",
+    "emptyBodyManage": "Voeg de selectie toe op naam. Iedereen die je toevoegt kan meteen op trainingen reageren.",
+    "call": "Bel {{name}}",
+    "mail": "Mail {{name}}",
+    "menu": "Opties voor {{name}}",
+    "makeCaptain": "Maak aanvoerder",
+    "makeTrainer": "Maak trainer",
+    "remove": "Verwijder {{name}} uit het team",
+    "removeTitle": "{{name}} uit het team halen?",
+    "removeBody": "Diegene ziet de trainingen niet meer en krijgt geen teammails meer. Eerdere aanwezigheid blijft bewaard.",
+    "removeConfirm": "Uit team halen",
+    "removeStaff": "Uit staf halen",
+    "removeStaffTitle": "{{name}} niet meer als staf?",
+    "removeStaffBody": "Diegene kan dit team niet meer beheren en blijft in de selectie als hij of zij meespeelt."
+  },
+  "edit": {
+    "title": "Team bewerken",
+    "help": "De naam verandert ook in de bijbehorende groep, overal.",
+    "name": "Naam",
+    "description": "Over dit team",
+    "saved": "Team bijgewerkt"
+  },
+  "season": {
+    "emptyTitle": "Nog geen aanwezigheid",
+    "emptyBody": "Houd aanwezigheid bij op een training en het seizoensoverzicht vult zich vanzelf.",
+    "summary_one": "{{count}} training gehouden dit seizoen, gemiddeld {{rate}} aanwezig.",
+    "summary_other": "{{count}} trainingen gehouden dit seizoen, gemiddeld {{rate}} aanwezig.",
+    "export": "Download CSV",
+    "flaggedTitle": "Een berichtje waard",
+    "flaggedItem_one": "{{name}} · {{count}} op rij",
+    "flaggedItem_other": "{{name}} · {{count}} op rij",
+    "flaggedHelp": "Minstens {{count}} trainingen op rij afwezig zonder afmelding. Een berichtje verklaart het vaak.",
+    "players": "Spelers",
+    "sort": "Sorteer",
+    "sortName": "Naam",
+    "sortRate": "Laagste aanwezigheid",
+    "sortFlagged": "Gemist op rij",
+    "streak_one": "{{count}} gemist op rij",
+    "streak_other": "{{count}} gemist op rij",
+    "stripLabel": "Aanwezig {{present}}, afwezig {{absent}}, afgemeld {{excused}}",
+    "notMarked": "niet gemarkeerd",
+    "legend": "● aanwezig · ○ afwezig · ◐ afgemeld · – niet gemarkeerd. Afmeldingen tellen voor niemand mee."
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "nav": {
+    "label": "Jouw account",
+    "details": "Jouw gegevens",
+    "notifications": "E-mailvoorkeuren",
+    "calendar": "Agenda",
+    "mandate": "Incasso",
+    "consent": "Toestemming",
+    "resign": "Opzeggen",
+    "security": "Beveiliging"
+  },
+  "details": {
+    "title": "Jouw gegevens",
+    "description": "Houd deze actueel, zodat het bestuur je kan bereiken en goed kan factureren."
+  },
+  "sections": {
+    "identity": "Wie je bent",
+    "contact": "Contact en adres",
+    "contactBody": "Je inlogadres is {{email}}. Vraag het bestuur om dit te wijzigen.",
+    "study": "Studie",
+    "emergency": "Noodcontact",
+    "emergencyBody": "Alleen gebruikt als er tijdens een activiteit iets gebeurt.",
+    "bank": "Bankgegevens",
+    "bankBody": "Zodat het bestuur je bijdrage kan incasseren en terugbetalingen kan doen. Alleen jij en wie betalingen beheert ziet het volledige nummer.",
+    "custom": "Meer over jou",
+    "preferences": "Voorkeuren"
+  },
+  "fields": {
+    "firstName": "Voornaam",
+    "namePrefix": "Tussenvoegsel",
+    "lastName": "Achternaam",
+    "preferredName": "Roepnaam",
+    "pronouns": "Voornaamwoorden",
+    "dateOfBirth": "Geboortedatum",
+    "phone": "Telefoon",
+    "addressLine1": "Adres",
+    "addressLine2": "Adres (tweede regel)",
+    "postalCode": "Postcode",
+    "city": "Plaats",
+    "country": "Landcode",
+    "countryHint": "Twee letters, bijvoorbeeld NL",
+    "studentNumber": "Studentnummer",
+    "institution": "Onderwijsinstelling",
+    "emergencyContactName": "Naam",
+    "emergencyContactPhone": "Telefoon",
+    "iban": "IBAN",
+    "ibanHint": "Bijvoorbeeld NL91 ABNA 0417 1643 00",
+    "ibanValid": "Dit IBAN klopt.",
+    "ibanInvalid": "Dit lijkt geen geldig IBAN. Controleer op typefouten.",
+    "bic": "BIC (optioneel)",
+    "bicHint": "Alleen nodig voor banken buiten SEPA.",
+    "accountHolder": "Tenaamstelling",
+    "photoConsent": "De vereniging mag foto's van mij gebruiken",
+    "photoConsentBody": "Op de website en social media. Je kunt dit altijd weer intrekken.",
+    "locale": "Taal",
+    "localeDefault": "Zoals de vereniging"
+  },
+  "form": {
+    "required": "Dit veld is verplicht",
+    "optional": "(optioneel)",
+    "choose": "Kies…",
+    "save": "Wijzigingen opslaan",
+    "saved": "Je gegevens zijn opgeslagen.",
+    "discard": "Ongedaan maken",
+    "unsaved": "Je hebt niet-opgeslagen wijzigingen.",
+    "upToDate": "Alles is opgeslagen."
+  },
+  "notifications": {
+    "title": "E-mailvoorkeuren",
+    "description": "Kies welke e-mails je krijgt. Berichten over je account, zoals inloglinks, komen altijd aan.",
+    "newsletters": {
+      "label": "Nieuwsbrieven en mededelingen",
+      "body": "Nieuws van het bestuur. Uit betekent geen algemene mailings meer, maar over je eigen aanmeldingen hoor je nog steeds."
+    },
+    "activityReminders": {
+      "label": "Herinneringen voor activiteiten",
+      "body": "Een seintje voor een activiteit waarvoor je je hebt aangemeld. Uit betekent dat je het kunt vergeten."
+    },
+    "paymentReminders": {
+      "label": "Betalingsherinneringen",
+      "body": "Een herinnering als een betaling bijna of al te laat is. De betaling zelf blijft openstaan."
+    },
+    "waitlistAlerts": {
+      "label": "Wachtlijstberichten",
+      "body": "Een bericht als er voor jou een plek vrijkomt. Uit betekent dat je je beurt kunt missen."
+    }
+  },
+  "calendar": {
+    "title": "Agenda-abonnement",
+    "description": "Zie je activiteiten in Google Agenda, Apple Agenda of Outlook, en laat ze vanzelf bijwerken.",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Kopiëren lukte niet. Selecteer de link en kopieer hem handmatig.",
+    "clients": {
+      "google": {
+        "name": "Google Agenda",
+        "steps": "Op een computer: Andere agenda's (+) → Via URL → plak de link."
+      },
+      "apple": {
+        "name": "Apple Agenda",
+        "steps": "Archief → Nieuw agenda-abonnement → plak de link. Op iPhone: Instellingen → Agenda → Accounts → Voeg agenda-abonnement toe."
+      },
+      "outlook": {
+        "name": "Outlook",
+        "steps": "Agenda toevoegen → Abonneren via internet → plak de link."
+      }
+    },
+    "lastUsed": "Laatst gebruikt {{when}}",
+    "neverUsed": "Nog niet gebruikt",
+    "mine": {
+      "title": "Mijn activiteiten",
+      "body": "Alleen de activiteiten waarvoor je bent aangemeld. Privélink: iedereen met de link ziet ze, deel hem dus niet."
+    },
+    "all": {
+      "title": "Alle activiteiten",
+      "body": "Alle gepubliceerde activiteiten van de vereniging. Privélink: deel hem niet."
+    },
+    "howTitle": "Toevoegen aan je agenda",
+    "howBody": "Voeg de link toe als abonnement (URL-agenda), niet als eenmalige import.",
+    "reset": "Nieuwe link",
+    "resetTitle": "Een nieuwe link maken?",
+    "resetBody": "De huidige link werkt daarna niet meer. Agenda-apps die hem gebruiken moet je opnieuw instellen.",
+    "resetDone": "Nieuwe link gemaakt"
+  },
+  "consent": {
+    "title": "Toestemming",
+    "description": "Waar je mee hebt ingestemd, wanneer en hoe. Je kunt je keuze altijd wijzigen.",
+    "given": "Gegeven",
+    "notGiven": "Niet gegeven",
+    "givenOn": "Gegeven op {{date}} via {{source}}",
+    "withdrawnOn": "Ingetrokken op {{date}}",
+    "never": "Er is nog niet naar gevraagd.",
+    "give": "Toestemming geven",
+    "withdraw": "Intrekken",
+    "linked": "Toestemming voor de nieuwsbrief is dezelfde instelling als de nieuwsbriefschakelaar bij E-mailvoorkeuren, en fototoestemming is dezelfde als bij Je gegevens.",
+    "history": "Geschiedenis",
+    "historyLine": "Gegeven op {{given}} via {{source}}",
+    "purpose": {
+      "NEWSLETTER": "Nieuwsbrief",
+      "PHOTO": "Foto's en video",
+      "PARTNER_MAILINGS": "Mailings van partners",
+      "DATA_SHARING": "Gegevens delen met derden"
+    },
+    "source": {
+      "SIGNUP_FORM": "het aanmeldformulier",
+      "PROFILE": "je profiel",
+      "IMPORT": "een import door het bestuur",
+      "ADMIN": "het bestuur",
+      "API": "een koppeling"
+    }
+  },
+  "resign": {
+    "title": "Lidmaatschap opzeggen",
+    "description": "Vraag het bestuur je lidmaatschap te beëindigen.",
+    "formTitle": "Je lidmaatschap van {{name}} beëindigen",
+    "endDate": "Einddatum",
+    "reason": "Reden",
+    "requestedOn": "Aangevraagd op",
+    "dateRequired": "Kies een einddatum",
+    "invoices": "Opzeggen annuleert geen facturen die al openstaan. Die moet je nog steeds betalen.",
+    "submit": "Opzegging aanvragen",
+    "confirmTitle": "Opzegging aanvragen?",
+    "confirmBody": "Het bestuur beoordeelt je verzoek. Tot ze het bevestigen blijf je lid en kun je het verzoek nog intrekken.",
+    "submitted": "Opzegging aangevraagd",
+    "pendingTitle": "Je opzegverzoek",
+    "pendingBody": "Het bestuur heeft nog niet beslist. Je blijft lid tot ze het bevestigen.",
+    "approvedBody": "Het bestuur heeft je opzegging goedgekeurd. Je lidmaatschap eindigt op de datum hierboven.",
+    "status": {
+      "PENDING": "Wacht op het bestuur",
+      "APPROVED": "Goedgekeurd"
+    },
+    "outcome": {
+      "REJECTED": "Je laatste opzegverzoek is afgewezen.",
+      "APPLIED": "Je laatste opzegverzoek is verwerkt."
+    },
+    "cancel": "Verzoek intrekken",
+    "cancelTitle": "Verzoek intrekken?",
+    "cancelBody": "Je blijft lid en er verandert niets.",
+    "cancelConfirm": "Verzoek intrekken",
+    "cancelled": "Verzoek ingetrokken"
+  },
+  "common": {
+    "cancel": "Annuleren"
+  },
+  "security": {
+    "title": "Inloggen & beveiliging",
+    "description": "Je wachtwoord, tweestapsverificatie en de apparaten waarop je bent ingelogd.",
+    "password": {
+      "title": "Wachtwoord",
+      "body": "Optioneel: je kunt altijd inloggen met een link per e-mail. Stel een wachtwoord in als je dat liever hebt.",
+      "warnTitle": "Andere apparaten worden uitgelogd",
+      "warnBody": "Als je je wachtwoord wijzigt, worden alle andere apparaten uitgelogd. Dit apparaat blijft ingelogd.",
+      "new": "Nieuw wachtwoord",
+      "confirm": "Herhaal nieuw wachtwoord",
+      "hint": "Minstens 12 tekens.",
+      "tooShort": "Gebruik minstens 12 tekens",
+      "mismatch": "De wachtwoorden komen niet overeen",
+      "save": "Wachtwoord wijzigen",
+      "done": "Wachtwoord gewijzigd. Andere apparaten zijn uitgelogd.",
+      "current": "Huidig wachtwoord",
+      "currentHint": "Laat leeg als je nog nooit een wachtwoord hebt ingesteld. Je moet dan de afgelopen 15 minuten zijn ingelogd."
+    },
+    "mfa": {
+      "title": "Tweestapsverificatie",
+      "on": "Aan",
+      "off": "Uit",
+      "body": "Vraag na het inloggen om een 6-cijferige code uit een authenticator-app. Sterk aan te raden voor iedereen in het bestuur.",
+      "enable": "Tweestapsverificatie instellen",
+      "disable": "Uitzetten",
+      "disableTitle": "Tweestapsverificatie uitzetten?",
+      "disableBody": "Je account is dan alleen beveiligd met je inloglink of wachtwoord. Je herstelcodes werken niet meer.",
+      "disabled": "Tweestapsverificatie staat uit",
+      "setupTitle": "Tweestapsverificatie instellen",
+      "setupBody": "Scan de code met een authenticator-app zoals Google Authenticator, 1Password of Aegis.",
+      "qrAlt": "QR-code om dit account aan je authenticator-app toe te voegen",
+      "manual": "Scannen lukt niet? Voer deze sleutel handmatig in:",
+      "enterCode": "Voer de 6-cijferige code uit de app in",
+      "activate": "Activeren",
+      "codesTitle": "Bewaar je herstelcodes",
+      "codesBody": "Elke code werkt één keer als je je telefoon kwijtraakt. Ze worden alleen nu getoond, bewaar ze dus veilig, bijvoorbeeld in een wachtwoordmanager.",
+      "download": "Downloaden",
+      "codesSaved": "Ik heb deze codes veilig bewaard",
+      "done": "Klaar",
+      "disableCode": "Code",
+      "disableCodeHint": "De 6-cijferige code uit je authenticator-app, of een van je herstelcodes."
+    },
+    "sessions": {
+      "title": "Ingelogde apparaten",
+      "body": "Overal waar je account nu is ingelogd. Haal weg wat je niet herkent.",
+      "current": "Dit apparaat",
+      "halfOpen": "Wacht op code",
+      "active": "Actief {{when}}",
+      "revoke": "Uitloggen",
+      "signOut": "Hier uitloggen",
+      "revokeTitle": "Dit apparaat uitloggen?",
+      "revokeBody": "Dat apparaat wordt direct uitgelogd.",
+      "signOutTitle": "Uitloggen op dit apparaat?",
+      "signOutBody": "Je gaat naar de inlogpagina.",
+      "revoked": "Apparaat uitgelogd",
+      "revokeOthers": "Alle andere apparaten uitloggen",
+      "revokeOthersTitle": "Andere apparaten uitloggen?",
+      "revokeOthersBody_one": "{{count}} ander apparaat wordt direct uitgelogd.",
+      "revokeOthersBody_other": "{{count}} andere apparaten worden direct uitgelogd."
+    }
+  }
+}

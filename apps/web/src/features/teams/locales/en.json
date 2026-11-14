@@ -1,0 +1,219 @@
+{
+  "title": "My teams",
+  "description": "Your trainings, your squad and who's coming.",
+  "back": "My teams",
+  "menu": "Team options",
+  "archived": "Archived",
+  "archive": "Archive team",
+  "restore": "Restore team",
+  "restored": "Team restored",
+  "archiveDialog": {
+    "title": "Archive {{name}}?",
+    "body": "The team disappears from everyone's lists. Rosters, past trainings and attendance are kept, and you can restore the team at any time."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "role": {
+    "TRAINER": "Trainer",
+    "CAPTAIN": "Captain",
+    "PLAYER": "Player"
+  },
+  "kind": {
+    "TRAINING": "Training",
+    "MATCH": "Match",
+    "OTHER": "Other"
+  },
+  "tabs": {
+    "trainings": "Trainings",
+    "team_one": "Team ({{count}})",
+    "team_other": "Team ({{count}})",
+    "season": "Season"
+  },
+  "warnings": {
+    "title": "This team needs a little setup",
+    "NO_TRAINER": "It has no trainer yet.",
+    "EMPTY_ROSTER": "Nobody is on the roster yet."
+  },
+  "list": {
+    "emptyTitle": "You're not on a team yet",
+    "emptyBody": "When a trainer or the board adds you to a team, your trainings show up here.",
+    "manage": "Manage teams",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players"
+  },
+  "next": {
+    "label": "Next training"
+  },
+  "answer": {
+    "prompt": "Will you be there?",
+    "yes": "I'll be there",
+    "maybe": "Maybe",
+    "no": "Can't make it",
+    "yesShort": "Coming",
+    "maybeShort": "Maybe",
+    "noShort": "Can't",
+    "noteLabel": "Reason (optional)",
+    "notePlaceholder": "Reason, so your trainer knows (optional)"
+  },
+  "availability": {
+    "summary": "{{yes}} coming · {{maybe}} maybe · {{no}} can't · {{unanswered}} haven't answered",
+    "short": "{{yes}} coming · {{no}} can't · {{unanswered}} open"
+  },
+  "trainings": {
+    "emptyTitle": "No trainings planned",
+    "emptyBody": "Your trainer will add them here. You can answer with one tap once they do.",
+    "emptyBodyManage": "Schedule the first training. Add a weekly repeat and the whole season is planned in one go.",
+    "schedule": "Schedule training",
+    "later": "Coming up",
+    "showAll": "Show all {{count}}",
+    "past": "Earlier trainings",
+    "noPast": "Nothing here yet."
+  },
+  "session": {
+    "menu": "Training options",
+    "edit": "Change time or place",
+    "cancel": "Cancel this training",
+    "cancelled": "Cancelled",
+    "cancelledTitle": "This training is cancelled",
+    "attendanceSummary": "{{present}} there · {{absent}} absent · {{excused}} excused",
+    "notTaken": "Attendance not taken"
+  },
+  "training": {
+    "newTitle": "Schedule a training",
+    "newHelp": "One session, or every week until a date you choose.",
+    "editTitle": "Change training",
+    "kind": "What is it?",
+    "date": "Date",
+    "time": "Starts at",
+    "duration": "Length",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "location": "Where",
+    "locationPlaceholder": "Sports hall",
+    "notes": "Note for the team",
+    "notesPlaceholder": "Bring indoor shoes, we start with a warm-up…",
+    "repeat": "Repeat every week",
+    "until": "Last training on",
+    "repeatSummary_one": "That's {{count}} training.",
+    "repeatSummary_other": "That's {{count}} trainings, all at the same time.",
+    "notify": "Email the team about this change",
+    "schedule": "Schedule",
+    "scheduleMany_one": "Schedule {{count}} training",
+    "scheduleMany_other": "Schedule {{count}} trainings",
+    "created_one": "{{count}} training scheduled",
+    "created_other": "{{count}} trainings scheduled",
+    "saved": "Training updated",
+    "errors": {
+      "when": "Pick a valid date and time."
+    }
+  },
+  "cancelDialog": {
+    "title": "Cancel this training?",
+    "reason": "Reason",
+    "reasonPlaceholder": "Hall closed, trainer ill…",
+    "notify_one": "Email the {{count}} person on the team",
+    "notify_other": "Email the {{count}} people on the team",
+    "keep": "Keep it",
+    "confirm": "Cancel training",
+    "done": "Training cancelled"
+  },
+  "attendance": {
+    "take": "Take attendance",
+    "progress": "{{done}} of {{total}} marked",
+    "saving": "Saving…",
+    "filter": "Show",
+    "all": "Everyone ({{count}})",
+    "todo": "To do ({{count}})",
+    "addPlayer": "Add player",
+    "everyonePresent": "Everyone's here",
+    "restPresent": "Rest here ({{count}})",
+    "restAbsent": "Rest absent",
+    "allDone": "Everyone is marked.",
+    "noRoster": "Nobody is on the roster yet. Add players first.",
+    "finish": "Done",
+    "summary": "{{present}} here · {{absent}} absent · {{excused}} excused",
+    "present": "Present",
+    "absent": "Absent",
+    "excused": "Excused",
+    "presentNamed": "{{name}}: present",
+    "absentNamed": "{{name}}: absent",
+    "excusedNamed": "{{name}}: excused (told us)",
+    "markFor": "Attendance for {{name}}",
+    "noAnswer": "Hasn't answered",
+    "answered": {
+      "yes": "Said coming",
+      "maybe": "Said maybe",
+      "no": "Said can't"
+    },
+    "streak_one": "Absent {{count}} time in a row",
+    "streak_other": "Absent {{count}} times in a row",
+    "reason": "Reason (optional)",
+    "reasonFor": "Reason for {{name}}"
+  },
+  "roster": {
+    "hidden": "Teammates are only visible to the staff and the board in this association. You see yourself and your trainers.",
+    "staff": "Trainers & captains",
+    "noStaff": "No trainer yet. The board can assign one.",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "addPlayers": "Add players",
+    "addTrainer": "Trainer",
+    "addCaptain": "Captain",
+    "pick": {
+      "TRAINER": "Add a trainer",
+      "CAPTAIN": "Add a captain"
+    },
+    "addTitle": "Add players",
+    "addHelp": "Search by name. Only active members can join a team.",
+    "search": "Search by name",
+    "searchHint": "Type at least two letters.",
+    "none": "No active members found who aren't already in this team.",
+    "add": "Add",
+    "added": "Added",
+    "emptyTitle": "No players yet",
+    "emptyBody": "The roster is empty for now.",
+    "emptyBodyManage": "Add the squad by name. Everyone you add can answer trainings straight away.",
+    "call": "Call {{name}}",
+    "mail": "Email {{name}}",
+    "menu": "Options for {{name}}",
+    "makeCaptain": "Make captain",
+    "makeTrainer": "Make trainer",
+    "remove": "Remove {{name}} from the team",
+    "removeTitle": "Remove {{name}} from the team?",
+    "removeBody": "They stop seeing the trainings and no longer get team emails. Attendance they already have is kept.",
+    "removeConfirm": "Remove from team",
+    "removeStaff": "Remove from staff",
+    "removeStaffTitle": "Remove {{name}} as staff?",
+    "removeStaffBody": "They can no longer manage this team. They stay on the roster if they play."
+  },
+  "edit": {
+    "title": "Edit team",
+    "help": "The name also changes the matching group everywhere else.",
+    "name": "Name",
+    "description": "About this team",
+    "saved": "Team updated"
+  },
+  "season": {
+    "emptyTitle": "No attendance yet",
+    "emptyBody": "Take attendance at a training and the season overview fills itself.",
+    "summary_one": "{{count}} training held this season, {{rate}} average attendance.",
+    "summary_other": "{{count}} trainings held this season, {{rate}} average attendance.",
+    "export": "Download CSV",
+    "flaggedTitle": "Worth a message",
+    "flaggedItem_one": "{{name}} · {{count}} in a row",
+    "flaggedItem_other": "{{name}} · {{count}} in a row",
+    "flaggedHelp": "Absent without notice at least {{count}} trainings in a row. A quick message often explains it.",
+    "players": "Players",
+    "sort": "Sort",
+    "sortName": "Name",
+    "sortRate": "Lowest attendance",
+    "sortFlagged": "Missed in a row",
+    "streak_one": "{{count}} missed in a row",
+    "streak_other": "{{count}} missed in a row",
+    "stripLabel": "Present {{present}}, absent {{absent}}, excused {{excused}}",
+    "notMarked": "not marked",
+    "legend": "● there · ○ absent · ◐ excused · – not marked. Excused absences don't count against anyone."
+  }
+}
