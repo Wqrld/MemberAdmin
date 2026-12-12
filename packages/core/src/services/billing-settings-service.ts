@@ -2,6 +2,7 @@ import {
   PERMISSIONS,
   maskIban,
   type BillingSettingsView,
+  type IncomeCategory,
   type UpdateBillingSettingsInput,
 } from '@memberadmin/contracts';
 import { forTenant, withTenantTransaction, type TransactionClient } from '@memberadmin/database';
@@ -40,6 +41,19 @@ export interface LoadedBillingSettings {
   tabMode: 'OFF' | 'MONTHLY' | 'QUARTERLY' | 'MANUAL';
   tabBillingDay: number;
   tabMinimumCents: number;
+  ledgerCodes: Record<IncomeCategory, string | null>;
+}
+
+const INCOME_CATEGORIES: IncomeCategory[] = ['DUES', 'ACTIVITIES', 'TICKETS', 'OTHER'];
+
+function readLedgerCodes(value: unknown): Record<IncomeCategory, string | null> {
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const out = {} as Record<IncomeCategory, string | null>;
+  for (const key of INCOME_CATEGORIES) {
+    const code = raw[key];
+    out[key] = typeof code === 'string' && code.trim() ? code.trim() : null;
+  }
+  return out;
 }
 
 /**
@@ -74,6 +88,7 @@ export async function loadBillingSettings(
     tabMode: row?.tabMode ?? 'OFF',
     tabBillingDay: row?.tabBillingDay ?? DEFAULTS.tabBillingDay,
     tabMinimumCents: row?.tabMinimumCents ?? 0,
+    ledgerCodes: readLedgerCodes(row?.ledgerCodes),
   };
 }
 
@@ -105,7 +120,7 @@ export async function updateBillingSettings(
   if (!canAny(ctx.actor, [PERMISSIONS.PAYMENTS_MANAGE, PERMISSIONS.SETTINGS_MANAGE])) {
     assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   }
-  const { creditorIban, ...rest } = input;
+  const { creditorIban, ledgerCodes, ...rest } = input;
 
   // A planned collection earlier than the pre-notification period could never be announced in time.
   if (rest.collectionOffsetDays !== undefined || rest.preNotificationDays !== undefined) {
@@ -123,6 +138,15 @@ export async function updateBillingSettings(
     const data: Record<string, unknown> = { ...rest };
     // Drop undefined so a partial update leaves other fields alone.
     for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+    if (ledgerCodes !== undefined) {
+      // Partial: only the categories sent change; an empty code clears it.
+      const current = await loadBillingSettings(ctx.tenant.id, uow.tx);
+      const merged = { ...current.ledgerCodes };
+      for (const key of INCOME_CATEGORIES) {
+        if (ledgerCodes[key] !== undefined) merged[key] = ledgerCodes[key]?.trim() || null;
+      }
+      data.ledgerCodes = merged;
+    }
     if (creditorIban !== undefined) {
       data.creditorIbanEncrypted = creditorIban === null ? null : encryptIban(creditorIban).encrypted;
     }
@@ -137,6 +161,7 @@ export async function updateBillingSettings(
       entityId: ctx.tenant.id,
       after: {
         ...rest,
+        ...(ledgerCodes !== undefined ? { ledgerCodes } : {}),
         ...(creditorIban !== undefined ? { creditorIban: creditorIban === null ? null : '[changed]' } : {}),
       },
     });

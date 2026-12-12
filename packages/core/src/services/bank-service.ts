@@ -17,6 +17,7 @@ import { recordAudit } from './audit-service';
 import { markItemCollected, reverseCollectionItemInTx } from './collection-service';
 import { markPayoutItemsPaidInTx, returnPayoutItemInTx, settlePayoutBatches } from './payout-service';
 import { applyPaymentToInvoice, reversePaymentInTx } from './payment-ledger';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 type MatchMethod = 'END_TO_END' | 'INVOICE_NUMBER' | 'IBAN_AMOUNT' | 'BATCH' | 'MANUAL' | 'RETURN';
 
@@ -66,11 +67,12 @@ async function payInvoice(
     provider,
     paidAt: line.bookingDate ?? new Date(),
     description: `Bank: ${line.remittance ?? line.endToEndId ?? 'payment'}`,
+    bankLineId: line.id,
   });
 }
 
-const remainingOf = (invoice: { totalCents: number; paidCents: number }) =>
-  invoice.totalCents - invoice.paidCents;
+const remainingOf = (invoice: { totalCents: number; creditedCents: number; paidCents: number }) =>
+  invoiceOpenCents(invoice);
 
 /** The matching ladder: end-to-end id, invoice number, IBAN + amount. */
 async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
@@ -128,7 +130,7 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
   if (numbers.length > 0) {
     const invoices = await uow.tx.invoice.findMany({
       where: { number: { in: numbers }, ...openInvoice },
-      select: { id: true, totalCents: true, paidCents: true },
+      select: { id: true, totalCents: true, creditedCents: true, paidCents: true },
     });
     if (invoices.length === 1) {
       const result = await payInvoice(uow, ctx, invoices[0]!.id, line, 'BANK_TRANSFER');
@@ -159,7 +161,7 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
     if (members.length > 0) {
       const invoices = await uow.tx.invoice.findMany({
         where: { memberId: { in: members.map((m) => m.id) }, ...openInvoice },
-        select: { id: true, totalCents: true, paidCents: true },
+        select: { id: true, totalCents: true, creditedCents: true, paidCents: true },
       });
       const exact = invoices.filter((invoice) => remainingOf(invoice) === line.amountCents);
       if (exact.length === 1) {
@@ -541,6 +543,7 @@ export async function matchBankLineManually(
         provider: 'BANK_TRANSFER',
         paidAt: line.bookingDate ?? new Date(),
         description: `Bank: ${line.remittance ?? 'manual match'}`,
+        bankLineId: lineId,
       });
       paymentId = result.paymentId;
     }
@@ -572,6 +575,8 @@ export async function ignoreBankLine(
   ctx: ServiceContext,
   lineId: string,
   note?: string | undefined,
+  /** Other income or cost: list it in the journal (see `BankLine.inJournal`). */
+  inJournal = false,
 ): Promise<void> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
@@ -582,8 +587,13 @@ export async function ignoreBankLine(
     }
     await uow.tx.bankLine.update({
       where: { id: lineId },
-      data: { status: 'IGNORED', note: note ?? 'ignored by treasurer', resolvedAt: new Date() },
+      data: { status: 'IGNORED', note: note ?? 'ignored by treasurer', inJournal, resolvedAt: new Date() },
     });
-    await recordAudit(uow, ctx, { action: 'bank.line_ignored', entityType: 'BankLine', entityId: lineId });
+    await recordAudit(uow, ctx, {
+      action: 'bank.line_ignored',
+      entityType: 'BankLine',
+      entityId: lineId,
+      after: { inJournal, note: note ?? null },
+    });
   });
 }

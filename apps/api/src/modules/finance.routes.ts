@@ -14,6 +14,7 @@ import {
   financeOverviewQuerySchema,
   idParamSchema,
   ignoreBankLineSchema,
+  creditInvoiceSchema,
   invoiceListQuerySchema,
   mandateListQuerySchema,
   markInvoicePaidSchema,
@@ -256,10 +257,9 @@ export function billingFinanceRoutes(): Router {
     requirePermission(PERMISSIONS.PAYMENTS_MANAGE),
     idem,
     validateParams(idParamSchema),
-    validateBody(voidInvoiceSchema),
+    validateBody(creditInvoiceSchema),
     handler(async (req, res) => {
-      await creditInvoice(requireContext(req).ctx, req.params.id!, req.body.reason);
-      res.status(204).end();
+      res.status(201).json(await creditInvoice(requireContext(req).ctx, req.params.id!, req.body));
     }),
   );
   router.post(
@@ -488,7 +488,7 @@ export function financeRoutes(): Router {
     validateParams(idParamSchema),
     validateBody(ignoreBankLineSchema),
     handler(async (req, res) => {
-      await ignoreBankLine(requireContext(req).ctx, req.params.id!, req.body.note);
+      await ignoreBankLine(requireContext(req).ctx, req.params.id!, req.body.note, req.body.inJournal);
       res.status(204).end();
     }),
   );

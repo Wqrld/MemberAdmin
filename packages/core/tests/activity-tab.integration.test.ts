@@ -249,7 +249,7 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       expect(reissued.filter((i) => i.status === 'OPEN')).toHaveLength(1);
 
       const [c] = await invoicesOf(credited);
-      await creditInvoice(t.boardCtx, c!.id, 'refund');
+      await creditInvoice(t.boardCtx, c!.id, { reason: 'refund' });
       expect((await chargesOf(credited)).map((x) => x.status).sort()).toEqual(['VOID', 'VOID']);
       expect((await getMemberTab(t.memberCtx(credited), credited)).totalCents).toBe(0);
     });

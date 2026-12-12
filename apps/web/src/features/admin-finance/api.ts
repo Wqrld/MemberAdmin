@@ -572,8 +572,15 @@ export function useMatchLine() {
 export function useIgnoreLine() {
   const refresh = useRefreshBilling()
   return useMutation({
-    mutationFn: ({ id, note }: { id: string; note?: string | undefined }) =>
-      api.post(`/finance/bank/unmatched/${id}/ignore`, { note }),
+    mutationFn: ({
+      id,
+      note,
+      inJournal,
+    }: {
+      id: string
+      note?: string | undefined
+      inJournal?: boolean | undefined
+    }) => api.post(`/finance/bank/unmatched/${id}/ignore`, { note, inJournal }),
     onSuccess: refresh,
     onError: toastError,
   })

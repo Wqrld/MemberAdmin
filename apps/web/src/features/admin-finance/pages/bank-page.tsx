@@ -267,8 +267,8 @@ function Lines({
   const { t } = useTranslation("admin-finance")
   const list = useBankLines({ status, statementId })
   const rows = flatten(list.data)
-  const ignore = useIgnoreLine()
   const [matching, setMatching] = React.useState<BankLine | null>(null)
+  const [ignoring, setIgnoring] = React.useState<BankLine | null>(null)
 
   const columns = React.useMemo<ColumnDef<BankLine, unknown>[]>(
     () => [
@@ -352,13 +352,7 @@ function Lines({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={ignore.isPending}
-                  onClick={() =>
-                    ignore.mutate(
-                      { id: row.original.id },
-                      { onSuccess: () => toast.success(t("bank.ignored")) }
-                    )
-                  }
+                  onClick={() => setIgnoring(row.original)}
                 >
                   {t("bank.ignore")}
                 </Button>
@@ -367,7 +361,7 @@ function Lines({
           ) : null,
       },
     ],
-    [t, ignore]
+    [t]
   )
 
   return (
@@ -404,7 +398,85 @@ function Lines({
         }
       />
       {matching ? <MatchDialog line={matching} onClose={() => setMatching(null)} /> : null}
+      {ignoring ? <IgnoreDialog line={ignoring} onClose={() => setIgnoring(null)} /> : null}
     </div>
+  )
+}
+
+/**
+ * Ignoring a line asks one question: is the money booked some other way (a Mollie settlement, a
+ * transfer between own accounts), or is it income or a cost the app knows nothing else about?
+ * Only the second kind goes into the bookkeeping journal, so nothing is counted twice.
+ */
+function IgnoreDialog({ line, onClose }: { line: BankLine; onClose: () => void }) {
+  const { t } = useTranslation("admin-finance")
+  const ignore = useIgnoreLine()
+  const [inJournal, setInJournal] = React.useState(false)
+  const [note, setNote] = React.useState("")
+  const choice = (value: boolean, label: string, hint: string) => (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[:checked]:border-primary">
+      <input
+        type="radio"
+        name="ignore-kind"
+        className="mt-1"
+        checked={inJournal === value}
+        onChange={() => setInJournal(value)}
+      />
+      <span className="flex flex-col gap-0.5 text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="text-muted-foreground">{hint}</span>
+      </span>
+    </label>
+  )
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("bank.ignoreTitle")}</DialogTitle>
+          <DialogDescription>
+            {line.counterpartyName ?? "—"} ·{" "}
+            {line.direction === "DEBIT" ? "− " : ""}
+            {formatMoney(line.amountCents, line.currency)}
+          </DialogDescription>
+        </DialogHeader>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="sr-only">{t("bank.ignoreKind")}</legend>
+          {choice(false, t("bank.ignoreBooked"), t("bank.ignoreBookedHint"))}
+          {choice(true, t("bank.ignoreJournal"), t("bank.ignoreJournalHint"))}
+        </fieldset>
+        <Field>
+          <FieldLabel htmlFor="ignore-note">{t("bank.ignoreNote")}</FieldLabel>
+          <Input
+            id="ignore-note"
+            value={note}
+            maxLength={300}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            disabled={ignore.isPending}
+            onClick={() =>
+              ignore.mutate(
+                { id: line.id, note: note.trim() || undefined, inJournal },
+                {
+                  onSuccess: () => {
+                    toast.success(t("bank.ignored"))
+                    onClose()
+                  },
+                }
+              )
+            }
+          >
+            {ignore.isPending ? <Spinner data-icon="inline-start" /> : null}
+            {t("bank.ignore")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

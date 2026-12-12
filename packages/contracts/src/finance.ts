@@ -44,6 +44,19 @@ export const creditorIdSchema = z.preprocess(
 
 // --- Billing settings (creditor identity, invoice details) -----------------------
 
+/** Income categories in the journal export; each can carry the association's ledger account. */
+export const incomeCategorySchema = z.enum(['DUES', 'ACTIVITIES', 'TICKETS', 'OTHER']);
+export type IncomeCategory = z.infer<typeof incomeCategorySchema>;
+
+const ledgerCodeSchema = z.string().trim().max(20).nullish();
+export const ledgerCodesSchema = z.object({
+  DUES: ledgerCodeSchema,
+  ACTIVITIES: ledgerCodeSchema,
+  TICKETS: ledgerCodeSchema,
+  OTHER: ledgerCodeSchema,
+});
+export type LedgerCodes = z.infer<typeof ledgerCodesSchema>;
+
 export const updateBillingSettingsSchema = z.object({
   creditorId: creditorIdSchema,
   creditorName: z.string().trim().max(70).nullish(),
@@ -72,6 +85,8 @@ export const updateBillingSettingsSchema = z.object({
   tabBillingDay: z.number().int().min(1).max(28).optional(),
   /** A member's tab below this amount (cents) rolls over to the next run. */
   tabMinimumCents: z.number().int().min(0).max(100_000).optional(),
+  /** Ledger account per income category, printed in the journal export. */
+  ledgerCodes: ledgerCodesSchema.optional(),
 });
 export type UpdateBillingSettingsInput = z.infer<typeof updateBillingSettingsSchema>;
 
@@ -98,6 +113,12 @@ export const billingSettingsViewSchema = z.object({
   tabMode: z.enum(['OFF', 'MONTHLY', 'QUARTERLY', 'MANUAL']),
   tabBillingDay: z.number().int(),
   tabMinimumCents: z.number().int(),
+  ledgerCodes: z.object({
+    DUES: z.string().nullable(),
+    ACTIVITIES: z.string().nullable(),
+    TICKETS: z.string().nullable(),
+    OTHER: z.string().nullable(),
+  }),
   /** Everything needed to collect by direct debit is filled in. */
   directDebitReady: z.boolean(),
 });
@@ -296,6 +317,14 @@ export type BulkInvoiceAction = z.infer<typeof bulkInvoiceActionSchema>;
 
 export const voidInvoiceSchema = z.object({ reason: z.string().trim().max(300).optional() });
 
+/** Credit note: the whole invoice (default) or part of it. */
+export const creditInvoiceSchema = z.object({
+  reason: z.string().trim().max(300).optional(),
+  /** Defaults to everything not credited yet. */
+  amountCents: z.number().int().min(1).max(100_000_00).optional(),
+});
+export type CreditInvoiceInput = z.infer<typeof creditInvoiceSchema>;
+
 export const markInvoicePaidSchema = z.object({
   /** Defaults to the remaining amount. */
   amountCents: z.number().int().min(1).max(100_000_00).optional(),
@@ -328,7 +357,11 @@ export const invoiceViewSchema = z.object({
   currency: z.string(),
   totalCents: z.number().int(),
   paidCents: z.number().int(),
+  /** Sum of the credit notes on this invoice. */
+  creditedCents: z.number().int(),
   openCents: z.number().int(),
+  /** Received beyond what is owed after credit notes: money to refund. */
+  overpaidCents: z.number().int(),
   description: z.string().nullable(),
   billingRunId: uuidSchema.nullable(),
   chargeId: uuidSchema.nullable(),
@@ -351,6 +384,15 @@ export type InvoiceView = z.infer<typeof invoiceViewSchema>;
 export const invoiceDetailSchema = invoiceViewSchema.extend({
   lines: z.array(invoiceLineViewSchema),
   voidReason: z.string().nullable(),
+  creditNotes: z.array(
+    z.object({
+      id: uuidSchema,
+      number: z.string(),
+      issueDate: z.date(),
+      amountCents: z.number().int(),
+      reason: z.string().nullable(),
+    }),
+  ),
   payments: z.array(
     z.object({
       paymentId: uuidSchema,
@@ -549,7 +591,15 @@ export const bankLineListQuerySchema = paginationSchema.extend({
 });
 
 export const matchBankLineSchema = z.object({ invoiceId: uuidSchema });
-export const ignoreBankLineSchema = z.object({ note: z.string().trim().max(300).optional() });
+export const ignoreBankLineSchema = z.object({
+  note: z.string().trim().max(300).optional(),
+  /**
+   * True: other income or a cost the app knows nothing else about (sponsor, subsidy, own
+   * spending), listed in the journal. False (default): already booked another way, such as a
+   * Mollie settlement or a transfer between the association's own accounts.
+   */
+  inJournal: z.boolean().default(false),
+});
 
 export interface BankLineView {
   id: string;

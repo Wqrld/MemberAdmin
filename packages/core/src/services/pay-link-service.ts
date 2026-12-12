@@ -5,6 +5,7 @@ import { systemContext, type TenantContext } from '../context';
 import { ConflictError, NotFoundError } from '../errors';
 import { ports } from '../ports';
 import { recordAudit } from './audit-service';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 const REUSE_WINDOW_MS = 10 * 60_000;
 
@@ -17,6 +18,7 @@ async function loadByToken(tenant: TenantContext, token: string) {
       memberId: true,
       status: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       currency: true,
       dueAt: true,
@@ -53,7 +55,7 @@ export async function getPayLinkInfo(tenant: TenantContext, token: string): Prom
     invoiceNumber: invoice.number,
     status: invoice.status,
     totalCents: invoice.totalCents,
-    openCents: open ? invoice.totalCents - invoice.paidCents : 0,
+    openCents: open ? invoiceOpenCents(invoice) : 0,
     currency: invoice.currency,
     dueAt: invoice.dueAt,
     description: invoice.description,
@@ -80,7 +82,7 @@ export async function startPayLinkCheckout(
   if (invoice.status === 'CREDITED') return { status: 'credited' };
   const chargeId = invoice.charges[0]?.id;
   if (!chargeId) throw new ConflictError('invoice.no_charge', 'Invoice has no payable charge');
-  const remaining = invoice.totalCents - invoice.paidCents;
+  const remaining = invoiceOpenCents(invoice);
   const db = forTenant(tenant.id);
 
   const reusable = await db.payment.findFirst({

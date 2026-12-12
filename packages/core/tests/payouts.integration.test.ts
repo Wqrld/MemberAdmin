@@ -563,6 +563,17 @@ describe.skipIf(!available)('expense-claim payouts (pain.001), bank matching and
         batchId: batch.id,
       });
 
+      // The journal keeps the payout and books the return as its own row.
+      const journal = (
+        await buildJournalRows(t.boardCtx, { from: new Date(Date.now() - DAY), to: new Date(Date.now() + DAY) })
+      ).filter((r) => r.reference === claim.number);
+      expect(journal.filter((r) => r.type === 'EXPENSE_PAYOUT')).toEqual([
+        expect.objectContaining({ cents: -5_000, method: 'BATCH' }),
+      ]);
+      expect(journal.filter((r) => r.type === 'EXPENSE_PAYOUT_RETURNED')).toEqual([
+        expect.objectContaining({ cents: 5_000, description: `${claim.number} AC04` }),
+      ]);
+
       // Paid again in a new batch, with a new end-to-end id.
       const retry = await createPayout(t.boardCtx, {
         executionDate: today(),

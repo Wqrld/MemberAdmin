@@ -318,6 +318,26 @@ the claims with their cost category. Optional module `expenses`. Spec and
 decisions: `docs/expense-claims.md`. Later: committee budgets, mileage,
 offsetting against open invoices, public API/webhooks.
 
+### Study association finance (2026-12-12)
+
+From a review of the money features against what a study association needs.
+Not started.
+
+1. **Academic-year billing.** A configurable start month for the financial
+   year and the dues periods (study associations bill September to August,
+   and the board year usually follows it). Today `YEARLY` is January to
+   December and the semesters are January to June and July to December
+   (`packages/core/src/finance/dues-period.ts`).
+2. **Invoicing companies.** Invoices to debtors that are not members:
+   sponsors, career-day partners, advertisers in the association magazine.
+   Today `Invoice.memberId` is required. Needs a debtor (company) record with
+   name, address, contact, VAT and KvK number, the same numbering, PDF, pay
+   link, reminders and bank matching, and a place in the debtors overview.
+3. **VAT.** An optional VAT rate per invoice line (21%, 9%, 0%, exempt), totals
+   excluding and including VAT on the invoice and PDF, the association's VAT
+   number in the billing settings, and VAT columns in the journal export.
+   Most member invoices stay VAT-free, so off by default.
+
 ## Phase 2 (High Priority - Launch within 2-3 months)
 
 **Features that unlock real value for university associations:**

@@ -31,6 +31,8 @@ export interface InvoicePdfData {
   lines: Array<{ description: string; quantity: number; unitCents: number; amountCents: number }>;
   totalCents: number;
   paidCents: number;
+  /** Credit notes on this invoice, in order. */
+  creditNotes: Array<{ number: string; issueDate: Date; amountCents: number }>;
   directDebit: boolean;
   mandateReference: string | null;
   /** Collection date announced in the invoice mail, when known. */
@@ -52,6 +54,7 @@ const LABELS = {
     amount: 'Bedrag',
     total: 'Totaal',
     paid: 'Reeds betaald',
+    credited: (number: string) => `Creditnota ${number}`,
     open: 'Openstaand',
     pay: 'Betalen',
     transfer: (iban: string, ref: string) =>
@@ -77,6 +80,7 @@ const LABELS = {
     amount: 'Amount',
     total: 'Total',
     paid: 'Already paid',
+    credited: (number: string) => `Credit note ${number}`,
     open: 'Amount due',
     pay: 'How to pay',
     transfer: (iban: string, ref: string) => `Please transfer the amount to ${iban}, quoting ${ref}.`,
@@ -99,7 +103,10 @@ export async function loadInvoicePdfData(
   const db = forTenant(tenantId);
   const invoice = await db.invoice.findFirst({
     where: { id: invoiceId },
-    include: { lines: { orderBy: { position: 'asc' } } },
+    include: {
+      lines: { orderBy: { position: 'asc' } },
+      creditNotes: { select: { number: true, issueDate: true, amountCents: true }, orderBy: { createdAt: 'asc' } },
+    },
   });
   if (!invoice) throw new NotFoundError('Invoice');
 
@@ -178,6 +185,7 @@ export async function loadInvoicePdfData(
     })),
     totalCents: invoice.totalCents,
     paidCents: invoice.paidCents,
+    creditNotes: invoice.creditNotes,
     directDebit: !!mandate,
     mandateReference: mandate?.reference ?? null,
     plannedCollectionDate: mandate ? invoice.plannedCollectionDate : null,
@@ -292,10 +300,13 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
     doc.text(value, col.amount, y, { width: right - col.amount - 6, align: 'right' });
     y += bold ? 18 : 15;
   };
-  totalRow(t.total, money(data.totalCents), data.paidCents === 0);
-  if (data.paidCents > 0) {
-    totalRow(t.paid, money(data.paidCents));
-    totalRow(t.open, money(Math.max(0, data.totalCents - data.paidCents)), true);
+  const creditedCents = data.creditNotes.reduce((sum, note) => sum + note.amountCents, 0);
+  const adjusted = data.paidCents > 0 || creditedCents > 0;
+  totalRow(t.total, money(data.totalCents), !adjusted);
+  for (const note of data.creditNotes) totalRow(t.credited(note.number), money(-note.amountCents));
+  if (data.paidCents > 0) totalRow(t.paid, money(data.paidCents));
+  if (adjusted) {
+    totalRow(t.open, money(Math.max(0, data.totalCents - creditedCents - data.paidCents)), true);
   }
 
   if (data.status === 'PAID') {

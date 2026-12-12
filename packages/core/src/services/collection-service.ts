@@ -31,6 +31,7 @@ import { queueEmail } from './mailer';
 import { isDirectDebitReady, loadBillingSettings, type LoadedBillingSettings } from './billing-settings-service';
 import { nextCounter } from './invoice-service';
 import { reversePaymentInTx } from './payment-ledger';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 const DAY = 86_400_000;
 const utcDate = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
@@ -71,6 +72,7 @@ async function selectCandidates(
       number: true,
       memberId: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       dueAt: true,
       description: true,
@@ -123,7 +125,7 @@ async function selectCandidates(
       skipped.push({ ...base, reason: 'first_collection_pending' });
     } else {
       if (mandate.sequence === 'FRST') frstTaken.add(mandate.id);
-      const amountCents = invoice.totalCents - invoice.paidCents;
+      const amountCents = invoiceOpenCents(invoice);
       const covered = coveredByInvoiceNotice(invoice, input.requestedCollectionDate, amountCents);
       candidates.push({
         ...base,

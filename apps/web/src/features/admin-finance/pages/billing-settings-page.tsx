@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -41,7 +42,13 @@ interface Values {
   tabMode: TabMode
   tabBillingDay: number
   tabMinimum: string
+  ledgerDUES: string
+  ledgerACTIVITIES: string
+  ledgerTICKETS: string
+  ledgerOTHER: string
 }
+
+const INCOME_CATEGORIES = ["DUES", "ACTIVITIES", "TICKETS", "OTHER"] as const
 
 const TAB_MODES = ["OFF", "MONTHLY", "QUARTERLY", "MANUAL"] as const satisfies readonly TabMode[]
 
@@ -69,6 +76,10 @@ function toValues(s: Settings): Values {
     tabMode: s.tabMode,
     tabBillingDay: s.tabBillingDay,
     tabMinimum: centsToInput(s.tabMinimumCents),
+    ledgerDUES: text(s.ledgerCodes.DUES),
+    ledgerACTIVITIES: text(s.ledgerCodes.ACTIVITIES),
+    ledgerTICKETS: text(s.ledgerCodes.TICKETS),
+    ledgerOTHER: text(s.ledgerCodes.OTHER),
   }
 }
 
@@ -129,6 +140,12 @@ function SettingsForm({ settings }: { settings: Settings }) {
       tabMode: values.tabMode,
       tabBillingDay: Number(values.tabBillingDay),
       tabMinimumCents,
+      ledgerCodes: {
+        DUES: blank(values.ledgerDUES),
+        ACTIVITIES: blank(values.ledgerACTIVITIES),
+        TICKETS: blank(values.ledgerTICKETS),
+        OTHER: blank(values.ledgerOTHER),
+      },
       collectionOffsetDays:
         String(values.collectionOffsetDays).trim() === ""
           ? null
@@ -138,7 +155,12 @@ function SettingsForm({ settings }: { settings: Settings }) {
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const raw = String(issue.path[0] ?? "")
-        const path = raw === "tabMinimumCents" ? "tabMinimum" : raw
+        const path =
+          raw === "tabMinimumCents"
+            ? "tabMinimum"
+            : raw === "ledgerCodes"
+              ? `ledger${String(issue.path[1] ?? "")}`
+              : raw
         if (path in values)
           form.setError(path as keyof Values, { message: issue.message })
       }
@@ -348,6 +370,24 @@ function SettingsForm({ settings }: { settings: Settings }) {
                 {t("settings.tab.turningOff")}
               </p>
             ) : null}
+          </FieldGroup>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.ledger.title")}</CardTitle>
+          <CardDescription>{t("settings.ledger.body")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid gap-4 sm:grid-cols-2">
+            {INCOME_CATEGORIES.map((category) => (
+              <React.Fragment key={category}>
+                {field(`ledger${category}`, t(`settings.ledger.${category}`), {
+                  inputMode: "numeric",
+                })}
+              </React.Fragment>
+            ))}
           </FieldGroup>
         </CardContent>
       </Card>

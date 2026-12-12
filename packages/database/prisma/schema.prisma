@@ -201,13 +201,6 @@ enum PaymentStatus {
   CHARGED_BACK
 }
 
-enum MandateStatus {
-  PENDING
-  VALID
-  INVALID
-  REVOKED
-}
-
 enum RefundStatus {
   PENDING
   REFUNDED
@@ -432,6 +425,7 @@ model Tenant {
   duesRules              DuesRule[]
   billingRuns            BillingRun[]
   invoices               Invoice[]
+  creditNotes            CreditNote[]
   sepaMandates           SepaMandate[]
   collectionBatches      CollectionBatch[]
   bankStatements         BankStatement[]
@@ -650,7 +644,6 @@ model Member {
   memberships            Membership[]
   charges                Charge[]
   payments               Payment[]
-  mandates               PaymentMandate[]
   signups                ActivitySignup[]
   availability           ActivityAvailability[]
   emails                 EmailMessage[]
@@ -1103,10 +1096,8 @@ model Membership {
   currentPeriodStart DateTime? @map("current_period_start") @db.Timestamptz(3)
   currentPeriodEnd   DateTime? @map("current_period_end") @db.Timestamptz(3)
 
-  /// Mollie subscription id when billing is automated through a mandate.
-  providerSubscriptionId String?   @map("provider_subscription_id") @db.VarChar(64)
-  cancelledAt            DateTime? @map("cancelled_at") @db.Timestamptz(3)
-  cancellationReason     String?   @map("cancellation_reason") @db.VarChar(500)
+  cancelledAt        DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancellationReason String?   @map("cancellation_reason") @db.VarChar(500)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -1183,7 +1174,6 @@ model Payment {
   /// Mollie payment id (tr_xxx). Unique per tenant.
   providerPaymentId String? @map("provider_payment_id") @db.VarChar(64)
   providerMethod    String? @map("provider_method") @db.VarChar(40)
-  mandateId         String? @map("mandate_id") @db.Uuid
   checkoutUrl       String? @map("checkout_url") @db.VarChar(2048)
 
   /// Client-supplied key that makes "create a payment" retry-safe.
@@ -1194,16 +1184,22 @@ model Payment {
   /// Set for a public ticket purchase: the order this payment pays (docs/public-ticketing.md).
   ticketOrderId  String? @map("ticket_order_id") @db.Uuid
 
+  /// Bank statement line the money arrived on, when matched from a CAMT.053 import. One line
+  /// can pay several invoices, so several payments can point at the same line.
+  bankLineId String? @map("bank_line_id") @db.Uuid
+
   description   String?   @db.VarChar(300)
   failureReason String?   @map("failure_reason") @db.VarChar(300)
   paidAt        DateTime? @map("paid_at") @db.Timestamptz(3)
+  /// When a PAID payment was charged back (storno, bounced transfer). The journal books the
+  /// reversal on this date and keeps the original receipt on `paidAt`.
+  reversedAt    DateTime? @map("reversed_at") @db.Timestamptz(3)
   expiresAt     DateTime? @map("expires_at") @db.Timestamptz(3)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   member      Member?             @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
-  mandate     PaymentMandate?     @relation(fields: [tenantId, mandateId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
   allocations PaymentAllocation[]
   refunds     Refund[]
   ticketOrder TicketOrder?        @relation(fields: [tenantId, ticketOrderId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
@@ -1215,6 +1211,8 @@ model Payment {
   @@index([tenantId, createdAt])
   @@index([tenantId, applicationId])
   @@index([tenantId, ticketOrderId])
+  @@index([tenantId, bankLineId])
+  @@index([tenantId, reversedAt])
   @@map("payments")
 }
 
@@ -1237,49 +1235,26 @@ model PaymentAllocation {
 }
 
 model Refund {
-  id               String       @id @default(uuid(7)) @db.Uuid
-  tenantId         String       @map("tenant_id") @db.Uuid
-  paymentId        String       @map("payment_id") @db.Uuid
-  amountCents      Int          @map("amount_cents")
-  currency         String       @default("EUR") @db.Char(3)
-  status           RefundStatus @default(PENDING)
-  reason           String?      @db.VarChar(300)
-  providerRefundId String?      @map("provider_refund_id") @db.VarChar(64)
-  requestedById    String?      @map("requested_by_id") @db.Uuid
-  refundedAt       DateTime?    @map("refunded_at") @db.Timestamptz(3)
-  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  id                  String       @id @default(uuid(7)) @db.Uuid
+  tenantId            String       @map("tenant_id") @db.Uuid
+  paymentId           String       @map("payment_id") @db.Uuid
+  amountCents         Int          @map("amount_cents")
+  currency            String       @default("EUR") @db.Char(3)
+  status              RefundStatus @default(PENDING)
+  reason              String?      @db.VarChar(300)
+  providerRefundId    String?      @map("provider_refund_id") @db.VarChar(64)
+  requestedById       String?      @map("requested_by_id") @db.Uuid
+  refundedAt          DateTime?    @map("refunded_at") @db.Timestamptz(3)
+  /// [{ chargeId, cents }]: what this refund took off the payment's allocations. Given back
+  /// when the provider fails or cancels the refund.
+  releasedAllocations Json         @default("[]") @map("released_allocations")
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
 
   payment Payment @relation(fields: [tenantId, paymentId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([tenantId, providerRefundId])
   @@index([tenantId, paymentId])
   @@map("refunds")
-}
-
-/// A SEPA direct-debit / card mandate held at the provider, enabling recurring
-/// membership charges without the member being present.
-model PaymentMandate {
-  id                 String          @id @default(uuid(7)) @db.Uuid
-  tenantId           String          @map("tenant_id") @db.Uuid
-  memberId           String          @map("member_id") @db.Uuid
-  provider           PaymentProvider @default(MOLLIE)
-  providerCustomerId String          @map("provider_customer_id") @db.VarChar(64)
-  providerMandateId  String          @map("provider_mandate_id") @db.VarChar(64)
-  status             MandateStatus   @default(PENDING)
-  method             String?         @db.VarChar(40)
-  /// Masked account reference for display, e.g. "NL** **** **** 1234".
-  accountLabel       String?         @map("account_label") @db.VarChar(64)
-  signedAt           DateTime?       @map("signed_at") @db.Timestamptz(3)
-  revokedAt          DateTime?       @map("revoked_at") @db.Timestamptz(3)
-  createdAt          DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  member   Member    @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
-  payments Payment[]
-
-  @@unique([tenantId, id])
-  @@unique([tenantId, providerMandateId])
-  @@index([tenantId, memberId])
-  @@map("payment_mandates")
 }
 
 /// Inbound provider notifications, recorded before processing so a replayed
@@ -2243,6 +2218,9 @@ model BillingSettings {
   tabBillingDay         Int      @default(1) @map("tab_billing_day")
   /// A member's tab below this amount rolls over to the next run.
   tabMinimumCents       Int      @default(0) @map("tab_minimum_cents")
+  /// Ledger account per income category for the journal export:
+  /// { DUES?: "8000", ACTIVITIES?: "8100", TICKETS?: "8200", OTHER?: "8900" }.
+  ledgerCodes           Json     @default("{}") @map("ledger_codes")
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -2334,6 +2312,8 @@ model Invoice {
   totalCents            Int           @map("total_cents")
   /// Mirrors the linked charge's paidCents.
   paidCents             Int           @default(0) @map("paid_cents")
+  /// Sum of the credit notes on this invoice. Still owed: total - credited - paid.
+  creditedCents         Int           @default(0) @map("credited_cents")
   description           String?       @db.VarChar(300)
   /// Name/address as of issue, so a reprint never changes.
   billTo                Json          @default("{}") @map("bill_to")
@@ -2365,6 +2345,7 @@ model Invoice {
   charges         Charge[]
   collectionItems CollectionItem[]
   bankLines       BankLine[]
+  creditNotes     CreditNote[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, number])
@@ -2391,8 +2372,34 @@ model InvoiceLine {
   @@map("invoice_lines")
 }
 
-/// An own-bank SEPA direct-debit mandate. Separate from `PaymentMandate`,
-/// which models a Mollie-held mandate.
+/// A credit note: (part of) an invoice is cancelled. Its own gapless number per association and
+/// year ("C2026-0003"), so the invoice itself never changes. Money already received is not
+/// touched; what was paid beyond the reduced amount is for the treasurer to refund.
+model CreditNote {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  invoiceId   String   @map("invoice_id") @db.Uuid
+  number      String   @db.VarChar(40)
+  year        Int
+  sequence    Int
+  issueDate   DateTime @map("issue_date") @db.Date
+  amountCents Int      @map("amount_cents")
+  currency    String   @default("EUR") @db.Char(3)
+  reason      String?  @db.VarChar(300)
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, number])
+  @@index([tenantId, invoiceId])
+  @@index([tenantId, issueDate])
+  @@map("credit_notes")
+}
+
+/// An own-bank SEPA direct-debit mandate.
 model SepaMandate {
   id              String            @id @default(uuid(7)) @db.Uuid
   tenantId        String            @map("tenant_id") @db.Uuid
@@ -2535,6 +2542,10 @@ model BankLine {
   matchedInvoiceId          String?           @map("matched_invoice_id") @db.Uuid
   paymentId                 String?           @map("payment_id") @db.Uuid
   note                      String?           @db.VarChar(300)
+  /// For an IGNORED line: true when it is income or a cost the app knows nothing else about
+  /// (a sponsor, a subsidy, the association's own spending), so the journal lists it. False
+  /// when it is already booked another way (a Mollie settlement, a transfer between own accounts).
+  inJournal                 Boolean           @default(false) @map("in_journal")
   createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt                DateTime?         @map("resolved_at") @db.Timestamptz(3)
 
@@ -2704,6 +2715,9 @@ model PayoutItem {
   remittance            String           @db.VarChar(140)
   status                PayoutItemStatus @default(PENDING)
   returnReason          String?          @map("return_reason") @db.VarChar(300)
+  /// When the bank confirmed the transfer. Kept after a return, so the journal keeps the payout.
+  paidAt                DateTime?        @map("paid_at") @db.Timestamptz(3)
+  returnedAt            DateTime?        @map("returned_at") @db.Timestamptz(3)
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
 
   tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)

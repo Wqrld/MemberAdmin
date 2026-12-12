@@ -2,6 +2,7 @@ import {
   PERMISSIONS,
   maskIban,
   type CreateInvoiceInput,
+  type CreditInvoiceInput,
   type InvoiceDetail,
   type InvoiceListQuery,
   type InvoiceView,
@@ -22,12 +23,18 @@ import { generateToken } from '../security/crypto';
 import { recordAudit } from './audit-service';
 import { displayName } from './auth-service';
 import { decryptIban } from '../finance/iban-store';
+import {
+  formatCreditNoteNumber,
+  liveChargeStatus,
+  openCents as invoiceOpenCents,
+  overpaidCents,
+} from '../finance/invoice-amounts';
 import { plannedCollectionDate, utcDay } from '../finance/pre-notification';
 import { loadBillingSettings, isDirectDebitReady } from './billing-settings-service';
 import { queueEmail } from './mailer';
 import { reactivateAfterSettlement } from './membership-reactivation';
 import { modulesOf } from './module-service';
-import { applyPaymentToInvoice } from './payment-ledger';
+import { applyPaymentToInvoice, syncInvoiceFromCharge } from './payment-ledger';
 import { releaseTabItemsOfInvoice } from './tab-items';
 
 const DAY = 86_400_000;
@@ -245,6 +252,7 @@ export async function queueInvoiceEmail(
       plannedCollectionDate: true,
       preNotifiedAt: true,
       preNotifiedCents: true,
+      creditedCents: true,
       member: { select: { id: true, email: true, firstName: true } },
     },
   });
@@ -254,7 +262,7 @@ export async function queueInvoiceEmail(
     select: { reference: true, ibanEncrypted: true },
   });
   const locale = ctx.tenant.locale;
-  const openCents = invoice.totalCents - invoice.paidCents;
+  const openCents = invoiceOpenCents(invoice);
   const online = await onlinePaymentsAvailable(ctx.tenant);
 
   // Direct debit: announce the collection in this mail when its date is known (the mail is then
@@ -358,7 +366,9 @@ function toView(
     currency: row.currency,
     totalCents: row.totalCents,
     paidCents: row.paidCents,
-    openCents: open ? row.totalCents - row.paidCents : 0,
+    creditedCents: row.creditedCents,
+    openCents: open ? invoiceOpenCents(row) : 0,
+    overpaidCents: row.status === 'VOID' ? 0 : overpaidCents(row),
     description: row.description,
     billingRunId: row.billingRunId,
     chargeId: row.charges[0]?.id ?? null,
@@ -431,6 +441,10 @@ export async function getInvoice(ctx: ServiceContext, invoiceId: string): Promis
       member: { select: memberRefSelect },
       charges: { select: { id: true, source: true, allocations: { select: { payment: { select: { id: true, status: true, provider: true, amountCents: true, paidAt: true, refundedCents: true, refunds: { select: { status: true, amountCents: true }, orderBy: { createdAt: 'asc' } } } } } } } },
       lines: { orderBy: { position: 'asc' } },
+      creditNotes: {
+        select: { id: true, number: true, issueDate: true, amountCents: true, reason: true },
+        orderBy: { createdAt: 'asc' },
+      },
       collectionItems: {
         select: {
           id: true,
@@ -462,6 +476,7 @@ export async function getInvoice(ctx: ServiceContext, invoiceId: string): Promis
       amountCents: line.amountCents,
     })),
     voidReason: row.voidReason,
+    creditNotes: row.creditNotes,
     payments: row.charges.flatMap((charge) =>
       charge.allocations.map(({ payment }) => ({
         paymentId: payment.id,
@@ -504,9 +519,10 @@ async function loadMutable(uow: UnitOfWork, invoiceId: string) {
       memberId: true,
       status: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       currency: true,
-      charges: { select: { id: true, paidCents: true } },
+      charges: { select: { id: true, paidCents: true, amountCents: true } },
     },
   });
   if (!invoice) throw new NotFoundError('Invoice');
@@ -557,30 +573,75 @@ export async function voidInvoice(
 }
 
 /**
- * Credit: cancel the debt, keeping the record (and any money already received,
- * which is then for the treasurer to refund). Frees the billing period.
+ * Credit note: cancels all (default) or part of what an invoice asks, with its own number
+ * ("C2026-0003"); the invoice itself never changes. Money already received stays where it is:
+ * whatever was paid beyond the reduced amount shows as `overpaidCents`, for the treasurer to
+ * refund (the refund then takes it off the invoice). A full credit frees the billing period and
+ * releases tab items, as before.
  */
 export async function creditInvoice(
   ctx: ServiceContext,
   invoiceId: string,
-  reason?: string | undefined,
-): Promise<void> {
+  input: CreditInvoiceInput = {},
+): Promise<{ creditNoteId: string; number: string; amountCents: number }> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
-  await withTenantTransaction(ctx.tenant.id, async (uow) => {
+  const reason = input.reason ?? null;
+  return withTenantTransaction(ctx.tenant.id, async (uow) => {
     const invoice = await loadMutable(uow, invoiceId);
     if (invoice.status === 'VOID' || invoice.status === 'CREDITED') {
       throw new ConflictError('invoice.not_creditable', `Invoice is already ${invoice.status}`);
     }
+    const creditable = invoice.totalCents - invoice.creditedCents;
+    const amountCents = input.amountCents ?? creditable;
+    if (amountCents <= 0 || amountCents > creditable) {
+      throw new ValidationError('Credit amount exceeds what is left on this invoice', [
+        { path: 'amountCents', message: `At most ${creditable} cents can be credited` },
+      ]);
+    }
     await assertNoCollectionInFlight(uow, invoice.id);
+
+    const now = new Date();
+    const issueDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const year = issueDate.getUTCFullYear();
+    const sequence = await nextCounter(uow, `credit:${year}`);
+    const number = formatCreditNoteNumber(year, sequence);
+    const note = await uow.tx.creditNote.create({
+      data: {
+        tenantId: ctx.tenant.id,
+        invoiceId: invoice.id,
+        number,
+        year,
+        sequence,
+        issueDate,
+        amountCents,
+        currency: invoice.currency,
+        reason,
+        createdById: actorId(ctx.actor),
+      },
+      select: { id: true },
+    });
+
+    const creditedCents = invoice.creditedCents + amountCents;
+    const full = creditedCents >= invoice.totalCents;
     await uow.tx.invoice.update({
       where: { id: invoice.id },
-      data: { status: 'CREDITED', voidedAt: new Date(), voidReason: reason ?? null, dedupeKey: null },
+      data: {
+        creditedCents,
+        ...(full ? { status: 'CREDITED', voidedAt: now, voidReason: reason, dedupeKey: null } : {}),
+      },
     });
-    await uow.tx.charge.updateMany({
-      where: { invoiceId: invoice.id },
-      data: { status: invoice.paidCents > 0 ? 'REFUNDED' : 'VOID', voidedAt: new Date() },
-    });
-    await releaseTabItemsOfInvoice(uow, invoice.id, 'CREDITED');
+    // The charge owes what is left; the money received stays allocated (overpaid until refunded).
+    for (const charge of invoice.charges) {
+      const owed = Math.max(0, charge.amountCents - amountCents);
+      await uow.tx.charge.update({
+        where: { id: charge.id },
+        data: full
+          ? { amountCents: 0, status: 'VOID', voidedAt: now }
+          : { amountCents: owed, status: liveChargeStatus({ amountCents: owed, paidCents: charge.paidCents }) },
+      });
+      await syncInvoiceFromCharge(uow, charge.id);
+    }
+    if (full) await releaseTabItemsOfInvoice(uow, invoice.id, 'CREDITED');
     uow.publish({
       type: 'invoice.credited',
       payload: {
@@ -588,16 +649,20 @@ export async function creditInvoice(
         number: invoice.number,
         memberId: invoice.memberId,
         paidCents: invoice.paidCents,
+        creditNoteNumber: number,
+        amountCents,
+        full,
       },
     });
     await recordAudit(uow, ctx, {
       action: 'invoice.credited',
       entityType: 'Invoice',
       entityId: invoice.id,
-      before: { status: invoice.status },
-      after: { status: 'CREDITED', reason: reason ?? null, paidCents: invoice.paidCents },
+      before: { status: invoice.status, creditedCents: invoice.creditedCents },
+      after: { creditNote: number, amountCents, creditedCents, full, reason, paidCents: invoice.paidCents },
     });
     await reactivateAfterSettlement(uow, invoice.memberId);
+    return { creditNoteId: note.id, number, amountCents };
   });
 }
 
@@ -627,7 +692,7 @@ export async function markInvoicePaid(
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const invoice = await loadMutable(uow, invoiceId);
-    const amountCents = input.amountCents ?? invoice.totalCents - invoice.paidCents;
+    const amountCents = input.amountCents ?? invoiceOpenCents(invoice);
     if (amountCents <= 0) throw new ConflictError('invoice.nothing_due', 'Nothing left to pay');
     await applyPaymentToInvoice(uow, ctx, invoiceId, {
       amountCents,

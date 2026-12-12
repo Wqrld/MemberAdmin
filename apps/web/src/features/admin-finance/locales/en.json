@@ -311,10 +311,10 @@
     "voidTitle": "Void this invoice?",
     "voidBody": "Invoice {{number}} stops counting as owed. Only possible while nothing has been paid; the member can be billed for this period again.",
     "creditTitle": "Credit this invoice?",
-    "creditBody": "Invoice {{number}} is cancelled. Anything already paid has to be refunded outside this system.",
+    "creditBody": "A credit note with its own number cancels all or part of invoice {{number}}. The invoice itself does not change. Money already received is not paid back automatically: refund it from the payment.",
     "reasonLabel": "Reason (optional)",
     "voided": "Invoice voided",
-    "credited": "Invoice credited",
+    "credited": "Credit note {{number}} created",
     "markPaidTitle": "Record a payment",
     "markPaidBody": "Outstanding: {{amount}}. Use this for bank transfers and cash.",
     "amountRange": "Between 0,01 and {{max}}",
@@ -344,7 +344,11 @@
       "REFUNDED": "Refunded",
       "FAILED": "Refund failed",
       "CANCELED": "Refund cancelled"
-    }
+    },
+    "creditNote": "Credit note {{number}}",
+    "creditAmount": "Amount to credit",
+    "creditAmountRange": "Between 0,01 and {{max}}",
+    "overpaid": "Received too much, to refund"
   },
   "mandates": {
     "title": "Mandates",
@@ -564,7 +568,14 @@
     "noInvoices": "No open invoices found.",
     "matchThis": "Match",
     "matched_ok": "Payment matched",
-    "matchNote": "The payment is booked on the invoice in full. Check the amounts first."
+    "matchNote": "The payment is booked on the invoice in full. Check the amounts first.",
+    "ignoreTitle": "Ignore this bank line?",
+    "ignoreKind": "What is this money?",
+    "ignoreBooked": "Already booked another way",
+    "ignoreBookedHint": "A Mollie settlement of iDEAL payments, or a transfer between the association's own accounts. Left out of the journal so nothing is counted twice.",
+    "ignoreJournal": "Other income or cost",
+    "ignoreJournalHint": "A sponsor, a subsidy, or the association's own spending. Listed in the journal export as a BANK row.",
+    "ignoreNote": "Note (optional)"
   },
   "settings": {
     "title": "Billing and direct debit",
@@ -631,6 +642,14 @@
       "minimumInvalid": "Enter an amount, such as 5,00",
       "collection": "Members with a direct debit mandate are collected by direct debit. Everyone else gets the invoice by email with a pay link. Reminders work as for any other invoice.",
       "turningOff": "When you switch the tab off, new paid signups become charges to pay straight away. What is already on the tab stays there until you bill it on the activity tab page."
+    },
+    "ledger": {
+      "title": "Ledger accounts for income",
+      "body": "Optional. The journal export prints these account numbers next to invoices, credit notes and ticket sales, so your bookkeeping package can book them straight away.",
+      "DUES": "Membership dues",
+      "ACTIVITIES": "Activities and tab",
+      "TICKETS": "Ticket sales",
+      "OTHER": "Other invoices"
     }
   },
   "tab": {

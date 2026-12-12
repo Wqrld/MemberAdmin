@@ -311,10 +311,10 @@
     "voidTitle": "Deze factuur laten vervallen?",
     "voidBody": "Factuur {{number}} telt niet meer als verschuldigd. Alleen mogelijk zolang er niets betaald is; het lid kan voor deze periode opnieuw gefactureerd worden.",
     "creditTitle": "Deze factuur crediteren?",
-    "creditBody": "Factuur {{number}} wordt geannuleerd. Wat al betaald is moet buiten dit systeem terugbetaald worden.",
+    "creditBody": "Een creditnota met een eigen nummer annuleert factuur {{number}} geheel of gedeeltelijk. De factuur zelf verandert niet. Wat al ontvangen is wordt niet vanzelf terugbetaald: doe dat vanuit de betaling.",
     "reasonLabel": "Reden (optioneel)",
     "voided": "Factuur vervallen",
-    "credited": "Factuur gecrediteerd",
+    "credited": "Creditnota {{number}} aangemaakt",
     "markPaidTitle": "Betaling vastleggen",
     "markPaidBody": "Openstaand: {{amount}}. Gebruik dit voor overboekingen en contant.",
     "amountRange": "Tussen 0,01 en {{max}}",
@@ -344,7 +344,11 @@
       "REFUNDED": "Terugbetaald",
       "FAILED": "Terugbetaling mislukt",
       "CANCELED": "Terugbetaling geannuleerd"
-    }
+    },
+    "creditNote": "Creditnota {{number}}",
+    "creditAmount": "Te crediteren bedrag",
+    "creditAmountRange": "Tussen 0,01 en {{max}}",
+    "overpaid": "Te veel ontvangen, terug te betalen"
   },
   "mandates": {
     "title": "Machtigingen",
@@ -564,7 +568,14 @@
     "noInvoices": "Geen openstaande facturen gevonden.",
     "matchThis": "Koppelen",
     "matched_ok": "Betaling gekoppeld",
-    "matchNote": "De betaling wordt volledig op de factuur geboekt. Controleer eerst de bedragen."
+    "matchNote": "De betaling wordt volledig op de factuur geboekt. Controleer eerst de bedragen.",
+    "ignoreTitle": "Deze bankregel negeren?",
+    "ignoreKind": "Wat is dit geld?",
+    "ignoreBooked": "Al op een andere manier geboekt",
+    "ignoreBookedHint": "Een uitbetaling van Mollie voor iDEAL-betalingen, of een overboeking tussen eigen rekeningen van de vereniging. Blijft uit het journaal, zodat niets dubbel telt.",
+    "ignoreJournal": "Andere inkomsten of uitgaven",
+    "ignoreJournalHint": "Een sponsor, een subsidie of een eigen uitgave van de vereniging. Komt als BANK-regel in de journaalexport.",
+    "ignoreNote": "Toelichting (optioneel)"
   },
   "settings": {
     "title": "Facturatie en incasso",
@@ -631,6 +642,14 @@
       "minimumInvalid": "Vul een bedrag in, zoals 5,00",
       "collection": "Leden met een incassomachtiging betalen via automatische incasso. Alle anderen krijgen de factuur per e-mail met een betaallink. Herinneringen werken zoals bij elke andere factuur.",
       "turningOff": "Zet je de rekening uit, dan worden nieuwe betaalde aanmeldingen losse betalingen die direct voldaan moeten worden. Wat al op de rekening staat blijft staan tot je het factureert op de pagina Activiteitenrekening."
+    },
+    "ledger": {
+      "title": "Grootboekrekeningen voor inkomsten",
+      "body": "Optioneel. De journaalexport zet deze rekeningnummers bij facturen, creditnota's en ticketverkoop, zodat je boekhoudpakket ze direct kan boeken.",
+      "DUES": "Contributie",
+      "ACTIVITIES": "Activiteiten en rekening",
+      "TICKETS": "Ticketverkoop",
+      "OTHER": "Overige facturen"
     }
   },
   "tab": {

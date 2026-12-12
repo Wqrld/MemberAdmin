@@ -81,6 +81,13 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
   const [confirm, setConfirm] = React.useState<Confirm>(null)
   const [reason, setReason] = React.useState("")
   const [paying, setPaying] = React.useState(false)
+  const creditable = invoice.totalCents - invoice.creditedCents
+  const [creditAmount, setCreditAmount] = React.useState(
+    centsToInput(creditable)
+  )
+  const creditCents = parseMoney(creditAmount)
+  const creditInvalid =
+    creditCents === undefined || creditCents < 1 || creditCents > creditable
 
   const open = invoice.status === "OPEN" || invoice.status === "PARTIALLY_PAID"
   const run = (kind: "void" | "credit" | "resend", done: string) =>
@@ -90,11 +97,17 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
         action: kind,
         ...(kind === "resend"
           ? {}
-          : { body: { reason: reason.trim() || undefined } }),
+          : {
+              body: {
+                reason: reason.trim() || undefined,
+                ...(kind === "credit" ? { amountCents: creditCents } : {}),
+              },
+            }),
       } as never,
       {
-        onSuccess: () => {
-          toast.success(done)
+        onSuccess: (result) => {
+          const number = (result as { number?: string } | undefined)?.number
+          toast.success(number ? t("invoices.credited", { number }) : done)
           setConfirm(null)
           setReason("")
         },
@@ -194,6 +207,23 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
                 {formatMoney(invoice.totalCents, invoice.currency)}
               </span>
             </li>
+            {invoice.creditNotes.map((note) => (
+              <li
+                key={note.id}
+                className="flex items-baseline justify-between gap-3 p-2.5"
+              >
+                <span className="min-w-0">
+                  {t("invoices.creditNote", { number: note.number })}
+                  <span className="block text-xs text-muted-foreground">
+                    {fmtDay(note.issueDate)}
+                    {note.reason ? ` · ${note.reason}` : ""}
+                  </span>
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  − {formatMoney(note.amountCents, invoice.currency)}
+                </span>
+              </li>
+            ))}
             {invoice.paidCents > 0 ? (
               <li className="flex items-baseline justify-between gap-3 p-2.5">
                 <span>{t("invoices.paid")}</span>
@@ -207,6 +237,14 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
                 <span>{t("invoices.outstanding")}</span>
                 <span className="tabular-nums">
                   {formatMoney(invoice.openCents, invoice.currency)}
+                </span>
+              </li>
+            ) : null}
+            {invoice.overpaidCents > 0 ? (
+              <li className="flex items-baseline justify-between gap-3 p-2.5 font-medium text-destructive">
+                <span>{t("invoices.overpaid")}</span>
+                <span className="tabular-nums">
+                  {formatMoney(invoice.overpaidCents, invoice.currency)}
                 </span>
               </li>
             ) : null}
@@ -322,7 +360,14 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
               </Button>
             ) : null}
             {invoice.status !== "VOID" && invoice.status !== "CREDITED" ? (
-              <Button variant="outline" onClick={() => setConfirm("credit")}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  // After a partial credit the default is what is left.
+                  setCreditAmount(centsToInput(creditable))
+                  setConfirm("credit")
+                }}
+              >
                 <Undo2 data-icon="inline-start" />
                 {t("invoices.credit")}
               </Button>
@@ -365,6 +410,27 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
                 : t("invoices.voidBody", { number: invoice.number })}
             </DialogDescription>
           </DialogHeader>
+          {confirm === "credit" ? (
+            <Field data-invalid={creditInvalid}>
+              <FieldLabel htmlFor="inv-credit-amount">
+                {t("invoices.creditAmount")}
+              </FieldLabel>
+              <Input
+                id="inv-credit-amount"
+                inputMode="decimal"
+                value={creditAmount}
+                aria-invalid={creditInvalid}
+                onChange={(event) => setCreditAmount(event.target.value)}
+              />
+              {creditInvalid ? (
+                <FieldError>
+                  {t("invoices.creditAmountRange", {
+                    max: formatMoney(creditable, invoice.currency),
+                  })}
+                </FieldError>
+              ) : null}
+            </Field>
+          ) : null}
           <Field>
             <FieldLabel htmlFor="inv-reason">
               {t("invoices.reasonLabel")}
@@ -387,7 +453,7 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
             </Button>
             <Button
               variant="destructive"
-              disabled={action.isPending}
+              disabled={action.isPending || (confirm === "credit" && creditInvalid)}
               onClick={() =>
                 run(
                   confirm === "credit" ? "credit" : "void",

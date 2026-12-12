@@ -11,6 +11,7 @@ import { assertPermission } from '../authz';
 import type { ServiceContext } from '../context';
 import { displayName } from './auth-service';
 import { isDirectDebitReady, loadBillingSettings } from './billing-settings-service';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 const DAY = 86_400_000;
 
@@ -54,6 +55,7 @@ export async function listDebtors(
     select: {
       memberId: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       dueAt: true,
       member: {
@@ -76,7 +78,7 @@ export async function listDebtors(
 
   const byMember = new Map<string, DebtorRow>();
   for (const invoice of invoices) {
-    const open = invoice.totalCents - invoice.paidCents;
+    const open = invoiceOpenCents(invoice);
     if (open <= 0) continue;
     let row = byMember.get(invoice.memberId);
     if (!row) {
@@ -157,13 +159,13 @@ export async function getFinanceOverview(
 
   const open = await db.invoice.findMany({
     where: { status: { in: ['OPEN', 'PARTIALLY_PAID'] } },
-    select: { memberId: true, totalCents: true, paidCents: true, dueAt: true },
+    select: { memberId: true, totalCents: true, creditedCents: true, paidCents: true, dueAt: true },
   });
   let openCents = 0;
   let overdueCents = 0;
   let overdueCount = 0;
   for (const invoice of open) {
-    const amount = invoice.totalCents - invoice.paidCents;
+    const amount = invoiceOpenCents(invoice);
     openCents += amount;
     if (invoice.dueAt < now) {
       overdueCents += amount;

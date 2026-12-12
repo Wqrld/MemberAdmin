@@ -2,6 +2,7 @@ import type { PaymentProvider } from '@memberadmin/database';
 import type { UnitOfWork } from '@memberadmin/database';
 import type { ServiceContext } from '../context';
 import { ConflictError, NotFoundError } from '../errors';
+import { liveChargeStatus, openCents, planRefundRelease } from '../finance/invoice-amounts';
 import { recordAudit } from './audit-service';
 import { reactivateAfterSettlement } from './membership-reactivation';
 
@@ -13,8 +14,9 @@ import { reactivateAfterSettlement } from './membership-reactivation';
 
 /**
  * Keeps an invoice in step with its (single) charge: paid amount, status,
- * paid-at, and the `invoice.paid` event on the transition. Void/credited
- * invoices are terminal and never touched.
+ * paid-at, and the `invoice.paid` event on the transition. A void invoice is
+ * never touched; a fully credited one keeps its status but still mirrors the
+ * paid amount, so money to refund stays visible.
  */
 export async function syncInvoiceFromCharge(uow: UnitOfWork, chargeId: string): Promise<void> {
   const charge = await uow.tx.charge.findUnique({
@@ -25,13 +27,17 @@ export async function syncInvoiceFromCharge(uow: UnitOfWork, chargeId: string): 
 
   const invoice = await uow.tx.invoice.findUnique({
     where: { id: charge.invoiceId },
-    select: { id: true, memberId: true, status: true, totalCents: true, currency: true, number: true },
+    select: { id: true, memberId: true, status: true, totalCents: true, creditedCents: true, currency: true, number: true },
   });
-  if (!invoice || invoice.status === 'VOID' || invoice.status === 'CREDITED') return;
+  if (!invoice || invoice.status === 'VOID') return;
 
   const paidCents = Math.min(charge.paidCents, invoice.totalCents);
-  const status =
-    paidCents >= invoice.totalCents ? 'PAID' : paidCents > 0 ? 'PARTIALLY_PAID' : 'OPEN';
+  if (invoice.status === 'CREDITED') {
+    await uow.tx.invoice.update({ where: { id: invoice.id }, data: { paidCents } });
+    return;
+  }
+  const net = invoice.totalCents - invoice.creditedCents;
+  const status = paidCents >= net ? 'PAID' : paidCents > 0 ? 'PARTIALLY_PAID' : 'OPEN';
 
   await uow.tx.invoice.update({
     where: { id: invoice.id },
@@ -132,6 +138,8 @@ export interface InvoicePaymentInput {
   paidAt: Date;
   description: string;
   providerMethod?: string | undefined;
+  /** Bank statement line the money arrived on. */
+  bankLineId?: string | undefined;
 }
 
 /**
@@ -153,6 +161,7 @@ export async function applyPaymentToInvoice(
       memberId: true,
       status: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       currency: true,
       charges: { select: { id: true }, take: 1 },
@@ -165,7 +174,7 @@ export async function applyPaymentToInvoice(
   const chargeId = invoice.charges[0]?.id;
   if (!chargeId) throw new ConflictError('invoice.no_charge', 'Invoice has no payable charge');
 
-  const remaining = invoice.totalCents - invoice.paidCents;
+  const remaining = openCents(invoice);
   const allocatedCents = Math.min(input.amountCents, remaining);
 
   const payment = await uow.tx.payment.create({
@@ -174,6 +183,7 @@ export async function applyPaymentToInvoice(
       memberId: invoice.memberId,
       provider: input.provider,
       providerMethod: input.providerMethod ?? null,
+      bankLineId: input.bankLineId ?? null,
       status: 'PAID',
       amountCents: input.amountCents,
       currency: invoice.currency,
@@ -201,7 +211,9 @@ export async function applyPaymentToInvoice(
 
 /**
  * Storno / chargeback: the money did not stay. The payment is marked
- * CHARGED_BACK, its allocations come off the charges, and the invoice reopens.
+ * CHARGED_BACK (with `reversedAt`, so the journal books the reversal on its own
+ * date), its allocations come off the charges, and the invoice reopens. On a
+ * credited invoice only the paid amount goes down: nothing is owed again.
  * Idempotent: only a PAID payment can be reversed.
  */
 export async function reversePaymentInTx(
@@ -233,11 +245,14 @@ export async function reversePaymentInTx(
 
   const invoiceIds: string[] = [];
   for (const { charge, amountCents } of payment.allocations) {
-    if (charge.status === 'VOID' || charge.status === 'REFUNDED') continue;
+    if (charge.status === 'REFUNDED' || amountCents === 0) continue;
     const paidCents = Math.max(0, charge.paidCents - amountCents);
     await uow.tx.charge.update({
       where: { id: charge.id },
-      data: { paidCents, status: paidCents > 0 ? 'PARTIALLY_PAID' : 'OPEN' },
+      data: {
+        paidCents,
+        ...(charge.status === 'VOID' ? {} : { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) }),
+      },
     });
     await syncInvoiceFromCharge(uow, charge.id);
     if (charge.invoiceId) invoiceIds.push(charge.invoiceId);
@@ -245,7 +260,7 @@ export async function reversePaymentInTx(
 
   await uow.tx.payment.update({
     where: { id: payment.id },
-    data: { status: 'CHARGED_BACK', failureReason: reason?.slice(0, 300) ?? null },
+    data: { status: 'CHARGED_BACK', reversedAt: new Date(), failureReason: reason?.slice(0, 300) ?? null },
   });
   uow.publish({
     type: 'payment.reversed',
@@ -265,4 +280,85 @@ export async function reversePaymentInTx(
     after: { status: 'CHARGED_BACK', reason },
   });
   return { invoiceIds };
+}
+
+export interface ReleasedAllocation {
+  chargeId: string;
+  cents: number;
+}
+
+/** Moves `cents` on/off a charge's paid amount and keeps its status and invoice in step. */
+async function adjustChargePaid(uow: UnitOfWork, chargeId: string, delta: number): Promise<void> {
+  const charge = await uow.tx.charge.findUnique({
+    where: { id: chargeId },
+    select: { amountCents: true, paidCents: true, status: true },
+  });
+  if (!charge) return;
+  const paidCents = Math.max(0, charge.paidCents + delta);
+  const live = charge.status !== 'VOID' && charge.status !== 'REFUNDED';
+  await uow.tx.charge.update({
+    where: { id: chargeId },
+    data: { paidCents, ...(live ? { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) } : {}) },
+  });
+  await syncInvoiceFromCharge(uow, chargeId);
+}
+
+/**
+ * A refund of `refundCents` on a payment: takes the money back off the charges it settled, so an
+ * invoice is never shown as paid with money that went back. Unallocated money (an overpayment)
+ * goes first, then what overpays a credited charge, then the rest, which reopens the invoice.
+ * Returns what was taken, to be stored on the refund and given back if the refund fails.
+ */
+export async function releaseAllocationsForRefund(
+  uow: UnitOfWork,
+  paymentId: string,
+  refundCents: number,
+): Promise<ReleasedAllocation[]> {
+  const payment = await uow.tx.payment.findUnique({
+    where: { id: paymentId },
+    select: {
+      amountCents: true,
+      refundedCents: true,
+      allocations: {
+        select: { id: true, amountCents: true, charge: { select: { id: true, amountCents: true, paidCents: true } } },
+        orderBy: { createdAt: 'asc' },
+      },
+    },
+  });
+  if (!payment || payment.allocations.length === 0) return [];
+  const allocated = payment.allocations.reduce((sum, a) => sum + a.amountCents, 0);
+  const plan = planRefundRelease(
+    refundCents,
+    payment.amountCents - payment.refundedCents - allocated,
+    payment.allocations.map((a) => ({
+      allocationId: a.id,
+      chargeId: a.charge.id,
+      allocatedCents: a.amountCents,
+      chargeOverpaidCents: Math.max(0, a.charge.paidCents - a.charge.amountCents),
+    })),
+  );
+  for (const release of plan.releases) {
+    await uow.tx.paymentAllocation.update({
+      where: { id: release.allocationId },
+      data: { amountCents: { decrement: release.cents } },
+    });
+    await adjustChargePaid(uow, release.chargeId, -release.cents);
+  }
+  return plan.releases.map(({ chargeId, cents }) => ({ chargeId, cents }));
+}
+
+/** A refund failed or was cancelled at the provider: the money stayed, so it settles the charges again. */
+export async function restoreReleasedAllocations(
+  uow: UnitOfWork,
+  paymentId: string,
+  released: ReleasedAllocation[],
+): Promise<void> {
+  for (const { chargeId, cents } of released) {
+    if (cents <= 0) continue;
+    await uow.tx.paymentAllocation.updateMany({
+      where: { paymentId, chargeId },
+      data: { amountCents: { increment: cents } },
+    });
+    await adjustChargePaid(uow, chargeId, cents);
+  }
 }

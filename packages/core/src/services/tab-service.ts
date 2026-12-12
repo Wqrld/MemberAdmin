@@ -30,6 +30,7 @@ import { loadBillingSettings } from './billing-settings-service';
 import { createInvoiceInTx } from './invoice-service';
 import { loadTabSettings, type TabSettings } from './tab-items';
 import { isModuleEnabled } from './module-service';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 export { createActivityCharge, loadTabSettings, releaseTabItemsOfInvoice, retractActivityCharges } from './tab-items';
 
@@ -256,7 +257,7 @@ export async function getActivityTab(ctx: ServiceContext, activityId: string): P
       voidedAt: true,
       member: { select: memberSelect },
       signup: { select: { guestCount: true } },
-      rolledUpInto: { select: { invoice: { select: { id: true, number: true, status: true, paidCents: true, totalCents: true } } } },
+      rolledUpInto: { select: { invoice: { select: { id: true, number: true, status: true, paidCents: true, totalCents: true, creditedCents: true } } } },
     },
     take: LIST_LIMIT,
   });
@@ -270,7 +271,7 @@ export async function getActivityTab(ctx: ServiceContext, activityId: string): P
         const state =
           row.status === TAB_STATUS
             ? ('ON_TAB' as const)
-            : row.status === 'PAID' || (invoice && invoice.paidCents >= invoice.totalCents)
+            : row.status === 'PAID' || (invoice && invoiceOpenCents(invoice) === 0)
               ? ('PAID' as const)
               : ('OPEN' as const);
         return {

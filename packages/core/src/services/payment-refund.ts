@@ -1,9 +1,10 @@
-import { forTenant, systemClient, withTenantTransaction } from '@memberadmin/database';
+import { forTenant, systemClient, withTenantTransaction, type Prisma } from '@memberadmin/database';
 import { systemContext, type ServiceContext, type TenantContext } from '../context';
 import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { logger } from '../observability/logger';
 import { ports } from '../ports';
 import { recordAudit } from './audit-service';
+import { releaseAllocationsForRefund, restoreReleasedAllocations, type ReleasedAllocation } from './payment-ledger';
 
 /**
  * Refunds a paid payment through the provider (Mollie) or, with `manual`, only
@@ -56,6 +57,8 @@ export async function performRefund(
   }
 
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
+    // Money that goes back no longer settles the invoice (see releaseAllocationsForRefund).
+    const released = await releaseAllocationsForRefund(uow, payment.id, amountCents);
     await uow.tx.refund.create({
       data: {
         tenantId: ctx.tenant.id,
@@ -67,6 +70,7 @@ export async function performRefund(
         providerRefundId,
         requestedById: ctx.actor.type === 'MEMBER' ? ctx.actor.memberId : null,
         refundedAt: providerRefundId ? null : new Date(),
+        releasedAllocations: released as unknown as Prisma.InputJsonValue,
       },
     });
 
@@ -126,7 +130,7 @@ export async function syncPaymentRefunds(
     for (const provider of remote) {
       const local = await uow.tx.refund.findFirst({
         where: { paymentId, providerRefundId: provider.providerRefundId },
-        select: { id: true, status: true, amountCents: true },
+        select: { id: true, status: true, amountCents: true, releasedAllocations: true },
       });
       if (!local || local.status === provider.status) continue;
       // Terminal states never move again (a late duplicate must not undo a reversal).
@@ -143,6 +147,8 @@ export async function syncPaymentRefunds(
       if (provider.status === 'FAILED' || provider.status === 'CANCELED') {
         refundedCents = Math.max(0, refundedCents - local.amountCents);
         if (status === 'REFUNDED' && refundedCents < payment.amountCents) status = 'PAID';
+        // The money stayed: it settles the charges it was taken off again.
+        await restoreReleasedAllocations(uow, paymentId, local.releasedAllocations as unknown as ReleasedAllocation[]);
       }
       await recordAudit(uow, ctx, {
         action: 'refund.status_changed',

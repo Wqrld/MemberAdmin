@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { PERMISSIONS, type Permission } from '@memberadmin/contracts';
-import { forTenant, systemClient } from '@memberadmin/database';
+import { forTenant, systemClient, withTenantTransaction } from '@memberadmin/database';
 import { XMLParser } from 'fast-xml-parser';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ServiceContext } from '../src/context';
@@ -30,7 +30,10 @@ import {
   markInvoicePaid,
   voidInvoice,
 } from '../src/services/invoice-service';
+import { buildJournalRows } from '../src/services/journal-export';
 import { createMandate, signOwnMandate } from '../src/services/mandate-service';
+import { restoreReleasedAllocations, type ReleasedAllocation } from '../src/services/payment-ledger';
+import { performRefund } from '../src/services/payment-refund';
 import { getPayLinkInfo, startPayLinkCheckout } from '../src/services/pay-link-service';
 import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
 
@@ -212,7 +215,7 @@ describe.skipIf(!available)('dues, invoices, SEPA, bank reconciliation', () => {
       expect(paid).toMatchObject({ status: 'PAID', openCents: 0 });
       const charge = await forTenant(t.tenant.id).charge.findFirstOrThrow({ where: { invoiceId: invoice.id } });
       expect(charge).toMatchObject({ status: 'PAID', paidCents: 10_000 });
-      await creditInvoice(t.boardCtx, invoice.id, 'cancelled membership');
+      await creditInvoice(t.boardCtx, invoice.id, { reason: 'cancelled membership' });
       expect((await getInvoice(t.boardCtx, invoice.id)).status).toBe('CREDITED');
     });
 
@@ -432,6 +435,140 @@ describe.skipIf(!available)('dues, invoices, SEPA, bank reconciliation', () => {
       // manual storno on an already reversed item is a no-op, not an error
       const detail = await getCollection(t.boardCtx, batch.id);
       await expect(reverseCollectionItem(t.boardCtx, detail.items[0]!.id, { reason: 'again' })).resolves.toBeUndefined();
+    });
+  });
+
+  describe('credit notes, refunds and journal history', () => {
+    const DAY = 86_400_000;
+    const around = () => ({ from: new Date(Date.now() - DAY), to: new Date(Date.now() + DAY) });
+    const paymentOf = async (invoiceId: string) =>
+      (await getInvoice(t.boardCtx, invoiceId)).payments[0]!.paymentId;
+
+    it('credits part of an invoice with its own number, then the rest, keeping money to refund visible', async () => {
+      const member = await mk('credit-partial');
+      const invoice = await invoiceFor(member, 12_500);
+      const first = await creditInvoice(t.boardCtx, invoice.id, { amountCents: 2_500, reason: 'student discount' });
+      expect(first.number).toMatch(new RegExp(`^C${YEAR}-\\d{4}$`));
+      let view = await getInvoice(t.boardCtx, invoice.id);
+      expect(view).toMatchObject({ status: 'OPEN', totalCents: 12_500, creditedCents: 2_500, openCents: 10_000 });
+      expect(view.creditNotes).toEqual([expect.objectContaining({ number: first.number, amountCents: 2_500 })]);
+
+      // Paying the reduced amount settles the invoice.
+      await markInvoicePaid(t.boardCtx, invoice.id, { method: 'BANK_TRANSFER' } as never);
+      view = await getInvoice(t.boardCtx, invoice.id);
+      expect(view).toMatchObject({ status: 'PAID', paidCents: 10_000, openCents: 0, overpaidCents: 0 });
+
+      await expect(creditInvoice(t.boardCtx, invoice.id, { amountCents: 10_001 })).rejects.toMatchObject({
+        code: 'validation_failed',
+      });
+      const rest = await creditInvoice(t.boardCtx, invoice.id, { reason: 'membership cancelled' });
+      expect(rest.amountCents).toBe(10_000);
+      expect(Number(rest.number.split('-')[1])).toBe(Number(first.number.split('-')[1]) + 1);
+      view = await getInvoice(t.boardCtx, invoice.id);
+      // Fully credited; the 100 euro received is not refunded yet, so it shows as overpaid.
+      expect(view).toMatchObject({ status: 'CREDITED', creditedCents: 12_500, paidCents: 10_000, overpaidCents: 10_000 });
+      const charge = await forTenant(t.tenant.id).charge.findFirstOrThrow({ where: { invoiceId: invoice.id } });
+      expect(charge).toMatchObject({ status: 'VOID', amountCents: 0 });
+
+      // The refund takes the overpaid money off the invoice.
+      await performRefund(t.boardCtx, await paymentOf(invoice.id), { manual: true, reason: 'credited' });
+      view = await getInvoice(t.boardCtx, invoice.id);
+      expect(view).toMatchObject({ status: 'CREDITED', paidCents: 0, overpaidCents: 0 });
+
+      const rows = (await buildJournalRows(t.boardCtx, around())).filter((r) => r.invoiceNumber === invoice.number);
+      expect(rows.filter((r) => r.type === 'CREDIT_NOTE')).toEqual([
+        expect.objectContaining({ reference: first.number, cents: -2_500, description: 'student discount', category: 'OTHER' }),
+        expect.objectContaining({ reference: rest.number, cents: -10_000 }),
+      ]);
+      expect(rows.filter((r) => r.type === 'REFUND')).toEqual([expect.objectContaining({ cents: -10_000 })]);
+    });
+
+    it('reopens an invoice when money goes back without a credit note, and restores it when the refund fails', async () => {
+      const member = await mk('refund-reopen');
+      const invoice = await invoiceFor(member, 5_000);
+      await markInvoicePaid(t.boardCtx, invoice.id, { method: 'BANK_TRANSFER' } as never);
+      const paymentId = await paymentOf(invoice.id);
+      await performRefund(t.boardCtx, paymentId, { manual: true, amountCents: 2_000 });
+      expect(await getInvoice(t.boardCtx, invoice.id)).toMatchObject({
+        status: 'PARTIALLY_PAID',
+        paidCents: 3_000,
+        openCents: 2_000,
+      });
+
+      const refund = await forTenant(t.tenant.id).refund.findFirstOrThrow({ where: { paymentId } });
+      expect(refund.releasedAllocations).toEqual([expect.objectContaining({ cents: 2_000 })]);
+      await withTenantTransaction(t.tenant.id, (uow) =>
+        restoreReleasedAllocations(uow, paymentId, refund.releasedAllocations as unknown as ReleasedAllocation[]),
+      );
+      expect(await getInvoice(t.boardCtx, invoice.id)).toMatchObject({ status: 'PAID', paidCents: 5_000 });
+    });
+
+    it('books a chargeback as its own row and keeps the original payment', async () => {
+      const member = await mk('chargeback-journal');
+      const invoice = await invoiceFor(member, 4_200);
+      await markInvoicePaid(t.boardCtx, invoice.id, { method: 'BANK_TRANSFER' } as never);
+      const before = (await buildJournalRows(t.boardCtx, around())).filter((r) => r.invoiceNumber === invoice.number);
+      await reversePayment(t.boardCtx, await paymentOf(invoice.id), 'MD06');
+      const after = (await buildJournalRows(t.boardCtx, around())).filter((r) => r.invoiceNumber === invoice.number);
+      // Every earlier row is still there; the reversal is added.
+      for (const row of before) expect(after).toContainEqual(expect.objectContaining({ type: row.type, cents: row.cents }));
+      expect(after.filter((r) => r.type === 'PAYMENT')).toEqual([expect.objectContaining({ cents: 4_200 })]);
+      expect(after.filter((r) => r.type === 'PAYMENT_REVERSED')).toEqual([
+        expect.objectContaining({ cents: -4_200, description: 'MD06', status: 'CHARGED_BACK' }),
+      ]);
+    });
+
+    it('prints the ledger code of the income category', async () => {
+      await updateBillingSettings(t.boardCtx, { ledgerCodes: { OTHER: '8900', DUES: '8000' } } as never);
+      await updateBillingSettings(t.boardCtx, { ledgerCodes: { DUES: '' } } as never);
+      const member = await mk('ledger-code');
+      const invoice = await invoiceFor(member, 1_000);
+      const rows = await buildJournalRows(t.boardCtx, around());
+      expect(rows.find((r) => r.type === 'INVOICE' && r.reference === invoice.number)).toMatchObject({
+        category: 'OTHER',
+        ledgerCode: '8900',
+      });
+      const settings = await forTenant(t.tenant.id).billingSettings.findFirstOrThrow({});
+      expect(settings.ledgerCodes).toMatchObject({ OTHER: '8900', DUES: null });
+    });
+
+    it('lists bank lines the app has no other row for, unless ignored as already booked', async () => {
+      const ref = `BANKROW${stamp}`;
+      const upload = (e2e: string, n: number) =>
+        uploadBankStatement(t.boardCtx, { filename: `${e2e}.xml`, body: Buffer.from(ddCreditCamt(e2e, '12.34', `${ref}-${n}`)) });
+      await upload(`${ref}-UNMATCHED`, 1);
+      await upload(`${ref}-SPONSOR`, 2);
+      await upload(`${ref}-MOLLIE`, 3);
+      const lines = await forTenant(t.tenant.id).bankLine.findMany({ where: { endToEndId: { startsWith: ref } } });
+      const byE2e = new Map(lines.map((l) => [l.endToEndId, l.id]));
+      await ignoreBankLine(t.boardCtx, byE2e.get(`${ref}-SPONSOR`)!, 'sponsor Acme', true);
+      await ignoreBankLine(t.boardCtx, byE2e.get(`${ref}-MOLLIE`)!, 'Mollie settlement');
+
+      const rows = (
+        await buildJournalRows(t.boardCtx, { from: new Date('2026-11-08'), to: new Date('2026-11-10') })
+      ).filter((r) => r.type === 'BANK' && r.reference.startsWith(ref));
+      expect(rows).toHaveLength(2);
+      expect(rows).toContainEqual(expect.objectContaining({ reference: `${ref}-UNMATCHED`, cents: 1_234, status: 'UNMATCHED' }));
+      expect(rows).toContainEqual(
+        expect.objectContaining({ reference: `${ref}-SPONSOR`, cents: 1_234, status: 'IGNORED', description: 'sponsor Acme' }),
+      );
+      await ignoreBankLine(t.boardCtx, byE2e.get(`${ref}-UNMATCHED`)!, 'test cleanup');
+    });
+
+    it('links every payment of a bank line that pays several invoices to that line', async () => {
+      const member = await mk('multi-invoice-line');
+      const a = await invoiceFor(member, 1_000);
+      const b = await invoiceFor(member, 2_000);
+      const ref = `MULTI${stamp}`;
+      const camt = `<?xml version="1.0"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt><Id>S-${ref}</Id>
+<Acct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></Acct>
+<Ntry><Amt Ccy="EUR">30.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2026-11-09</Dt></BookgDt><AcctSvcrRef>${ref}</AcctSvcrRef>
+<NtryDtls><TxDtls><RmtInf><Ustrd>${a.number} ${b.number}</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry></Stmt></BkToCstmrStmt></Document>`;
+      expect(await uploadBankStatement(t.boardCtx, { filename: `${ref}.xml`, body: Buffer.from(camt) })).toMatchObject({ matched: 1 });
+      const line = await forTenant(t.tenant.id).bankLine.findFirstOrThrow({ where: { matchedInvoiceId: { in: [a.id, b.id] } } });
+      const payments = await forTenant(t.tenant.id).payment.findMany({ where: { bankLineId: line.id } });
+      expect(payments.map((p) => p.amountCents).sort()).toEqual([1_000, 2_000]);
     });
   });
 

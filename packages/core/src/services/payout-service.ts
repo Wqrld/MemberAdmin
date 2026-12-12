@@ -479,7 +479,7 @@ export async function cancelPayout(ctx: ServiceContext, id: string): Promise<voi
     const pending = batch.items.filter((item) => item.status === 'PENDING');
     await uow.tx.payoutItem.updateMany({
       where: { batchId: id, status: 'PENDING' },
-      data: { status: 'RETURNED', returnReason: 'batch_cancelled' },
+      data: { status: 'RETURNED', returnReason: 'batch_cancelled', returnedAt: new Date() },
     });
     const released = await uow.tx.expenseClaim.findMany({
       where: { id: { in: pending.map((item) => item.claimId) }, status: 'PAYING' },
@@ -530,7 +530,7 @@ export async function markPayoutItemsPaidInTx(
   if (items.length === 0) return [];
   await uow.tx.payoutItem.updateMany({
     where: { id: { in: items.map((item) => item.id) } },
-    data: { status: 'PAID' },
+    data: { status: 'PAID', paidAt },
   });
   const paying = await uow.tx.expenseClaim.findMany({
     where: { id: { in: items.map((item) => item.claimId) }, status: 'PAYING' },
@@ -588,7 +588,8 @@ export async function returnPayoutItemInTx(
     return { claimId: item.claimId, claimNumber: item.claim.number, outcome: 'unchanged' };
   await uow.tx.payoutItem.update({
     where: { id: item.id },
-    data: { status: 'RETURNED', returnReason: reason?.slice(0, 300) ?? null },
+    // `paidAt` stays: the journal keeps the payout and books the return on `returnedAt`.
+    data: { status: 'RETURNED', returnReason: reason?.slice(0, 300) ?? null, returnedAt: new Date() },
   });
   const reopened = await uow.tx.expenseClaim.updateMany({
     where: { id: item.claimId, status: { in: ['PAYING', 'PAID'] } },

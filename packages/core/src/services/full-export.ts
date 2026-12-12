@@ -42,6 +42,7 @@ export const FULL_EXPORT_ENTITIES: Array<[file: string, delegate: string, hasId:
   ['billing_runs', 'billingRun', true],
   ['invoices', 'invoice', true],
   ['invoice_lines', 'invoiceLine', true],
+  ['credit_notes', 'creditNote', true],
   ['charges', 'charge', true],
   ['payments', 'payment', true],
   ['payment_allocations', 'paymentAllocation', true],

@@ -1,10 +1,11 @@
-import { PERMISSIONS, type JournalExportQuery } from '@memberadmin/contracts';
+import { PERMISSIONS, type IncomeCategory, type JournalExportQuery } from '@memberadmin/contracts';
 import { forTenant } from '@memberadmin/database';
 import { assertPermission } from '../authz';
 import type { ServiceContext } from '../context';
 import { ValidationError } from '../errors';
 import { localDate } from '../finance/tab-schedule';
 import { displayName } from './auth-service';
+import { loadBillingSettings } from './billing-settings-service';
 import { csvCell } from './full-export';
 import { orderReference } from './ticket-service';
 
@@ -15,23 +16,42 @@ import { orderReference } from './ticket-service';
  * `docs/bookkeeping-export.md`.
  *
  *   INVOICE      +amount   an invoice was issued (receivable)
- *   CREDIT_NOTE  -amount   an invoice was credited
+ *   CREDIT_NOTE  -amount   a credit note (all or part of an invoice), dated on its issue date;
+ *                          reference = credit note number, invoice_number = the invoice
  *   VOID         -amount   an invoice was voided (never should have existed)
- *   PAYMENT      +amount   money received (bank, iDEAL, direct debit, cash)
+ *   PAYMENT      +amount   money received (bank, iDEAL, direct debit, cash), dated when it arrived;
+ *                          kept when the payment is later charged back
+ *   PAYMENT_REVERSED -amount a received payment was charged back (storno, bounced transfer),
+ *                          dated on the reversal
  *   REFUND       -amount   money paid back
  *   TICKET_SALE  +amount   a public ticket order was paid (the order is the receivable)
  *   TICKET_CANCELLED -amount a paid ticket order was cancelled (refund follows as REFUND)
  *   EXPENSE      -amount   one line of an approved expense claim (declaratie), dated on the
  *                          approval; `category`/`ledger_code` say where the cost is booked
  *   EXPENSE_PAYOUT -amount an expense claim was paid out (method BATCH = pain.001 batch,
- *                          MANUAL = paid by hand), dated on the payment
+ *                          MANUAL = paid by hand), dated on the payment; kept when it comes back
+ *   EXPENSE_PAYOUT_RETURNED +amount a paid-out transfer came back (wrong IBAN, closed account)
+ *   BANK         ±amount   a bank statement line the app has no other row for: still unmatched
+ *                          (status UNMATCHED; becomes a PAYMENT once matched), or ignored by the
+ *                          treasurer as other income or cost (status IGNORED). Lines ignored as
+ *                          "already booked" (a Mollie settlement, a transfer between own
+ *                          accounts) are left out, so nothing is counted twice.
+ *
+ * History is append-only: a later event (chargeback, returned payout, credit note) adds its own
+ * row on its own date and never changes or removes a row of an earlier period. Only the `status`
+ * and `member` columns show the current state (a name becomes "(anonymised)"). The exception is
+ * an UNMATCHED bank line that is matched later: its BANK row becomes a PAYMENT row on the same
+ * date for the same amount.
  *
  * Dates are the association's local calendar dates.
  *
  * Columns, in order (new columns are only ever appended so existing imports keep working):
  *   date, type, reference (invoice / payment / order / claim number), invoice_number, member,
- *   description, amount (signed), currency, method, status, category (expense category name,
- *   EXPENSE rows only), ledger_code (the category's ledger account, EXPENSE rows only).
+ *   description, amount (signed), currency, method, status, category, ledger_code.
+ *   category: the expense category on EXPENSE rows; the income category (DUES, ACTIVITIES,
+ *   TICKETS, OTHER) on INVOICE, CREDIT_NOTE, VOID, TICKET_SALE and TICKET_CANCELLED rows.
+ *   ledger_code: the expense category's ledger account, or the one set per income category in
+ *   the billing settings.
  */
 
 const MAX_DAYS = 366;
@@ -60,11 +80,14 @@ interface JournalRow {
     | 'CREDIT_NOTE'
     | 'VOID'
     | 'PAYMENT'
+    | 'PAYMENT_REVERSED'
     | 'REFUND'
     | 'TICKET_SALE'
     | 'TICKET_CANCELLED'
     | 'EXPENSE'
-    | 'EXPENSE_PAYOUT';
+    | 'EXPENSE_PAYOUT'
+    | 'EXPENSE_PAYOUT_RETURNED'
+    | 'BANK';
   reference: string;
   invoiceNumber: string;
   member: string;
@@ -104,6 +127,28 @@ const ticketOrderSelect = {
   activity: { select: { title: true } },
 } as const;
 
+/** Income category of an invoice, from the source of its own charge. */
+const incomeCategoryOf = (charges: Array<{ source: string }>): IncomeCategory => {
+  switch (charges[0]?.source) {
+    case 'MEMBERSHIP':
+      return 'DUES';
+    case 'TAB':
+    case 'ACTIVITY':
+      return 'ACTIVITIES';
+    default:
+      return 'OTHER';
+  }
+};
+
+const payoutItemSelect = {
+  amountCents: true,
+  paidAt: true,
+  returnedAt: true,
+  returnReason: true,
+  status: true,
+  claim: { select: { number: true, description: true, currency: true, member: memberRef } },
+} as const;
+
 /** Ticket buyers are not members: their name until the retention purge, then a marker. */
 const buyer = (o: { buyerName: string | null; purgedAt: Date | null }): string =>
   o.purgedAt ? '(purged)' : (o.buyerName ?? '');
@@ -123,21 +168,76 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
   const to = new Date(Date.UTC(range.to.getUTCFullYear(), range.to.getUTCMonth(), range.to.getUTCDate()) + 86_400_000);
   const take = MAX_ROWS;
 
-  const [issued, reversed, payments, refunds, ticketSales, ticketCancels, approvedClaims, paidClaims] = await Promise.all([
+  const settings = await loadBillingSettings(ctx.tenant.id);
+  const ledgerCode = (category: IncomeCategory): string => settings.ledgerCodes[category] ?? '';
+  const invoiceSources = { select: { source: true }, take: 1 } as const;
+
+  const [
+    issued,
+    voided,
+    creditNotes,
+    payments,
+    reversals,
+    refunds,
+    ticketSales,
+    ticketCancels,
+    approvedClaims,
+    batchPayouts,
+    returnedPayouts,
+    manualPayouts,
+    bankLines,
+  ] = await Promise.all([
     db.invoice.findMany({
       where: { issueDate: { gte: from, lt: to } },
-      select: { id: true, number: true, issueDate: true, description: true, totalCents: true, currency: true, status: true, member: memberRef },
+      select: {
+        id: true,
+        number: true,
+        issueDate: true,
+        description: true,
+        totalCents: true,
+        currency: true,
+        status: true,
+        member: memberRef,
+        charges: invoiceSources,
+      },
       orderBy: { number: 'asc' },
       take,
     }),
     db.invoice.findMany({
-      where: { status: { in: ['VOID', 'CREDITED'] }, voidedAt: { gte: from, lt: to } },
-      select: { number: true, voidedAt: true, voidReason: true, description: true, totalCents: true, currency: true, status: true, member: memberRef },
+      where: { status: 'VOID', voidedAt: { gte: from, lt: to } },
+      select: {
+        number: true,
+        voidedAt: true,
+        voidReason: true,
+        description: true,
+        totalCents: true,
+        currency: true,
+        status: true,
+        member: memberRef,
+        charges: invoiceSources,
+      },
+      take,
+    }),
+    db.creditNote.findMany({
+      where: { issueDate: { gte: from, lt: to } },
+      select: {
+        number: true,
+        issueDate: true,
+        createdAt: true,
+        amountCents: true,
+        currency: true,
+        reason: true,
+        invoice: {
+          select: { number: true, description: true, status: true, member: memberRef, charges: invoiceSources },
+        },
+      },
+      orderBy: { number: 'asc' },
       take,
     }),
     db.payment.findMany({
-      // A refunded payment still arrived; its refund is its own (negative) row.
-      where: { status: { in: ['PAID', 'REFUNDED'] }, paidAt: { gte: from, lt: to } },
+      // Everything that arrived, also when it went back later: a refund or a chargeback is its
+      // own (negative) row on its own date.
+      where: { status: { in: ['PAID', 'REFUNDED', 'CHARGED_BACK'] }, paidAt: { gte: from, lt: to } },
       select: {
         id: true,
         paidAt: true,
@@ -145,6 +245,24 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
         providerMethod: true,
         providerPaymentId: true,
         description: true,
+        amountCents: true,
+        currency: true,
+        member: memberRef,
+        ticketOrderId: true,
+        ticketOrder: { select: { buyerName: true, purgedAt: true } },
+        allocations: { select: { charge: { select: { invoice: { select: { number: true } } } } } },
+      },
+      take,
+    }),
+    db.payment.findMany({
+      where: { status: 'CHARGED_BACK', reversedAt: { gte: from, lt: to } },
+      select: {
+        id: true,
+        reversedAt: true,
+        provider: true,
+        providerMethod: true,
+        providerPaymentId: true,
+        failureReason: true,
         amountCents: true,
         currency: true,
         member: memberRef,
@@ -207,8 +325,18 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       orderBy: { number: 'asc' },
       take,
     }),
+    db.payoutItem.findMany({
+      where: { paidAt: { gte: from, lt: to } },
+      select: payoutItemSelect,
+      take,
+    }),
+    db.payoutItem.findMany({
+      where: { paidAt: { not: null }, returnedAt: { gte: from, lt: to } },
+      select: payoutItemSelect,
+      take,
+    }),
     db.expenseClaim.findMany({
-      where: { status: 'PAID', paidAt: { gte: from, lt: to } },
+      where: { status: 'PAID', paidVia: 'MANUAL', paidAt: { gte: from, lt: to } },
       select: {
         number: true,
         paidAt: true,
@@ -222,10 +350,35 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       orderBy: { number: 'asc' },
       take,
     }),
+    db.bankLine.findMany({
+      where: {
+        bookingDate: { gte: from, lt: to },
+        OR: [{ status: 'UNMATCHED' }, { status: 'IGNORED', inJournal: true }],
+      },
+      select: {
+        id: true,
+        bookingDate: true,
+        createdAt: true,
+        direction: true,
+        amountCents: true,
+        currency: true,
+        counterpartyName: true,
+        endToEndId: true,
+        remittance: true,
+        note: true,
+        status: true,
+      },
+      take,
+    }),
   ]);
 
   const numbers = (allocations: Array<{ charge: { invoice: { number: string } | null } }>): string =>
     [...new Set(allocations.map((a) => a.charge.invoice?.number).filter((n): n is string => !!n))].join(' ');
+
+  const income = (charges: Array<{ source: string }>) => {
+    const category = incomeCategoryOf(charges);
+    return { category, ledgerCode: ledgerCode(category) };
+  };
 
   const rows: JournalRow[] = [];
   for (const i of issued) {
@@ -241,13 +394,14 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       currency: i.currency,
       method: '',
       status: i.status,
+      ...income(i.charges),
     });
   }
-  for (const i of reversed) {
+  for (const i of voided) {
     rows.push({
       date: isoDay(i.voidedAt!, tz),
       sortAt: i.voidedAt!.getTime(),
-      type: i.status === 'CREDITED' ? 'CREDIT_NOTE' : 'VOID',
+      type: 'VOID',
       reference: i.number,
       invoiceNumber: i.number,
       member: memberName(i.member),
@@ -256,6 +410,23 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       currency: i.currency,
       method: '',
       status: i.status,
+      ...income(i.charges),
+    });
+  }
+  for (const c of creditNotes) {
+    rows.push({
+      date: c.issueDate.toISOString().slice(0, 10), // a calendar date, like the invoice date
+      sortAt: c.createdAt.getTime(),
+      type: 'CREDIT_NOTE',
+      reference: c.number,
+      invoiceNumber: c.invoice.number,
+      member: memberName(c.invoice.member),
+      description: c.reason ?? c.invoice.description ?? '',
+      cents: -c.amountCents,
+      currency: c.currency,
+      method: '',
+      status: c.invoice.status,
+      ...income(c.invoice.charges),
     });
   }
   for (const p of payments) {
@@ -271,6 +442,21 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       currency: p.currency,
       method: p.providerMethod ?? p.provider,
       status: 'PAID',
+    });
+  }
+  for (const p of reversals) {
+    rows.push({
+      date: isoDay(p.reversedAt!, tz),
+      sortAt: p.reversedAt!.getTime(),
+      type: 'PAYMENT_REVERSED',
+      reference: p.providerPaymentId ?? p.id,
+      invoiceNumber: p.ticketOrderId ? orderReference(p.ticketOrderId) : numbers(p.allocations),
+      member: p.ticketOrder && !p.member ? buyer(p.ticketOrder) : memberName(p.member),
+      description: p.failureReason ?? '',
+      cents: -p.amountCents,
+      currency: p.currency,
+      method: p.providerMethod ?? p.provider,
+      status: 'CHARGED_BACK',
     });
   }
   for (const r of refunds) {
@@ -304,6 +490,8 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
     currency: o.currency,
     method: '',
     status: o.status,
+    category: 'TICKETS',
+    ledgerCode: ledgerCode('TICKETS'),
   });
   for (const o of ticketSales) rows.push(ticketRow(o, 'TICKET_SALE', o.paidAt!));
   for (const o of ticketCancels) rows.push(ticketRow(o, 'TICKET_CANCELLED', o.cancelledAt!));
@@ -326,7 +514,37 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       });
     }
   }
-  for (const c of paidClaims) {
+  for (const item of batchPayouts) {
+    rows.push({
+      date: isoDay(item.paidAt!, tz),
+      sortAt: item.paidAt!.getTime(),
+      type: 'EXPENSE_PAYOUT',
+      reference: item.claim.number,
+      invoiceNumber: '',
+      member: memberName(item.claim.member),
+      description: `${item.claim.number} ${item.claim.description}`,
+      cents: -item.amountCents,
+      currency: item.claim.currency,
+      method: 'BATCH',
+      status: item.status,
+    });
+  }
+  for (const item of returnedPayouts) {
+    rows.push({
+      date: isoDay(item.returnedAt!, tz),
+      sortAt: item.returnedAt!.getTime(),
+      type: 'EXPENSE_PAYOUT_RETURNED',
+      reference: item.claim.number,
+      invoiceNumber: '',
+      member: memberName(item.claim.member),
+      description: `${item.claim.number} ${item.returnReason ?? item.claim.description}`,
+      cents: item.amountCents,
+      currency: item.claim.currency,
+      method: 'BATCH',
+      status: item.status,
+    });
+  }
+  for (const c of manualPayouts) {
     rows.push({
       date: isoDay(c.paidAt!, tz),
       sortAt: c.paidAt!.getTime(),
@@ -339,6 +557,21 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       currency: c.currency,
       method: c.paidVia ?? '',
       status: c.status,
+    });
+  }
+  for (const line of bankLines) {
+    rows.push({
+      date: line.bookingDate!.toISOString().slice(0, 10), // a calendar date from the bank
+      sortAt: line.createdAt.getTime(),
+      type: 'BANK',
+      reference: line.endToEndId ?? '',
+      invoiceNumber: '',
+      member: line.counterpartyName ?? '',
+      description: [line.remittance, line.status === 'IGNORED' ? line.note : null].filter(Boolean).join(' / '),
+      cents: line.direction === 'CREDIT' ? line.amountCents : -line.amountCents,
+      currency: line.currency,
+      method: 'BANK',
+      status: line.status,
     });
   }
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.sortAt - b.sortAt);

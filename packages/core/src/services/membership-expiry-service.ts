@@ -18,6 +18,7 @@ import {
   localDayFromNow,
   localDaysOverdue,
 } from './unpaid-dues';
+import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 const DAY = 86_400_000;
 const WARNING_TEMPLATE = 'member.expiry-warning';
@@ -84,6 +85,7 @@ export async function processUnpaidDues(
       tierId: true,
       dueAt: true,
       totalCents: true,
+      creditedCents: true,
       paidCents: true,
       currency: true,
       member: { select: { email: true, firstName: true } },
@@ -162,7 +164,7 @@ export async function processUnpaidDues(
               expiresOn: date,
               firstName: oldest.member.firstName,
               amount: formatMoney(
-                mine.reduce((sum, invoice) => sum + invoice.totalCents - invoice.paidCents, 0),
+                mine.reduce((sum, invoice) => sum + invoiceOpenCents(invoice), 0),
                 oldest.currency,
                 tenant.locale,
               ),
