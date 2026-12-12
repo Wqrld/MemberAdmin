@@ -19,6 +19,7 @@ test.describe.serial("Teams", () => {
   let trainer: Api
   let teamId = ""
   let nextTrainingId = ""
+  let seasonId = ""
   const squad = ["lid1", "lid2", "lid3", "lid4", "lid5", "lid6"].map((n) => `${n}@demo.test`)
   const ids: Record<string, string> = {}
 
@@ -34,6 +35,7 @@ test.describe.serial("Teams", () => {
       startsOn: "2020-09-01",
       endsOn: "2099-08-31",
     })
+    seasonId = season.id
     const team = await board.post("/teams", {
       seasonId: season.id,
       name: `Heren ${tag}`,
@@ -105,7 +107,7 @@ test.describe.serial("Teams", () => {
 
     await page.getByRole("link", { name: "Aanwezigheid bijhouden" }).click()
     await expect(page).toHaveURL(new RegExp(`/trainings/${nextTrainingId}$`))
-    await expect(page.getByText("0 van 7 gemarkeerd")).toBeVisible() // 6 players + the trainer is not on the roster
+    await expect(page.getByText("0 van 6 gemarkeerd")).toBeVisible() // the 6 players; the trainer is not on the roster
 
     // The player who said yes shows up as such.
     await expect(page.getByText("Zei: ik kom")).toBeVisible()
@@ -143,7 +145,7 @@ test.describe.serial("Teams", () => {
     const { page, errors } = await as("member", { width: 390 })
     await page.goto(`/teams/${teamId}`)
     await page.getByRole("button", { name: "Training plannen" }).click()
-    await page.getByLabel("Elke week herhalen").click()
+    await page.getByRole("switch", { name: "Elke week herhalen" }).click()
     await expect(page.getByText(/Dat zijn \d+ trainingen/)).toBeVisible()
     await page.screenshot({ path: path.join(shots, "schedule-390.png") })
     await page.getByRole("button", { name: /trainingen inplannen/ }).click()
@@ -154,7 +156,8 @@ test.describe.serial("Teams", () => {
   test("the board sees every team with warnings and rolls a team over", async ({ as }) => {
     const { page, errors } = await as("board", { width: 1280 })
     await page.goto("/admin/teams")
-    await page.getByLabel("Seizoen").selectOption({ label: new RegExp(`E2E ${tag}`) as never }).catch(() => undefined)
+    // Seasons cannot be deleted, so earlier runs leave theirs behind: pick this run's season explicitly.
+    await page.getByLabel("Seizoen").selectOption(seasonId)
     await expect(page.getByRole("link", { name: `Heren ${tag}` })).toBeVisible()
     await page.screenshot({ path: path.join(shots, "admin-1280.png"), fullPage: true })
     await page.setViewportSize({ width: 390, height: 844 })

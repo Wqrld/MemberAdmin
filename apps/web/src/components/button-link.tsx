@@ -1,21 +1,31 @@
 import { Link, type LinkProps } from "@tanstack/react-router"
-import { Button } from "@/components/ui/button"
+import type { VariantProps } from "class-variance-authority"
+import { buttonVariants } from "@/components/ui/button"
 
 /**
- * A button that navigates.
+ * A link styled as a button.
  *
- * `nativeButton={false}` tells Base UI the rendered element is an anchor, not a
- * `<button>` — without it every link-shaped button logs an accessibility
- * warning. Wrapping it once means no call site has to remember.
+ * It renders a real `<a>` (via the router's Link), not a Base UI Button: that
+ * would add `role="button"`, so screen readers would announce navigation as an
+ * action and Space would not follow it. For links outside the router use
+ * `<a className={buttonVariants(...)}>` directly.
  */
 export function ButtonLink({
   to,
+  variant,
+  size,
+  className,
   children,
   ...props
-}: React.ComponentProps<typeof Button> & { to: LinkProps["to"] }) {
+}: Omit<React.ComponentProps<"a">, "href"> &
+  VariantProps<typeof buttonVariants> & { to: LinkProps["to"] }) {
   return (
-    <Button nativeButton={false} render={<Link to={to} />} {...props}>
+    <Link
+      to={to}
+      className={buttonVariants({ variant, size, className })}
+      {...props}
+    >
       {children}
-    </Button>
+    </Link>
   )
 }

@@ -39,7 +39,10 @@ test.describe.serial("Activities", () => {
     await page.getByRole("button", { name: "Aanmaken en publiceren" }).click()
     await expect(page.getByText("Aangemaakt en gepubliceerd.")).toBeVisible()
 
-    const list = await board.get(`/activities?q=${encodeURIComponent(tag)}&limit=50`)
+    // The list has no text search: narrow it to the days around the activity (earlier runs leave theirs behind).
+    const day = 86_400_000
+    const range = `from=${new Date(Date.now() + 2 * day).toISOString()}&to=${new Date(Date.now() + 4 * day).toISOString()}`
+    const list = await board.get(`/activities?${range}&limit=100`)
     const act = ((list.items ?? list) as any[]).find((a) => a.title === title)
     expect(act).toBeTruthy()
     activityId = act.id

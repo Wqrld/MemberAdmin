@@ -1,6 +1,8 @@
 import { assertNotDemo } from '../demo/guard';
 import {
   PERMISSIONS,
+  isEventAvailable,
+  type Release,
   type Page,
   type UpdateWebhookEndpointInput,
   type WebhookDeliveryListQuery,
@@ -13,25 +15,31 @@ import type { ServiceContext } from '../context';
 import { ConflictError, NotFoundError } from '../errors';
 import { enqueue } from '../queue/queues';
 import { diffFields, recordAudit } from './audit-service';
+import { releaseOf } from './module-service';
+import { assertOfferedEvents } from './webhook-service';
 
 export { createWebhookEndpoint } from './webhook-service';
 
-function toView(endpoint: {
-  id: string;
-  url: string;
-  description: string | null;
-  eventTypes: string[];
-  active: boolean;
-  disabledAt: Date | null;
-  failureStreak: number;
-  createdAt: Date;
-  updatedAt: Date;
-}): WebhookEndpointView {
+function toView(
+  endpoint: {
+    id: string;
+    url: string;
+    description: string | null;
+    eventTypes: string[];
+    active: boolean;
+    disabledAt: Date | null;
+    failureStreak: number;
+    createdAt: Date;
+    updatedAt: Date;
+  },
+  release: Release,
+): WebhookEndpointView {
   return {
     id: endpoint.id,
     url: endpoint.url,
     description: endpoint.description,
-    eventTypes: endpoint.eventTypes,
+    // Subscriptions to events of a module production mode hides are kept, not shown.
+    eventTypes: endpoint.eventTypes.filter((type) => isEventAvailable(type, release)),
     active: endpoint.active,
     disabledAt: endpoint.disabledAt?.toISOString() ?? null,
     failureStreak: endpoint.failureStreak,
@@ -47,7 +55,8 @@ export async function listWebhookEndpoints(
   const items = await forTenant(ctx.tenant.id).webhookEndpoint.findMany({
     orderBy: { createdAt: 'desc' },
   });
-  return { items: items.map(toView), nextCursor: null };
+  const release = await releaseOf(ctx.tenant);
+  return { items: items.map((item) => toView(item, release)), nextCursor: null };
 }
 
 export async function updateWebhookEndpoint(
@@ -57,12 +66,21 @@ export async function updateWebhookEndpoint(
 ): Promise<WebhookEndpointView> {
   assertPermission(ctx, PERMISSIONS.WEBHOOKS_MANAGE);
   await assertNotDemo(ctx.tenant, 'webhooks');
+  const release = await releaseOf(ctx.tenant);
+  if (input.eventTypes) assertOfferedEvents(input.eventTypes, release);
 
   return withTenantTransaction(ctx.tenant.id, async (uow) => {
     const before = await uow.tx.webhookEndpoint.findUnique({ where: { id: endpointId } });
     if (!before) throw new NotFoundError('Webhook endpoint');
 
-    const data = { ...input, ...(input.active ? { disabledAt: null, failureStreak: 0 } : {}) };
+    // Hidden subscriptions are not shown, so they cannot be sent back: keep them.
+    const kept = before.eventTypes.filter((type) => !isEventAvailable(type, release));
+    const eventTypes = input.eventTypes ? [...input.eventTypes, ...kept] : undefined;
+    const data = {
+      ...input,
+      ...(eventTypes ? { eventTypes } : {}),
+      ...(input.active ? { disabledAt: null, failureStreak: 0 } : {}),
+    };
     const endpoint = await uow.tx.webhookEndpoint.update({ where: { id: endpointId }, data });
 
     const changes = diffFields(before, input);
@@ -75,7 +93,7 @@ export async function updateWebhookEndpoint(
         after: changes.after,
       });
     }
-    return toView(endpoint);
+    return toView(endpoint, release);
   });
 }
 

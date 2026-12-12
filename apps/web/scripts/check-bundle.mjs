@@ -39,7 +39,10 @@ if (initialSize > INITIAL_BUDGET)
   errors.push(
     `initial load ${kb(initialSize)} gz > budget ${kb(INITIAL_BUDGET)}`
   )
-const leaked = initial.filter((f) => ADMIN_CHUNK.test(f))
+// Shared lucide icon chunks are named after the icon (e.g. `settings-2-*.js` for
+// the sidebar's Settings2 icon); they are not admin code.
+const ICON_CHUNK = /(^|\/)settings-2-[\w-]{8}\.js$/
+const leaked = initial.filter((f) => ADMIN_CHUNK.test(f) && !ICON_CHUNK.test(f))
 if (leaked.length)
   errors.push(`admin chunks in the initial load: ${leaked.join(", ")}`)
 if (chunks.length < MIN_CHUNKS)

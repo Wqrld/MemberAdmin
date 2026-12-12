@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PERMISSIONS } from "@memberadmin/contracts"
 import { useMyTeams } from "../api"
@@ -19,7 +19,9 @@ export function TeamsPage() {
   const teams = useMyTeams()
 
   if (teams.data?.length === 1)
-    return <Navigate to="/teams/$id" params={{ id: teams.data[0]!.id }} replace />
+    return (
+      <Navigate to="/teams/$id" params={{ id: teams.data[0]!.id }} replace />
+    )
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 md:p-6">
@@ -38,9 +40,12 @@ export function TeamsPage() {
           description={t("list.emptyBody")}
           action={
             can(PERMISSIONS.GROUPS_WRITE) ? (
-              <Button className="h-11" render={<Link to="/admin/teams" />}>
+              <Link
+                to="/admin/teams"
+                className={buttonVariants({ className: "h-11" })}
+              >
                 {t("list.manage")}
-              </Button>
+              </Link>
             ) : undefined
           }
         />
@@ -59,7 +64,9 @@ export function TeamsPage() {
                 <span
                   aria-hidden
                   className="size-3 shrink-0 rounded-full bg-[var(--brand-ink)]"
-                  style={team.color ? { backgroundColor: team.color } : undefined}
+                  style={
+                    team.color ? { backgroundColor: team.color } : undefined
+                  }
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
@@ -67,16 +74,24 @@ export function TeamsPage() {
                       {team.name}
                     </span>
                     {team.myRole ? (
-                      <Badge variant="secondary">{t(`role.${team.myRole}`)}</Badge>
+                      <Badge variant="secondary">
+                        {t(`role.${team.myRole}`)}
+                      </Badge>
                     ) : null}
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    {team.season.name} · {t("list.players", { count: team.rosterCount })}
+                    {team.season.name} ·{" "}
+                    {t("list.players", { count: team.rosterCount })}
                   </span>
                 </span>
-                <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+                <ChevronRight
+                  aria-hidden
+                  className="size-5 text-muted-foreground"
+                />
               </Link>
-              {team.nextSession && team.myRole ? <NextAnswer team={team} /> : null}
+              {team.nextSession && team.myRole ? (
+                <NextAnswer team={team} />
+              ) : null}
             </li>
           ))}
         </ul>

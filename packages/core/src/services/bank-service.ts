@@ -11,9 +11,11 @@ import { actorId, type ServiceContext } from '../context';
 import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { CamtParseError, parseCamt053, type ParsedBankLine } from '../finance/camt053';
 import { encryptIban, hashIban } from '../finance/iban-store';
+import { payoutPmtInfId } from '../finance/pain001';
 import { pmtInfId } from '../finance/pain008';
 import { recordAudit } from './audit-service';
 import { markItemCollected, reverseCollectionItemInTx } from './collection-service';
+import { markPayoutItemsPaidInTx, returnPayoutItemInTx, settlePayoutBatches } from './payout-service';
 import { applyPaymentToInvoice, reversePaymentInTx } from './payment-ledger';
 
 type MatchMethod = 'END_TO_END' | 'INVOICE_NUMBER' | 'IBAN_AMOUNT' | 'BATCH' | 'MANUAL' | 'RETURN';
@@ -186,9 +188,86 @@ async function matchReturn(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
   return { status: 'MATCHED', method: 'RETURN', invoiceId: item.invoiceId, ...(item.paymentId ? { paymentId: item.paymentId } : {}), note: reason };
 }
 
+// --- Outgoing: expense-claim payouts (pain.001) -------------------------------------------------
+
+/** Batches whose transfers may still be confirmed by the bank (a forgotten "mark as sent" is fine). */
+const OPEN_PAYOUT_BATCH = ['CREATED', 'SUBMITTED'] as Array<'CREATED' | 'SUBMITTED'>;
+
+/**
+ * A debit we initiated: one transfer by end-to-end id (amount must match), or a batch booking of a
+ * whole payout batch by PmtInfId/MsgId (amount = everything still pending). Anything else is not
+ * ours to reconcile and stays IGNORED as "outgoing".
+ */
+async function matchDebit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
+  const paidAt = line.bookingDate ?? new Date();
+  if (line.endToEndId) {
+    const item = await uow.tx.payoutItem.findFirst({
+      where: { endToEndId: line.endToEndId, status: 'PENDING', batch: { status: { in: OPEN_PAYOUT_BATCH } } },
+      select: { id: true, batchId: true, amountCents: true, claim: { select: { number: true } } },
+    });
+    if (item && item.amountCents === line.amountCents) {
+      await markPayoutItemsPaidInTx(uow, ctx, [item.id], paidAt);
+      await recordAudit(uow, ctx, {
+        action: 'payout.item_paid',
+        entityType: 'PayoutItem',
+        entityId: item.id,
+        after: { claimNumber: item.claim.number, lineId: line.id },
+      });
+      await settlePayoutBatches(uow, ctx, [item.batchId]);
+      return { status: 'MATCHED', method: 'END_TO_END', note: `Declaratie ${item.claim.number}` };
+    }
+  }
+
+  // Batch booking: the bank's batch reference, or (without one) our MsgId/PmtInfId in the text.
+  if (line.batchRef || line.remittance) {
+    const batches = await uow.tx.payoutBatch.findMany({
+      where: { status: { in: OPEN_PAYOUT_BATCH } },
+      select: { id: true, messageId: true, items: { where: { status: 'PENDING' }, select: { id: true, amountCents: true } } },
+    });
+    for (const batch of batches) {
+      const ids = [payoutPmtInfId(batch.messageId), batch.messageId];
+      const referenced = line.batchRef
+        ? ids.includes(line.batchRef)
+        : ids.some((id) => line.remittance!.split(/\s+/).includes(id));
+      if (!referenced || batch.items.length === 0) continue;
+      if (batch.items.reduce((sum, item) => sum + item.amountCents, 0) !== line.amountCents) continue;
+      const paid = await markPayoutItemsPaidInTx(uow, ctx, batch.items.map((item) => item.id), paidAt);
+      await recordAudit(uow, ctx, {
+        action: 'payout.batch_paid',
+        entityType: 'PayoutBatch',
+        entityId: batch.id,
+        after: { messageId: batch.messageId, paidCount: paid.length, lineId: line.id },
+      });
+      await settlePayoutBatches(uow, ctx, [batch.id]);
+      return { status: 'MATCHED', method: 'BATCH', note: `${batch.messageId}: ${paid.length} payouts` };
+    }
+  }
+  return { status: 'IGNORED', note: 'outgoing' };
+}
+
+/** A credit transfer of ours came back: by end-to-end id, whatever the bank deducted. */
+async function matchPayoutReturn(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome | null> {
+  if (!line.endToEndId) return null;
+  const item = await uow.tx.payoutItem.findFirst({
+    where: { endToEndId: line.endToEndId, status: { in: ['PENDING', 'PAID'] } },
+    select: { id: true },
+  });
+  if (!item) return null;
+  const reason = line.returnReason ?? 'returned by bank';
+  const result = await returnPayoutItemInTx(uow, ctx, item.id, reason);
+  return { status: 'MATCHED', method: 'RETURN', note: `Declaratie ${result.claimNumber} returned: ${reason}` };
+}
+
 async function matchLine(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
-  if (line.isReturn) return matchReturn(uow, ctx, line);
-  if (line.direction === 'DEBIT') return { status: 'IGNORED', note: 'outgoing' };
+  if (line.isReturn) {
+    // Money coming back with return information: a credit transfer of ours bounced.
+    if (line.direction === 'CREDIT') {
+      const payout = await matchPayoutReturn(uow, ctx, line);
+      if (payout) return payout;
+    }
+    return matchReturn(uow, ctx, line);
+  }
+  if (line.direction === 'DEBIT') return matchDebit(uow, ctx, line);
   if (line.amountCents <= 0) return { status: 'IGNORED', note: 'zero amount' };
   return matchCredit(uow, ctx, line);
 }
@@ -280,10 +359,13 @@ export async function uploadBankStatement(
         });
         if (outcome.status === 'MATCHED') {
           result.matched += 1;
-          uow.publish({
-            type: 'bank_line.matched',
-            payload: { lineId: ref.id, invoiceId: outcome.invoiceId, method: outcome.method },
-          });
+          // Payout matches have no invoice; the public event is about invoices only.
+          if (outcome.invoiceId) {
+            uow.publish({
+              type: 'bank_line.matched',
+              payload: { lineId: ref.id, invoiceId: outcome.invoiceId, method: outcome.method },
+            });
+          }
         } else if (outcome.status === 'IGNORED') result.ignored += 1;
         else result.unmatched += 1;
         if (line.isReturn) result.returns += 1;

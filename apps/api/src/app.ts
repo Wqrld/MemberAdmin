@@ -53,6 +53,8 @@ import { teamRoutes } from './modules/teams.routes';
 import { journalRoutes, tabRoutes } from './modules/tab.routes';
 import { calendarRoutes, tenantRoutes } from './modules/tenant.routes';
 import { demoRoutes } from './modules/demo.routes';
+import { expensePayoutRoutes } from './modules/expenses-payouts.routes';
+import { expenseRoutes } from './modules/expenses.routes';
 
 export function createApp(): Express {
   const env = loadEnv();
@@ -172,6 +174,8 @@ export function createApp(): Express {
   api.use('/billing', billingRoutes());
   api.use('/billing', billingFinanceRoutes());
   api.use('/finance', financeRoutes());
+  api.use('/expenses/payouts', expensePayoutRoutes());
+  api.use('/expenses', expenseRoutes());
   api.use('/calendar', calendarRoutes());
   api.use('/committees', committeeRoutes());
   api.use('/groups', groupRoutes());

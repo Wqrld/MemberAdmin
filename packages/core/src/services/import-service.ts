@@ -1,6 +1,7 @@
 import { assertNotDemo } from '../demo/guard';
 import { randomUUID } from 'node:crypto';
 import {
+  IMPORT_PRESET_FEATURES,
   IMPORT_TARGETS,
   isColumnAsked,
   PERMISSIONS,
@@ -29,6 +30,7 @@ import { enqueue } from '../queue/queues';
 import { recordAudit } from './audit-service';
 import { loadFieldPolicy } from './field-policy-service';
 import { startMembership } from './billing-service';
+import { assertFeature, featuresOf } from './module-service';
 import {
   addMemberToGroup,
   applyCustomFields,
@@ -88,6 +90,7 @@ export async function getImportCatalog(ctx: ServiceContext): Promise<{
   customFields: Array<{ key: string; label: string; type: string }>;
 }> {
   assertPermission(ctx, PERMISSIONS.MEMBERS_WRITE);
+  const features = await featuresOf(ctx.tenant);
   const [fields, policy] = await Promise.all([
     forTenant(ctx.tenant.id).customFieldDefinition.findMany({
       where: { archivedAt: null },
@@ -97,7 +100,11 @@ export async function getImportCatalog(ctx: ServiceContext): Promise<{
     loadFieldPolicy(ctx.tenant.id),
   ]);
   return {
-    presets: Object.values(PRESETS),
+    // Presets that are release features of their own are offered only while available.
+    presets: Object.values(PRESETS).filter((info) => {
+      const feature = IMPORT_PRESET_FEATURES[info.preset];
+      return !feature || features[feature];
+    }),
     // Details the association does not collect are not offered as mapping targets.
     targets: [
       ...IMPORT_TARGETS.filter((target) => isColumnAsked(policy, target, 'create')),
@@ -117,6 +124,8 @@ export async function createImport(
 ): Promise<ImportJobView> {
   assertPermission(ctx, PERMISSIONS.MEMBERS_WRITE);
   await assertNotDemo(ctx.tenant, 'file imports');
+  const presetFeature = IMPORT_PRESET_FEATURES[input.preset];
+  if (presetFeature) await assertFeature(ctx.tenant, presetFeature);
   if (input.body.length === 0) throw new ValidationError('The file is empty');
   if (input.body.length > MAX_IMPORT_BYTES) throw new ValidationError('The file is too large (10 MB max)');
 

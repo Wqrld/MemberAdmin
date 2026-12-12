@@ -7,24 +7,25 @@ import {
   moduleConflicts,
   moduleForPath,
   resolveModules,
+  DEV_RELEASE,
 } from '@memberadmin/contracts';
 import { describe, expect, it } from 'vitest';
 
 describe('module set resolution', () => {
   it('treats a never-configured association as having everything on', () => {
-    expect(resolveModules(null)).toEqual(ALL_MODULES_ON);
-    expect(resolveModules(undefined)).toEqual(ALL_MODULES_ON);
+    expect(resolveModules(null, DEV_RELEASE)).toEqual(ALL_MODULES_ON);
+    expect(resolveModules(undefined, DEV_RELEASE)).toEqual(ALL_MODULES_ON);
   });
 
   it('fills keys missing from a stored set with their defaults', () => {
-    const set = resolveModules({ sponsors: true });
+    const set = resolveModules({ sponsors: true }, DEV_RELEASE);
     expect(set.sponsors).toBe(true);
     expect(set.activities).toBe(DEFAULT_MODULES.activities);
     expect(set.publicApi).toBe(DEFAULT_MODULES.publicApi);
   });
 
   it('switches a module off when a prerequisite is off, even through a chain', () => {
-    const set = resolveModules({ ...ALL_MODULES_ON, invoicing: false });
+    const set = resolveModules({ ...ALL_MODULES_ON, invoicing: false }, DEV_RELEASE);
     for (const key of ['dues', 'onlinePayments', 'signupPayment', 'sepa', 'bank', 'tab'] as const) {
       expect(set[key], key).toBe(false);
     }
@@ -32,8 +33,8 @@ describe('module set resolution', () => {
   });
 
   it('ignores junk in the stored value', () => {
-    expect(resolveModules({ activities: 'yes', bogus: true })).toEqual(DEFAULT_MODULES);
-    expect(resolveModules([1, 2])).toEqual(ALL_MODULES_ON);
+    expect(resolveModules({ activities: 'yes', bogus: true }, DEV_RELEASE)).toEqual(DEFAULT_MODULES);
+    expect(resolveModules([1, 2], DEV_RELEASE)).toEqual(ALL_MODULES_ON);
   });
 
   it('lists prerequisites before the modules that need them', () => {
@@ -60,7 +61,7 @@ describe('module set resolution', () => {
   it('finds dependents transitively', () => {
     expect(dependentsOf('onlinePayments')).toEqual(['ticketing', 'signupPayment']);
     expect(dependentsOf('invoicing').sort()).toEqual(
-      ['bank', 'dues', 'onlinePayments', 'sepa', 'signupPayment', 'tab', 'ticketing'].sort(),
+      ['bank', 'dues', 'expenses', 'onlinePayments', 'sepa', 'signupPayment', 'tab', 'ticketing'].sort(),
     );
   });
 });

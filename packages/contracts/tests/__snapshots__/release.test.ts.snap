@@ -1,0 +1,34 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`production surface > matches the reviewed surface 1`] = `
+"stable (everyone in production)
+  modules:  activities, committees, resignations, memberImport, invoicing, dues, sepa, bank, campaigns
+  features: -
+beta (opted-in associations only)
+  modules:  checkin, teams, sponsors, onlinePayments, ticketing, signupPayment, tab, expenses, customDomains, publicApi
+  features: importCongressus (memberImport), importConscribo (memberImport), receiptReader (expenses), pwaInstall, privacyMode
+experimental (nobody in production)
+  modules:  -
+  features: publicDemo"
+`;
+
+exports[`production surface > matches the reviewed surface 2`] = `
+[
+  "checkin",
+  "teams",
+  "sponsors",
+  "onlinePayments",
+  "ticketing",
+  "signupPayment",
+  "tab",
+  "expenses",
+  "customDomains",
+  "publicApi",
+  "importCongressus",
+  "importConscribo",
+  "receiptReader",
+  "pwaInstall",
+  "privacyMode",
+  "publicDemo",
+]
+`;

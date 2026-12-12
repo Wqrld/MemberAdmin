@@ -17,7 +17,7 @@ import { useSession } from "@/app/session"
 import { useTenant } from "@/app/tenant"
 import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useOnlineStatus } from "@/hooks/use-online-status"
 import { isApiError } from "@/lib/api-client"
@@ -253,9 +253,9 @@ export function ScannerPage() {
                 status === 404 ? "scan.notAllowed.body" : "scan.teamEvent.body"
               )}
               action={
-                <Button nativeButton={false} render={<Link to="/scan" />}>
+                <Link to="/scan" className={buttonVariants()}>
                   {t("scan.pick")}
-                </Button>
+                </Link>
               }
             />
           ) : (
@@ -445,16 +445,17 @@ function TopBar({
   const { t } = useTranslation("checkin")
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
-      <Button
-        nativeButton={false}
-        variant="ghost"
-        size="icon-lg"
-        className="size-11 shrink-0"
-        render={<Link to="/scan" />}
+      <Link
+        to="/scan"
+        className={buttonVariants({
+          variant: "ghost",
+          size: "icon-lg",
+          className: "size-11 shrink-0",
+        })}
         aria-label={t("scan.close")}
       >
         <X className="size-5" />
-      </Button>
+      </Link>
       <div className="min-w-0 flex-1 py-2">
         <h1 className="truncate font-heading text-base leading-tight font-semibold">
           {title}

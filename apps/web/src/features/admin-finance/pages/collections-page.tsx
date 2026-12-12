@@ -24,7 +24,7 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -784,16 +784,16 @@ function BatchStatusPanel({
 }) {
   const { t } = useTranslation("admin-finance")
   const download = (
-    <Button
-      variant={batch.status === "CREATED" ? "default" : "outline"}
-      nativeButton={false}
-      render={
-        <a href={`/api/finance/collections/${batch.id}/download`} download />
-      }
+    <a
+      href={`/api/finance/collections/${batch.id}/download`}
+      download
+      className={buttonVariants({
+        variant: batch.status === "CREATED" ? "default" : "outline",
+      })}
     >
       <Download data-icon="inline-start" />
       {t("collections.download")}
-    </Button>
+    </a>
   )
   return (
     <Alert variant={batch.status === "CANCELLED" ? "default" : "default"}>

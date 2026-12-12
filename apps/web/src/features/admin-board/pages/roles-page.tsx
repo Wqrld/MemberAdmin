@@ -11,7 +11,7 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -153,14 +153,13 @@ function RoleCard({
             <Users data-icon="inline-start" />
             {t("roles.members")}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            nativeButton={false}
-            render={<Link to="/admin/members" search={{ f: roleFilter(role.id) } as never} />}
+          <Link
+            to="/admin/members"
+            search={{ f: roleFilter(role.id) } as never}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             {t("roles.openRegister")}
-          </Button>
+          </Link>
           {!role.isSystem ? (
             <Button
               size="icon-sm"

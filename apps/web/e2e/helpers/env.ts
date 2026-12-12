@@ -1,10 +1,16 @@
-export const WEB_PORT = 5173
-export const API_URL = "http://127.0.0.1:3000"
-export const MAILPIT = "http://127.0.0.1:58025"
+/**
+ * Defaults match the loopback dev setup (API :3000, Vite :5173, Mailpit :58025).
+ * For the Docker dev stack, which publishes only Vite, point everything at that
+ * one port: `E2E_WEB_PORT=58180 E2E_API_URL=http://127.0.0.1:58180
+ * E2E_MAILPIT=http://127.0.0.1:58180/mailpit` (Vite proxies /api and /mailpit).
+ */
+export const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 5173)
+export const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:3000"
+export const MAILPIT = process.env.E2E_MAILPIT ?? "http://127.0.0.1:58025"
 
 export const TENANTS = {
-  demo: { slug: "demo", host: "demo.localhost", url: "http://demo.localhost:5173" },
-  alfa: { slug: "testalfa", host: "testalfa.localhost", url: "http://testalfa.localhost:5173" },
+  demo: { slug: "demo", host: "demo.localhost", url: `http://demo.localhost:${WEB_PORT}` },
+  alfa: { slug: "testalfa", host: "testalfa.localhost", url: `http://testalfa.localhost:${WEB_PORT}` },
 } as const
 export type TenantKey = keyof typeof TENANTS
 

@@ -1,10 +1,16 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
-import { ClipboardCheck, MapPin, MoreHorizontal, Pencil, Ban } from "lucide-react"
+import {
+  ClipboardCheck,
+  MapPin,
+  MoreHorizontal,
+  Pencil,
+  Ban,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +19,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { useAnswerTraining, type Availability, type TeamTrainingView } from "../api"
+import {
+  useAnswerTraining,
+  type Availability,
+  type TeamTrainingView,
+} from "../api"
 import { attendanceOpen, trainingDate, whenText } from "../lib"
 import { AnswerButtons } from "./answer-buttons"
 import { AvailabilityBar } from "./availability-bar"
@@ -153,7 +163,11 @@ export function NextSessionCard({
       className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs sm:p-5"
     >
       <div className="flex items-start gap-3 sm:gap-4">
-        <DateTab date={start} timezone={training.timezone} className="h-16 w-14" />
+        <DateTab
+          date={start}
+          timezone={training.timezone}
+          className="h-16 w-14"
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="font-heading text-xl font-semibold tracking-tight text-balance">
@@ -161,9 +175,7 @@ export function NextSessionCard({
             </h2>
             <KindBadge kind={training.kind} />
           </div>
-          {teamName ? (
-            <p className="text-sm font-medium">{teamName}</p>
-          ) : null}
+          {teamName ? <p className="text-sm font-medium">{teamName}</p> : null}
           {training.locationName ? (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <MapPin aria-hidden className="size-4 shrink-0" />
@@ -191,19 +203,17 @@ export function NextSessionCard({
       {perms.canTakeAttendance ? (
         <div className="flex flex-col gap-3 border-t pt-4">
           <AvailabilityBar availability={training.availability} />
-          <Button
-            variant={open ? "default" : "outline"}
-            className="h-12 w-full text-base sm:w-fit"
-            render={
-              <Link
-                to="/teams/$id/trainings/$trainingId"
-                params={{ id: teamId, trainingId: training.id }}
-              />
-            }
+          <Link
+            to="/teams/$id/trainings/$trainingId"
+            params={{ id: teamId, trainingId: training.id }}
+            className={buttonVariants({
+              variant: open ? "default" : "outline",
+              className: "h-12 w-full text-base sm:w-fit",
+            })}
           >
             <ClipboardCheck aria-hidden className="size-5" />
             {t("attendance.take")}
-          </Button>
+          </Link>
         </div>
       ) : null}
     </section>
@@ -240,7 +250,11 @@ export function SessionRow({
       )}
     >
       <div className="flex items-start gap-3">
-        <DateTab date={start} timezone={training.timezone} cancelled={cancelled} />
+        <DateTab
+          date={start}
+          timezone={training.timezone}
+          cancelled={cancelled}
+        />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={cn("font-medium", cancelled && "line-through")}>
@@ -271,21 +285,17 @@ export function SessionRow({
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {perms.canTakeAttendance && !cancelled && (past || attendanceOpen(training)) ? (
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-10"
+          {perms.canTakeAttendance &&
+          !cancelled &&
+          (past || attendanceOpen(training)) ? (
+            <Link
+              to="/teams/$id/trainings/$trainingId"
+              params={{ id: teamId, trainingId: training.id }}
               aria-label={t("attendance.take")}
-              render={
-                <Link
-                  to="/teams/$id/trainings/$trainingId"
-                  params={{ id: teamId, trainingId: training.id }}
-                />
-              }
+              className={buttonVariants({ variant: "outline", size: "icon", className: "size-10" })}
             >
               <ClipboardCheck />
-            </Button>
+            </Link>
           ) : null}
           {perms.canManage && !cancelled && !past ? (
             <SessionMenu onEdit={onEdit} onCancel={onCancel} />

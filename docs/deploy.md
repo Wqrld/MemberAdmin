@@ -141,7 +141,8 @@ lets the domain lapse, remove it. Marketing/landing pages and the platform apex 
 
 ## Headers (SPA responses)
 
-`Content-Security-Policy` (`default-src 'self'`, strict `script-src 'self'`, `style-src 'self'
+`Content-Security-Policy` (`default-src 'self'`, strict `script-src 'self' 'wasm-unsafe-eval'` (WebAssembly compilation only, for the
+self-hosted receipt reader; JavaScript eval stays blocked), `style-src 'self'
 'unsafe-inline'` because the tenant theme is injected as a `<style>` element and components use
 style attributes, `img-src 'self' data: blob:`, `connect-src 'self'`, `object-src 'none'`,
 `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`,
@@ -285,6 +286,14 @@ db:deploy` refuses to finish otherwise), plus the backup role above. Run `npm ru
   backup. Redis with persistence (`appendonly yes`) and a password if not on a private network.
 - Run the worker (`node apps/worker/dist/index.js`); without it no email, exports, invoices or
   retention jobs run.
+- Production mode (`docs/production-mode.md`): leave `PRODUCTION_MODE` unset or `true` on API and
+  worker (unset follows `NODE_ENV=production`). Check the startup log line
+  `production mode: on; hidden by default: ...` on both; `PRODUCTION_MODE=false` logs a warning and
+  exposes every beta and experimental module (staging only). `npm run release:surface` prints what
+  is live; pilots are opted in per key with `npm run tenant:beta -- <slug> add <key...>` (`list`
+  shows the effect). Landing page and platform copy mention only `stable` modules (manual check).
+  Promoting a module or feature to `stable` follows the promotion checklist in
+  `docs/production-mode.md` and updates the snapshot in `packages/contracts/tests`.
 - Backups: enable the backup job, confirm one run uploaded, run `restore-drill.sh` once by hand,
   schedule the monthly drill, set up healthcheck alerts.
 - Smoke test: `GET /healthz`, `https://demo-slug.<root>/api/tenant/bootstrap`, sign-in email arrives,

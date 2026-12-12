@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>STMT-PAYOUT</MsgId><CreDtTm>{{DATE}}T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>PAYOUT-001</Id>
+      <Acct><Id><IBAN>{{ACCOUNT_IBAN}}</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <!-- 1. an expense-claim payout, booked per transaction: matched by end-to-end id -->
+      <Ntry>
+        <Amt Ccy="EUR">{{AMOUNT_1}}</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>{{DATE}}</Dt></BookgDt><ValDt><Dt>{{DATE}}</Dt></ValDt>
+        <AcctSvcrRef>REF-P1</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E_1}}</EndToEndId></Refs>
+          <RltdPties><Cdtr><Nm>Lid Een</Nm></Cdtr><CdtrAcct><Id><IBAN>NL02ABNA0123456789</IBAN></Id></CdtrAcct></RltdPties>
+          <RmtInf><Ustrd>Declaratie</Ustrd></RmtInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 2. same, but the amount does not match the transfer: not ours to settle -->
+      <Ntry>
+        <Amt Ccy="EUR">{{AMOUNT_2}}</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>{{DATE}}</Dt></BookgDt>
+        <AcctSvcrRef>REF-P2</AcctSvcrRef>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E_2}}</EndToEndId></Refs>
+        </TxDtls></NtryDtls>
+      </Ntry>
+      <!-- 3. an unrelated outgoing payment (bank costs): stays ignored -->
+      <Ntry>
+        <Amt Ccy="EUR">12.34</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>{{DATE}}</Dt></BookgDt>
+        <AcctSvcrRef>REF-P3</AcctSvcrRef>
+        <AddtlNtryInf>Kosten betalingsverkeer</AddtlNtryInf>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

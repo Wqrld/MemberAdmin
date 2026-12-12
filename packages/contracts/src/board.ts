@@ -220,6 +220,8 @@ export interface AttentionCounts {
   openCollections?: number;
   /** Members the job made INACTIVE for unpaid dues and who have not paid since. */
   autoDeactivated?: number;
+  /** Expense claims waiting for a decision (module `expenses`, `expenses:manage`). */
+  pendingExpenseClaims?: number;
   /** Sum of the counts above. */
   total: number;
 }

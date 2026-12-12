@@ -265,7 +265,8 @@ export function teamRoutes(): Router {
       res
         .type('text/csv; charset=utf-8')
         .set('Content-Disposition', 'attachment; filename="attendance.csv"')
-        .send(`﻿${csv}`);
+        // Byte-order mark so Excel opens the UTF-8 file with accents intact.
+        .send(`\uFEFF${csv}`);
     }),
   );
 

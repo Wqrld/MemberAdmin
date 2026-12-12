@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isAvailable, type Maturity, type Release } from './release';
 
 /**
  * Optional parts of the product an association can switch on or off.
@@ -26,6 +27,7 @@ export const MODULE_KEYS = [
   'sepa',
   'bank',
   'tab',
+  'expenses',
   'campaigns',
   'resignations',
   'sponsors',
@@ -52,38 +54,75 @@ export interface ModuleDef {
   requires: ModuleKey[];
   /** State for a newly created association. */
   defaultOn: boolean;
+  /** Who may see it in production (docs/production-mode.md). Required: a new module picks a level. */
+  maturity: Maturity;
 }
 
 export const MODULES: ModuleDef[] = [
-  { key: 'activities', group: 'activities', requires: [], defaultOn: true },
-  { key: 'checkin', group: 'activities', requires: ['activities'], defaultOn: false },
-  { key: 'teams', group: 'activities', requires: ['activities'], defaultOn: false },
-  { key: 'committees', group: 'association', requires: [], defaultOn: true },
-  { key: 'resignations', group: 'association', requires: [], defaultOn: true },
-  { key: 'memberImport', group: 'association', requires: [], defaultOn: true },
-  { key: 'sponsors', group: 'association', requires: [], defaultOn: false },
-  { key: 'invoicing', group: 'finance', requires: [], defaultOn: true },
-  { key: 'dues', group: 'finance', requires: ['invoicing'], defaultOn: true },
-  { key: 'onlinePayments', group: 'finance', requires: ['invoicing'], defaultOn: false },
+  { key: 'activities', group: 'activities', requires: [], defaultOn: true, maturity: 'stable' },
+  {
+    key: 'checkin',
+    group: 'activities',
+    requires: ['activities'],
+    defaultOn: false,
+    maturity: 'beta',
+  },
+  {
+    key: 'teams',
+    group: 'activities',
+    requires: ['activities'],
+    defaultOn: false,
+    maturity: 'beta',
+  },
+  { key: 'committees', group: 'association', requires: [], defaultOn: true, maturity: 'stable' },
+  { key: 'resignations', group: 'association', requires: [], defaultOn: true, maturity: 'stable' },
+  { key: 'memberImport', group: 'association', requires: [], defaultOn: true, maturity: 'stable' },
+  { key: 'sponsors', group: 'association', requires: [], defaultOn: false, maturity: 'beta' },
+  { key: 'invoicing', group: 'finance', requires: [], defaultOn: true, maturity: 'stable' },
+  { key: 'dues', group: 'finance', requires: ['invoicing'], defaultOn: true, maturity: 'stable' },
+  {
+    key: 'onlinePayments',
+    group: 'finance',
+    requires: ['invoicing'],
+    defaultOn: false,
+    maturity: 'beta',
+  },
   // After onlinePayments: MODULES is ordered so prerequisites come first.
   {
     key: 'ticketing',
     group: 'activities',
     requires: ['activities', 'onlinePayments'],
     defaultOn: false,
+    maturity: 'beta',
   },
   {
     key: 'signupPayment',
     group: 'finance',
     requires: ['onlinePayments', 'dues'],
     defaultOn: false,
+    maturity: 'beta',
   },
-  { key: 'sepa', group: 'finance', requires: ['invoicing'], defaultOn: false },
-  { key: 'bank', group: 'finance', requires: ['invoicing'], defaultOn: false },
-  { key: 'tab', group: 'finance', requires: ['activities', 'invoicing'], defaultOn: false },
-  { key: 'campaigns', group: 'communication', requires: [], defaultOn: true },
-  { key: 'customDomains', group: 'platform', requires: [], defaultOn: false },
-  { key: 'publicApi', group: 'platform', requires: [], defaultOn: false },
+  { key: 'sepa', group: 'finance', requires: ['invoicing'], defaultOn: false, maturity: 'stable' },
+  { key: 'bank', group: 'finance', requires: ['invoicing'], defaultOn: false, maturity: 'stable' },
+  {
+    key: 'tab',
+    group: 'finance',
+    requires: ['activities', 'invoicing'],
+    defaultOn: false,
+    maturity: 'beta',
+  },
+  // Expense claims: payouts need the association's IBAN (billing settings) but not `sepa`;
+  // billing settings and the journal export (which carries expense rows) belong to `invoicing`.
+  {
+    key: 'expenses',
+    group: 'finance',
+    requires: ['invoicing'],
+    defaultOn: false,
+    maturity: 'beta',
+  },
+  { key: 'campaigns', group: 'communication', requires: [], defaultOn: true, maturity: 'stable' },
+  { key: 'customDomains', group: 'platform', requires: [], defaultOn: false, maturity: 'beta' },
+  { key: 'publicApi', group: 'platform', requires: [], defaultOn: false, maturity: 'beta' },
 ];
 
 export type ModuleSet = Record<ModuleKey, boolean>;
@@ -105,14 +144,47 @@ export const DEFAULT_MODULES: ModuleSet = Object.fromEntries(
 ) as ModuleSet;
 
 /**
+ * Whether production mode lets this association see `key`: its own maturity
+ * allows it and so does every prerequisite's, recursively. A module whose
+ * prerequisite is hidden is hidden as well, not merely off, so it is never
+ * offered with a switch that cannot work.
+ */
+export function isModuleAvailable(key: ModuleKey, release: Release): boolean {
+  const def = moduleDef(key);
+  return isAvailable(def, release) && def.requires.every((dep) => isModuleAvailable(dep, release));
+}
+
+/** The modules this association may see, in `MODULES` order. */
+export function availableModules(release: Release): ModuleKey[] {
+  return MODULES.filter((def) => isModuleAvailable(def.key, release)).map((def) => def.key);
+}
+
+/**
  * The effective set from what is stored on the tenant.
  *
  * `null` (never configured) means everything on. Unknown keys are ignored and
  * missing keys take their default, so adding a module later needs no data
  * migration. A module whose prerequisite is off counts as off, whatever was
  * stored: the dependency graph is enforced here, not only on save.
+ *
+ * Production mode applies on top: a module the release hides counts as off
+ * (its stored value is kept), and prerequisites are settled afterwards, so a
+ * hidden `onlinePayments` also switches off `ticketing` and `signupPayment`.
  */
-export function resolveModules(stored: unknown): ModuleSet {
+export function resolveModules(stored: unknown, release: Release): ModuleSet {
+  const set = storedModules(stored);
+  for (const key of MODULE_KEYS) {
+    if (set[key] && !isAvailable(moduleDef(key), release)) set[key] = false;
+  }
+  // MODULES is ordered so prerequisites come first; one pass settles chains.
+  for (const def of MODULES) {
+    if (set[def.key] && def.requires.some((dep) => !set[dep])) set[def.key] = false;
+  }
+  return set;
+}
+
+/** What the association chose, before prerequisites and the release are applied. */
+export function storedModules(stored: unknown): ModuleSet {
   const raw =
     stored && typeof stored === 'object' && !Array.isArray(stored)
       ? (stored as Record<string, unknown>)
@@ -123,11 +195,14 @@ export function resolveModules(stored: unknown): ModuleSet {
       if (typeof raw[key] === 'boolean') set[key] = raw[key];
     }
   }
-  // MODULES is ordered so prerequisites come first; one pass settles chains.
-  for (const def of MODULES) {
-    if (set[def.key] && def.requires.some((dep) => !set[dep])) set[def.key] = false;
-  }
   return set;
+}
+
+/** Only the keys the release shows: what the bootstrap and the settings page get. */
+export function visibleModules(set: ModuleSet, release: Release): Partial<ModuleSet> {
+  return Object.fromEntries(
+    availableModules(release).map((key) => [key, set[key]]),
+  ) as Partial<ModuleSet>;
 }
 
 /** Modules that are on but miss a prerequisite. Empty = a valid set. */
@@ -152,16 +227,25 @@ export function dependentsOf(key: ModuleKey): ModuleKey[] {
   return [...out];
 }
 
+/**
+ * Partial on purpose: the settings page only knows the modules production mode
+ * shows, and the service merges what is sent into the stored set.
+ */
 export const updateModulesSchema = z.object({
-  modules: z.object(
-    Object.fromEntries(MODULE_KEYS.map((k) => [k, z.boolean()])) as Record<ModuleKey, z.ZodBoolean>,
-  ),
+  modules: z
+    .object(
+      Object.fromEntries(MODULE_KEYS.map((k) => [k, z.boolean()])) as Record<
+        ModuleKey,
+        z.ZodBoolean
+      >,
+    )
+    .partial(),
 });
 export type UpdateModulesInput = z.infer<typeof updateModulesSchema>;
 
-/** `GET /settings/modules`. */
+/** `GET /settings/modules`: only the modules the release shows; hidden keys are left out. */
 export interface ModulesView {
-  modules: ModuleSet;
+  modules: Partial<ModuleSet>;
 }
 
 /**
@@ -189,6 +273,7 @@ export const MODULE_ROUTES: Array<{ prefix: string; module: ModuleKey }> = [
   { prefix: '/finance/collections', module: 'sepa' },
   { prefix: '/finance/bank', module: 'bank' },
   { prefix: '/finance', module: 'invoicing' },
+  { prefix: '/expenses', module: 'expenses' },
   { prefix: '/members/me/mandate', module: 'sepa' },
   { prefix: '/members/me/resignation', module: 'resignations' },
   { prefix: '/members/application-payments', module: 'signupPayment' },

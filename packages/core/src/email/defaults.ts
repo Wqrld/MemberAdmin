@@ -1,3 +1,5 @@
+import type { ModuleKey } from '@memberadmin/contracts';
+
 /**
  * Built-in system emails, as data.
  *
@@ -374,7 +376,7 @@ export const TEMPLATE_DEFINITIONS = {
       v('amount', 'Amount to pay'),
       v('due_date', 'Due date'),
       v('direct_debit', 'Present when the member has a direct debit mandate'),
-      v('pay_url', 'Online payment link'),
+      v('pay_url', 'Online payment link (empty when online payment is not available)'),
       v('collection_date', 'Planned collection date (direct debit with a fixed date; this mail is then the pre-notification)'),
       v('mandate_reference', 'Mandate reference (direct debit)'),
       v('creditor_name', 'Creditor name (direct debit)'),
@@ -397,8 +399,12 @@ export const TEMPLATE_DEFINITIONS = {
         p('This amount will be collected automatically from your bank account (mandate {{mandate_reference}}). You will receive a separate notice with the exact collection date at least {{pre_notification_days}} days before it happens.') +
         '{{/if}}' +
         '{{else}}' +
+        '{{#if pay_url}}' +
         p('You can pay online with the button below, or transfer the amount (see the attachment).') +
         button('pay_url', 'Pay now') +
+        '{{else}}' +
+        p('Please transfer the amount, quoting invoice number <strong>{{number}}</strong>. The account details are in the attached PDF.') +
+        '{{/if}}' +
         '{{/if}}',
     },
     nl: {
@@ -415,8 +421,12 @@ export const TEMPLATE_DEFINITIONS = {
         p('Dit bedrag wordt automatisch van je rekening afgeschreven (machtiging {{mandate_reference}}). Je ontvangt minimaal {{pre_notification_days}} dagen van tevoren een aparte vooraankondiging met de exacte incassodatum.') +
         '{{/if}}' +
         '{{else}}' +
+        '{{#if pay_url}}' +
         p('Je kunt direct online betalen via de knop hieronder, of het bedrag overmaken (zie de bijlage).') +
         button('pay_url', 'Nu betalen') +
+        '{{else}}' +
+        p('Maak het bedrag over onder vermelding van factuurnummer <strong>{{number}}</strong>. De rekeninggegevens staan in de PDF in de bijlage.') +
+        '{{/if}}' +
         '{{/if}}',
     },
   },
@@ -556,9 +566,152 @@ export const TEMPLATE_DEFINITIONS = {
         muted('Vragen? Beantwoord deze mail.'),
     },
   },
+  'expense.approved': {
+    name: 'Expense claim approved',
+    description: 'Sent to the member when their expense claim is approved.',
+    variables: [
+      v('first_name', 'First name'),
+      v('number', 'Claim number'),
+      v('description', 'Claim description'),
+      v('amount', 'Total amount'),
+      v('iban', 'Masked IBAN the claim will be paid to'),
+      v('url', 'Link to the claim'),
+    ],
+    en: {
+      subject: 'Expense claim {{number}} approved',
+      heading: 'Your expense claim was approved',
+      bodyHtml:
+        p('Hi {{first_name}}, your expense claim <strong>{{number}}</strong> ({{description}}) for <strong>{{amount}}</strong> was approved.') +
+        p('It will be paid to account {{iban}}. You will get another email once it has been paid.') +
+        button('url', 'View claim'),
+    },
+    nl: {
+      subject: 'Declaratie {{number}} goedgekeurd',
+      heading: 'Je declaratie is goedgekeurd',
+      bodyHtml:
+        p('Hallo {{first_name}}, je declaratie <strong>{{number}}</strong> ({{description}}) van <strong>{{amount}}</strong> is goedgekeurd.') +
+        p('Het bedrag wordt overgemaakt naar rekening {{iban}}. Je krijgt nog een e-mail zodra het is betaald.') +
+        button('url', 'Declaratie bekijken'),
+    },
+  },
+  'expense.rejected': {
+    name: 'Expense claim rejected',
+    description: 'Sent to the member when their expense claim is rejected (final).',
+    variables: [
+      v('first_name', 'First name'),
+      v('number', 'Claim number'),
+      v('description', 'Claim description'),
+      v('amount', 'Total amount'),
+      v('reason', 'Reason given by the treasurer'),
+      v('url', 'Link to the claim'),
+    ],
+    en: {
+      subject: 'Expense claim {{number}} rejected',
+      heading: 'Your expense claim was rejected',
+      bodyHtml:
+        p('Hi {{first_name}}, your expense claim <strong>{{number}}</strong> ({{description}}) for <strong>{{amount}}</strong> was rejected.') +
+        p('Reason: {{reason}}') +
+        button('url', 'View claim') +
+        muted('Questions? Contact the treasurer.'),
+    },
+    nl: {
+      subject: 'Declaratie {{number}} afgewezen',
+      heading: 'Je declaratie is afgewezen',
+      bodyHtml:
+        p('Hallo {{first_name}}, je declaratie <strong>{{number}}</strong> ({{description}}) van <strong>{{amount}}</strong> is afgewezen.') +
+        p('Reden: {{reason}}') +
+        button('url', 'Declaratie bekijken') +
+        muted('Vragen? Neem contact op met de penningmeester.'),
+    },
+  },
+  'expense.returned': {
+    name: 'Expense claim sent back',
+    description: 'Sent to the member when the treasurer sends a claim back for changes.',
+    variables: [
+      v('first_name', 'First name'),
+      v('number', 'Claim number'),
+      v('description', 'Claim description'),
+      v('amount', 'Total amount'),
+      v('reason', 'What needs to change'),
+      v('url', 'Link to the claim'),
+    ],
+    en: {
+      subject: 'Expense claim {{number}} needs changes',
+      heading: 'Your expense claim needs changes',
+      bodyHtml:
+        p('Hi {{first_name}}, the treasurer sent your expense claim <strong>{{number}}</strong> ({{description}}, {{amount}}) back to you.') +
+        p('What needs to change: {{reason}}') +
+        p('Edit the claim and submit it again.') +
+        button('url', 'Edit claim'),
+    },
+    nl: {
+      subject: 'Declaratie {{number}} aanpassen',
+      heading: 'Je declaratie moet worden aangepast',
+      bodyHtml:
+        p('Hallo {{first_name}}, de penningmeester heeft je declaratie <strong>{{number}}</strong> ({{description}}, {{amount}}) teruggestuurd.') +
+        p('Wat er moet veranderen: {{reason}}') +
+        p('Pas de declaratie aan en dien hem opnieuw in.') +
+        button('url', 'Declaratie aanpassen'),
+    },
+  },
+  'expense.paid': {
+    name: 'Expense claim paid',
+    description: 'Sent to the member when their expense claim has been paid out.',
+    variables: [
+      v('first_name', 'First name'),
+      v('number', 'Claim number'),
+      v('description', 'Claim description'),
+      v('amount', 'Amount paid'),
+      v('paid_date', 'Payment date'),
+      v('iban', 'Masked IBAN the amount was paid to'),
+      v('url', 'Link to the claim'),
+    ],
+    en: {
+      subject: 'Expense claim {{number}} paid',
+      heading: 'Your expense claim was paid',
+      bodyHtml:
+        p('Hi {{first_name}}, we paid <strong>{{amount}}</strong> for expense claim <strong>{{number}}</strong> ({{description}}) to account {{iban}}{{#if paid_date}} on {{paid_date}}{{/if}}.') +
+        muted('It can take a working day before the transfer shows up in your account.') +
+        button('url', 'View claim'),
+    },
+    nl: {
+      subject: 'Declaratie {{number}} uitbetaald',
+      heading: 'Je declaratie is uitbetaald',
+      bodyHtml:
+        p('Hallo {{first_name}}, we hebben <strong>{{amount}}</strong> voor declaratie <strong>{{number}}</strong> ({{description}}) overgemaakt naar rekening {{iban}}{{#if paid_date}} op {{paid_date}}{{/if}}.') +
+        muted('Het kan een werkdag duren voordat de overboeking op je rekening staat.') +
+        button('url', 'Declaratie bekijken'),
+    },
+  },
 } satisfies Record<string, TemplateDefinition>;
 
 export type SystemTemplateKey = keyof typeof TEMPLATE_DEFINITIONS;
+
+/**
+ * The module a system email belongs to. Templates of a module production mode
+ * hides are left out of the editor; their triggers sit behind the module, so
+ * they are not sent either. Unlisted templates are core.
+ */
+export const TEMPLATE_MODULES: Partial<Record<SystemTemplateKey, ModuleKey>> = {
+  'activity.reminder': 'activities',
+  'activity.cancelled': 'activities',
+  'signup.confirmed': 'activities',
+  'signup.promoted': 'activities',
+  'team.training-moved': 'teams',
+  'payment.reminder': 'invoicing',
+  'payment.receipt': 'invoicing',
+  'invoice.new': 'invoicing',
+  'collection.prenotification': 'sepa',
+  'mandate.confirmed': 'sepa',
+  'member.resignation-received': 'resignations',
+  'member.resignation-decided': 'resignations',
+  'ticket.confirmed': 'ticketing',
+  'ticket.cancelled': 'ticketing',
+  'expense.approved': 'expenses',
+  'expense.rejected': 'expenses',
+  'expense.returned': 'expenses',
+  'expense.paid': 'expenses',
+};
 
 export function isSystemTemplateKey(key: string): key is SystemTemplateKey {
   return key in TEMPLATE_DEFINITIONS;

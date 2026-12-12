@@ -287,6 +287,8 @@ enum FilePurpose {
   DOCUMENT
   IMPORT
   DPA
+  /// Receipt attached to an expense claim line. Private: submitter and expense managers only.
+  RECEIPT
 }
 
 enum ResignationStatus {
@@ -361,41 +363,44 @@ model PlatformAdmin {
 
 /// An association. The tenant boundary for every other table.
 model Tenant {
-  id               String       @id @default(uuid(7)) @db.Uuid
+  id                   String       @id @default(uuid(7)) @db.Uuid
   /// Subdomain label: <slug>.memberadmin.app
-  slug             String       @unique @db.VarChar(63)
-  name             String       @db.VarChar(200)
-  legalName        String?      @map("legal_name") @db.VarChar(200)
-  status           TenantStatus @default(TRIAL)
+  slug                 String       @unique @db.VarChar(63)
+  name                 String       @db.VarChar(200)
+  legalName            String?      @map("legal_name") @db.VarChar(200)
+  status               TenantStatus @default(TRIAL)
   /// Default IANA timezone for scheduling, e.g. "Europe/Amsterdam".
-  timezone         String       @default("Europe/Amsterdam") @db.VarChar(64)
-  locale           String       @default("nl-NL") @db.VarChar(10)
-  currency         String       @default("EUR") @db.Char(3)
-  contactEmail     String       @map("contact_email") @db.VarChar(320)
+  timezone             String       @default("Europe/Amsterdam") @db.VarChar(64)
+  locale               String       @default("nl-NL") @db.VarChar(10)
+  currency             String       @default("EUR") @db.Char(3)
+  contactEmail         String       @map("contact_email") @db.VarChar(320)
   /// Whether new signups require board approval before becoming ACTIVE.
-  requiresApproval Boolean      @default(true) @map("requires_approval")
+  requiresApproval     Boolean      @default(true) @map("requires_approval")
   /// Which personal details the association asks for; only states that differ from the
   /// defaults are stored (`field-policy.ts` in contracts). Null = defaults.
-  memberFieldPolicy Json?       @map("member_field_policy")
+  memberFieldPolicy    Json?        @map("member_field_policy")
   /// Optional modules switched on or off (`modules.ts` in contracts). Null = every
   /// module on, which is what associations created before modules existed get.
-  modules         Json?
+  modules              Json?
+  /// Production mode (docs/production-mode.md): module and feature keys this association may
+  /// use while they are `beta`. Set only by the operator (`npm run tenant:beta`), never in the UI.
+  betaKeys             String[]     @default([]) @map("beta_keys")
   /// Privacy mode (docs/privacy-mode.md): `{enabled, strictConsent, changedAt, changedById}`.
   /// Null = off, standard consent wording.
-  privacyMode     Json?        @map("privacy_mode")
+  privacyMode          Json?        @map("privacy_mode")
   /// Members may also sign in with a password (magic links always work). Off keeps
   /// existing passwords, so switching it back on restores them.
-  passwordLoginEnabled Boolean @default(true) @map("password_login_enabled")
-  trialEndsAt     DateTime?    @map("trial_ends_at") @db.Timestamptz(3)
+  passwordLoginEnabled Boolean      @default(true) @map("password_login_enabled")
+  trialEndsAt          DateTime?    @map("trial_ends_at") @db.Timestamptz(3)
   /// Public-demo TEMPLATE: never modified by visitors, spawns sandboxes (docs/deploy.md "Public demo").
-  isDemo           Boolean      @default(false) @map("is_demo")
+  isDemo               Boolean      @default(false) @map("is_demo")
   /// Set on an ephemeral demo SANDBOX: the template it was created from.
-  demoTemplateId   String?      @map("demo_template_id") @db.Uuid
+  demoTemplateId       String?      @map("demo_template_id") @db.Uuid
   /// Sandbox only: after this moment the host stops resolving and the worker purges it.
-  demoExpiresAt    DateTime?    @map("demo_expires_at") @db.Timestamptz(3)
-  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt        DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  demoExpiresAt        DateTime?    @map("demo_expires_at") @db.Timestamptz(3)
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(3)
 
   domains                TenantDomain[]
   branding               TenantBranding?
@@ -431,6 +436,11 @@ model Tenant {
   collectionBatches      CollectionBatch[]
   bankStatements         BankStatement[]
   bankLines              BankLine[]
+  expenseCategories      ExpenseCategory[]
+  expenseClaims          ExpenseClaim[]
+  expenseClaimLines      ExpenseClaimLine[]
+  payoutBatches          PayoutBatch[]
+  payoutItems            PayoutItem[]
   emailSuppressions      EmailSuppression[]
   emailTemplateOverrides EmailTemplateOverride[]
   setupState             TenantSetupState?
@@ -648,8 +658,9 @@ model Member {
   createdActivities      Activity[]              @relation("ActivityCreator")
   ticketOrders           TicketOrder[]
 
-  invoices     Invoice[]
-  sepaMandates SepaMandate[]
+  invoices      Invoice[]
+  sepaMandates  SepaMandate[]
+  expenseClaims ExpenseClaim[] @relation("ExpenseClaimant")
 
   @@unique([tenantId, id])
   @@unique([tenantId, email])
@@ -869,10 +880,11 @@ model Committee {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  memberships CommitteeMembership[]
-  activities  Activity[]
-  audiences   ActivityAudience[]
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships   CommitteeMembership[]
+  activities    Activity[]
+  audiences     ActivityAudience[]
+  expenseClaims ExpenseClaim[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
@@ -1127,10 +1139,10 @@ model Charge {
   paidCents   Int          @default(0) @map("paid_cents")
   dueAt       DateTime?    @map("due_at") @db.Timestamptz(3)
 
-  membershipId String? @map("membership_id") @db.Uuid
-  signupId     String? @map("signup_id") @db.Uuid
+  membershipId   String? @map("membership_id") @db.Uuid
+  signupId       String? @map("signup_id") @db.Uuid
   /// The invoice this charge is the payable side of (one invoice = one charge).
-  invoiceId    String? @map("invoice_id") @db.Uuid
+  invoiceId      String? @map("invoice_id") @db.Uuid
   /// For tab items billed on an invoice: the roll-up charge (source TAB) that carries the payment.
   rolledUpIntoId String? @map("rolled_up_into_id") @db.Uuid
 
@@ -1138,14 +1150,14 @@ model Charge {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  member      Member              @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
-  membership  Membership?         @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
-  signup      ActivitySignup?     @relation(fields: [tenantId, signupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
-  invoice     Invoice?            @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
-  allocations PaymentAllocation[]
-  rolledUpInto Charge?            @relation("TabRollup", fields: [tenantId, rolledUpIntoId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
-  tabItems     Charge[]           @relation("TabRollup")
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member       Member              @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  membership   Membership?         @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  signup       ActivitySignup?     @relation(fields: [tenantId, signupId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  invoice      Invoice?            @relation(fields: [tenantId, invoiceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  allocations  PaymentAllocation[]
+  rolledUpInto Charge?             @relation("TabRollup", fields: [tenantId, rolledUpIntoId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  tabItems     Charge[]            @relation("TabRollup")
 
   @@unique([tenantId, id])
   @@unique([tenantId, invoiceId])
@@ -1417,6 +1429,7 @@ model Activity {
   availability   ActivityAvailability[]
   ticketTypes    TicketType[]
   ticketOrders   TicketOrder[]
+  expenseClaims  ExpenseClaim[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, slug, startsAt])
@@ -1465,17 +1478,17 @@ model ActivitySignup {
 
   comment String? @db.VarChar(500)
 
-  registeredAt DateTime  @default(now()) @map("registered_at") @db.Timestamptz(3)
-  promotedAt   DateTime? @map("promoted_at") @db.Timestamptz(3)
-  cancelledAt  DateTime? @map("cancelled_at") @db.Timestamptz(3)
-  cancelledBy  String?   @map("cancelled_by") @db.Uuid
-  attendedAt   DateTime? @map("attended_at") @db.Timestamptz(3)
+  registeredAt  DateTime  @default(now()) @map("registered_at") @db.Timestamptz(3)
+  promotedAt    DateTime? @map("promoted_at") @db.Timestamptz(3)
+  cancelledAt   DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  cancelledBy   String?   @map("cancelled_by") @db.Uuid
+  attendedAt    DateTime? @map("attended_at") @db.Timestamptz(3)
   /// Check-in: how many people actually came (the member plus guests); null until checked in.
   arrivedCount  Int?      @map("arrived_count")
   /// Who checked this signup in at the door (member id) and how: QR | MANUAL.
   checkedInBy   String?   @map("checked_in_by") @db.Uuid
   checkInMethod String?   @map("check_in_method") @db.VarChar(10)
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   activity Activity @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
   member   Member   @relation(fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
@@ -1797,12 +1810,13 @@ model FileObject {
   tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   uploadedBy Member? @relation("FileUploader", fields: [tenantId, uploadedById], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
-  brandingLogos   TenantBranding[] @relation("BrandingLogo")
-  brandingBanners TenantBranding[] @relation("BrandingBanner")
-  sponsorImages   Sponsor[]        @relation("SponsorImage")
-  memberPhotos    Member[]         @relation("MemberPhoto")
+  brandingLogos   TenantBranding[]   @relation("BrandingLogo")
+  brandingBanners TenantBranding[]   @relation("BrandingBanner")
+  sponsorImages   Sponsor[]          @relation("SponsorImage")
+  memberPhotos    Member[]           @relation("MemberPhoto")
   exports         ExportJob[]
   imports         ImportJob[]
+  expenseReceipts ExpenseClaimLine[]
 
   @@unique([tenantId, id])
   @@index([tenantId, purpose])
@@ -2533,6 +2547,174 @@ model BankLine {
   @@index([tenantId, status])
   @@index([tenantId, statementId])
   @@map("bank_lines")
+}
+
+// --- Expense claims (declaraties) and payouts (docs/expense-claims.md) -------
+
+enum ExpenseClaimStatus {
+  SUBMITTED
+  /// Sent back by the treasurer; the member may edit and resubmit.
+  RETURNED
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  /// In a payout batch that has not been confirmed yet.
+  PAYING
+  PAID
+}
+
+enum ExpensePayoutMethod {
+  BATCH
+  MANUAL
+}
+
+enum PayoutBatchStatus {
+  CREATED
+  SUBMITTED
+  PROCESSED
+  CANCELLED
+}
+
+enum PayoutItemStatus {
+  PENDING
+  PAID
+  RETURNED
+}
+
+/// Association-defined cost category, optionally mapped to a ledger account.
+model ExpenseCategory {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  name       String    @db.VarChar(100)
+  ledgerCode String?   @map("ledger_code") @db.VarChar(20)
+  position   Int       @default(0)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines  ExpenseClaimLine[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, position])
+  @@map("expense_categories")
+}
+
+/// A member's request to be reimbursed for money spent on behalf of the association.
+model ExpenseClaim {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  tenantId            String               @map("tenant_id") @db.Uuid
+  /// "D2026-0012": gapless per association and calendar year of submission.
+  number              String               @db.VarChar(40)
+  year                Int
+  sequence            Int
+  memberId            String               @map("member_id") @db.Uuid
+  status              ExpenseClaimStatus   @default(SUBMITTED)
+  description         String               @db.VarChar(300)
+  committeeId         String?              @map("committee_id") @db.Uuid
+  activityId          String?              @map("activity_id") @db.Uuid
+  totalCents          Int                  @map("total_cents")
+  currency            String               @default("EUR") @db.Char(3)
+  /// Account the claim is paid to, as confirmed by the member on (re)submission.
+  payoutIbanEncrypted Bytes                @map("payout_iban_encrypted")
+  payoutIbanHash      String               @map("payout_iban_hash") @db.VarChar(64)
+  payoutAccountHolder String               @map("payout_account_holder") @db.VarChar(200)
+  submittedAt         DateTime             @map("submitted_at") @db.Timestamptz(3)
+  decidedAt           DateTime?            @map("decided_at") @db.Timestamptz(3)
+  decidedById         String?              @map("decided_by_id") @db.Uuid
+  /// Reason for a rejection or for sending the claim back.
+  decisionReason      String?              @map("decision_reason") @db.VarChar(500)
+  paidAt              DateTime?            @map("paid_at") @db.Timestamptz(3)
+  paidVia             ExpensePayoutMethod? @map("paid_via")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member             @relation("ExpenseClaimant", fields: [tenantId, memberId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  committee   Committee?         @relation(fields: [tenantId, committeeId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  activity    Activity?          @relation(fields: [tenantId, activityId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  lines       ExpenseClaimLine[]
+  payoutItems PayoutItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([tenantId, memberId])
+  @@map("expense_claims")
+}
+
+model ExpenseClaimLine {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  claimId       String   @map("claim_id") @db.Uuid
+  position      Int
+  spentOn       DateTime @map("spent_on") @db.Date
+  description   String   @db.VarChar(300)
+  categoryId    String   @map("category_id") @db.Uuid
+  amountCents   Int      @map("amount_cents")
+  receiptFileId String   @map("receipt_file_id") @db.Uuid
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  claim    ExpenseClaim    @relation(fields: [tenantId, claimId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  category ExpenseCategory @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  receipt  FileObject      @relation(fields: [tenantId, receiptFileId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, claimId])
+  @@index([tenantId, categoryId])
+  @@map("expense_claim_lines")
+}
+
+/// A pain.001 SEPA credit-transfer batch paying out approved expense claims.
+model PayoutBatch {
+  id                     String            @id @default(uuid(7)) @db.Uuid
+  tenantId               String            @map("tenant_id") @db.Uuid
+  /// pain.001 MsgId: unique per association.
+  messageId              String            @map("message_id") @db.VarChar(35)
+  status                 PayoutBatchStatus @default(CREATED)
+  requestedExecutionDate DateTime          @map("requested_execution_date") @db.Date
+  itemCount              Int               @default(0) @map("item_count")
+  totalCents             Int               @default(0) @map("total_cents")
+  currency               String            @default("EUR") @db.Char(3)
+  /// Association account at creation time, so a re-download is byte-identical.
+  debtor                 Json              @default("{}")
+  createdById            String?           @map("created_by_id") @db.Uuid
+  submittedAt            DateTime?         @map("submitted_at") @db.Timestamptz(3)
+  processedAt            DateTime?         @map("processed_at") @db.Timestamptz(3)
+  cancelledAt            DateTime?         @map("cancelled_at") @db.Timestamptz(3)
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  PayoutItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, messageId])
+  @@index([tenantId, status])
+  @@map("payout_batches")
+}
+
+model PayoutItem {
+  id                    String           @id @default(uuid(7)) @db.Uuid
+  tenantId              String           @map("tenant_id") @db.Uuid
+  batchId               String           @map("batch_id") @db.Uuid
+  claimId               String           @map("claim_id") @db.Uuid
+  amountCents           Int              @map("amount_cents")
+  endToEndId            String           @map("end_to_end_id") @db.VarChar(35)
+  creditorName          String           @map("creditor_name") @db.VarChar(200)
+  creditorIbanEncrypted Bytes            @map("creditor_iban_encrypted")
+  remittance            String           @db.VarChar(140)
+  status                PayoutItemStatus @default(PENDING)
+  returnReason          String?          @map("return_reason") @db.VarChar(300)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  batch  PayoutBatch  @relation(fields: [tenantId, batchId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+  claim  ExpenseClaim @relation(fields: [tenantId, claimId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, endToEndId])
+  @@index([tenantId, batchId])
+  @@index([tenantId, claimId])
+  @@map("payout_items")
 }
 
 // ===========================================================================

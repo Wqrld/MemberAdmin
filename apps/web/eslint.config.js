@@ -35,6 +35,21 @@ export default defineConfig([
     },
   },
   {
+    // Playwright tests, not React: fixtures call `use()`, which is not a hook,
+    // and API responses are read loosely on purpose.
+    files: ['e2e/**', 'playwright.config.ts'],
+    languageOptions: { globals: globals.node },
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      'no-empty-pattern': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    files: ['sw/**/*.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     // Vendored shadcn output. Kept lint-clean of our rules rather than edited,
     // so `shadcn add --diff` stays a meaningful comparison against upstream.
     files: ['src/components/ui/**', 'src/hooks/use-mobile.ts'],

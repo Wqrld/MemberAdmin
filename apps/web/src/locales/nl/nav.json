@@ -1,5 +1,6 @@
 {
   "payments": "Betalingen",
+  "expenses": "Declaraties",
   "committees": "Commissies",
   "admin": "Overzicht",
   "admin-setup": "Startchecklist",
@@ -15,6 +16,9 @@
   "admin-finance-tab": "Activiteitenrekening",
   "admin-finance-collections": "Incasso",
   "admin-finance-bank": "Bankafschriften",
+  "admin-finance-expenses": "Declaraties",
+  "admin-finance-payouts": "Uitbetalingen",
+  "admin-finance-expense-categories": "Kostensoorten",
   "admin-finance-mandates": "Machtigingen",
   "admin-finance-dues": "Contributieregels",
   "admin-finance-tiers": "Lidmaatschapstypes",

@@ -68,7 +68,9 @@
       "draftActivities": "Niet-gepubliceerde activiteiten",
       "draftActivitiesHint": "nog concept",
       "autoDeactivated": "Automatisch inactief gezet",
-      "autoDeactivatedHint": "onbetaald, bekijken"
+      "autoDeactivatedHint": "onbetaald, bekijken",
+      "pendingExpenseClaims": "Declaraties te beoordelen",
+      "pendingExpenseClaimsHint": "wachten op besluit"
     },
     "audit": {
       "entity": {
@@ -111,7 +113,17 @@
         "webhook": "Webhook",
         "verification": "Verificatie",
         "create": "Aangemaakt",
-        "export": "Export"
+        "export": "Export",
+        "expense_claim": "Declaratie",
+        "expense_category": "Kostensoort",
+        "payout": "Uitbetaling",
+        "refund": "Terugbetaling",
+        "setup": "Inrichting",
+        "tab": "Activiteitenrekening",
+        "tab_run": "Rekeningrun",
+        "team": "Team",
+        "team_season": "Seizoen",
+        "ticket": "Kaartje"
       },
       "verb": {
         "created": "aangemaakt",
@@ -191,7 +203,75 @@
         "branding_updated": "huisstijl bijgewerkt",
         "provisioned": "aangemaakt",
         "expired_unpaid": "automatisch verlopen (onbetaald)",
-        "reactivated_after_payment": "automatisch heractiveerd na betaling"
+        "reactivated_after_payment": "automatisch heractiveerd na betaling",
+        "walk_in_guests_adjusted": "gasten aan de deur aangepast",
+        "link_reset": "link vernieuwd",
+        "duplicated": "gekopieerd",
+        "test_sent": "test verstuurd",
+        "unscheduled": "inplanning ingetrokken",
+        "rejected": "afgewezen",
+        "signup_started": "gestart bij aanmelding",
+        "ticket_started": "gestart voor kaartjes",
+        "checked_in": "ingecheckt",
+        "check_in_adjusted": "check-in aangepast",
+        "check_in_undone": "check-in ongedaan gemaakt",
+        "walk_in": "binnenloper toegevoegd",
+        "written_off": "afgeboekt",
+        "player_added": "speler toegevoegd",
+        "player_removed": "speler verwijderd",
+        "rolled_over": "doorgezet naar nieuw seizoen",
+        "staff_removed": "staflid verwijderd",
+        "staff_set": "staf ingesteld",
+        "training_scheduled": "training ingepland",
+        "beta_changed": "beta-toegang gewijzigd",
+        "domain_added": "domein toegevoegd",
+        "domain_primary_changed": "hoofddomein gewijzigd",
+        "domain_removed": "domein verwijderd",
+        "domain_verified": "domein geverifieerd",
+        "member_fields_updated": "ledengegevens-instellingen bijgewerkt",
+        "modules_updated": "modules bijgewerkt",
+        "privacy_mode_updated": "privacymodus bijgewerkt",
+        "order_created": "bestelling aangemaakt",
+        "order_late_refund": "late betaling terugbetaald",
+        "order_paid": "bestelling betaald",
+        "order_paid_late": "bestelling te laat betaald",
+        "order_refunded": "bestelling terugbetaald",
+        "orders_cancelled": "bestellingen geannuleerd",
+        "type_created": "soort aangemaakt",
+        "type_updated": "soort bijgewerkt",
+        "test_email_sent": "testmail verstuurd"
+      },
+      "action": {
+        "expense_claim": {
+          "submitted": "Declaratie ingediend",
+          "updated": "Declaratie aangepast",
+          "withdrawn": "Declaratie ingetrokken",
+          "resubmitted": "Declaratie opnieuw ingediend",
+          "approved": "Declaratie goedgekeurd",
+          "rejected": "Declaratie afgewezen",
+          "returned": "Declaratie teruggestuurd",
+          "paid": "Declaratie uitbetaald",
+          "payout_started": "Declaratie in uitbetaling gezet",
+          "payout_returned": "Uitbetaling declaratie teruggeboekt",
+          "payout_cancelled": "Declaratie uit geannuleerde uitbetaling gehaald"
+        },
+        "expense_category": {
+          "defaults_created": "Standaard kostensoorten aangemaakt",
+          "created": "Kostensoort aangemaakt",
+          "updated": "Kostensoort bijgewerkt",
+          "archived": "Kostensoort gearchiveerd",
+          "restored": "Kostensoort hersteld"
+        },
+        "payout": {
+          "created": "Uitbetalingsbatch aangemaakt",
+          "downloaded": "Uitbetalingsbestand gedownload",
+          "submitted": "Uitbetalingsbatch naar de bank gestuurd",
+          "processed": "Uitbetalingsbatch verwerkt",
+          "cancelled": "Uitbetalingsbatch geannuleerd",
+          "item_paid": "Uitbetaling bevestigd door de bank",
+          "batch_paid": "Uitbetalingsbatch bevestigd door de bank",
+          "item_returned": "Uitbetaling teruggeboekt door de bank"
+        }
       }
     }
   },

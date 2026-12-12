@@ -5,61 +5,36 @@
  *
  * The API refuses the module's endpoints too (`moduleGuard`), so this is about
  * not showing what does not work, not about security.
+ *
+ * Production mode (docs/production-mode.md): the bootstrap leaves hidden
+ * modules and features out entirely, so here they are simply off.
  */
+import * as React from "react"
 import {
   ALL_MODULES_ON,
+  MODULE_KEYS,
+  featureDef,
+  type FeatureKey,
   type ModuleKey,
   type ModuleSet,
 } from "@memberadmin/contracts"
+import { moduleForRoute } from "@/app/route-modules"
 import { useTenant } from "@/app/tenant"
 
-/** Route prefix → module. `null` carves a core page out of a module's prefix. */
-const ROUTE_MODULES: Array<[prefix: string, module: ModuleKey | null]> = [
-  ["/agenda", "activities"],
-  ["/tickets", "activities"],
-  ["/ticket", "activities"],
-  ["/scan", "activities"],
-  ["/activities", "activities"],
-  ["/admin/activities", "activities"],
-  ["/profile/calendar", "activities"],
-  ["/teams", "teams"],
-  ["/admin/teams", "teams"],
-  ["/committees", "committees"],
-  ["/admin/committees", "committees"],
-  ["/payments", "invoicing"],
-  ["/pay", "onlinePayments"],
-  ["/profile/mandate", "sepa"],
-  ["/profile/resign", "resignations"],
-  ["/admin/members/import", "memberImport"],
-  ["/admin/finance", "invoicing"],
-  // Membership tiers are core (member types), they only live in the finance section.
-  ["/admin/finance/tiers", null],
-  ["/admin/finance/dues", "dues"],
-  ["/admin/finance/runs", "dues"],
-  ["/admin/finance/mandates", "sepa"],
-  ["/admin/finance/collections", "sepa"],
-  ["/admin/finance/bank", "bank"],
-  ["/admin/campaigns", "campaigns"],
-  ["/admin/sponsors", "sponsors"],
-  ["/admin/settings/billing", "invoicing"],
-  ["/admin/settings/domains", "customDomains"],
-  ["/admin/settings/api-keys", "publicApi"],
-  ["/admin/settings/webhooks", "publicApi"],
-]
+export { ROUTE_MODULES, moduleForRoute } from "@/app/route-modules"
 
-const SORTED = [...ROUTE_MODULES].sort((a, b) => b[0].length - a[0].length)
-
-/** The module a SPA path belongs to, or null for core pages. Most specific prefix wins. */
-export function moduleForRoute(pathname: string): ModuleKey | null {
-  for (const [prefix, module] of SORTED) {
-    if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return module
-  }
-  return null
-}
-
-/** A bootstrap cached before modules existed has none: treat that as everything on. */
-export function modulesFrom(tenant: { modules?: ModuleSet }): ModuleSet {
-  return tenant.modules ?? ALL_MODULES_ON
+/**
+ * A bootstrap cached before modules existed has none: treat that as everything
+ * on. A key that is missing was hidden by production mode: off.
+ */
+export function modulesFrom(tenant: {
+  modules?: Partial<ModuleSet>
+}): ModuleSet {
+  const modules = tenant.modules
+  if (!modules) return ALL_MODULES_ON
+  return Object.fromEntries(
+    MODULE_KEYS.map((key) => [key, modules[key] === true])
+  ) as ModuleSet
 }
 
 export function isRouteEnabled(modules: ModuleSet, pathname: string): boolean {
@@ -68,9 +43,22 @@ export function isRouteEnabled(modules: ModuleSet, pathname: string): boolean {
 }
 
 export function useModules(): ModuleSet {
-  return modulesFrom(useTenant())
+  const tenant = useTenant()
+  return React.useMemo(() => modulesFrom(tenant), [tenant])
 }
 
 export function useModule(key: ModuleKey): boolean {
   return useModules()[key]
+}
+
+/**
+ * A release feature (contracts `features.ts`). Off when production mode hides
+ * it (the bootstrap leaves it out) or when its module is off.
+ */
+export function useFeature(key: FeatureKey): boolean {
+  const tenant = useTenant()
+  const module = featureDef(key).module
+  return (
+    tenant.features[key] === true && (!module || modulesFrom(tenant)[module])
+  )
 }

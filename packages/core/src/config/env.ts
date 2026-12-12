@@ -100,6 +100,13 @@ const envSchema = z.object({
   STORAGE_SECRET_KEY: z.string().default(''),
   STORAGE_REGION: z.string().default('eu-west-1'),
 
+  /**
+   * Production mode (docs/production-mode.md): only stable modules and features,
+   * plus the beta keys an association was opted in for. Unset follows NODE_ENV,
+   * so a missing variable in production can only hide things, never expose them.
+   */
+  PRODUCTION_MODE: z.enum(['true', 'false']).optional(),
+
   /** Public demo (docs/deploy.md "Public demo"). */
   DEMO_SANDBOX_TTL_MINUTES: z.coerce.number().int().min(5).max(24 * 60).default(240),
   DEMO_MAX_SANDBOXES: z.coerce.number().int().min(1).max(10_000).default(25),
@@ -114,6 +121,8 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema> & {
   isProduction: boolean;
+  /** `PRODUCTION_MODE`, defaulting to true when NODE_ENV=production. */
+  productionMode: boolean;
   isTest: boolean;
   sessionSecrets: string[];
 };
@@ -144,6 +153,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   cached = {
     ...parsed.data,
     isProduction: parsed.data.NODE_ENV === 'production',
+    productionMode: parsed.data.PRODUCTION_MODE
+      ? parsed.data.PRODUCTION_MODE === 'true'
+      : parsed.data.NODE_ENV === 'production',
     isTest: parsed.data.NODE_ENV === 'test',
     sessionSecrets: parsed.data.SESSION_SECRET.split(',')
       .map((s) => s.trim())

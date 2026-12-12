@@ -22,7 +22,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
@@ -629,15 +629,15 @@ function FormEditor({
             <p className="text-sm text-muted-foreground">{t("forms.spamBody")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              nativeButton={false}
-              render={<a href={shareUrl} target="_blank" rel="noreferrer" />}
+            <a
+              href={shareUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonVariants({ variant: "outline" })}
             >
               <ExternalLink data-icon="inline-start" />
               {t("forms.open")}
-            </Button>
+            </a>
             <Button type="button" variant="outline" onClick={() => setPreview((v) => !v)}>
               {preview ? t("forms.hidePreview") : t("forms.showPreview")}
             </Button>

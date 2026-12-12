@@ -3,13 +3,16 @@ import { ApiError } from "@/lib/api-client"
 
 /**
  * Raw-bytes upload for public images (logo, banner, sponsor, images in a
- * campaign) and private email attachments. The shared API client only speaks
+ * campaign), private email attachments and expense receipts. The shared API client only speaks
  * JSON and the files API takes its metadata on the query string, so this
  * posts the `File` as the body.
  */
 export async function uploadFile(
   file: File,
-  purpose: Extract<FilePurpose, "LOGO" | "BANNER" | "SPONSOR" | "EMAIL_ATTACHMENT">,
+  purpose: Extract<
+    FilePurpose,
+    "LOGO" | "BANNER" | "SPONSOR" | "EMAIL_ATTACHMENT" | "RECEIPT"
+  >,
   options: { isPublic?: boolean } = {}
 ): Promise<UploadedFile> {
   const params = new URLSearchParams({

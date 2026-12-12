@@ -136,7 +136,9 @@ export function BootstrapGate({ children }: { children: React.ReactNode }) {
   return (
     <TenantContext.Provider value={bootstrap.data}>
       <TenantEffects tenant={bootstrap.data} />
-      {bootstrap.data.demo?.kind === "TEMPLATE" ? (
+      {/* The demo entry is a release feature (`publicDemo`); without it a template is a plain read-only page. */}
+      {bootstrap.data.demo?.kind === "TEMPLATE" &&
+      bootstrap.data.features.publicDemo ? (
         <React.Suspense fallback={null}>
           <DemoGate />
         </React.Suspense>

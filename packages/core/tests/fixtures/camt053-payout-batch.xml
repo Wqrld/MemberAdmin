@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>STMT-PAYOUT-BATCH</MsgId><CreDtTm>{{DATE}}T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>PAYOUT-002</Id>
+      <Acct><Id><IBAN>{{ACCOUNT_IBAN}}</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <!-- a whole pain.001 batch booked as one debit (batch booking), referring to {{BATCH_TAG}} -->
+      <Ntry>
+        <Amt Ccy="EUR">{{AMOUNT}}</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>{{DATE}}</Dt></BookgDt><ValDt><Dt>{{DATE}}</Dt></ValDt>
+        <AcctSvcrRef>REF-B1</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>ESCT</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><Btch><{{BATCH_TAG}}>{{BATCH_REF}}</{{BATCH_TAG}}><NbOfTxs>{{COUNT}}</NbOfTxs></Btch></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

@@ -14,7 +14,7 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import {
@@ -91,14 +91,13 @@ export function TabPage() {
         description={t("tab.description")}
         actions={
           <Can permission={PERMISSIONS.SETTINGS_MANAGE}>
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link to={"/admin/settings/billing" as never} />}
+            <Link
+              to={"/admin/settings/billing" as never}
+              className={buttonVariants({ variant: "outline" })}
             >
               <Settings data-icon="inline-start" />
               {t("tab.settings")}
-            </Button>
+            </Link>
           </Can>
         }
       />

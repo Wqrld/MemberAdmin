@@ -23,7 +23,8 @@ const members = [1, 2, 3, 4].map((n) => ({
 const AMOUNT = "25,00"
 
 /** A weekday at least `days` ahead (UTC), as YYYY-MM-DD. */
-function collectionDate(days = 6): string {
+/** Default is past the 14-day SEPA pre-notification period, so debtors who were not told yet are no obstacle. */
+function collectionDate(days = 15): string {
   const d = new Date(Date.now() + days * 86_400_000)
   while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1)
   return d.toISOString().slice(0, 10)
@@ -33,7 +34,6 @@ test.describe.serial("Dues", () => {
   test.use({ baseURL: TENANTS.alfa.url, locale: "en-GB" })
   let board: Api
   let tierId = ""
-  let ruleId = ""
   const invoiceNumbers: string[] = []
   let e2eIds: string[] = []
   let batchId = ""
@@ -105,7 +105,6 @@ test.describe.serial("Dues", () => {
     const rules = await board.get("/billing/dues-rules")
     const rule = ((rules.items ?? rules) as any[]).find((r) => r.tierId === tierId)
     expect(rule.amountCents).toBe(2500)
-    ruleId = rule.id
     expect(errors).toEqual([])
   })
 

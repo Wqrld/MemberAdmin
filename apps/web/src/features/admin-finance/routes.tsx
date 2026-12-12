@@ -7,8 +7,10 @@ import {
   validateBankSearch,
   validateCollectionsSearch,
   validateDebtorsSearch,
+  validateExpensesSearch,
   validateInvoicesSearch,
   validateMandatesSearch,
+  validatePayoutsSearch,
 } from "./search"
 
 const load = () => loadNamespaces(["admin-finance"])
@@ -19,7 +21,9 @@ const route = (
   load_: () => Promise<Record<string, unknown>>,
   options: {
     validateSearch?: (search: Record<string, unknown>) => unknown
-    permission?: (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
+    permission?:
+      | (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
+      | Array<(typeof PERMISSIONS)[keyof typeof PERMISSIONS]>
   } = {}
 ) =>
   createRoute({
@@ -56,9 +60,23 @@ export const adminFinanceRoutes = [
     validateSearch: validateBankSearch,
   }),
   route(
+    "/admin/finance/expenses",
+    "ExpenseClaimsPage",
+    () => import("./pages/expense-claims-page"),
+    { validateSearch: validateExpensesSearch }
+  ),
+  route(
+    "/admin/finance/expenses/categories",
+    "ExpenseCategoriesPage",
+    () => import("./pages/expense-categories-page")
+  ),
+  route("/admin/finance/payouts", "PayoutsPage", () => import("./pages/payouts-page"), {
+    validateSearch: validatePayoutsSearch,
+  }),
+  route(
     "/admin/settings/billing",
     "BillingSettingsPage",
     () => import("./pages/billing-settings-page"),
-    { permission: PERMISSIONS.SETTINGS_MANAGE }
+    { permission: [PERMISSIONS.SETTINGS_MANAGE, PERMISSIONS.PAYMENTS_MANAGE] }
   ),
 ]

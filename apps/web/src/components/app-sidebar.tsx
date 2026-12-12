@@ -14,6 +14,7 @@ import { useModules } from "@/app/modules"
 import { SETTINGS_NAV_PATHS } from "@/features/admin-settings/settings-nav-paths"
 import { isVisible } from "@/components/nav-visibility"
 import { BrandMark } from "@/components/brand-mark"
+import { Feature } from "@/components/feature"
 import {
   InstallAppMenuItem,
   InstallHelpDialog,
@@ -248,9 +249,11 @@ export function AppSidebar({
                     <UserRound />
                     {t("shell.profile")}
                   </DropdownMenuItem>
-                  <InstallAppMenuItem
-                    onShowIosHelp={() => setInstallHelpOpen(true)}
-                  />
+                  <Feature name="pwaInstall">
+                    <InstallAppMenuItem
+                      onShowIosHelp={() => setInstallHelpOpen(true)}
+                    />
+                  </Feature>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem

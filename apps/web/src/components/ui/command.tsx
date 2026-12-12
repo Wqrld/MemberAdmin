@@ -58,7 +58,8 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
-        {children}
+        {/* cmdk items need the Command store around them, or the palette crashes on open. */}
+        <Command>{children}</Command>
       </DialogContent>
     </Dialog>
   )

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { ButtonLink } from "@/components/button-link"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useActivity } from "@/features/activities/api"
 import { ActivityForm } from "../components/activity-form"
@@ -75,17 +75,14 @@ export function EditActivityPage() {
     <Frame
       title={t("form.editTitle")}
       back={
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          size="sm"
-          render={
-            <Link to="/admin/activities/$id" params={{ id } as never} />
-          }
+        <Link
+          to="/admin/activities/$id"
+          params={{ id } as never}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
           <ArrowLeft data-icon="inline-start" />
           {query.data?.title ?? t("title")}
-        </Button>
+        </Link>
       }
     >
       {query.isError ? (

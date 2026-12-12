@@ -1,4 +1,3 @@
-/* eslint-env serviceworker */
 /*
  * Service worker for the association portal. Plain JS, no build step of its own:
  * the Vite plugin in `vite/sw-plugin.ts` fills in PRECACHE and BUILD and emits

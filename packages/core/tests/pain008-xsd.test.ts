@@ -143,7 +143,8 @@ describe.skipIf(!hasXmllint)('pain.008.001.02 against the official XSD and EPC r
         creditor: { name: `Studenten & Sport Vereniging «Één» ${'n'.repeat(90)}`, creditorId: 'NL69ZZZ123456780000', iban: 'NL91ABNA0417164300' },
       }),
     );
-    expect(xml).toMatch(/^[\x00-\x7f]*$/);
+    // Only ASCII left (the SEPA character set is a subset of it).
+    expect([...xml].every((c) => c.charCodeAt(0) < 0x80)).toBe(true);
     expect(xml).not.toContain('<b>');
   });
 

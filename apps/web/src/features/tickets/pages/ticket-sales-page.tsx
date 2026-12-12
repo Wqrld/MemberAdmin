@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -66,28 +66,27 @@ export function TicketSalesPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 md:p-6">
       <div>
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          size="sm"
-          render={<Link to="/admin/activities/$id" params={{ id } as never} />}
+        <Link
+          to="/admin/activities/$id"
+          params={{ id } as never}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
           <ArrowLeft data-icon="inline-start" />
           {data?.activity.title ?? t("sales.back")}
-        </Button>
+        </Link>
       </div>
       <PageHeader
         title={t("sales.title")}
         description={data?.activity.title}
         actions={
-          <Button
-            nativeButton={false}
-            variant="outline"
-            render={<a href={salesCsvUrl(id)} download />}
+          <a
+            href={salesCsvUrl(id)}
+            download
+            className={buttonVariants({ variant: "outline" })}
           >
             <Download data-icon="inline-start" />
             {t("sales.export")}
-          </Button>
+          </a>
         }
       />
 

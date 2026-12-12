@@ -1,11 +1,18 @@
 import * as React from "react"
-import { Mail, MoreHorizontal, Phone, UserMinus, UserPlus, Users } from "lucide-react"
+import {
+  Mail,
+  MoreHorizontal,
+  Phone,
+  UserMinus,
+  UserPlus,
+  Users,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { TeamDetail, TeamRosterEntry } from "@memberadmin/contracts"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { EmptyState } from "@/components/empty-state"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,26 +37,22 @@ function ContactLinks({
   return (
     <>
       {phone ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-10"
+        <a
+          href={`tel:${phone}`}
           aria-label={t("roster.call", { name })}
-          render={<a href={`tel:${phone}`} />}
+          className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10" })}
         >
           <Phone />
-        </Button>
+        </a>
       ) : null}
       {email ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-10"
+        <a
+          href={`mailto:${email}`}
           aria-label={t("roster.mail", { name })}
-          render={<a href={`mailto:${email}`} />}
+          className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10" })}
         >
           <Mail />
-        </Button>
+        </a>
       ) : null}
     </>
   )
@@ -60,9 +63,13 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
   const { t } = useTranslation("teams")
   const mutations = useTeamMutations(team.id)
   const [addingPlayer, setAddingPlayer] = React.useState(false)
-  const [addingStaff, setAddingStaff] = React.useState<TeamStaffRole | null>(null)
+  const [addingStaff, setAddingStaff] = React.useState<TeamStaffRole | null>(
+    null
+  )
   const [removing, setRemoving] = React.useState<TeamRosterEntry | null>(null)
-  const [removingStaff, setRemovingStaff] = React.useState<TeamDetail["contacts"][number] | null>(null)
+  const [removingStaff, setRemovingStaff] = React.useState<
+    TeamDetail["contacts"][number] | null
+  >(null)
 
   const players = team.roster.filter((entry) => entry.role === "PLAYER")
   const { canManage, canAdminister, canTakeAttendance } = team.access
@@ -76,10 +83,18 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
           </h2>
           {canAdminister ? (
             <div className="flex gap-1">
-              <Button variant="ghost" className="h-10" onClick={() => setAddingStaff("TRAINER")}>
+              <Button
+                variant="ghost"
+                className="h-10"
+                onClick={() => setAddingStaff("TRAINER")}
+              >
                 <UserPlus aria-hidden /> {t("roster.addTrainer")}
               </Button>
-              <Button variant="ghost" className="h-10" onClick={() => setAddingStaff("CAPTAIN")}>
+              <Button
+                variant="ghost"
+                className="h-10"
+                onClick={() => setAddingStaff("CAPTAIN")}
+              >
                 <UserPlus aria-hidden /> {t("roster.addCaptain")}
               </Button>
             </div>
@@ -96,19 +111,36 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
                 key={person.memberId}
                 className="flex items-center gap-3 rounded-xl border bg-card p-3"
               >
-                <PersonAvatar name={person.displayName} photoUrl={person.photoUrl} size="lg" />
+                <PersonAvatar
+                  name={person.displayName}
+                  photoUrl={person.photoUrl}
+                  size="lg"
+                />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">{person.displayName}</span>
+                  <span className="truncate font-medium">
+                    {person.displayName}
+                  </span>
                   <Badge variant="secondary" className="w-fit">
                     {t(`role.${person.role}`)}
                   </Badge>
                 </div>
-                <ContactLinks name={person.displayName} email={person.email} phone={person.phone} />
+                <ContactLinks
+                  name={person.displayName}
+                  email={person.email}
+                  phone={person.phone}
+                />
                 {canAdminister ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
-                        <Button variant="ghost" size="icon" className="size-10" aria-label={t("roster.menu", { name: person.displayName })} />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-10"
+                          aria-label={t("roster.menu", {
+                            name: person.displayName,
+                          })}
+                        />
                       }
                     >
                       <MoreHorizontal />
@@ -118,13 +150,19 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
                         onClick={() =>
                           mutations.setStaff.mutate({
                             memberId: person.memberId,
-                            role: person.role === "TRAINER" ? "CAPTAIN" : "TRAINER",
+                            role:
+                              person.role === "TRAINER" ? "CAPTAIN" : "TRAINER",
                           })
                         }
                       >
-                        {person.role === "TRAINER" ? t("roster.makeCaptain") : t("roster.makeTrainer")}
+                        {person.role === "TRAINER"
+                          ? t("roster.makeCaptain")
+                          : t("roster.makeTrainer")}
                       </DropdownMenuItem>
-                      <DropdownMenuItem variant="destructive" onClick={() => setRemovingStaff(person)}>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => setRemovingStaff(person)}
+                      >
                         <UserMinus /> {t("roster.removeStaff")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -139,7 +177,9 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
       <section className="flex flex-col gap-2" aria-labelledby="players-h">
         <div className="flex items-center justify-between gap-2">
           <h2 id="players-h" className="font-heading text-base font-semibold">
-            {t("roster.players", { count: team.rosterHidden ? team.rosterCount : players.length })}
+            {t("roster.players", {
+              count: team.rosterHidden ? team.rosterCount : players.length,
+            })}
           </h2>
           {canManage ? (
             <Button className="h-10" onClick={() => setAddingPlayer(true)}>
@@ -148,7 +188,10 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
           ) : null}
         </div>
         {team.rosterHidden ? (
-          <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground" data-testid="team-roster-hidden">
+          <p
+            className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+            data-testid="team-roster-hidden"
+          >
             {t("roster.hidden")}
           </p>
         ) : null}
@@ -156,7 +199,9 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
           <EmptyState
             icon={Users}
             title={t("roster.emptyTitle")}
-            description={canManage ? t("roster.emptyBodyManage") : t("roster.emptyBody")}
+            description={
+              canManage ? t("roster.emptyBodyManage") : t("roster.emptyBody")
+            }
             action={
               canManage ? (
                 <Button className="h-11" onClick={() => setAddingPlayer(true)}>
@@ -168,18 +213,32 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
         ) : (
           <ul className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
             {players.map((person) => (
-              <li key={person.memberId} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-muted/50">
-                <PersonAvatar name={person.displayName} photoUrl={person.photoUrl} />
-                <span className="min-w-0 flex-1 truncate">{person.displayName}</span>
+              <li
+                key={person.memberId}
+                className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-muted/50"
+              >
+                <PersonAvatar
+                  name={person.displayName}
+                  photoUrl={person.photoUrl}
+                />
+                <span className="min-w-0 flex-1 truncate">
+                  {person.displayName}
+                </span>
                 {canTakeAttendance ? (
-                  <ContactLinks name={person.displayName} email={person.email} phone={person.phone} />
+                  <ContactLinks
+                    name={person.displayName}
+                    email={person.email}
+                    phone={person.phone}
+                  />
                 ) : null}
                 {canManage ? (
                   <Button
                     variant="ghost"
                     size="icon"
                     className="size-10"
-                    aria-label={t("roster.remove", { name: person.displayName })}
+                    aria-label={t("roster.remove", {
+                      name: person.displayName,
+                    })}
                     onClick={() => setRemoving(person)}
                   >
                     <UserMinus />
@@ -192,7 +251,11 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
       </section>
 
       {addingPlayer ? (
-        <PlayerPickerDialog teamId={team.id} open onOpenChange={setAddingPlayer} />
+        <PlayerPickerDialog
+          teamId={team.id}
+          open
+          onOpenChange={setAddingPlayer}
+        />
       ) : null}
       <MemberPickerDialog
         open={addingStaff !== null}
@@ -218,20 +281,26 @@ export function RosterPanel({ team }: { team: TeamDetail }) {
         pending={mutations.removePlayer.isPending}
         onConfirm={() =>
           removing &&
-          mutations.removePlayer.mutate(removing.memberId, { onSuccess: () => setRemoving(null) })
+          mutations.removePlayer.mutate(removing.memberId, {
+            onSuccess: () => setRemoving(null),
+          })
         }
       />
       <ConfirmDialog
         open={removingStaff !== null}
         onOpenChange={(open) => !open && setRemovingStaff(null)}
         destructive={false}
-        title={t("roster.removeStaffTitle", { name: removingStaff?.displayName })}
+        title={t("roster.removeStaffTitle", {
+          name: removingStaff?.displayName,
+        })}
         description={t("roster.removeStaffBody")}
         confirmLabel={t("roster.removeStaff")}
         pending={mutations.removeStaff.isPending}
         onConfirm={() =>
           removingStaff &&
-          mutations.removeStaff.mutate(removingStaff.memberId, { onSuccess: () => setRemovingStaff(null) })
+          mutations.removeStaff.mutate(removingStaff.memberId, {
+            onSuccess: () => setRemovingStaff(null),
+          })
         }
       />
     </div>

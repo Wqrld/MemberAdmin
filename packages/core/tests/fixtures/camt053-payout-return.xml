@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02">
+  <BkToCstmrStmt>
+    <GrpHdr><MsgId>STMT-PAYOUT-RETURN</MsgId><CreDtTm>{{DATE}}T06:00:00</CreDtTm></GrpHdr>
+    <Stmt>
+      <Id>PAYOUT-003</Id>
+      <Acct><Id><IBAN>{{ACCOUNT_IBAN}}</IBAN></Id><Ccy>EUR</Ccy></Acct>
+      <!-- the credit transfer {{E2E}} came back: the beneficiary account is closed -->
+      <Ntry>
+        <Amt Ccy="EUR">{{AMOUNT}}</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
+        <BookgDt><Dt>{{DATE}}</Dt></BookgDt>
+        <AcctSvcrRef>REF-R1</AcctSvcrRef>
+        <BkTxCd><Domn><Cd>PMNT</Cd><Fmly><Cd>ICDT</Cd><SubFmlyCd>RRTN</SubFmlyCd></Fmly></Domn></BkTxCd>
+        <NtryDtls><TxDtls>
+          <Refs><EndToEndId>{{E2E}}</EndToEndId></Refs>
+          <RltdPties><Dbtr><Nm>Lid Een</Nm></Dbtr><DbtrAcct><Id><IBAN>NL02ABNA0123456789</IBAN></Id></DbtrAcct></RltdPties>
+          <RtrInf><Rsn><Cd>AC04</Cd></Rsn><AddtlInf>Rekening opgeheven</AddtlInf></RtrInf>
+        </TxDtls></NtryDtls>
+      </Ntry>
+    </Stmt>
+  </BkToCstmrStmt>
+</Document>

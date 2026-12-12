@@ -14,7 +14,7 @@ export interface ParsedBankLine {
   counterpartyName: string | null;
   counterpartyIban: string | null;
   endToEndId: string | null;
-  /** PmtInfId of a batch booking (direct-debit batch credit). */
+  /** PmtInfId (or MsgId) of a batch booking: a direct-debit batch credit or a credit-transfer batch debit. */
   batchRef: string | null;
   remittance: string | null;
   isReturn: boolean;
@@ -142,9 +142,9 @@ export function parseCamt053(xml: string): ParsedStatement {
       const details = ((entry.NtryDtls as Node[] | undefined) ?? []).flatMap(
         (group) => (group.TxDtls as Node[] | undefined) ?? [],
       );
-      const entryBatchRef = text(
-        pick(((entry.NtryDtls as Node[] | undefined) ?? [])[0], 'Btch', 'PmtInfId'),
-      );
+      // Batch booking: the PmtInfId of the batch, or (some banks) only the file's MsgId.
+      const batch = pick(((entry.NtryDtls as Node[] | undefined) ?? [])[0], 'Btch');
+      const entryBatchRef = text(pick(batch, 'PmtInfId')) ?? text(pick(batch, 'MsgId'));
 
       const push = (line: Omit<ParsedBankLine, 'uniqueKey' | 'accountIban' | 'currency' | 'bookingDate' | 'valueDate'>, index: number) => {
         const fingerprint = [

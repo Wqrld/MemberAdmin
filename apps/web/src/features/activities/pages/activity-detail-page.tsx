@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -173,15 +173,13 @@ export function ActivityDetailPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 md:p-6">
       <div className="flex items-center justify-between gap-2">
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          size="sm"
-          render={<Link to={signedIn ? "/agenda" : "/activities"} />}
+        <Link
+          to={signedIn ? "/agenda" : "/activities"}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
           <ArrowLeft data-icon="inline-start" />
           {t(signedIn ? "back.agenda" : "back.activities")}
-        </Button>
+        </Link>
         {session ? (
           <Can
             permission={[

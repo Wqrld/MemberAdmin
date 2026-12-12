@@ -7,7 +7,9 @@
     "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
     "start": "node --enable-source-maps dist/index.js",
     "build": "node ../../scripts/bundle.mjs .",
-    "openapi": "tsx scripts/write-openapi.ts"
+    "openapi": "tsx scripts/write-openapi.ts",
+    "tenant:beta": "dotenv -e ../../.env -- tsx scripts/tenant-beta.ts",
+    "release:surface": "tsx scripts/release-surface.ts"
   },
   "dependencies": {
     "@memberadmin/contracts": "*",

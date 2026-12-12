@@ -58,33 +58,103 @@
     }
   },
   "perm": {
-    "members_read": { "name": "Leden bekijken", "hint": "De ledenlijst en ledengegevens zien." },
-    "members_write": { "name": "Leden bewerken", "hint": "Leden, groepen, statussen en notities toevoegen en wijzigen." },
-    "members_approve": { "name": "Leden goedkeuren", "hint": "Aanmeldingen en opzeggingen accepteren of afwijzen." },
-    "members_delete": { "name": "Leden verwijderen", "hint": "Leden naar de prullenbak verplaatsen, terugzetten of anonimiseren." },
-    "members_export": { "name": "Gegevens exporteren", "hint": "Ledenlijsten en het volledige gegevensarchief downloaden." },
-    "roles_manage": { "name": "Rollen beheren", "hint": "Rollen aanpassen, bestuursleden uitnodigen en een overdracht doen." },
-    "committees_read": { "name": "Commissies bekijken", "hint": "Commissies en hun leden zien." },
-    "committees_write": { "name": "Commissies beheren", "hint": "Commissies aanmaken en hun leden beheren." },
-    "groups_write": { "name": "Groepen beheren", "hint": "Groepen en tags aanmaken en hun leden beheren." },
-    "activities_read": { "name": "Activiteiten bekijken", "hint": "De agenda en activiteitdetails zien." },
-    "activities_write": { "name": "Activiteiten beheren", "hint": "Activiteiten en reeksen maken, wijzigen en annuleren." },
-    "activities_publish": { "name": "Activiteiten publiceren", "hint": "Conceptactiviteiten zichtbaar maken voor leden." },
-    "signups_read": { "name": "Aanmeldingen bekijken", "hint": "Zien wie zich aanmeldde en de aanwezigheidslijsten." },
-    "signups_manage": { "name": "Aanmeldingen beheren", "hint": "Deelnemers toevoegen of verwijderen en aanwezigheid bijhouden." },
-    "payments_read": { "name": "Financiën bekijken", "hint": "Facturen, debiteuren, machtigingen en bankgegevens zien." },
-    "payments_manage": { "name": "Betalingen beheren", "hint": "Facturatie draaien, incasso's doen en bankregels koppelen." },
-    "memberships_manage": { "name": "Lidmaatschappen beheren", "hint": "Lidmaatschapstypes, contributieregels en bedragen aanpassen." },
-    "communications_send": { "name": "E-mail versturen", "hint": "Campagnes schrijven en versturen en de niet-mailen-lijst beheren." },
-    "settings_manage": { "name": "Instellingen beheren", "hint": "Verenigingsinstellingen, huisstijl, formulieren, systeemmails en verwerkersovereenkomst." },
-    "apikeys_manage": { "name": "API-sleutels beheren", "hint": "Sleutels voor de publieke API aanmaken en intrekken." },
-    "webhooks_manage": { "name": "Webhooks beheren", "hint": "Endpoints toevoegen die gebeurtenissen ontvangen." },
-    "audit_read": { "name": "Auditlog bekijken", "hint": "Zien wie wat wanneer heeft gewijzigd." }
+    "members_read": {
+      "name": "Leden bekijken",
+      "hint": "De ledenlijst en ledengegevens zien."
+    },
+    "members_write": {
+      "name": "Leden bewerken",
+      "hint": "Leden, groepen, statussen en notities toevoegen en wijzigen."
+    },
+    "members_approve": {
+      "name": "Leden goedkeuren",
+      "hint": "Aanmeldingen en opzeggingen accepteren of afwijzen."
+    },
+    "members_delete": {
+      "name": "Leden verwijderen",
+      "hint": "Leden naar de prullenbak verplaatsen, terugzetten of anonimiseren."
+    },
+    "members_export": {
+      "name": "Gegevens exporteren",
+      "hint": "Ledenlijsten en het volledige gegevensarchief downloaden."
+    },
+    "roles_manage": {
+      "name": "Rollen beheren",
+      "hint": "Rollen aanpassen, bestuursleden uitnodigen en een overdracht doen."
+    },
+    "committees_read": {
+      "name": "Commissies bekijken",
+      "hint": "Commissies en hun leden zien."
+    },
+    "committees_write": {
+      "name": "Commissies beheren",
+      "hint": "Commissies aanmaken en hun leden beheren."
+    },
+    "groups_write": {
+      "name": "Groepen beheren",
+      "hint": "Groepen en tags aanmaken en hun leden beheren."
+    },
+    "activities_read": {
+      "name": "Activiteiten bekijken",
+      "hint": "De agenda en activiteitdetails zien."
+    },
+    "activities_write": {
+      "name": "Activiteiten beheren",
+      "hint": "Activiteiten en reeksen maken, wijzigen en annuleren."
+    },
+    "activities_publish": {
+      "name": "Activiteiten publiceren",
+      "hint": "Conceptactiviteiten zichtbaar maken voor leden."
+    },
+    "signups_read": {
+      "name": "Aanmeldingen bekijken",
+      "hint": "Zien wie zich aanmeldde en de aanwezigheidslijsten."
+    },
+    "signups_manage": {
+      "name": "Aanmeldingen beheren",
+      "hint": "Deelnemers toevoegen of verwijderen en aanwezigheid bijhouden."
+    },
+    "payments_read": {
+      "name": "Financiën bekijken",
+      "hint": "Facturen, debiteuren, machtigingen en bankgegevens zien."
+    },
+    "payments_manage": {
+      "name": "Betalingen beheren",
+      "hint": "Facturatie draaien, incasso's doen en bankregels koppelen."
+    },
+    "memberships_manage": {
+      "name": "Lidmaatschappen beheren",
+      "hint": "Lidmaatschapstypes, contributieregels en bedragen aanpassen."
+    },
+    "communications_send": {
+      "name": "E-mail versturen",
+      "hint": "Campagnes schrijven en versturen en de niet-mailen-lijst beheren."
+    },
+    "settings_manage": {
+      "name": "Instellingen beheren",
+      "hint": "Verenigingsinstellingen, huisstijl, formulieren, systeemmails en verwerkersovereenkomst."
+    },
+    "apikeys_manage": {
+      "name": "API-sleutels beheren",
+      "hint": "Sleutels voor de publieke API aanmaken en intrekken."
+    },
+    "webhooks_manage": {
+      "name": "Webhooks beheren",
+      "hint": "Endpoints toevoegen die gebeurtenissen ontvangen."
+    },
+    "audit_read": {
+      "name": "Auditlog bekijken",
+      "hint": "Zien wie wat wanneer heeft gewijzigd."
+    }
   },
   "board": {
     "title": "Bestuur & overdracht",
     "description": "Nodig nieuwe bestuursleden uit en draag de sleutels over als het bestuur wisselt, zonder dat iemand buitengesloten raakt.",
-    "tabs": { "label": "Bestuursonderdelen", "handover": "Overdracht", "invites": "Uitnodigingen" }
+    "tabs": {
+      "label": "Bestuursonderdelen",
+      "handover": "Overdracht",
+      "invites": "Uitnodigingen"
+    }
   },
   "invites": {
     "email": "E-mail",
@@ -175,7 +245,11 @@
     },
     "none": "Nog geen overdrachten",
     "noneBody": "Wisselt het bestuur? Start hier een overdracht.",
-    "statuses": { "PENDING": "Bezig", "COMPLETED": "Afgerond", "CANCELLED": "Geannuleerd" },
+    "statuses": {
+      "PENDING": "Bezig",
+      "COMPLETED": "Afgerond",
+      "CANCELLED": "Geannuleerd"
+    },
     "createdOn": "Gestart {{date}}",
     "effectiveOn": "eindigt {{date}}",
     "completedOn": "afgerond {{date}}",
@@ -209,8 +283,69 @@
     "noneBody": "Geen regels gevonden. Probeer de filters te verruimen.",
     "noDetails": "Voor deze regel zijn geen veldwijzigingen vastgelegd.",
     "copyId": "Regel-ID kopiëren",
-    "actorLabels": { "system": "Systeem", "anonymous": "Anoniem", "platform": "Platform", "import": "Import {{file}}" },
-    "actorTypes": { "MEMBER": "Lid", "SYSTEM": "Systeem", "API_KEY": "API-sleutel" }
+    "actorLabels": {
+      "system": "Systeem",
+      "anonymous": "Anoniem",
+      "platform": "Platform",
+      "import": "Import {{file}}"
+    },
+    "actorTypes": {
+      "MEMBER": "Lid",
+      "SYSTEM": "Systeem",
+      "API_KEY": "API-sleutel"
+    },
+    "entityTypes": {
+      "SignupForm": "Aanmeldformulier",
+      "Activity": "Activiteit",
+      "ActivitySeries": "Activiteitenreeks",
+      "ApiKey": "API-sleutel",
+      "BankStatement": "Bankafschrift",
+      "BankLine": "Bankregel",
+      "FileObject": "Bestand",
+      "Payment": "Betaling",
+      "Committee": "Commissie",
+      "DuesRule": "Contributieregel",
+      "ExpenseClaim": "Declaratie",
+      "ExpenseCategory": "Declaratiesoort",
+      "TenantDomain": "Domein",
+      "EmailMessage": "E-mail",
+      "EmailSuppression": "E-mailblokkade",
+      "EmailTemplate": "E-mailsjabloon",
+      "CustomFieldDefinition": "Eigen veld",
+      "Invoice": "Factuur",
+      "BillingSettings": "Factuurinstellingen",
+      "BillingRun": "Factuurrun",
+      "MemberGroup": "Groep",
+      "ImportJob": "Import",
+      "CollectionBatch": "Incassobatch",
+      "CollectionItem": "Incassopost",
+      "ActivitySignup": "Inschrijving",
+      "TicketOrder": "Kaartjesbestelling",
+      "TicketType": "Kaartjessoort",
+      "Charge": "Kosten",
+      "Member": "Lid",
+      "Membership": "Lidmaatschap",
+      "MembershipTier": "Lidmaatschapstype",
+      "SepaMandate": "Machtiging",
+      "EmailCampaign": "Mailing",
+      "SavedFilter": "Opgeslagen filter",
+      "ResignationRequest": "Opzegging",
+      "Handover": "Overdracht",
+      "Role": "Rol",
+      "TeamSeason": "Seizoen",
+      "Session": "Sessie",
+      "Sponsor": "Sponsor",
+      "Team": "Team",
+      "PayoutBatch": "Uitbetaling",
+      "PayoutItem": "Uitbetalingsregel",
+      "Invite": "Uitnodiging",
+      "Tenant": "Vereniging",
+      "DpaSignature": "Verwerkersovereenkomst",
+      "WebhookEndpoint": "Webhook",
+      "WebhookDelivery": "Webhookbezorging"
+    },
+    "allEntityTypes": "Alles",
+    "actionCode": "Actiecode"
   },
   "exports": {
     "title": "Exports",
@@ -225,17 +360,37 @@
     "failed": "Mislukt",
     "expired": "Verlopen",
     "format": "Formaat",
-    "formats": { "csv": "CSV-bestanden (één per tabel)", "xlsx": "Excel-werkmap" },
+    "formats": {
+      "csv": "CSV-bestanden (één per tabel)",
+      "xlsx": "Excel-werkmap"
+    },
     "retention": "Exports bevatten persoonsgegevens. Bewaar ze veilig en verwijder ze als je klaar bent.",
     "none": "Nog geen exports",
     "noneBody": "Maak hierboven je eerste export.",
     "kinds": {
-      "MEMBERS": { "name": "Leden", "body": "Iedereen in de ledenlijst als CSV-bestand." },
-      "CHARGES": { "name": "Vorderingen", "body": "Alle vorderingen en hun betaalstatus." },
-      "SIGNUPS": { "name": "Aanmeldingen", "body": "Alle aanmeldingen voor activiteiten." },
-      "FULL": { "name": "Volledig archief", "body": "Alles wat het systeem over je vereniging bewaart in één ZIP: leden, activiteiten, financiën, instellingen en het auditlog, met een inhoudsopgave. Inloggegevens zitten er nooit in." }
+      "MEMBERS": {
+        "name": "Leden",
+        "body": "Iedereen in de ledenlijst als CSV-bestand."
+      },
+      "CHARGES": {
+        "name": "Vorderingen",
+        "body": "Alle vorderingen en hun betaalstatus."
+      },
+      "SIGNUPS": {
+        "name": "Aanmeldingen",
+        "body": "Alle aanmeldingen voor activiteiten."
+      },
+      "FULL": {
+        "name": "Volledig archief",
+        "body": "Alles wat het systeem over je vereniging bewaart in één ZIP: leden, activiteiten, financiën, instellingen en het auditlog, met een inhoudsopgave. Inloggegevens zitten er nooit in."
+      }
     },
-    "statuses": { "PENDING": "Wacht", "RUNNING": "Wordt gemaakt", "COMPLETED": "Klaar", "FAILED": "Mislukt" }
+    "statuses": {
+      "PENDING": "Wacht",
+      "RUNNING": "Wordt gemaakt",
+      "COMPLETED": "Klaar",
+      "FAILED": "Mislukt"
+    }
   },
   "data": {
     "title": "Jouw gegevens",

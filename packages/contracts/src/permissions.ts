@@ -27,6 +27,10 @@ export const PERMISSIONS = {
   PAYMENTS_READ: 'payments:read',
   PAYMENTS_MANAGE: 'payments:manage',
   MEMBERSHIPS_MANAGE: 'memberships:manage',
+  /** Submit and follow one's own expense claims (declaraties). */
+  EXPENSES_SUBMIT: 'expenses:submit',
+  /** See every claim, approve/reject/return them, pay them out, manage categories. */
+  EXPENSES_MANAGE: 'expenses:manage',
 
   COMMUNICATIONS_SEND: 'communications:send',
 
@@ -97,6 +101,8 @@ export const SYSTEM_ROLES: RolePreset[] = [
       PERMISSIONS.PAYMENTS_READ,
       PERMISSIONS.PAYMENTS_MANAGE,
       PERMISSIONS.MEMBERSHIPS_MANAGE,
+      PERMISSIONS.EXPENSES_SUBMIT,
+      PERMISSIONS.EXPENSES_MANAGE,
       PERMISSIONS.ACTIVITIES_READ,
       PERMISSIONS.SIGNUPS_READ,
       PERMISSIONS.AUDIT_READ,
@@ -120,7 +126,11 @@ export const SYSTEM_ROLES: RolePreset[] = [
     key: 'member',
     name: 'Lid',
     description: 'Sees activities and manages their own profile and signups.',
-    permissions: [PERMISSIONS.ACTIVITIES_READ, PERMISSIONS.COMMITTEES_READ],
+    permissions: [
+      PERMISSIONS.ACTIVITIES_READ,
+      PERMISSIONS.COMMITTEES_READ,
+      PERMISSIONS.EXPENSES_SUBMIT,
+    ],
     isDefault: true,
   },
 ];

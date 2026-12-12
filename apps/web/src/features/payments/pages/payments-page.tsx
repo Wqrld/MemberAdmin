@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { formatMoney, formatRelativeDays } from "@/lib/format"
@@ -147,21 +147,15 @@ export function PaymentsPage() {
 function PdfLink({ invoice }: { invoice: MyInvoice }) {
   const { t } = useTranslation("payments")
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      nativeButton={false}
-      render={
-        <a
-          href={`/api/billing/invoices/${invoice.id}/pdf`}
-          target="_blank"
-          rel="noreferrer"
-        />
-      }
+    <a
+      href={`/api/billing/invoices/${invoice.id}/pdf`}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonVariants({ variant: "ghost", size: "sm" })}
     >
       <FileText data-icon="inline-start" />
       {t("pdf")}
-    </Button>
+    </a>
   )
 }
 

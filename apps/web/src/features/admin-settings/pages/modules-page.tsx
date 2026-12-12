@@ -5,11 +5,9 @@ import { toast } from "sonner"
 import {
   MODULES,
   MODULE_GROUPS,
-  MODULE_KEYS,
   dependentsOf,
   moduleDef,
   type ModuleKey,
-  type ModuleSet,
 } from "@memberadmin/contracts"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
@@ -59,12 +57,18 @@ function requirementsOf(key: ModuleKey): ModuleKey[] {
   return [...out]
 }
 
-function Editor({ saved }: { saved: ModuleSet }) {
+/**
+ * The API lists only the modules production mode shows (docs/production-mode.md):
+ * a hidden one is absent from `saved`, so it gets no row, and saving sends only
+ * the shown ones (the API keeps the rest as stored).
+ */
+function Editor({ saved }: { saved: Partial<Record<ModuleKey, boolean>> }) {
   const { t } = useTranslation("admin-settings")
   const update = useUpdateModules()
-  const [draft, setDraft] = React.useState<ModuleSet>(saved)
+  const [draft, setDraft] = React.useState(saved)
 
-  const changed = MODULE_KEYS.filter((key) => draft[key] !== saved[key])
+  const shown = MODULES.filter((def) => def.key in saved)
+  const changed = shown.filter((def) => draft[def.key] !== saved[def.key])
   const dirty = changed.length > 0
 
   // Keep the set consistent while editing, so a save never fails on a dependency.
@@ -72,7 +76,7 @@ function Editor({ saved }: { saved: ModuleSet }) {
     setDraft((previous) => {
       const next = { ...previous, [key]: on }
       const linked = on ? requirementsOf(key) : dependentsOf(key)
-      for (const other of linked) next[other] = on
+      for (const other of linked) if (other in saved) next[other] = on
       return next
     })
 
@@ -96,61 +100,65 @@ function Editor({ saved }: { saved: ModuleSet }) {
         <span>{t("modules.dataKept")}</span>
       </p>
 
-      {MODULE_GROUPS.map((group) => (
+      {MODULE_GROUPS.filter((group) =>
+        shown.some((def) => def.group === group)
+      ).map((group) => (
         <section key={group} className="flex flex-col gap-2">
           <h2 className="font-heading text-lg font-semibold tracking-tight">
             {t(`modules.groups.${group}`)}
           </h2>
           <ul className="flex flex-col divide-y rounded-xl border bg-card">
-            {MODULES.filter((def) => def.group === group).map((def) => {
-              const id = `module-${def.key}`
-              const on = draft[def.key]
-              const isChanged = on !== saved[def.key]
-              const offDependents = dependentsOf(def.key).filter(
-                (dep) => saved[dep]
-              )
-              return (
-                <li
-                  key={def.key}
-                  className={cn(
-                    "flex items-start gap-4 p-4",
-                    isChanged && "bg-[var(--brand-solid)]/5"
-                  )}
-                >
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <label htmlFor={id} className="font-medium">
-                      {name(def.key)}
-                    </label>
-                    <p className="text-sm text-muted-foreground">
-                      {t(`modules.items.${def.key}.body`)}
-                    </p>
-                    {def.requires.length > 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        {t("modules.requires", {
-                          list: def.requires.map(name).join(", "),
-                        })}
+            {shown
+              .filter((def) => def.group === group)
+              .map((def) => {
+                const id = `module-${def.key}`
+                const on = draft[def.key] === true
+                const isChanged = on !== saved[def.key]
+                const offDependents = dependentsOf(def.key).filter(
+                  (dep) => saved[dep]
+                )
+                return (
+                  <li
+                    key={def.key}
+                    className={cn(
+                      "flex items-start gap-4 p-4",
+                      isChanged && "bg-[var(--brand-solid)]/5"
+                    )}
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <label htmlFor={id} className="font-medium">
+                        {name(def.key)}
+                      </label>
+                      <p className="text-sm text-muted-foreground">
+                        {t(`modules.items.${def.key}.body`)}
                       </p>
-                    ) : null}
-                    {isChanged && !on && offDependents.length > 0 ? (
-                      <p
-                        role="note"
-                        className="mt-1 rounded-md bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
-                      >
-                        {t("modules.alsoOff", {
-                          list: offDependents.map(name).join(", "),
-                        })}
-                      </p>
-                    ) : null}
-                  </div>
-                  <Switch
-                    id={id}
-                    checked={on}
-                    onCheckedChange={(checked) => toggle(def.key, checked)}
-                    className="mt-0.5"
-                  />
-                </li>
-              )
-            })}
+                      {def.requires.length > 0 ? (
+                        <p className="text-xs text-muted-foreground">
+                          {t("modules.requires", {
+                            list: def.requires.map(name).join(", "),
+                          })}
+                        </p>
+                      ) : null}
+                      {isChanged && !on && offDependents.length > 0 ? (
+                        <p
+                          role="note"
+                          className="mt-1 rounded-md bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+                        >
+                          {t("modules.alsoOff", {
+                            list: offDependents.map(name).join(", "),
+                          })}
+                        </p>
+                      ) : null}
+                    </div>
+                    <Switch
+                      id={id}
+                      checked={on}
+                      onCheckedChange={(checked) => toggle(def.key, checked)}
+                      className="mt-0.5"
+                    />
+                  </li>
+                )
+              })}
           </ul>
         </section>
       ))}

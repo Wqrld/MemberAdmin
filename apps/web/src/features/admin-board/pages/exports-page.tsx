@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/page-header"
 import { ResponsiveList } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
@@ -81,15 +81,14 @@ export function ExportsPage() {
       meta: { className: "w-36 text-right" },
       cell: ({ row }) =>
         row.original.downloadUrl ? (
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={<a href={row.original.downloadUrl} download />}
+          <a
+            href={row.original.downloadUrl}
+            download
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <Download data-icon="inline-start" />
             {t("exports.download")}
-          </Button>
+          </a>
         ) : row.original.status === "FAILED" ? (
           <span className="text-xs text-destructive">{row.original.error ?? t("exports.failed")}</span>
         ) : row.original.expiresAt && new Date(row.original.expiresAt) < new Date() ? (

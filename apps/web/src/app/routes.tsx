@@ -5,27 +5,13 @@
  *  - each feature exports its own routes from `features/<x>/routes.tsx`,
  *    declared with `getParentRoute: () => memberRoute` (or admin/auth/root);
  *  - registering a feature is one import and one entry in `FEATURE_ROUTES`;
- *  - every path in `planned.ts` that no feature claims renders an honest
- *    placeholder, so the navigation never links to a 404.
  *
  * The tree is assembled from each route's declared parent, so features never
  * need to know how the layouts nest.
  */
-import {
-  createRoute,
-  createRouter,
-  type AnyRoute,
-} from "@tanstack/react-router"
-import {
-  adminRoute,
-  guardPermission,
-  memberRoute,
-  rootRoute,
-} from "@/app/route-tree/parents"
-import { PLANNED, type Planned } from "@/app/planned"
-import type { RoutePath } from "@/app/navigation"
+import { createRouter, type AnyRoute } from "@tanstack/react-router"
+import { rootRoute } from "@/app/route-tree/parents"
 import { NotFoundPage, RouteErrorPage, RoutePending } from "@/app/route-states"
-import { PlaceholderPage } from "@/components/placeholder-page"
 import { activityRoutes } from "@/features/activities/routes"
 import { adminActivityRoutes } from "@/features/admin-activities/routes"
 import { adminEmailRoutes } from "@/features/admin-email/routes"
@@ -45,6 +31,7 @@ import { authRoutes } from "@/features/auth/routes"
 import { homeRoutes } from "@/features/home/routes"
 import { joinRoutes } from "@/features/join/routes"
 import { paymentsRoutes } from "@/features/payments/routes"
+import { expenseRoutes } from "@/features/expenses/routes"
 import { profileRoutes } from "@/features/profile/routes"
 import { checkinRoutes } from "@/features/checkin/routes"
 import { ticketRoutes } from "@/features/tickets/routes"
@@ -70,36 +57,13 @@ const FEATURE_ROUTES: AnyRoute[][] = [
   adminIntegrationsRoutes,
   adminDomainsRoutes,
   paymentsRoutes,
+  expenseRoutes,
   joinRoutes,
   checkinRoutes,
   ticketRoutes,
 ]
 
-function placeholder(planned: Planned) {
-  return function Planned() {
-    return <PlaceholderPage {...planned} />
-  }
-}
-
 const implemented: AnyRoute[] = FEATURE_ROUTES.flat()
-const claimed = new Set(
-  implemented.map((route) => (route.options as { path?: string }).path)
-)
-
-const placeholders: AnyRoute[] = (
-  Object.entries(PLANNED) as [RoutePath, Planned][]
-)
-  .filter(([path]) => !claimed.has(path))
-  .map(([path, planned]) => {
-    const admin = path.startsWith("/admin")
-    return createRoute({
-      getParentRoute: () => (admin ? adminRoute : memberRoute),
-      path,
-      ...(admin ? { beforeLoad: guardPermission(path) } : {}),
-      component: placeholder(planned),
-    } as never)
-  })
-
 /** Parents are discovered from `getParentRoute`, so nesting is declared once, at the leaf. */
 function assemble(routes: AnyRoute[]): AnyRoute {
   const children = new Map<AnyRoute, AnyRoute[]>()
@@ -123,7 +87,7 @@ function assemble(routes: AnyRoute[]): AnyRoute {
   return build(rootRoute)
 }
 
-const routeTree = assemble([...implemented, ...placeholders])
+const routeTree = assemble(implemented)
 
 export const router = createRouter({
   routeTree,

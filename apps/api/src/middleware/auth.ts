@@ -106,6 +106,17 @@ export function requirePermission(permission: Permission): RequestHandler {
   };
 }
 
+/** Like `requirePermission`, but any one of the permissions is enough. */
+export function requireAnyPermission(permissions: Permission[]): RequestHandler {
+  return (req, _res, next) => {
+    if (!req.ctx || !permissions.some((permission) => can(req.ctx!.actor, permission))) {
+      next(new ForbiddenError(`Missing permission: ${permissions.join(' or ')}`, 'missing_permission'));
+      return;
+    }
+    next();
+  };
+}
+
 /**
  * Authentication for the public `/api/v1` surface. API keys are per
  * association, so the key must belong to the tenant the hostname resolved to.

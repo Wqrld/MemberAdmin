@@ -308,6 +308,16 @@ boards not to adopt the product.
   live on the platform domain, with single sign-on into each association's
   hostname (and custom domains).
 
+### Expense claims (2026-12-10)
+
+Members submit declaraties with a receipt per line (photo or PDF; amount and
+date pre-filled from the receipt in the browser). The treasurer approves,
+rejects or sends back, then pays out with a pain.001 batch or marks a claim
+paid. A CAMT.053 import confirms the transfers, and the journal export carries
+the claims with their cost category. Optional module `expenses`. Spec and
+decisions: `docs/expense-claims.md`. Later: committee budgets, mileage,
+offsetting against open invoices, public API/webhooks.
+
 ## Phase 2 (High Priority - Launch within 2-3 months)
 
 **Features that unlock real value for university associations:**

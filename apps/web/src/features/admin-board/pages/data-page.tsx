@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/button-link"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -168,15 +168,14 @@ export function DataPage() {
                           {t("data.version", { version: signature.version })} · {fmtDateTime(signature.signedAt)}
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        nativeButton={false}
-                        render={<a href={signature.pdfUrl} download />}
+                      <a
+                        href={signature.pdfUrl}
+                        download
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
                         <Download data-icon="inline-start" />
                         {t("data.pdf")}
-                      </Button>
+                      </a>
                     </li>
                   ))}
                 </ul>

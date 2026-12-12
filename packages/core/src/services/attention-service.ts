@@ -2,6 +2,8 @@ import { PERMISSIONS, type AttentionCounts } from '@memberadmin/contracts';
 import { forTenant } from '@memberadmin/database';
 import { can } from '../authz';
 import type { ServiceContext } from '../context';
+import { countPendingExpenseClaims } from './expense-service';
+import { isModuleEnabled } from './module-service';
 
 /**
  * Counters for the admin "needs attention" panel. A counter is computed (and
@@ -33,6 +35,9 @@ export async function getAttentionCounts(ctx: ServiceContext): Promise<Attention
       ['unmatchedBankLines', db.bankLine.count({ where: { status: 'UNMATCHED' } })],
       ['openCollections', db.collectionBatch.count({ where: { status: { in: ['CREATED', 'SUBMITTED'] } } })],
     );
+  }
+  if (can(ctx.actor, PERMISSIONS.EXPENSES_MANAGE) && (await isModuleEnabled(ctx.tenant, 'expenses'))) {
+    tasks.push(['pendingExpenseClaims', countPendingExpenseClaims(ctx.tenant.id)]);
   }
   if (can(ctx.actor, PERMISSIONS.ACTIVITIES_PUBLISH)) {
     tasks.push(['draftActivities', db.activity.count({ where: { status: 'DRAFT' } })]);

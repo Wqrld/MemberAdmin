@@ -16,7 +16,7 @@ import {
 } from '@memberadmin/database';
 import { assertPermission, assertSelfOrPermission, isSelf } from '../authz';
 import { loadEnv, tenantUrl, type TenantUrlTarget } from '../config/env';
-import { actorId, type ServiceContext } from '../context';
+import { actorId, type ServiceContext, type TenantContext } from '../context';
 import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { generateToken } from '../security/crypto';
 import { recordAudit } from './audit-service';
@@ -26,6 +26,7 @@ import { plannedCollectionDate, utcDay } from '../finance/pre-notification';
 import { loadBillingSettings, isDirectDebitReady } from './billing-settings-service';
 import { queueEmail } from './mailer';
 import { reactivateAfterSettlement } from './membership-reactivation';
+import { modulesOf } from './module-service';
 import { applyPaymentToInvoice } from './payment-ledger';
 import { releaseTabItemsOfInvoice } from './tab-items';
 
@@ -38,6 +39,15 @@ const memberRefSelect = {
   namePrefix: true,
   lastName: true,
 } as const;
+
+/**
+ * Whether members may be sent to `/pay/:token`. The route belongs to `onlinePayments`; when that module is
+ * off or not released (production mode hides it until Mollie is verified), a link would end on a not-found
+ * page, so invoices point to a bank transfer instead.
+ */
+export async function onlinePaymentsAvailable(tenant: Pick<TenantContext, 'id' | 'modules'>): Promise<boolean> {
+  return (await modulesOf(tenant)).onlinePayments;
+}
 
 export const payUrlFor = (tenant: string | TenantUrlTarget, token: string): string =>
   tenantUrl(loadEnv(), tenant, `/api/pay/${token}`);
@@ -245,6 +255,7 @@ export async function queueInvoiceEmail(
   });
   const locale = ctx.tenant.locale;
   const openCents = invoice.totalCents - invoice.paidCents;
+  const online = await onlinePaymentsAvailable(ctx.tenant);
 
   // Direct debit: announce the collection in this mail when its date is known (the mail is then
   // the SEPA pre-notification); otherwise the batch sends a separate notice later.
@@ -270,7 +281,7 @@ export async function queueInvoiceEmail(
       description: invoice.description,
       amount: formatMoney(openCents, invoice.currency, locale),
       dueDate: formatDate(invoice.dueAt, locale),
-      payUrl: payUrlFor(ctx.tenant, invoice.payToken),
+      payUrl: online ? payUrlFor(ctx.tenant, invoice.payToken) : '',
       directDebit: !!mandate,
       collectionDate: planned ? formatDate(planned, locale) : '',
       mandateReference: mandate?.reference ?? '',
@@ -403,9 +414,10 @@ export async function listInvoices(
   const page = hasMore ? rows.slice(0, query.limit) : rows;
   const mandates = await mandateMemberSet(ctx.tenant.id, [...new Set(page.map((r) => r.memberId))]);
   const manager = await canManage(ctx);
+  const online = await onlinePaymentsAvailable(ctx.tenant);
   return {
     items: page.map((row) =>
-      toView(row, mandates, manager || isSelf(ctx.actor, row.memberId), ctx.tenant),
+      toView(row, mandates, online && (manager || isSelf(ctx.actor, row.memberId)), ctx.tenant),
     ),
     nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null,
   };
@@ -437,7 +449,8 @@ export async function getInvoice(ctx: ServiceContext, invoiceId: string): Promis
   assertSelfOrPermission(ctx, row.memberId, PERMISSIONS.PAYMENTS_READ);
 
   const mandates = await mandateMemberSet(ctx.tenant.id, [row.memberId]);
-  const canSeePayUrl = isSelf(ctx.actor, row.memberId) || (await canManage(ctx));
+  const canSeePayUrl =
+    (await onlinePaymentsAvailable(ctx.tenant)) && (isSelf(ctx.actor, row.memberId) || (await canManage(ctx)));
   return {
     ...toView(row, mandates, canSeePayUrl, ctx.tenant),
     lines: row.lines.map((line) => ({

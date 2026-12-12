@@ -17,7 +17,12 @@
     "fileHint": "CSV or Excel (.xlsx), up to 10 MB. The first row must contain column names.",
     "sheet": "Sheet name (optional)",
     "sheetPlaceholder": "Defaults to the first sheet",
-    "submit": "Upload and continue"
+    "submit": "Upload and continue",
+    "notes": {
+      "GENERIC": "Recognises common Dutch and English column names (capitals, accents and punctuation do not matter). Several columns can go to the same text field and are joined with a space, e.g. Street + House number.",
+      "CONGRESSUS": "Based as closely as possible on Congressus's standard Dutch member export: First name / Prefix / Last name, Email, Date of birth, Street + House number + Addition (joined into address line 1), Postcode, City, IBAN, \"Member since\", status and group columns. Custom Congressus fields are not guessed; map them yourself. Dates are read as day-month-year.",
+      "CONSCRIBO": "Based as closely as possible on a Conscribo export of \"relations\": First name / Prefix / Last name (or one \"Name\" column, or \"Last name, First name\"), Email, Street + House number, Postcode, City, Bank account number, member type, membership start and end date. Check the suggested mapping: Conscribo exports can be configured per association."
+    }
   },
   "map": {
     "title": "Match your columns",

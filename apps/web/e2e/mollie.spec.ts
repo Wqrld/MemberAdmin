@@ -393,9 +393,23 @@ test.describe.serial("iDEAL on sign-up", () => {
       )
       .toBeGreaterThan(0)
     const m = await findMember(board, people[2]!.email)
-    expect(
+    const payment = async () =>
       (await board.get(`/members/${m.id}`)).application.payment
-    ).toMatchObject({ status: "REFUNDED", refundNeeded: false })
+    // The refund is recorded right after the call to Mollie; the payment counts as refunded from then on.
+    await expect.poll(async () => (await payment()).status).toBe("REFUNDED")
+    expect(await payment()).toMatchObject({ refundNeeded: false })
+    // Mollie finishes the refund later; its own status is synced onto the refund.
+    const inFlight = (await fakeState()).payments.filter((p) =>
+      ((p as any).refunds ?? []).some((r: { status: string }) =>
+        ["queued", "pending", "processing"].includes(r.status)
+      )
+    )
+    for (const p of inFlight)
+      await hfetch(`${FAKE}/__fake/refunds/${p.id}/refunded`, { method: "POST" })
+    await expect
+      .poll(async () => (await payment()).refundStatus)
+      .toBe("REFUNDED")
+    expect(await payment()).toMatchObject({ status: "REFUNDED", refundNeeded: false })
   })
 
   test("i) a refund Mollie cannot do is flagged to the board", async ({

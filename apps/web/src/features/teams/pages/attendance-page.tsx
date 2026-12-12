@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import type { TeamAttendanceRow } from "@memberadmin/contracts"
 import { ErrorState } from "@/components/error-state"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -20,7 +20,11 @@ import { PlayerPickerDialog } from "../components/player-picker"
 import { PersonAvatar } from "../components/person-avatar"
 import { ANSWERS, ATTENDANCE, whenText } from "../lib"
 
-type Entry = { memberId: string; status: TeamAttendanceStatus | null; reason?: string | null }
+type Entry = {
+  memberId: string
+  status: TeamAttendanceStatus | null
+  reason?: string | null
+}
 
 /** Three big targets per player. Tapping the active one again clears the mark. */
 function MarkButtons({
@@ -44,12 +48,16 @@ function MarkButtons({
             key={option.value}
             type="button"
             aria-pressed={selected}
-            aria-label={t(`attendance.${option.key}Named`, { name: row.displayName })}
+            aria-label={t(`attendance.${option.key}Named`, {
+              name: row.displayName,
+            })}
             onClick={() => onMark(selected ? null : option.value)}
             className={cn(
-              "flex size-12 items-center justify-center rounded-xl border outline-none transition-[background-color,transform] select-none",
+              "flex size-12 items-center justify-center rounded-xl border transition-[background-color,transform] outline-none select-none",
               "focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 motion-reduce:active:scale-100",
-              selected ? option.active : "border-border bg-background text-muted-foreground hover:bg-muted"
+              selected
+                ? option.active
+                : "border-border bg-background text-muted-foreground hover:bg-muted"
             )}
           >
             <option.icon aria-hidden className="size-5" />
@@ -100,7 +108,10 @@ function ReasonField({
 
 export function AttendancePage() {
   const { t } = useTranslation("teams")
-  const { id, trainingId } = useParams({ strict: false }) as { id: string; trainingId: string }
+  const { id, trainingId } = useParams({ strict: false }) as {
+    id: string
+    trainingId: string
+  }
   const sheet = useAttendanceSheet(id, trainingId)
   const team = useTeam(id)
   const save = useSaveAttendance(id, trainingId)
@@ -121,7 +132,11 @@ export function AttendancePage() {
 
   const mark = (entries: Entry[]) => save.mutate(entries)
   const markRest = (status: TeamAttendanceStatus) =>
-    mark(rows.filter((row) => !row.status).map((row) => ({ memberId: row.memberId, status })))
+    mark(
+      rows
+        .filter((row) => !row.status)
+        .map((row) => ({ memberId: row.memberId, status }))
+    )
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 pb-2 md:p-6">
@@ -151,7 +166,9 @@ export function AttendancePage() {
                 {whenText(sheet.data.training)}
               </h1>
               {sheet.data.training.kind !== "TRAINING" ? (
-                <Badge variant="secondary">{t(`kind.${sheet.data.training.kind}`)}</Badge>
+                <Badge variant="secondary">
+                  {t(`kind.${sheet.data.training.kind}`)}
+                </Badge>
               ) : null}
             </div>
             {sheet.data.training.locationName ? (
@@ -166,23 +183,40 @@ export function AttendancePage() {
                 aria-valuemin={0}
                 aria-valuemax={rows.length}
                 aria-valuenow={done}
-                aria-label={t("attendance.progress", { done, total: rows.length })}
+                aria-label={t("attendance.progress", {
+                  done,
+                  total: rows.length,
+                })}
                 className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
               >
                 <div
                   className="h-full rounded-full bg-emerald-600 transition-[width] duration-300 ease-out motion-reduce:transition-none dark:bg-emerald-500"
-                  style={{ width: rows.length ? `${(done / rows.length) * 100}%` : 0 }}
+                  style={{
+                    width: rows.length ? `${(done / rows.length) * 100}%` : 0,
+                  }}
                 />
               </div>
-              <p className="text-sm font-medium tabular-nums" aria-live="polite">
+              <p
+                className="text-sm font-medium tabular-nums"
+                aria-live="polite"
+              >
                 {t("attendance.progress", { done, total: rows.length })}
               </p>
-              {save.isPending ? <Spinner className="size-4 text-muted-foreground" aria-label={t("attendance.saving")} /> : null}
+              {save.isPending ? (
+                <Spinner
+                  className="size-4 text-muted-foreground"
+                  aria-label={t("attendance.saving")}
+                />
+              ) : null}
             </div>
           </header>
 
           <div className="flex items-center justify-between gap-2">
-            <div role="group" aria-label={t("attendance.filter")} className="flex gap-1.5">
+            <div
+              role="group"
+              aria-label={t("attendance.filter")}
+              className="flex gap-1.5"
+            >
               {(["all", "todo"] as const).map((value) => (
                 <button
                   key={value}
@@ -190,8 +224,10 @@ export function AttendancePage() {
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                   className={cn(
-                    "min-h-10 rounded-full border px-3.5 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                    filter === value ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
+                    "min-h-10 rounded-full border px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                    filter === value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-background hover:bg-muted"
                   )}
                 >
                   {value === "all"
@@ -200,14 +236,20 @@ export function AttendancePage() {
                 </button>
               ))}
             </div>
-            <Button variant="ghost" className="h-10" onClick={() => setAdding(true)}>
+            <Button
+              variant="ghost"
+              className="h-10"
+              onClick={() => setAdding(true)}
+            >
               <UserPlus aria-hidden /> {t("attendance.addPlayer")}
             </Button>
           </div>
 
           {shown.length === 0 ? (
             <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
-              {rows.length === 0 ? t("attendance.noRoster") : t("attendance.allDone")}
+              {rows.length === 0
+                ? t("attendance.noRoster")
+                : t("attendance.allDone")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -218,29 +260,45 @@ export function AttendancePage() {
                     key={row.memberId}
                     className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-2.5"
                   >
-                    <PersonAvatar name={row.displayName} photoUrl={row.photoUrl} size="lg" />
+                    <PersonAvatar
+                      name={row.displayName}
+                      photoUrl={row.photoUrl}
+                      size="lg"
+                    />
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <span className="leading-tight font-medium text-balance">{row.displayName}</span>
+                      <span className="leading-tight font-medium text-balance">
+                        {row.displayName}
+                      </span>
                       <span className="text-xs text-muted-foreground">
                         <AnswerHint row={row} />
                       </span>
                       {streak ? (
                         <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300">
                           <TriangleAlert aria-hidden className="size-3.5" />
-                          {t("attendance.streak", { count: row.recentAbsences })}
+                          {t("attendance.streak", {
+                            count: row.recentAbsences,
+                          })}
                         </span>
                       ) : null}
                     </div>
                     <MarkButtons
                       row={row}
-                      onMark={(status) => mark([{ memberId: row.memberId, status }])}
+                      onMark={(status) =>
+                        mark([{ memberId: row.memberId, status }])
+                      }
                     />
                     {row.status === "ABSENT" || row.status === "EXCUSED" ? (
                       <ReasonField
                         key={`${row.memberId}-${row.status}`}
                         row={row}
                         onSave={(reason) =>
-                          mark([{ memberId: row.memberId, status: row.status, reason }])
+                          mark([
+                            {
+                              memberId: row.memberId,
+                              status: row.status,
+                              reason,
+                            },
+                          ])
                         }
                       />
                     ) : null}
@@ -277,16 +335,23 @@ export function AttendancePage() {
               </div>
             ) : (
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium tabular-nums" aria-live="polite">
+                <p
+                  className="text-sm font-medium tabular-nums"
+                  aria-live="polite"
+                >
                   {t("attendance.summary", {
                     present: counts.PRESENT,
                     absent: counts.ABSENT,
                     excused: counts.EXCUSED,
                   })}
                 </p>
-                <Button className="h-12 text-base" render={<Link to="/teams/$id" params={{ id }} />}>
+                <Link
+                  to="/teams/$id"
+                  params={{ id }}
+                  className={buttonVariants({ className: "h-12 text-base" })}
+                >
                   {t("attendance.finish")}
-                </Button>
+                </Link>
               </div>
             )}
           </div>

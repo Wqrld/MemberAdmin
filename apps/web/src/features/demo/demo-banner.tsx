@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { ChevronDown, Inbox, RotateCcw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -245,14 +245,13 @@ export default function DemoBanner() {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button
-          size="sm"
-          render={<a href={platformUrl("/start")} />}
-          nativeButton={false}
+        <a
+          href={platformUrl("/start")}
+          className={buttonVariants({ size: "sm" })}
         >
           <span className="hidden sm:inline">{t("cta")}</span>
           <span className="sm:hidden">{t("ctaShort")}</span>
-        </Button>
+        </a>
       </div>
       <Mailbox open={mailboxOpen} onOpenChange={setMailboxOpen} />
     </div>

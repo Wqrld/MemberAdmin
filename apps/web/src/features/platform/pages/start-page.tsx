@@ -9,7 +9,7 @@ import {
   slugSchema,
   type CreateTenantInput,
 } from "@memberadmin/contracts"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -156,9 +156,12 @@ export function StartPage() {
           {created.slug}.{rootDomain()}
         </p>
         <div>
-          <Button size="lg" nativeButton={false} render={<a href={url} />}>
+          <a
+            href={url}
+            className={buttonVariants({ size: "lg" })}
+          >
             {t("done.cta")}
-          </Button>
+          </a>
         </div>
       </div>
     )

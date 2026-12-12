@@ -1,6 +1,6 @@
 <div align="center">
 
-# MemberAdmin (ALPHA, do not use in production)
+# MemberAdmin (early access)
 
 **Run your student association without the spreadsheet.**
 
@@ -16,11 +16,14 @@ Members, activities, dues and email in one place, for university sports and cult
 
 Most associations get by with an Excel list, a Google Form, Tikkie and a mailing list, and every year a new board has to work out how it all fits together. MemberAdmin replaces those with one tool. It's built around September intake, yearly dues and board handovers.
 
-- **Members:** online sign-up with board approval, a filterable register, and imports from Excel, Congressus or Conscribo
-- **Activities:** capacity limits, waiting lists, QR tickets and a door scanner
-- **Money:** SEPA direct debit through your own bank, iDEAL via Mollie, invoices and an overview of who still owes money
-- **Email:** newsletters and reminders, sent in your association's own branding
-- **Your look:** your own domain, colours and logo
+## Features
+
+- **Members:** sign-up forms with board approval, a member register with filters and custom fields, Excel/CSV import, resignations
+- **Activities:** sign-ups with a capacity limit and waiting list, recurring activities, attendance, a calendar feed
+- **Money:** invoices, yearly dues, SEPA direct debit through your own bank, bank statement import (CAMT.053), a list of who still owes money
+- **Email:** newsletters, reminders and email templates in your association's branding
+- **Board:** roles and permissions, committees, board handover, audit log, data exports
+- **Branding:** your colours and logo; Dutch and English
 
 ## Screenshots
 
@@ -39,8 +42,6 @@ Most associations get by with an Excel list, a Google Form, Tikkie and a mailing
 <tr>
 <td width="25%"><img src="docs/screenshots/member-home.png" alt="Member home screen"></td>
 <td width="25%"><img src="docs/screenshots/member-activity.png" alt="Signing up for an activity"></td>
-<td width="25%"><img src="docs/screenshots/member-tickets.png" alt="QR ticket"></td>
-<td width="25%"><img src="docs/screenshots/member-payments.png" alt="Paying with iDEAL"></td>
 </tr>
 </table>
 
@@ -55,6 +56,35 @@ docker compose -f docker-compose.dev.yml up -d
 Open http://demo.localhost:58180 and sign in as `voorzitter@demo.test` (board) or `lid0@demo.test` (member). The sign-in link arrives in the mail viewer at http://demo.localhost:58180/mailpit/.
 
 For production, see [docs/deploy.md](docs/deploy.md).
+
+## Beta and planned
+
+With `PRODUCTION_MODE` on (the default when `NODE_ENV=production`), beta modules are hidden. You can turn one on for a single association with `npm run tenant:beta`. See [docs/production-mode.md](docs/production-mode.md).
+
+Beta:
+
+- **Online payments:** iDEAL via Mollie for invoices, sign-up fees and tickets. Only tested against Mollie's test mode so far.
+- **Tickets and check-in:** QR tickets and a door scanner
+- **Activity tab:** drinks and extras on a tab, billed periodically
+- **Expense claims:** receipts, approval and SEPA payouts
+- **Teams:** rosters, trainings and attendance
+- **Sponsors:** sponsor banners in the member portal
+- **Custom domains**
+- **API keys and webhooks**
+- **Import presets for Congressus and Conscribo**
+- **Installable app (PWA) and privacy mode**
+
+<table>
+<tr>
+<td width="25%"><img src="docs/screenshots/member-tickets.png" alt="QR ticket (beta)"></td>
+<td width="25%"><img src="docs/screenshots/member-payments.png" alt="Paying with iDEAL (beta)"></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+Experimental: a public demo at `/demo`.
+
+Not built yet: billing associations after the trial, an admin console for operators, error tracking.
 
 ## Built with AI assistance
 

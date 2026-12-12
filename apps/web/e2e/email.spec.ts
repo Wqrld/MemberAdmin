@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures"
 import { loginWithMagicLink, storageState, type Api } from "./helpers/api"
 import { eraseByEmail, uniq } from "./helpers/data"
 import { TENANTS } from "./helpers/env"
-import { getHeaders, getMail, linkMatching, linksOf, waitForMail } from "./helpers/mail"
+import { getHeaders, getMail, linksOf, waitForMail } from "./helpers/mail"
 
 const tag = uniq("mail")
 const subject = `E2E mailing ${tag}`

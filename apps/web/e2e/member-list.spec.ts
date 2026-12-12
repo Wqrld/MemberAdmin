@@ -112,7 +112,7 @@ test.describe.serial("Member list", () => {
     const dialog = page.getByRole("dialog")
     await dialog.locator("#bulk-status").selectOption("INACTIVE")
     // Dry-run: the preview says what would happen, nothing has changed yet.
-    await expect(dialog.getByText("3 van 3 leden worden gewijzigd. 0 worden overgeslagen.")).toBeVisible()
+    await expect(dialog.getByText("3 van 3 leden worden verwerkt. 0 worden overgeslagen.")).toBeVisible()
     for (const p of people) expect((await board.get(`/members/${p.id}`)).status).toBe("ACTIVE")
     await dialog.getByRole("button", { name: "Toepassen op 3 leden" }).click()
     await expect(page.getByText("3 gewijzigd, 0 overgeslagen.")).toBeVisible()
@@ -125,7 +125,10 @@ test.describe.serial("Member list", () => {
     await page.getByPlaceholder("Alleen het bestuur kan dit lezen.").fill(`E2E note ${tag}`)
     await page.getByRole("button", { name: "Notitie toevoegen" }).click()
     await expect(page.getByText(`E2E note ${tag}`)).toBeVisible()
-    expect(((await board.get(`/members/${target.id}/notes`)).items ?? []).length).toBe(1)
+    // The note shows as soon as it is added; the API call may still be on its way.
+    await expect
+      .poll(async () => ((await board.get(`/members/${target.id}/notes`)).items ?? []).length)
+      .toBe(1)
 
     // Trash and restore.
     await page.getByRole("button", { name: "Meer acties" }).click()

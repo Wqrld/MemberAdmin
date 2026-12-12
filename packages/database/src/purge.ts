@@ -24,6 +24,8 @@ const ORDERED_TABLES = [
   'payments',
   // Tab charges point at activity signups, which go with their activity.
   'charges',
+  // Reference committees, activities and receipt files; lines and payout items cascade.
+  'expense_claims',
   // Reference committees, members and series.
   'activity_audiences',
   'activities',

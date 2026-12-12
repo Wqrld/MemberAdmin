@@ -23,7 +23,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog"
 import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -121,15 +121,13 @@ export function RunActivityPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 pb-28 md:p-6 print:p-0">
       <div className="print:hidden">
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          size="sm"
-          render={<Link to="/admin/activities" />}
+        <Link
+          to="/admin/activities"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
           <ArrowLeft data-icon="inline-start" />
           {t("title")}
-        </Button>
+        </Link>
       </div>
 
       <header className="flex flex-col gap-3 print:hidden">
@@ -180,19 +178,14 @@ export function RunActivityPage() {
           <Can permission={PERMISSIONS.ACTIVITIES_WRITE}>
             {!cancelled ? (
               <>
-                <Button
-                  nativeButton={false}
-                  variant="outline"
-                  render={
-                    <Link
-                      to="/admin/activities/$id/edit"
-                      params={{ id } as never}
-                    />
-                  }
+                <Link
+                  to="/admin/activities/$id/edit"
+                  params={{ id } as never}
+                  className={buttonVariants({ variant: "outline" })}
                 >
                   <Pencil data-icon="inline-start" />
                   {t("menu.edit")}
-                </Button>
+                </Link>
                 <Button variant="outline" onClick={() => setCancelling(true)}>
                   <XCircle data-icon="inline-start" />
                   {t("menu.cancel")}

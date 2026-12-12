@@ -7,7 +7,7 @@ import { ResponsiveList } from "@/components/data-table"
 import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Toggle } from "@/components/ui/toggle"
@@ -202,16 +202,14 @@ export function DebtorsPage() {
         title={t("debtors.title")}
         description={t("debtors.description")}
         actions={
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={
-              <Link to="/admin/members" search={{ overdue: true } as never} />
-            }
+          <Link
+            to="/admin/members"
+            search={{ overdue: true } as never}
+            className={buttonVariants({ variant: "outline" })}
           >
             <Users data-icon="inline-start" />
             {t("debtors.registerLink")}
-          </Button>
+          </Link>
         }
       />
 

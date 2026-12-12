@@ -2,6 +2,7 @@ import * as React from "react"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ScrollText } from "lucide-react"
+import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 import type { AuditEntry } from "@memberadmin/contracts"
 import { EmptyState } from "@/components/empty-state"
@@ -19,13 +20,19 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { fmtDateTime } from "@/features/admin-members/lib"
+import { auditActionLabel } from "@/lib/audit-labels"
+import { NativeSelect } from "@/components/ui/native-select"
 import { useAudit, type AuditFilters } from "../api"
 import { auditActorLabel, diffRows } from "../lib"
 
 const KEYS = ["action", "entityType", "entityId", "actorId", "from", "to"] as const
 
+/** "TicketOrder" -> "Kaartjesbestelling"; types without a label stay as written. */
+const entityTypeLabel = (t: TFunction, type: string): string =>
+  t(`audit.entityTypes.${type}`, { defaultValue: type })
+
 export function AuditPage() {
-  const { t } = useTranslation("admin-board")
+  const { t } = useTranslation(["admin-board", "admin-settings"])
   const filters = useSearch({ strict: false }) as AuditFilters
   const navigate = useNavigate()
   const query = useAudit(filters)
@@ -85,8 +92,8 @@ export function AuditPage() {
       id: "action",
       header: t("audit.action"),
       cell: ({ row }) => (
-        <Badge variant="secondary" className="font-mono">
-          {chip("action", row.original.action)}
+        <Badge variant="secondary" title={row.original.action}>
+          {chip("action", row.original.action, auditActionLabel(t, row.original.action))}
         </Badge>
       ),
     },
@@ -95,7 +102,7 @@ export function AuditPage() {
       header: t("audit.entity"),
       cell: ({ row }) => (
         <span>
-          {chip("entityType", row.original.entityType)}
+          {chip("entityType", row.original.entityType, entityTypeLabel(t, row.original.entityType))}
           {row.original.entityId ? (
             <span className="ml-1 font-mono text-xs">
               {chip("entityId", row.original.entityId, row.original.entityId.slice(0, 8))}
@@ -111,7 +118,22 @@ export function AuditPage() {
       <PageHeader title={t("audit.title")} description={t("audit.description")} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TextFilter key={`a-${filters.action ?? ""}`} id="f-action" label={t("audit.action")} value={filters.action ?? ""} placeholder="member.updated" onCommit={(v) => setFilter({ action: v || undefined as never })} />
-        <TextFilter key={`t-${filters.entityType ?? ""}`} id="f-type" label={t("audit.entityType")} value={filters.entityType ?? ""} placeholder="Member" onCommit={(v) => setFilter({ entityType: v || undefined as never })} />
+        <Field>
+          <FieldLabel htmlFor="f-type">{t("audit.entityType")}</FieldLabel>
+          <NativeSelect
+            id="f-type"
+            className="w-full"
+            value={filters.entityType ?? ""}
+            onChange={(e) => setFilter({ entityType: e.target.value || (undefined as never) })}
+          >
+            <option value="">{t("audit.allEntityTypes")}</option>
+            {entityTypeOptions(t, filters.entityType).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
         <Field>
           <FieldLabel htmlFor="f-from">{t("audit.from")}</FieldLabel>
           <Input id="f-from" type="date" value={filters.from?.slice(0, 10) ?? ""} onChange={(e) => setFilter({ from: e.target.value ? new Date(`${e.target.value}T00:00:00`).toISOString() : (undefined as never) })} />
@@ -200,13 +222,21 @@ function TextFilter({
   )
 }
 
+/** Labelled types in label order; a type from the URL without a label is kept so the select shows it. */
+function entityTypeOptions(t: TFunction, current: string | undefined): [string, string][] {
+  const labels = t("audit.entityTypes", { returnObjects: true }) as Record<string, string>
+  const options = Object.entries(labels).sort((a, b) => a[1].localeCompare(b[1]))
+  if (current && !(current in labels)) options.push([current, current])
+  return options
+}
+
 function AuditDetail({ entry }: { entry: AuditEntry }) {
-  const { t } = useTranslation("admin-board")
+  const { t } = useTranslation(["admin-board", "admin-settings"])
   const changes = diffRows(entry.before, entry.after)
   return (
     <>
       <SheetHeader>
-        <SheetTitle className="font-mono text-base">{entry.action}</SheetTitle>
+        <SheetTitle className="text-base">{auditActionLabel(t, entry.action)}</SheetTitle>
         <SheetDescription>
           {fmtDateTime(entry.createdAt)} · {entry.actorLabel ? auditActorLabel(t, entry.actorLabel) : entry.actorType}
           {entry.ipAddress ? ` · ${entry.ipAddress}` : ""}
@@ -214,8 +244,11 @@ function AuditDetail({ entry }: { entry: AuditEntry }) {
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4 pb-6 text-sm">
         <p>
-          {entry.entityType}
+          {entityTypeLabel(t, entry.entityType)}
           {entry.entityId ? <code className="ml-2 text-xs">{entry.entityId}</code> : null}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {t("audit.actionCode")}: <code>{entry.action}</code>
         </p>
         {changes.length === 0 ? (
           <p className="text-muted-foreground">{t("audit.noDetails")}</p>

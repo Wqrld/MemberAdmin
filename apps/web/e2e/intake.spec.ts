@@ -84,8 +84,10 @@ test.describe("Intake", () => {
     const email = newApplicant("embed")
     const { page, errors } = await anon()
     const board = await api("board")
-    const forms = await board.get("/signup-forms")
-    const slug: string | undefined = (forms.items ?? forms)[0]?.slug
+    // Prefer a form with the mandate step (the e2e seed has one), so the embed also covers the SEPA part.
+    const forms = (await board.get("/signup-forms")).items as { slug: string; active: boolean; mandateOnSignup: boolean }[]
+    const active = forms.filter((f) => f.active)
+    const slug: string | undefined = (active.find((f) => f.mandateOnSignup) ?? active[0])?.slug
     await page.goto(slug ? `/join/${slug}?embed=1` : "/join?embed=1")
     // Embedded: no site chrome (header with login link).
     await expect(page.getByRole("link", { name: "Inloggen" })).toHaveCount(0)
@@ -94,13 +96,40 @@ test.describe("Intake", () => {
     await page.fill("#j-email", email)
     for (const id of ["j-consent-DATA_SHARING", "j-terms"])
       if (await page.locator(`#${id}`).count()) await tick(page, id)
-    await page.fill("#j-mandateIban", makeIban())
-    await page.fill("#j-mandateHolder", "I. Tester")
-    await tick(page, "j-mandate-accept")
+    if (await page.locator("#j-mandateIban").count()) {
+      await page.fill("#j-mandateIban", makeIban())
+      await page.fill("#j-mandateHolder", "I. Tester")
+      await tick(page, "j-mandate-accept")
+    }
     await page.getByRole("button", { name: "Aanmelding versturen" }).click()
     await expect(page).toHaveURL(/submitted/)
     await expect(page).toHaveURL(/embed=(1|true)/)
     expect(await findMember(board, email)).toMatchObject({ status: "PENDING_APPROVAL" })
     expect(errors).toEqual([])
+  })
+  test("a form without a fixed membership type moves focus to the type picker when none is chosen (390px)", async ({ anon, api }) => {
+    const board = await api("board")
+    const slug = `e2e-pick-${uniq()}`.toLowerCase()
+    const form = await board.post("/signup-forms", { slug, title: `E2E pick ${slug}`, tierId: null })
+    try {
+      const { page, errors } = await anon("demo", { width: 390 })
+      await page.goto(`/join/${slug}`)
+      const picker = page.getByRole("radiogroup", { name: "Lidmaatschap" })
+      await expect(picker).toBeVisible()
+      await page.fill("#j-firstName", "Pick")
+      await page.fill("#j-lastName", "Type")
+      await page.fill("#j-email", newApplicant("pick"))
+      for (const id of ["j-consent-DATA_SHARING", "j-terms"])
+        if (await page.locator(`#${id}`).count()) await tick(page, id)
+      // Submitting from the bottom of a phone screen: the error is far above, so focus has to take the visitor there.
+      await page.getByRole("button", { name: "Aanmelding versturen" }).click()
+      await expect(page).not.toHaveURL(/submitted/)
+      await expect(page.getByText("Kies een lidmaatschap.")).toBeInViewport()
+      await expect(picker.getByRole("radio").first()).toBeFocused()
+      await expect(picker).toHaveAttribute("aria-invalid", "true")
+      expect(errors).toEqual([])
+    } finally {
+      await board.call("DELETE", `/signup-forms/${form.id}`)
+    }
   })
 })

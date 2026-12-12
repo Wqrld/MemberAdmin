@@ -1,6 +1,9 @@
 import {
   DEFAULT_MODULES,
   SYSTEM_ROLES,
+  resolveFeatures,
+  visibleFeatures,
+  visibleModules,
   type CreateTenantInput,
   type TenantBootstrap,
   type UpdateTenantSettingsInput,
@@ -15,7 +18,7 @@ import { recordAudit } from './audit-service';
 import { requestLoginLink } from './auth-service';
 import { isPasswordLoginEnabled } from './auth-service';
 import { loadFieldPolicy } from './field-policy-service';
-import { modulesOf } from './module-service';
+import { modulesOf, releaseOf } from './module-service';
 import { loadPrivacyMode } from './privacy-service';
 
 /**
@@ -27,6 +30,8 @@ export async function getTenantBootstrap(tenant: TenantContext): Promise<TenantB
   const db = forTenant(tenant.id);
   const now = new Date();
 
+  // Carried on the resolved context; only a hand-built one costs a query.
+  const release = await releaseOf(tenant);
   const [branding, sponsors, tiers, customFields, memberFields, modules, passwordLogin, privacy] =
     await Promise.all([
       db.tenantBranding.findUnique({
@@ -128,8 +133,13 @@ export async function getTenantBootstrap(tenant: TenantContext): Promise<TenantB
     signupTiers: tiers,
     customFields,
     memberFields,
-    features: { passwordLogin, publicActivities: modules.activities },
-    modules,
+    // Production mode: hidden modules and features are left out, not sent as false.
+    features: {
+      passwordLogin,
+      publicActivities: modules.activities,
+      ...visibleFeatures(tenant.features ?? resolveFeatures(modules, release), release),
+    },
+    modules: visibleModules(modules, release),
     privacy: { mode: privacy.enabled, strictConsent: privacy.strictConsent },
   };
 }
@@ -269,6 +279,9 @@ export async function provisionTenant(
     );
   });
 
+  // A request for this hostname just before it existed left a cached miss; drop it so the
+  // owner's sign-in link (and the "go to your association" button) works straight away.
+  await invalidateTenantCache([hostname]);
   await requestLoginLink(ctx, { email: input.ownerEmail });
   return { tenantId: tenant.id, hostname };
 }

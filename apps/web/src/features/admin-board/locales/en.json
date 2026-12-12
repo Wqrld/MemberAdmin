@@ -58,33 +58,103 @@
     }
   },
   "perm": {
-    "members_read": { "name": "View members", "hint": "See the member register and member details." },
-    "members_write": { "name": "Edit members", "hint": "Add and change members, groups, statuses and notes." },
-    "members_approve": { "name": "Approve members", "hint": "Accept or reject applications and resignations." },
-    "members_delete": { "name": "Delete members", "hint": "Move members to the trash, restore or anonymise them." },
-    "members_export": { "name": "Export data", "hint": "Download member lists and the full data archive." },
-    "roles_manage": { "name": "Manage roles", "hint": "Edit roles, invite board members and run a handover." },
-    "committees_read": { "name": "View committees", "hint": "See committees and who sits on them." },
-    "committees_write": { "name": "Manage committees", "hint": "Create committees and manage their members." },
-    "groups_write": { "name": "Manage groups", "hint": "Create groups and tags and manage their members." },
-    "activities_read": { "name": "View activities", "hint": "See the agenda and activity details." },
-    "activities_write": { "name": "Manage activities", "hint": "Create, edit and cancel activities and series." },
-    "activities_publish": { "name": "Publish activities", "hint": "Make draft activities visible to members." },
-    "signups_read": { "name": "View sign-ups", "hint": "See who signed up and the attendance lists." },
-    "signups_manage": { "name": "Manage sign-ups", "hint": "Add or remove participants and mark attendance." },
-    "payments_read": { "name": "View finances", "hint": "See invoices, debtors, mandates and bank data." },
-    "payments_manage": { "name": "Manage payments", "hint": "Run billing, collect direct debits and match bank lines." },
-    "memberships_manage": { "name": "Manage memberships", "hint": "Edit membership types, dues rules and fees." },
-    "communications_send": { "name": "Send email", "hint": "Write and send campaigns and manage the do-not-email list." },
-    "settings_manage": { "name": "Manage settings", "hint": "Association settings, branding, forms, system emails and data agreement." },
-    "apikeys_manage": { "name": "Manage API keys", "hint": "Create and revoke keys for the public API." },
-    "webhooks_manage": { "name": "Manage webhooks", "hint": "Add endpoints that receive events." },
-    "audit_read": { "name": "View audit log", "hint": "See who changed what, and when." }
+    "members_read": {
+      "name": "View members",
+      "hint": "See the member register and member details."
+    },
+    "members_write": {
+      "name": "Edit members",
+      "hint": "Add and change members, groups, statuses and notes."
+    },
+    "members_approve": {
+      "name": "Approve members",
+      "hint": "Accept or reject applications and resignations."
+    },
+    "members_delete": {
+      "name": "Delete members",
+      "hint": "Move members to the trash, restore or anonymise them."
+    },
+    "members_export": {
+      "name": "Export data",
+      "hint": "Download member lists and the full data archive."
+    },
+    "roles_manage": {
+      "name": "Manage roles",
+      "hint": "Edit roles, invite board members and run a handover."
+    },
+    "committees_read": {
+      "name": "View committees",
+      "hint": "See committees and who sits on them."
+    },
+    "committees_write": {
+      "name": "Manage committees",
+      "hint": "Create committees and manage their members."
+    },
+    "groups_write": {
+      "name": "Manage groups",
+      "hint": "Create groups and tags and manage their members."
+    },
+    "activities_read": {
+      "name": "View activities",
+      "hint": "See the agenda and activity details."
+    },
+    "activities_write": {
+      "name": "Manage activities",
+      "hint": "Create, edit and cancel activities and series."
+    },
+    "activities_publish": {
+      "name": "Publish activities",
+      "hint": "Make draft activities visible to members."
+    },
+    "signups_read": {
+      "name": "View sign-ups",
+      "hint": "See who signed up and the attendance lists."
+    },
+    "signups_manage": {
+      "name": "Manage sign-ups",
+      "hint": "Add or remove participants and mark attendance."
+    },
+    "payments_read": {
+      "name": "View finances",
+      "hint": "See invoices, debtors, mandates and bank data."
+    },
+    "payments_manage": {
+      "name": "Manage payments",
+      "hint": "Run billing, collect direct debits and match bank lines."
+    },
+    "memberships_manage": {
+      "name": "Manage memberships",
+      "hint": "Edit membership types, dues rules and fees."
+    },
+    "communications_send": {
+      "name": "Send email",
+      "hint": "Write and send campaigns and manage the do-not-email list."
+    },
+    "settings_manage": {
+      "name": "Manage settings",
+      "hint": "Association settings, branding, forms, system emails and data agreement."
+    },
+    "apikeys_manage": {
+      "name": "Manage API keys",
+      "hint": "Create and revoke keys for the public API."
+    },
+    "webhooks_manage": {
+      "name": "Manage webhooks",
+      "hint": "Add endpoints that receive events."
+    },
+    "audit_read": {
+      "name": "View audit log",
+      "hint": "See who changed what, and when."
+    }
   },
   "board": {
     "title": "Board & handover",
     "description": "Invite new board members and hand over the keys when the board changes, without anyone being locked out.",
-    "tabs": { "label": "Board sections", "handover": "Handover", "invites": "Invitations" }
+    "tabs": {
+      "label": "Board sections",
+      "handover": "Handover",
+      "invites": "Invitations"
+    }
   },
   "invites": {
     "email": "Email",
@@ -175,7 +245,11 @@
     },
     "none": "No handovers yet",
     "noneBody": "When the board changes, start a handover here.",
-    "statuses": { "PENDING": "In progress", "COMPLETED": "Completed", "CANCELLED": "Cancelled" },
+    "statuses": {
+      "PENDING": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
     "createdOn": "Started {{date}}",
     "effectiveOn": "ends {{date}}",
     "completedOn": "finished {{date}}",
@@ -209,8 +283,69 @@
     "noneBody": "No entries match. Try widening the filters.",
     "noDetails": "No field changes were recorded for this entry.",
     "copyId": "Copy entry ID",
-    "actorLabels": { "system": "System", "anonymous": "Anonymous", "platform": "Platform", "import": "Import {{file}}" },
-    "actorTypes": { "MEMBER": "Member", "SYSTEM": "System", "API_KEY": "API key" }
+    "actorLabels": {
+      "system": "System",
+      "anonymous": "Anonymous",
+      "platform": "Platform",
+      "import": "Import {{file}}"
+    },
+    "actorTypes": {
+      "MEMBER": "Member",
+      "SYSTEM": "System",
+      "API_KEY": "API key"
+    },
+    "entityTypes": {
+      "Activity": "Activity",
+      "ActivitySeries": "Activity series",
+      "ActivitySignup": "Activity sign-up",
+      "ApiKey": "API key",
+      "Tenant": "Association",
+      "BankLine": "Bank line",
+      "BankStatement": "Bank statement",
+      "BillingRun": "Billing run",
+      "BillingSettings": "Billing settings",
+      "EmailCampaign": "Campaign",
+      "Charge": "Charge",
+      "Committee": "Committee",
+      "CustomFieldDefinition": "Custom field",
+      "CollectionBatch": "Direct debit batch",
+      "CollectionItem": "Direct debit item",
+      "TenantDomain": "Domain",
+      "DuesRule": "Dues rule",
+      "EmailMessage": "Email",
+      "EmailSuppression": "Email suppression",
+      "EmailTemplate": "Email template",
+      "ExpenseClaim": "Expense claim",
+      "ExpenseCategory": "Expense type",
+      "FileObject": "File",
+      "MemberGroup": "Group",
+      "Handover": "Handover",
+      "ImportJob": "Import",
+      "Invite": "Invitation",
+      "Invoice": "Invoice",
+      "SepaMandate": "Mandate",
+      "Member": "Member",
+      "Membership": "Membership",
+      "MembershipTier": "Membership type",
+      "Payment": "Payment",
+      "PayoutBatch": "Payout",
+      "PayoutItem": "Payout item",
+      "DpaSignature": "Processing agreement",
+      "ResignationRequest": "Resignation",
+      "Role": "Role",
+      "SavedFilter": "Saved filter",
+      "TeamSeason": "Season",
+      "Session": "Session",
+      "SignupForm": "Sign-up form",
+      "Sponsor": "Sponsor",
+      "Team": "Team",
+      "TicketOrder": "Ticket order",
+      "TicketType": "Ticket type",
+      "WebhookEndpoint": "Webhook",
+      "WebhookDelivery": "Webhook delivery"
+    },
+    "allEntityTypes": "All",
+    "actionCode": "Action code"
   },
   "exports": {
     "title": "Exports",
@@ -225,17 +360,37 @@
     "failed": "Failed",
     "expired": "Expired",
     "format": "Format",
-    "formats": { "csv": "CSV files (one per table)", "xlsx": "Excel workbook" },
+    "formats": {
+      "csv": "CSV files (one per table)",
+      "xlsx": "Excel workbook"
+    },
     "retention": "Exports contain personal data. Store them safely and delete them when you're done.",
     "none": "No exports yet",
     "noneBody": "Create your first export above.",
     "kinds": {
-      "MEMBERS": { "name": "Members", "body": "Everyone in the register as a CSV file." },
-      "CHARGES": { "name": "Charges", "body": "All charges and their payment status." },
-      "SIGNUPS": { "name": "Sign-ups", "body": "All activity sign-ups." },
-      "FULL": { "name": "Full archive", "body": "Everything the system holds about your association in one ZIP: members, activities, finances, settings and the audit log, with a manifest. Credentials are never included." }
+      "MEMBERS": {
+        "name": "Members",
+        "body": "Everyone in the register as a CSV file."
+      },
+      "CHARGES": {
+        "name": "Charges",
+        "body": "All charges and their payment status."
+      },
+      "SIGNUPS": {
+        "name": "Sign-ups",
+        "body": "All activity sign-ups."
+      },
+      "FULL": {
+        "name": "Full archive",
+        "body": "Everything the system holds about your association in one ZIP: members, activities, finances, settings and the audit log, with a manifest. Credentials are never included."
+      }
     },
-    "statuses": { "PENDING": "Waiting", "RUNNING": "Building", "COMPLETED": "Ready", "FAILED": "Failed" }
+    "statuses": {
+      "PENDING": "Waiting",
+      "RUNNING": "Building",
+      "COMPLETED": "Ready",
+      "FAILED": "Failed"
+    }
   },
   "data": {
     "title": "Your data",

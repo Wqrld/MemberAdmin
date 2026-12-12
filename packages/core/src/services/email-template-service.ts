@@ -1,5 +1,7 @@
 import {
   PERMISSIONS,
+  isModuleAvailable,
+  type Release,
   type EmailTemplatePreview,
   type EmailTemplateText,
   type EmailTemplateView,
@@ -13,6 +15,7 @@ import {
   GLOBAL_TEMPLATE_VARIABLES,
   TEMPLATE_DEFINITIONS,
   TEMPLATE_LOCALES,
+  TEMPLATE_MODULES,
   isSystemTemplateKey,
   type SystemTemplateKey,
   type TemplateLocale,
@@ -21,9 +24,19 @@ import { findPlaceholders } from '../email/template-engine';
 import { renderTemplate, type TemplateOverrides } from '../email/templates';
 import { NotFoundError, ValidationError } from '../errors';
 import { recordAudit } from './audit-service';
+import { releaseOf } from './module-service';
 
-function definition(key: string) {
-  if (!isSystemTemplateKey(key)) throw new NotFoundError('Email template');
+/** Whether production mode shows this template (its module, if any, is available). */
+function isTemplateAvailable(key: SystemTemplateKey, release: Release): boolean {
+  const module = TEMPLATE_MODULES[key];
+  return !module || isModuleAvailable(module, release);
+}
+
+/** A template of a hidden module answers 404, as if it did not exist. */
+async function definition(ctx: ServiceContext, key: string) {
+  if (!isSystemTemplateKey(key) || !isTemplateAvailable(key, await releaseOf(ctx.tenant))) {
+    throw new NotFoundError('Email template');
+  }
   return { key, def: TEMPLATE_DEFINITIONS[key] };
 }
 
@@ -71,16 +84,17 @@ function toView(
 export async function listEmailTemplates(ctx: ServiceContext): Promise<{ items: EmailTemplateView[] }> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   const rows = await forTenant(ctx.tenant.id).emailTemplateOverride.findMany();
+  const release = await releaseOf(ctx.tenant);
   return {
-    items: (Object.keys(TEMPLATE_DEFINITIONS) as SystemTemplateKey[]).map((key) =>
-      toView(key, rows.filter((r) => r.key === key)),
-    ),
+    items: (Object.keys(TEMPLATE_DEFINITIONS) as SystemTemplateKey[])
+      .filter((key) => isTemplateAvailable(key, release))
+      .map((key) => toView(key, rows.filter((r) => r.key === key))),
   };
 }
 
 export async function getEmailTemplate(ctx: ServiceContext, key: string): Promise<EmailTemplateView> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  const d = definition(key);
+  const d = await definition(ctx, key);
   const rows = await forTenant(ctx.tenant.id).emailTemplateOverride.findMany({ where: { key } });
   return toView(d.key, rows);
 }
@@ -102,7 +116,7 @@ export async function putEmailTemplate(
   input: PutEmailTemplateInput,
 ): Promise<EmailTemplateView> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  const d = definition(key);
+  const d = await definition(ctx, key);
   if (/<\s*script|javascript:|\son[a-z]+\s*=/i.test(input.bodyHtml)) {
     throw new ValidationError('Scripts and event handlers are not allowed in email', [
       { path: 'bodyHtml', message: 'unsafe_html' },
@@ -145,7 +159,7 @@ export async function deleteEmailTemplate(
   locale?: TemplateLocale,
 ): Promise<void> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  definition(key);
+  await definition(ctx, key);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     await uow.tx.emailTemplateOverride.deleteMany({ where: { key, ...(locale ? { locale } : {}) } });
     await recordAudit(uow, ctx, {
@@ -177,7 +191,7 @@ export async function previewEmailTemplate(
   input: { locale: TemplateLocale; subject?: string | undefined; heading?: string | null | undefined; bodyHtml?: string | undefined },
 ): Promise<EmailTemplatePreview> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  const d = definition(key);
+  const d = await definition(ctx, key);
   const row = await forTenant(ctx.tenant.id).emailTemplateOverride.findUnique({
     where: { tenantId_key_locale: { tenantId: ctx.tenant.id, key, locale: input.locale } },
   });

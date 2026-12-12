@@ -80,7 +80,7 @@ import {
 import { Router, raw } from 'express';
 import { z } from 'zod';
 import { handler, requireContext, tenantOf } from '../http/types';
-import { requireAuth, requirePermission } from '../middleware/auth';
+import { requireAnyPermission, requireAuth, requirePermission } from '../middleware/auth';
 import { idempotent } from '../middleware/idempotency';
 import { rateLimit } from '../middleware/rate-limit';
 import { query, validateBody, validateParams, validateQuery } from '../middleware/validate';
@@ -537,7 +537,7 @@ export function billingSettingsRoutes(): Router {
   );
   router.put(
     '/',
-    requirePermission(PERMISSIONS.SETTINGS_MANAGE),
+    requireAnyPermission([PERMISSIONS.PAYMENTS_MANAGE, PERMISSIONS.SETTINGS_MANAGE]),
     validateBody(updateBillingSettingsSchema),
     handler(async (req, res) => {
       res.json(await updateBillingSettings(requireContext(req).ctx, req.body));

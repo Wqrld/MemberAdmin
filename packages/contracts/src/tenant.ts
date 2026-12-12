@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { emailSchema, slugSchema } from './common';
 import type { FieldPolicy } from './field-policy';
+import type { FeatureSet } from './features';
 import type { ModuleSet } from './modules';
 
 /**
@@ -59,12 +60,19 @@ export interface TenantBootstrap {
   }>;
   /** Which personal details this association asks for (see `field-policy.ts`). */
   memberFields: FieldPolicy;
+  /**
+   * Settings-driven switches, plus the release features (`features.ts`) this
+   * association may see: a feature production mode hides is left out entirely.
+   */
   features: {
     passwordLogin: boolean;
     publicActivities: boolean;
-  };
-  /** Which optional modules are on (see `modules.ts`). */
-  modules: ModuleSet;
+  } & Partial<FeatureSet>;
+  /**
+   * Which optional modules are on (see `modules.ts`). A module production mode
+   * hides is left out entirely, so the SPA never learns it exists.
+   */
+  modules: Partial<ModuleSet>;
   /** Privacy mode (docs/privacy-mode.md): the SPA adapts wording; the API enforces. */
   privacy: { mode: boolean; strictConsent: boolean };
 }

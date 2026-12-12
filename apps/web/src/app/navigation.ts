@@ -11,6 +11,7 @@
  */
 import {
   Banknote,
+  BanknoteArrowUp,
   Blocks,
   Calculator,
   CalendarClock,
@@ -21,6 +22,7 @@ import {
   Download,
   FileSpreadsheet,
   Globe,
+  HandCoins,
   Handshake,
   House,
   KeyRound,
@@ -32,6 +34,7 @@ import {
   Megaphone,
   Palette,
   Receipt,
+  ReceiptEuro,
   ReceiptText,
   Rocket,
   ScanLine,
@@ -62,6 +65,7 @@ export type RoutePath =
   | "/"
   | "/agenda"
   | "/payments"
+  | "/expenses"
   | "/committees"
   | "/teams"
   | "/tickets"
@@ -89,6 +93,9 @@ export type RoutePath =
   | "/admin/finance/mandates"
   | "/admin/finance/collections"
   | "/admin/finance/bank"
+  | "/admin/finance/expenses"
+  | "/admin/finance/expenses/categories"
+  | "/admin/finance/payouts"
   | "/admin/campaigns"
   | "/admin/committees"
   | "/admin/teams"
@@ -146,6 +153,12 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Wallet,
         badgeKey: "openCharges",
       },
+      {
+        labelKey: "expenses",
+        to: "/expenses",
+        icon: ReceiptEuro,
+        permission: PERMISSIONS.EXPENSES_SUBMIT,
+      },
       { labelKey: "teams", to: "/teams", icon: Trophy, showWhen: "hasTeams" },
       { labelKey: "tickets", to: "/tickets", icon: Ticket, showWhen: "hasTickets" },
       // Shown when the API lists an activity this person may check in for (permissions or a committee seat).
@@ -171,6 +184,7 @@ export const NAV_SECTIONS: NavSection[] = [
           PERMISSIONS.ACTIVITIES_WRITE,
           PERMISSIONS.PAYMENTS_READ,
           PERMISSIONS.SETTINGS_MANAGE,
+          PERMISSIONS.EXPENSES_MANAGE,
         ],
       },
       {
@@ -257,6 +271,25 @@ export const NAV_SECTIONS: NavSection[] = [
         to: "/admin/finance/bank",
         icon: FileSpreadsheet,
         permission: PERMISSIONS.PAYMENTS_MANAGE,
+      },
+      {
+        labelKey: "admin-finance-expenses",
+        to: "/admin/finance/expenses",
+        icon: HandCoins,
+        permission: PERMISSIONS.EXPENSES_MANAGE,
+      },
+      {
+        labelKey: "admin-finance-payouts",
+        to: "/admin/finance/payouts",
+        icon: BanknoteArrowUp,
+        permission: PERMISSIONS.EXPENSES_MANAGE,
+      },
+      {
+        labelKey: "admin-finance-expense-categories",
+        to: "/admin/finance/expenses/categories",
+        icon: Tags,
+        permission: PERMISSIONS.EXPENSES_MANAGE,
+        hideInSidebar: true,
       },
       {
         labelKey: "admin-finance-mandates",
@@ -353,7 +386,7 @@ export const NAV_SECTIONS: NavSection[] = [
         labelKey: "admin-settings-billing",
         to: "/admin/settings/billing",
         icon: Landmark,
-        permission: PERMISSIONS.SETTINGS_MANAGE,
+        permission: [PERMISSIONS.SETTINGS_MANAGE, PERMISSIONS.PAYMENTS_MANAGE],
         hideInSidebar: true,
       },
       {

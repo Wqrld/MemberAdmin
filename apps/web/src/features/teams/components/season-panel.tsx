@@ -5,7 +5,7 @@ import type { TeamOverviewMember } from "@memberadmin/contracts"
 import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTenant } from "@/app/tenant"
@@ -15,7 +15,8 @@ import { useOverview, type TeamDetail } from "../api"
 
 type Sort = "name" | "rate" | "flagged"
 
-const percent = (rate: number | null) => (rate === null ? "–" : `${Math.round(rate * 100)}%`)
+const percent = (rate: number | null) =>
+  rate === null ? "–" : `${Math.round(rate * 100)}%`
 
 /**
  * One dot per training held, oldest to newest: filled = there, ring = missed,
@@ -54,7 +55,8 @@ function HistoryStrip({
             className={cn(
               "size-2.5 shrink-0 rounded-full",
               status === "PRESENT" && "bg-emerald-600 dark:bg-emerald-500",
-              status === "ABSENT" && "border-2 border-red-600 dark:border-red-400",
+              status === "ABSENT" &&
+                "border-2 border-red-600 dark:border-red-400",
               status === "EXCUSED" && "bg-foreground/35",
               status === null && "h-0.5 w-2 rounded-none bg-muted-foreground/30"
             )}
@@ -73,15 +75,28 @@ export function SeasonPanel({ team }: { team: TeamDetail }) {
   const members = React.useMemo(() => {
     const list = [...(overview.data?.members ?? [])]
     if (sort === "rate")
-      list.sort((a, b) => (a.rate ?? 2) - (b.rate ?? 2) || a.displayName.localeCompare(b.displayName))
+      list.sort(
+        (a, b) =>
+          (a.rate ?? 2) - (b.rate ?? 2) ||
+          a.displayName.localeCompare(b.displayName)
+      )
     if (sort === "flagged")
-      list.sort((a, b) => b.absentStreak - a.absentStreak || a.displayName.localeCompare(b.displayName))
+      list.sort(
+        (a, b) =>
+          b.absentStreak - a.absentStreak ||
+          a.displayName.localeCompare(b.displayName)
+      )
     return list
   }, [overview.data, sort])
 
   if (overview.isPending) return <Skeleton className="h-64 w-full" />
   if (overview.isError)
-    return <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
+    return (
+      <ErrorState
+        error={overview.error}
+        onRetry={() => void overview.refetch()}
+      />
+    )
 
   const data = overview.data
   if (data.sessionsHeld === 0) {
@@ -92,7 +107,9 @@ export function SeasonPanel({ team }: { team: TeamDetail }) {
       />
     )
   }
-  const flagged = data.members.filter((m) => m.absentStreak >= data.streakThreshold)
+  const flagged = data.members.filter(
+    (m) => m.absentStreak >= data.streakThreshold
+  )
 
   return (
     <div className="flex flex-col gap-5">
@@ -103,26 +120,35 @@ export function SeasonPanel({ team }: { team: TeamDetail }) {
             rate: percent(data.averageAttendance),
           })}
         </p>
-        <Button
-          variant="outline"
-          className="h-10"
-          render={<a href={`/api/teams/${team.id}/attendance.csv`} download />}
+        <a
+          href={`/api/teams/${team.id}/attendance.csv`}
+          download
+          className={buttonVariants({ variant: "outline", className: "h-10" })}
         >
           <Download aria-hidden /> {t("season.export")}
-        </Button>
+        </a>
       </div>
 
       {flagged.length > 0 ? (
         <div className="flex flex-col gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
           <p className="flex items-center gap-2 font-medium">
-            <TriangleAlert aria-hidden className="size-4 text-amber-600 dark:text-amber-400" />
+            <TriangleAlert
+              aria-hidden
+              className="size-4 text-amber-600 dark:text-amber-400"
+            />
             {t("season.flaggedTitle")}
           </p>
           <ul className="flex flex-wrap gap-2">
             {flagged.map((m) => (
               <li key={m.memberId}>
-                <Badge variant="outline" className="h-7 bg-background px-2.5 text-sm">
-                  {t("season.flaggedItem", { name: m.displayName, count: m.absentStreak })}
+                <Badge
+                  variant="outline"
+                  className="h-7 bg-background px-2.5 text-sm"
+                >
+                  {t("season.flaggedItem", {
+                    name: m.displayName,
+                    count: m.absentStreak,
+                  })}
                 </Badge>
               </li>
             ))}
@@ -134,7 +160,9 @@ export function SeasonPanel({ team }: { team: TeamDetail }) {
       ) : null}
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-heading text-base font-semibold">{t("season.players")}</h2>
+        <h2 className="font-heading text-base font-semibold">
+          {t("season.players")}
+        </h2>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           {t("season.sort")}
           <NativeSelect
@@ -166,7 +194,10 @@ export function SeasonPanel({ team }: { team: TeamDetail }) {
             <div className="flex items-center gap-3">
               <HistoryStrip member={member} held={data.held} />
               {member.absentStreak >= data.streakThreshold ? (
-                <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+                <Badge
+                  variant="outline"
+                  className="border-amber-500/50 text-amber-700 dark:text-amber-300"
+                >
                   {t("season.streak", { count: member.absentStreak })}
                 </Badge>
               ) : null}

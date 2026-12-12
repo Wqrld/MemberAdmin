@@ -2,14 +2,17 @@ import { assertNotDemo, isDemoTenant } from '../demo/guard';
 import {
   PERMISSIONS,
   expandEvent,
+  isEventAvailable,
+  isModuleAvailable,
   type EventType,
+  type Release,
   type WebhookEnvelope,
 } from '@memberadmin/contracts';
 import { Prisma, forTenant, withBypass, withTenantTransaction } from '@memberadmin/database';
 import { assertPermission } from '../authz';
 import { loadEnv } from '../config/env';
 import type { ServiceContext } from '../context';
-import { NotFoundError } from '../errors';
+import { NotFoundError, ValidationError } from '../errors';
 import { logger } from '../observability/logger';
 import { enqueue } from '../queue/queues';
 import {
@@ -19,6 +22,21 @@ import {
   signWebhookPayload,
 } from '../security/crypto';
 import { recordAudit } from './audit-service';
+import { releaseOf } from './module-service';
+
+/**
+ * Endpoints may only subscribe to events production mode shows this
+ * association (see `EVENT_MODULES`).
+ */
+export function assertOfferedEvents(eventTypes: readonly string[], release: Release): void {
+  const refused = eventTypes.filter((type) => !isEventAvailable(type, release));
+  if (refused.length > 0) {
+    throw new ValidationError(
+      'Some event types are not available',
+      refused.map((type) => ({ path: 'eventTypes', message: `event_unavailable:${type}` })),
+    );
+  }
+}
 
 const MAX_ATTEMPTS = 8;
 /** Consecutive failures before an endpoint is switched off. */
@@ -46,16 +64,22 @@ export async function relayOutboxEvents(
     select: { id: true, type: true, payload: true, occurredAt: true },
   });
   if (events.length === 0) return { published: 0, deliveries: 0 };
+  // Events of a module production mode hides are not delivered (they are still marked published).
+  const release = await releaseOf({ id: tenantId });
 
-  const endpoints = await db.webhookEndpoint.findMany({
-    where: { active: true, disabledAt: null },
-    select: { id: true, eventTypes: true },
-  });
+  // Webhooks are part of the public API: while production mode hides it, nothing goes out.
+  const endpoints = isModuleAvailable('publicApi', release)
+    ? await db.webhookEndpoint.findMany({
+        where: { active: true, disabledAt: null },
+        select: { id: true, eventTypes: true },
+      })
+    : [];
 
   const deliveryIds: string[] = [];
 
   await withTenantTransaction(tenantId, async (uow) => {
     for (const event of events) {
+      if (!isEventAvailable(event.type, release)) continue;
       const variants = expandEvent(event.type, (event.payload ?? {}) as Record<string, unknown>);
       for (const endpoint of endpoints) {
         // One delivery per endpoint and occurrence: the first name it subscribed to wins.
@@ -236,6 +260,7 @@ export async function createWebhookEndpoint(
 ): Promise<{ id: string; secret: string }> {
   assertPermission(ctx, PERMISSIONS.WEBHOOKS_MANAGE);
   await assertNotDemo(ctx.tenant, 'webhooks');
+  assertOfferedEvents(input.eventTypes, await releaseOf(ctx.tenant));
   const secret = generateToken(32);
 
   return withTenantTransaction(ctx.tenant.id, async (uow) => {

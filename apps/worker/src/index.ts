@@ -11,6 +11,7 @@ import {
   createQueueConnection,
   getQueue,
   loadEnv,
+  logReleaseMode,
   logger,
   pollPendingRefunds,
   expireTicketHolds,
@@ -45,6 +46,7 @@ import { processExport } from './processors/exports.processor';
 import { processVerification } from './processors/verification.processor';
 
 loadEnv();
+logReleaseMode();
 
 registerPorts({
   email: new SmtpEmailAdapter(),
@@ -124,57 +126,70 @@ register(QUEUES.imports, async (job) => runImportCommit(job.data.tenantId, job.d
 register(QUEUES.billing, async (job) => runBillingRun(job.data.tenantId, job.data.runId));
 register(QUEUES.verification, async (job) => processVerification(job.data));
 
+/**
+ * Each maintenance job states whether it is gated by a module. Gated jobs read
+ * the module set resolved under production mode (`isModuleEnabled`), so a module
+ * the release hides acts as switched off. Retention, cleanup and money already
+ * in flight always run: personal data must still go, and payments must still
+ * settle, for an association whose module was hidden after use.
+ */
 register(QUEUES.maintenance, async (job) => {
   switch (job.data.kind) {
-    case 'materialise-series':
+    case 'materialise-series': // gated: activities
       return materialiseAllSeries();
-    case 'sweep-outbox':
+    case 'sweep-outbox': // always: core relay; hidden modules' events are dropped at fan-out
       return sweepOutbox();
-    case 'expire-sessions':
+    case 'expire-sessions': // always: retention
       return purgeExpiredAuthState();
-    case 'purge-exports':
+    case 'purge-exports': // always: retention
       return purgeExpiredExports();
-    case 'send-campaigns':
+    case 'send-campaigns': // gated: campaigns
       await sendDueCampaigns();
       return;
-    case 'apply-handovers':
+    case 'apply-handovers': // always: core (board handovers)
       await applyDueHandovers();
       return;
-    case 'apply-resignations':
+    case 'apply-resignations': // always: an approved resignation must take effect
       await applyDueResignations();
       return;
-    case 'payment-reminders':
+    case 'payment-reminders': // gated: invoicing (dues for the unpaid-dues step)
       await sweepPaymentReminders();
       return;
     case 'tab-billing': {
+      // gated: tab
       const started = await startDueTabRuns();
       if (started > 0) logger.info({ started }, 'activity tab runs started');
       return;
     }
-    case 'expire-unpaid-memberships':
+    case 'expire-unpaid-memberships': // gated: dues
       await sweepUnpaidExpiry();
       return;
     case 'purge-demo-sandboxes': {
+      // always: retention (sandboxes are not resolvable once expired)
       const removed = await purgeExpiredSandboxes();
       if (removed > 0) logger.info({ removed }, 'purged expired demo sandboxes');
       return;
     }
     case 'verify-domains': {
+      // gated: customDomains
       const verified = await retryPendingDomains();
       if (verified > 0) logger.info({ verified }, 'custom domains verified');
       return;
     }
     case 'expire-ticket-holds': {
+      // always: releases seats and settles payments already made
       const expired = await expireTicketHolds();
       if (expired > 0) logger.info({ expired }, 'ticket holds expired');
       return;
     }
     case 'purge-ticket-buyers': {
+      // always: retention of non-member buyer data
       const purged = await purgeTicketBuyerData();
       if (purged > 0) logger.info({ purged }, 'ticket buyer data purged');
       return;
     }
     case 'sync-refunds': {
+      // always: refunds already in flight must settle
       const checked = await pollPendingRefunds();
       if (checked > 0) logger.info({ checked }, 'polled pending refunds');
       return;
@@ -230,7 +245,10 @@ async function scheduleRecurringJobs(): Promise<void> {
   await maintenance.add(
     'expire-unpaid-memberships',
     { kind: 'expire-unpaid-memberships' },
-    { repeat: { pattern: '0 6 * * *', tz: 'Europe/Amsterdam' }, jobId: 'cron:expire-unpaid-memberships' },
+    {
+      repeat: { pattern: '0 6 * * *', tz: 'Europe/Amsterdam' },
+      jobId: 'cron:expire-unpaid-memberships',
+    },
   );
   // Activity tab roll-up: starts the run of the period once its billing day has arrived. Daily, so
   // a day the worker was down is caught up; the period key guarantees one run per period.
@@ -265,7 +283,10 @@ async function scheduleRecurringJobs(): Promise<void> {
   await maintenance.add(
     'purge-ticket-buyers',
     { kind: 'purge-ticket-buyers' },
-    { repeat: { pattern: '30 4 * * *', tz: 'Europe/Amsterdam' }, jobId: 'cron:purge-ticket-buyers' },
+    {
+      repeat: { pattern: '30 4 * * *', tz: 'Europe/Amsterdam' },
+      jobId: 'cron:purge-ticket-buyers',
+    },
   );
   // Public demo: remove sandboxes whose time is up, with their stored files.
   await maintenance.add(

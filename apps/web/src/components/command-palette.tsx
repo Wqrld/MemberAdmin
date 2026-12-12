@@ -74,7 +74,7 @@ export function CommandPalette({
                 <CommandItem
                   key={`${section.labelKey}-${item.to}`}
                   value={`${t(section.labelKey, { ns: "nav" })} ${t(item.labelKey, { ns: "nav" })}`}
-                  onClick={() => go(item.to)}
+                  onSelect={() => go(item.to)}
                 >
                   <item.icon />
                   {t(item.labelKey, { ns: "nav" })}

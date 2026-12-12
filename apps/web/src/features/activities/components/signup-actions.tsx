@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import {
   useCancelSignup,
@@ -50,15 +50,17 @@ export function SignupActions({
   // Team trainings have no signup: the roster answers on the team page.
   if (activity.teamId && signedIn) {
     return (
-      <Button
-        nativeButton={false}
-        size={size}
-        variant="outline"
-        className={className}
-        render={<Link to="/teams/$id" params={{ id: activity.teamId }} />}
+      <Link
+        to="/teams/$id"
+        params={{ id: activity.teamId }}
+        className={buttonVariants({
+          variant: "outline",
+          size: size,
+          className: className,
+        })}
       >
         {t("actions.openTeam")}
-      </Button>
+      </Link>
     )
   }
 
@@ -66,20 +68,17 @@ export function SignupActions({
     if (availability.kind === "cancelled" || availability.kind === "past")
       return null
     return (
-      <Button
-        nativeButton={false}
-        size={size}
-        variant="outline"
-        className={className}
-        render={
-          <Link
-            to="/login"
-            search={{ redirectTo: `/activities/${activity.id}` }}
-          />
-        }
+      <Link
+        to="/login"
+        search={{ redirectTo: `/activities/${activity.id}` }}
+        className={buttonVariants({
+          variant: "outline",
+          size: size,
+          className: className,
+        })}
       >
         {t("actions.signInToJoin")}
-      </Button>
+      </Link>
     )
   }
 

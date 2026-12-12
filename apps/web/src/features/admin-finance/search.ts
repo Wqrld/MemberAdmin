@@ -98,3 +98,64 @@ export function validateCollectionsSearch(
 ): CollectionsSearch {
   return { id: str(search.id), new: flag(search.new) }
 }
+
+const CLAIM_STATUSES = [
+  "SUBMITTED",
+  "RETURNED",
+  "APPROVED",
+  "REJECTED",
+  "WITHDRAWN",
+  "PAYING",
+  "PAID",
+] as const
+export type ClaimStatusFilter = (typeof CLAIM_STATUSES)[number] | "all"
+
+export interface ExpensesSearch {
+  /** Absent means the default queue: SUBMITTED ("Te beoordelen"). */
+  status?: ClaimStatusFilter | undefined
+  memberId?: string | undefined
+  /** Display name for the member chip, so it reads right before any row loads. */
+  memberName?: string | undefined
+  committeeId?: string | undefined
+  categoryId?: string | undefined
+  from?: string | undefined
+  to?: string | undefined
+  /** The claim open in the detail sheet. */
+  id?: string | undefined
+}
+
+const day = (value: unknown): string | undefined =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? value
+    : undefined
+
+export function validateExpensesSearch(
+  search: Record<string, unknown>
+): ExpensesSearch {
+  const status = str(search.status)
+  return {
+    status:
+      status === "all" ||
+      (CLAIM_STATUSES as readonly string[]).includes(status ?? "")
+        ? (status as ClaimStatusFilter)
+        : undefined,
+    memberId: str(search.memberId),
+    memberName: str(search.memberName),
+    committeeId: str(search.committeeId),
+    categoryId: str(search.categoryId),
+    from: day(search.from),
+    to: day(search.to),
+    id: str(search.id),
+  }
+}
+
+export interface PayoutsSearch {
+  id?: string | undefined
+  new?: true | undefined
+}
+
+export function validatePayoutsSearch(
+  search: Record<string, unknown>
+): PayoutsSearch {
+  return { id: str(search.id), new: flag(search.new) }
+}

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ScanLine } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { useCheckInSummary } from "../api"
 import { CounterBar } from "./door-panels"
 
@@ -31,15 +31,17 @@ export function LiveCheckInCard({
     >
       <CounterBar totals={summary.data.totals} />
       {!cancelled ? (
-        <Button
-          nativeButton={false}
-          size="lg"
-          className="min-h-12 w-full text-base"
-          render={<Link to="/scan/$id" params={{ id: activityId } as never} />}
+        <Link
+          to="/scan/$id"
+          params={{ id: activityId } as never}
+          className={buttonVariants({
+            size: "lg",
+            className: "min-h-12 w-full text-base",
+          })}
         >
           <ScanLine data-icon="inline-start" />
           {t("live.open")}
-        </Button>
+        </Link>
       ) : null}
     </section>
   )

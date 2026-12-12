@@ -1,5 +1,6 @@
 {
   "payments": "Payments",
+  "expenses": "Expense claims",
   "committees": "Committees",
   "admin": "Overview",
   "admin-setup": "Setup checklist",
@@ -15,6 +16,9 @@
   "admin-finance-tab": "Activity tab",
   "admin-finance-collections": "Direct debit",
   "admin-finance-bank": "Bank statements",
+  "admin-finance-expenses": "Expense claims",
+  "admin-finance-payouts": "Payouts",
+  "admin-finance-expense-categories": "Expense categories",
   "admin-finance-mandates": "Mandates",
   "admin-finance-dues": "Dues rules",
   "admin-finance-tiers": "Membership types",

@@ -4,7 +4,7 @@ import { ChevronRight, MapPin, ScanLine, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { EmptyState } from "@/components/empty-state"
 import { ErrorState } from "@/components/error-state"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatWhen } from "@/lib/format"
 import { useCheckInActivities } from "../api"
@@ -32,16 +32,17 @@ export function ScanPickerPage() {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
-        <Button
-          nativeButton={false}
-          variant="ghost"
-          size="icon-lg"
-          className="size-11 shrink-0"
-          render={<Link to="/" />}
+        <Link
+          to="/"
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon-lg",
+            className: "size-11 shrink-0",
+          })}
           aria-label={t("scan.close")}
         >
           <X className="size-5" />
-        </Button>
+        </Link>
         <h1 className="py-3 font-heading text-base font-semibold">
           {t("scan.title")}
         </h1>

@@ -19,8 +19,18 @@ const PNG = Buffer.from(
 /** A failed run must not leave sponsors on the shared demo association. */
 async function removeSponsors(api: Api, prefix: string) {
   const { items } = await api.get<{ items: { id: string; name: string }[] }>("/sponsors?limit=100")
-  for (const sponsor of items.filter((s) => s.name.startsWith(prefix))) await api.del(`/sponsors/${sponsor.id}`)
+  for (const sponsor of items.filter((s) => s.name.startsWith(prefix))) {
+    // Already gone (removed in the test itself) is fine.
+    const res = await api.call("DELETE", `/sponsors/${sponsor.id}`)
+    if (res.status !== 404 && (res.status < 200 || res.status >= 300))
+      throw new Error(`cleanup: DELETE /sponsors/${sponsor.id} -> ${res.status}`)
+  }
 }
+
+// Once for the file: inside the loop below it was registered for every width and ran twice per test.
+test.afterEach(async ({ api }) => {
+  await removeSponsors(await api("board"), "Sponsor")
+})
 
 for (const width of [1280, 390]) {
   test(`sponsors admin at ${width}px`, async ({ as }) => {
@@ -83,7 +93,4 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([])
   })
 
-  test.afterEach(async ({ api }) => {
-    await removeSponsors(await api("board"), "Sponsor")
-  })
 }

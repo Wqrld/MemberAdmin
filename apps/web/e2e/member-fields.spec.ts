@@ -28,7 +28,8 @@ test.describe("Field policy (Gegevens die we vragen)", () => {
 
     await page.getByRole("button", { name: "Opslaan" }).click()
     await expect(page.getByText("Opgeslagen").first()).toBeVisible()
-    await expect(page.getByText("wijzigingen")).toHaveCount(0)
+    // Saved: the change counter is back to zero (the page's intro sentence also says "Wijzigingen", so match the counter exactly).
+    await expect(page.getByText("3 wijzigingen", { exact: true })).toHaveCount(0)
 
     // Public sign-up form, as an anonymous visitor.
     const visitor = await anon("demo")

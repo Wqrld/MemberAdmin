@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isModuleAvailable, type ModuleKey } from './modules';
+import type { Release } from './release';
 
 /**
  * The domain event catalogue.
@@ -167,6 +169,47 @@ export const EVENT_DESCRIPTIONS: Record<EventType, string> = {
   'membership.changed':
     'A membership started, was renewed, cancelled or expired (`payload.change`).',
 };
+/**
+ * The module an event belongs to. Events of a module production mode hides
+ * are neither offered for subscription nor delivered. Unlisted events are core.
+ */
+export const EVENT_MODULES: Partial<Record<EventType, ModuleKey>> = {
+  'resignation.requested': 'resignations',
+  'resignation.decided': 'resignations',
+  'activity.created': 'activities',
+  'activity.updated': 'activities',
+  'activity.published': 'activities',
+  'activity.cancelled': 'activities',
+  'signup.created': 'activities',
+  'signup.waitlisted': 'activities',
+  'signup.promoted': 'activities',
+  'signup.cancelled': 'activities',
+  'charge.created': 'invoicing',
+  'payment.received': 'invoicing',
+  'payment.failed': 'invoicing',
+  'payment.refunded': 'invoicing',
+  'payment.reversed': 'invoicing',
+  'invoice.created': 'invoicing',
+  'invoice.paid': 'invoicing',
+  'invoice.voided': 'invoicing',
+  'invoice.credited': 'invoicing',
+  'billing_run.completed': 'dues',
+  'mandate.signed': 'sepa',
+  'mandate.revoked': 'sepa',
+  'collection.created': 'sepa',
+  'collection.submitted': 'sepa',
+  'bank_line.matched': 'bank',
+  'committee.created': 'committees',
+  'committee.updated': 'committees',
+  'committee.deleted': 'committees',
+};
+
+/** Whether production mode lets this association see an event (by name). */
+export function isEventAvailable(type: string, release: Release): boolean {
+  const module = EVENT_MODULES[type as EventType];
+  return !module || isModuleAvailable(module, release);
+}
+
 /** Events a tenant may subscribe a webhook endpoint to. */
 export const webhookEventTypeSchema = z.enum(EVENT_TYPES);
 

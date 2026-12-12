@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { CircleCheck, Clock, Expand, MapPin, Users } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -86,15 +86,17 @@ export function TicketCard({
       <CardContent>{body}</CardContent>
       {token ? (
         <CardFooter>
-          <Button
-            nativeButton={false}
-            variant="outline"
-            className="min-h-11 w-full"
-            render={<Link to="/ticket/$token" params={{ token } as never} />}
+          <Link
+            to="/ticket/$token"
+            params={{ token } as never}
+            className={buttonVariants({
+              variant: "outline",
+              className: "min-h-11 w-full",
+            })}
           >
             <Expand data-icon="inline-start" />
             {t("ticket.fullScreen")}
-          </Button>
+          </Link>
         </CardFooter>
       ) : null}
     </Card>

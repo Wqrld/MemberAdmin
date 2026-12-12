@@ -22,7 +22,7 @@ import { ports } from '../ports';
 import { blindIndex, decryptSecret, encryptSecret } from '../security/crypto';
 import { openMembershipCharge, startMembership } from './billing-service';
 import { loadBillingSettings } from './billing-settings-service';
-import { createInvoiceInTx, payUrlFor } from './invoice-service';
+import { createInvoiceInTx, onlinePaymentsAvailable, payUrlFor } from './invoice-service';
 import {
   allocateSignupPaymentsForMember,
   getApplicationPayment,
@@ -411,7 +411,9 @@ async function openFirstCharge(
     where: { id: invoice.id },
     select: { payToken: true },
   });
-  return { amountDue, payUrl: payUrlFor(ctx.tenant, row.payToken) };
+  // The invoice still exists (allocation needs it); only the link is left out when `/pay` would not work.
+  const online = await onlinePaymentsAvailable(ctx.tenant);
+  return { amountDue, payUrl: online ? payUrlFor(ctx.tenant, row.payToken) : null };
 }
 
 // --- Sign-up form helpers -----------------------------------------------------

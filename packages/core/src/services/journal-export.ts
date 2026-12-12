@@ -21,8 +21,17 @@ import { orderReference } from './ticket-service';
  *   REFUND       -amount   money paid back
  *   TICKET_SALE  +amount   a public ticket order was paid (the order is the receivable)
  *   TICKET_CANCELLED -amount a paid ticket order was cancelled (refund follows as REFUND)
+ *   EXPENSE      -amount   one line of an approved expense claim (declaratie), dated on the
+ *                          approval; `category`/`ledger_code` say where the cost is booked
+ *   EXPENSE_PAYOUT -amount an expense claim was paid out (method BATCH = pain.001 batch,
+ *                          MANUAL = paid by hand), dated on the payment
  *
  * Dates are the association's local calendar dates.
+ *
+ * Columns, in order (new columns are only ever appended so existing imports keep working):
+ *   date, type, reference (invoice / payment / order / claim number), invoice_number, member,
+ *   description, amount (signed), currency, method, status, category (expense category name,
+ *   EXPENSE rows only), ledger_code (the category's ledger account, EXPENSE rows only).
  */
 
 const MAX_DAYS = 366;
@@ -39,12 +48,23 @@ export const JOURNAL_COLUMNS = [
   'currency',
   'method',
   'status',
+  'category',
+  'ledger_code',
 ] as const;
 
 interface JournalRow {
   date: string;
   sortAt: number;
-  type: 'INVOICE' | 'CREDIT_NOTE' | 'VOID' | 'PAYMENT' | 'REFUND' | 'TICKET_SALE' | 'TICKET_CANCELLED';
+  type:
+    | 'INVOICE'
+    | 'CREDIT_NOTE'
+    | 'VOID'
+    | 'PAYMENT'
+    | 'REFUND'
+    | 'TICKET_SALE'
+    | 'TICKET_CANCELLED'
+    | 'EXPENSE'
+    | 'EXPENSE_PAYOUT';
   reference: string;
   invoiceNumber: string;
   member: string;
@@ -53,6 +73,8 @@ interface JournalRow {
   currency: string;
   method: string;
   status: string;
+  category?: string;
+  ledgerCode?: string;
 }
 
 const isoDay = (date: Date, timeZone: string): string => {
@@ -101,7 +123,7 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
   const to = new Date(Date.UTC(range.to.getUTCFullYear(), range.to.getUTCMonth(), range.to.getUTCDate()) + 86_400_000);
   const take = MAX_ROWS;
 
-  const [issued, reversed, payments, refunds, ticketSales, ticketCancels] = await Promise.all([
+  const [issued, reversed, payments, refunds, ticketSales, ticketCancels, approvedClaims, paidClaims] = await Promise.all([
     db.invoice.findMany({
       where: { issueDate: { gte: from, lt: to } },
       select: { id: true, number: true, issueDate: true, description: true, totalCents: true, currency: true, status: true, member: memberRef },
@@ -162,6 +184,42 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
     db.ticketOrder.findMany({
       where: { status: 'CANCELLED', paidAt: { not: null }, cancelledAt: { gte: from, lt: to }, totalCents: { gt: 0 } },
       select: ticketOrderSelect,
+      take,
+    }),
+    db.expenseClaim.findMany({
+      // Approval books the cost; a later return to APPROVED (bounced payout) keeps it booked.
+      where: { status: { in: ['APPROVED', 'PAYING', 'PAID'] }, decidedAt: { gte: from, lt: to } },
+      select: {
+        number: true,
+        decidedAt: true,
+        currency: true,
+        status: true,
+        member: memberRef,
+        lines: {
+          select: {
+            description: true,
+            amountCents: true,
+            category: { select: { name: true, ledgerCode: true } },
+          },
+          orderBy: { position: 'asc' },
+        },
+      },
+      orderBy: { number: 'asc' },
+      take,
+    }),
+    db.expenseClaim.findMany({
+      where: { status: 'PAID', paidAt: { gte: from, lt: to } },
+      select: {
+        number: true,
+        paidAt: true,
+        paidVia: true,
+        description: true,
+        totalCents: true,
+        currency: true,
+        status: true,
+        member: memberRef,
+      },
+      orderBy: { number: 'asc' },
       take,
     }),
   ]);
@@ -249,6 +307,40 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
   });
   for (const o of ticketSales) rows.push(ticketRow(o, 'TICKET_SALE', o.paidAt!));
   for (const o of ticketCancels) rows.push(ticketRow(o, 'TICKET_CANCELLED', o.cancelledAt!));
+  for (const c of approvedClaims) {
+    for (const line of c.lines) {
+      rows.push({
+        date: isoDay(c.decidedAt!, tz),
+        sortAt: c.decidedAt!.getTime(),
+        type: 'EXPENSE',
+        reference: c.number,
+        invoiceNumber: '',
+        member: memberName(c.member),
+        description: `${c.number} ${line.description}`,
+        cents: -line.amountCents,
+        currency: c.currency,
+        method: '',
+        status: c.status,
+        category: line.category.name,
+        ledgerCode: line.category.ledgerCode ?? '',
+      });
+    }
+  }
+  for (const c of paidClaims) {
+    rows.push({
+      date: isoDay(c.paidAt!, tz),
+      sortAt: c.paidAt!.getTime(),
+      type: 'EXPENSE_PAYOUT',
+      reference: c.number,
+      invoiceNumber: '',
+      member: memberName(c.member),
+      description: `${c.number} ${c.description}`,
+      cents: -c.totalCents,
+      currency: c.currency,
+      method: c.paidVia ?? '',
+      status: c.status,
+    });
+  }
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.sortAt - b.sortAt);
 }
 
@@ -288,12 +380,14 @@ export async function exportJournalCsv(
         r.currency,
         cell(r.method),
         r.status,
+        cell(r.category ?? ''),
+        cell(r.ledgerCode ?? ''),
       ].join(sep),
     );
   }
   const day = (d: Date): string => d.toISOString().slice(0, 10);
   return {
     filename: `journal-${day(range.from)}-${day(range.to)}.csv`,
-    body: `﻿${lines.join('\r\n')}\r\n`,
+    body: `\uFEFF${lines.join('\r\n')}\r\n`,
   };
 }

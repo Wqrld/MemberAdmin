@@ -8,7 +8,7 @@ import { Can } from "@/app/session"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ErrorState } from "@/components/error-state"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -293,20 +293,15 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={
-              <a
-                href={`/api/billing/invoices/${invoice.id}/pdf`}
-                target="_blank"
-                rel="noreferrer"
-              />
-            }
+          <a
+            href={`/api/billing/invoices/${invoice.id}/pdf`}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ variant: "outline" })}
           >
             <FileText data-icon="inline-start" />
             {t("invoices.pdf")}
-          </Button>
+          </a>
           <Can permission={PERMISSIONS.PAYMENTS_MANAGE}>
             {open ? (
               <>

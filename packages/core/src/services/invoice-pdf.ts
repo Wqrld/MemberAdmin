@@ -6,6 +6,7 @@ import { ports } from '../ports';
 import { primaryDomainSelect, primaryHostnameOf } from '../tenancy/tenant-resolver';
 import { loadBillingSettings } from './billing-settings-service';
 import { payUrlFor } from './invoice-service';
+import { loadModules } from './module-service';
 
 export interface InvoicePdfData {
   association: {
@@ -137,6 +138,8 @@ export async function loadInvoicePdfData(
 
   const billTo = invoice.billTo as Record<string, string | null>;
   const open = invoice.status === 'OPEN' || invoice.status === 'PARTIALLY_PAID';
+  // No online payment link when `/pay` would not work (module off or not released); the transfer details remain.
+  const online = open && (await loadModules(tenantId)).onlinePayments;
   return {
     association: {
       name: tenant.name,
@@ -178,7 +181,7 @@ export async function loadInvoicePdfData(
     directDebit: !!mandate,
     mandateReference: mandate?.reference ?? null,
     plannedCollectionDate: mandate ? invoice.plannedCollectionDate : null,
-    payUrl: open ? payUrlFor({ slug: tenant.slug, primaryHostname: primaryHostnameOf(tenant) }, invoice.payToken) : null,
+    payUrl: online ? payUrlFor({ slug: tenant.slug, primaryHostname: primaryHostnameOf(tenant) }, invoice.payToken) : null,
     footer: settings.invoiceFooter,
   };
 }

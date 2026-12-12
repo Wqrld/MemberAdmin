@@ -1,4 +1,4 @@
-import type { ModuleSet } from '@memberadmin/contracts';
+import type { FeatureSet, ModuleSet } from '@memberadmin/contracts';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Permission } from '@memberadmin/contracts';
 
@@ -53,6 +53,10 @@ export interface TenantContext {
    * by hand (workers) leave it out, and `modulesOf` loads it on demand.
    */
   modules?: ModuleSet | undefined;
+  /** Release features (contracts `features.ts`) that are on; loaded on demand like `modules`. */
+  features?: FeatureSet | undefined;
+  /** Beta keys the operator opted this association in for (docs/production-mode.md). */
+  betaKeys?: string[] | undefined;
 }
 
 /**

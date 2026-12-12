@@ -4,7 +4,7 @@ import { Minus, Plus, Ticket } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { TicketOfferType } from "@memberadmin/contracts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -165,20 +165,13 @@ function CheckoutForm({
               })}
             </div>
             {membersOnlyLocked ? (
-              <Button
-                nativeButton={false}
-                variant="link"
-                size="sm"
-                className="w-fit px-0"
-                render={
-                  <Link
-                    to="/login"
-                    search={{ redirectTo: `/activities/${activityId}` } as never}
-                  />
-                }
+              <Link
+                to="/login"
+                search={{ redirectTo: `/activities/${activityId}` } as never}
+                className={buttonVariants({ variant: "link", size: "sm", className: "w-fit px-0" })}
               >
                 {t("checkout.signInForMemberPrice")}
-              </Button>
+              </Link>
             ) : null}
           </fieldset>
 

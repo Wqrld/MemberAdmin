@@ -114,24 +114,36 @@ function TierPicker({
   value,
   onChange,
   invalid,
+  ref,
+  errorId,
 }: {
   tiers: Tier[]
   value: string
   onChange: (id: string) => void
   invalid: boolean
+  /** react-hook-form's field ref, so a failed submit focuses (and scrolls to) the picker. */
+  ref?: React.Ref<HTMLButtonElement>
+  errorId?: string
 }) {
   const { t } = useTranslation("join")
+  const focusIndex = Math.max(
+    0,
+    tiers.findIndex((tier) => tier.id === value)
+  )
   return (
     <div
       role="radiogroup"
       aria-label={t("tier.title")}
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? errorId : undefined}
       className="grid gap-3 sm:grid-cols-2"
     >
-      {tiers.map((tier) => {
+      {tiers.map((tier, index) => {
         const selected = tier.id === value
         return (
           <button
             key={tier.id}
+            ref={index === focusIndex ? ref : undefined}
             type="button"
             role="radio"
             aria-checked={selected}
@@ -463,11 +475,17 @@ export function SignupForm({
                 value={field.value}
                 onChange={field.onChange}
                 invalid={!!errors.tierId}
+                ref={field.ref}
+                errorId="j-tierId-error"
               />
             )}
           />
           {errors.tierId ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p
+              id="j-tierId-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
               {t("tier.required")}
             </p>
           ) : null}
@@ -647,7 +665,12 @@ export function SignupForm({
                   }
                 />
                 <Label htmlFor="j-terms" className="leading-snug">
-                  {t(tenant.privacy?.strictConsent ? "terms.labelStrict" : "terms.label", { name: tenant.name })}
+                  {t(
+                    tenant.privacy?.strictConsent
+                      ? "terms.labelStrict"
+                      : "terms.label",
+                    { name: tenant.name }
+                  )}
                 </Label>
               </div>
             )}
@@ -760,7 +783,9 @@ export function SignupForm({
           ) : null}
           {t("submit")}
         </Button>
-        <FieldDescription>{t(tenant.privacy?.strictConsent ? "privacyStrict" : "privacy")}</FieldDescription>
+        <FieldDescription>
+          {t(tenant.privacy?.strictConsent ? "privacyStrict" : "privacy")}
+        </FieldDescription>
       </div>
     </form>
   )

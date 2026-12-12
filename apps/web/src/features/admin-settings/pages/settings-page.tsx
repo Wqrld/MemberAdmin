@@ -8,6 +8,7 @@ import {
 } from "@memberadmin/contracts"
 import { ButtonLink } from "@/components/button-link"
 import { ErrorState } from "@/components/error-state"
+import { Feature } from "@/components/feature"
 import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import {
@@ -83,7 +84,9 @@ export function SettingsPage() {
       ) : (
         <SettingsForm settings={settings.data} />
       )}
-      <PrivacyModeCard />
+      <Feature name="privacyMode">
+        <PrivacyModeCard />
+      </Feature>
     </div>
   )
 }

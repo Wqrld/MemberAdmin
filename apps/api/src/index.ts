@@ -1,10 +1,11 @@
-import { closeQueues, closeRedis, loadEnv, logger } from '@memberadmin/core';
+import { closeQueues, closeRedis, loadEnv, logReleaseMode, logger } from '@memberadmin/core';
 import { disconnect } from '@memberadmin/database';
 import { createApp } from './app';
 import { bootstrap } from './bootstrap';
 
 const env = loadEnv();
 bootstrap();
+logReleaseMode();
 
 const server = createApp().listen(env.PORT, env.HOST, () => {
   logger.info({ host: env.HOST, port: env.PORT, env: env.NODE_ENV }, 'api listening');

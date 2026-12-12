@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
@@ -10,6 +11,9 @@ export default tseslint.config(
       'packages/database/prisma/migrations/**',
       // The SPA lints itself with its own flat config (React + browser globals).
       'apps/web/**',
+      // Locally installed agent skills (git-ignored); not our code.
+      '.agents/**',
+      '.claude/**',
     ],
   },
   js.configs.recommended,
@@ -21,7 +25,13 @@ export default tseslint.config(
           // Root-level config files sit outside every workspace's tsconfig
           // `include`; this hands them the default project instead of
           // failing with "not found by the project service".
-          allowDefaultProject: ['eslint.config.mjs', 'vitest.config.ts'],
+          allowDefaultProject: [
+            'eslint.config.mjs',
+            'vitest.config.ts',
+            'scripts/*.mjs',
+            'scripts/*.ts',
+            'packages/core/tests/fixtures/import/*.mjs',
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -42,8 +52,13 @@ export default tseslint.config(
   },
   {
     // Scripts and seeds are meant to talk to a terminal.
-    files: ['packages/database/src/seed.ts', 'packages/database/scripts/**/*.ts'],
+    files: ['packages/database/src/seed.ts', 'packages/database/scripts/**/*.ts', 'scripts/**', '**/scripts/**'],
     rules: { 'no-console': 'off' },
+  },
+  {
+    // Plain Node scripts (no TypeScript to supply the globals).
+    files: ['**/*.mjs'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['**/tests/**/*.ts'],

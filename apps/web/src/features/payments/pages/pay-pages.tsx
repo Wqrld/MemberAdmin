@@ -4,7 +4,7 @@ import { Ban, CircleCheck, Clock, TriangleAlert } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useTenant } from "@/app/tenant"
 import { ErrorState } from "@/components/error-state"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isApiError } from "@/lib/api-client"
 import { formatMoney } from "@/lib/format"
@@ -134,14 +134,12 @@ function PayAction({
       />
     )
   return (
-    <Button
-      size="lg"
-      className="h-11"
-      nativeButton={false}
-      render={<a href={`/api/pay/${token}`} />}
+    <a
+      href={`/api/pay/${token}`}
+      className={buttonVariants({ size: "lg", className: "h-11" })}
     >
       {retry ? t("pay.retry") : t("pay.payIdeal")}
-    </Button>
+    </a>
   )
 }
 

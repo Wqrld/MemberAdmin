@@ -9,7 +9,7 @@ import {
 import { forTenant, withTenantTransaction, type UnitOfWork } from '@memberadmin/database';
 import { assertPermission, can, isSelf } from '../authz';
 import type { ServiceContext } from '../context';
-import { ForbiddenError, NotFoundError, ValidationError } from '../errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors';
 import { ports } from '../ports';
 import { recordAudit } from './audit-service';
 
@@ -20,8 +20,16 @@ const SELF_SERVE_PURPOSES: FilePurpose[] = ['MEMBER_PHOTO'];
 
 const RASTER_IMAGES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
+/** Receipts: a phone photo or a PDF from a web shop. Never public. */
+const RECEIPT_TYPES = [...RASTER_IMAGES, 'application/pdf'];
+
 function assertCanUpload(ctx: ServiceContext, purpose: FilePurpose): void {
   if (SELF_SERVE_PURPOSES.includes(purpose)) return;
+  if (purpose === 'RECEIPT') {
+    if (can(ctx.actor, PERMISSIONS.EXPENSES_SUBMIT)) return;
+    assertPermission(ctx, PERMISSIONS.EXPENSES_MANAGE);
+    return;
+  }
   // Whoever writes campaigns may add images and attachments to them.
   if (purpose === 'EMAIL_ATTACHMENT' && can(ctx.actor, PERMISSIONS.COMMUNICATIONS_SEND)) return;
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
@@ -46,6 +54,12 @@ export async function uploadFile(
     !RASTER_IMAGES.includes(input.contentType.toLowerCase())
   ) {
     throw new ValidationError('Only PNG, JPEG, WebP or GIF images are accepted');
+  }
+  if (input.purpose === 'RECEIPT') {
+    if (input.isPublic) throw new ValidationError('Receipts cannot be public');
+    if (!RECEIPT_TYPES.includes(input.contentType.toLowerCase())) {
+      throw new ValidationError('Only PDF, PNG, JPEG, WebP or GIF files are accepted');
+    }
   }
   if (input.body.length === 0) throw new ValidationError('The file is empty');
   if (input.body.length > MAX_UPLOAD_BYTES) throw new ValidationError('The file is too large');
@@ -115,7 +129,9 @@ export async function getFile(ctx: ServiceContext, fileId: string): Promise<File
   });
   if (!file) throw new NotFoundError('File');
 
-  if (!file.isPublic && !(file.uploadedById && isSelf(ctx.actor, file.uploadedById))) {
+  if (file.purpose === 'RECEIPT') {
+    await assertCanReadReceipt(ctx, file);
+  } else if (!file.isPublic && !(file.uploadedById && isSelf(ctx.actor, file.uploadedById))) {
     assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   }
 
@@ -135,15 +151,46 @@ export async function getFile(ctx: ServiceContext, fileId: string): Promise<File
   };
 }
 
+/**
+ * Receipts are financial records about a member: readable by whoever uploaded
+ * them, by expense managers, and by the member whose claim they are attached to.
+ * Settings managers get no special access.
+ */
+async function assertCanReadReceipt(
+  ctx: ServiceContext,
+  file: { id: string; uploadedById: string | null },
+): Promise<void> {
+  if (file.uploadedById && isSelf(ctx.actor, file.uploadedById)) return;
+  if (can(ctx.actor, PERMISSIONS.EXPENSES_MANAGE)) return;
+  if (ctx.actor.type === 'MEMBER') {
+    const attached = await forTenant(ctx.tenant.id).expenseClaimLine.findFirst({
+      where: { receiptFileId: file.id, claim: { memberId: ctx.actor.memberId } },
+      select: { id: true },
+    });
+    if (attached) return;
+  }
+  throw new ForbiddenError('You do not have access to this receipt');
+}
+
 export async function deleteFile(ctx: ServiceContext, fileId: string): Promise<void> {
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const file = await uow.tx.fileObject.findFirst({
       where: { id: fileId, deletedAt: null },
-      select: { uploadedById: true },
+      select: { uploadedById: true, purpose: true },
     });
     if (!file) throw new NotFoundError('File');
     if (!(file.uploadedById && isSelf(ctx.actor, file.uploadedById))) {
       assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
+    }
+    // A receipt on a claim is part of the financial record; it goes with the claim, not before.
+    if (
+      file.purpose === 'RECEIPT' &&
+      (await uow.tx.expenseClaimLine.findFirst({
+        where: { receiptFileId: fileId },
+        select: { id: true },
+      }))
+    ) {
+      throw new ConflictError('file.in_use', 'This receipt is attached to an expense claim');
     }
     await discardFileInTx(uow, ctx, fileId);
   });

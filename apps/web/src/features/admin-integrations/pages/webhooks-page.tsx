@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import {
   EVENT_ALIASES,
+  EVENT_MODULES,
   EVENT_TYPES,
   createWebhookEndpointSchema,
   type EventType,
@@ -70,9 +71,25 @@ export function verify(header, rawBody, secret) {
 
 const STATUSES: DeliveryStatus[] = ["PENDING", "SUCCEEDED", "FAILED", "EXHAUSTED"]
 
-function eventGroups(): Array<[string, EventType[]]> {
+/**
+ * Events offered for subscription: those of a module production mode hides
+ * (absent from the bootstrap) are left out, and the API refuses them too.
+ */
+function useOfferedEvents(): EventType[] {
+  const { modules } = useTenant()
+  return React.useMemo(
+    () =>
+      EVENT_TYPES.filter((type) => {
+        const module = EVENT_MODULES[type]
+        return !module || module in modules
+      }),
+    [modules]
+  )
+}
+
+function eventGroups(types: EventType[]): Array<[string, EventType[]]> {
   const groups = new Map<string, EventType[]>()
-  for (const type of EVENT_TYPES) {
+  for (const type of types) {
     const key = type.split(".")[0]!
     groups.set(key, [...(groups.get(key) ?? []), type])
   }
@@ -292,6 +309,7 @@ function EndpointDialog({
   onCreated: (secret: string) => void
 }) {
   const { t } = useTranslation("admin-integrations")
+  const offered = useOfferedEvents()
   const create = useCreateWebhook()
   const update = useUpdateWebhook()
   const pending = create.isPending || update.isPending
@@ -392,7 +410,7 @@ function EndpointDialog({
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => field.onChange([...EVENT_TYPES])}
+                        onClick={() => field.onChange([...offered])}
                       >
                         {t("hooks.form.selectAll")}
                       </Button>
@@ -406,7 +424,7 @@ function EndpointDialog({
                       </Button>
                     </div>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {eventGroups().map(([group, types]) => (
+                      {eventGroups(offered).map(([group, types]) => (
                         <fieldset key={group} className="rounded-lg border p-3">
                           <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                             {t(`hooks.groups.${group}`, { defaultValue: group })}
@@ -500,6 +518,7 @@ function DeliveryLog({
   onClose: () => void
 }) {
   const { t } = useTranslation("admin-integrations")
+  const offered = useOfferedEvents()
   const [status, setStatus] = React.useState<DeliveryStatus | "">("")
   const [eventType, setEventType] = React.useState("")
   const deliveries = useDeliveries(endpoint.id, {
@@ -541,7 +560,7 @@ function DeliveryLog({
               onChange={(e) => setEventType(e.target.value)}
             >
               <option value="">{t("hooks.log.allEvents")}</option>
-              {(endpoint.eventTypes.length > 0 ? endpoint.eventTypes : [...EVENT_TYPES]).map(
+              {(endpoint.eventTypes.length > 0 ? endpoint.eventTypes : offered).map(
                 (type) => (
                   <option key={type} value={type}>
                     {type}

@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CircleAlert,
   FileSpreadsheet,
+  HandCoins,
   Landmark,
   LogOut,
   Palette,
@@ -12,7 +13,6 @@ import {
   UserX,
   type LucideIcon,
 } from "lucide-react"
-import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 import { auditActorLabel } from "@/features/admin-board/lib"
 import {
@@ -25,6 +25,7 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { intlLocale } from "@/lib/i18n"
+import { auditActionLabel } from "@/lib/audit-labels"
 import { useAttention, useRecentAudit, useSetupStatus } from "../api"
 import { SetupChecklist } from "../components/setup-checklist"
 
@@ -101,16 +102,6 @@ function LinkCard({
   )
 }
 
-/** "member.created_by_import" -> "Lid aangemaakt via import"; unknown actions stay as written. */
-function auditActionLabel(t: TFunction, action: string): string {
-  const [entity, ...rest] = action.split(".")
-  const verb = rest.join(".")
-  const entityLabel = t(`overview.audit.entity.${entity}`, { defaultValue: "" })
-  if (!verb) return entityLabel || action
-  const verbLabel = t(`overview.audit.verb.${verb}`, { defaultValue: "" })
-  return entityLabel && verbLabel ? `${entityLabel} ${verbLabel}` : action
-}
-
 export function AdminOverviewPage() {
   const { t } = useTranslation("admin-settings")
   const { can, user } = useSession()
@@ -160,6 +151,11 @@ export function AdminOverviewPage() {
       key: "openCollections",
       to: "/admin/finance/collections",
       icon: Landmark,
+    },
+    {
+      key: "pendingExpenseClaims",
+      to: "/admin/finance/expenses",
+      icon: HandCoins,
     },
     { key: "draftActivities", to: "/admin/activities", icon: CalendarDays },
   ]

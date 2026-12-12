@@ -4,7 +4,7 @@ import type { PublicSignupForm } from "@memberadmin/contracts"
 import { useTenant } from "@/app/tenant"
 import { BrandMark } from "@/components/brand-mark"
 import { ErrorState } from "@/components/error-state"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isApiError } from "@/lib/api-client"
 import { formatMoney } from "@/lib/format"
@@ -149,15 +149,13 @@ export function JoinFormPage() {
             title={t("notFound.title")}
             description={t("notFound.body")}
             action={
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={
-                  <Link to="/join" search={{ embed: embed || undefined }} />
-                }
+              <Link
+                to="/join"
+                search={{ embed: embed || undefined }}
+                className={buttonVariants({ variant: "outline" })}
               >
                 {t("notFound.action")}
-              </Button>
+              </Link>
             }
           />
         ) : (

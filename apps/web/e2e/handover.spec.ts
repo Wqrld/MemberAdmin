@@ -80,10 +80,9 @@ test.describe.serial("Board handover", () => {
     await visitor.page.goto(link)
     await expect(visitor.page.getByText("Roles you will get")).toBeVisible()
     await visitor.page.getByRole("button", { name: "Accept invitation" }).click()
-    // New account: signed in as a member with the treasurer role; the user menu offers the admin area.
+    // New account: signed in as a member with the treasurer role; the sidebar's area switch offers the admin area.
     await expect(visitor.page.getByText(`Still up, ${incoming.first}`).or(visitor.page.getByText(new RegExp(`${incoming.first}$`))).first()).toBeVisible({ timeout: 30_000 })
-    await visitor.page.getByRole("button", { name: new RegExp(`^NI\\s*${incoming.first}`) }).click()
-    await visitor.page.getByRole("menuitem", { name: "Manage association" }).click()
+    await visitor.page.getByRole("navigation", { name: "Switch between personal and admin" }).getByRole("link", { name: "Admin" }).click()
     await expect(visitor.page).toHaveURL(/\/admin/)
     await expect(visitor.page.getByRole("link", { name: "Invoices" }).first()).toBeVisible()
     await visitor.page.goto("/admin/finance")

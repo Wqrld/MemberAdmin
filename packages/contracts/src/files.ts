@@ -20,6 +20,8 @@ export const filePurposeSchema = z.enum([
   'EMAIL_ATTACHMENT',
   'IMPORT',
   'DOCUMENT',
+  /** Expense claim receipt: private, PDF or image; members with `expenses:submit` may upload. */
+  'RECEIPT',
 ]);
 export type FilePurpose = z.infer<typeof filePurposeSchema>;
 

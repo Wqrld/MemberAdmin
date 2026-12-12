@@ -100,7 +100,11 @@ export async function updateBillingSettings(
   ctx: ServiceContext,
   input: UpdateBillingSettingsInput,
 ): Promise<BillingSettingsView> {
-  assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
+  // The treasurer (payments:manage) runs collections and payouts, so they may maintain
+  // the association's billing identity too, not only whoever manages all settings.
+  if (!canAny(ctx.actor, [PERMISSIONS.PAYMENTS_MANAGE, PERMISSIONS.SETTINGS_MANAGE])) {
+    assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
+  }
   const { creditorIban, ...rest } = input;
 
   // A planned collection earlier than the pre-notification period could never be announced in time.
