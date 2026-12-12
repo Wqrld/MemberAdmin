@@ -23,8 +23,15 @@ export const overpaidCents = (invoice: InvoiceAmounts): number =>
   Math.max(0, invoice.paidCents - netCents(invoice));
 
 /** Status of a charge from its amounts, for charges that are still live (not VOID/REFUNDED). */
-export const liveChargeStatus = (charge: { amountCents: number; paidCents: number }): 'OPEN' | 'PARTIALLY_PAID' | 'PAID' =>
-  charge.paidCents >= charge.amountCents ? 'PAID' : charge.paidCents > 0 ? 'PARTIALLY_PAID' : 'OPEN';
+export const liveChargeStatus = (charge: {
+  amountCents: number;
+  paidCents: number;
+}): 'OPEN' | 'PARTIALLY_PAID' | 'PAID' =>
+  charge.paidCents >= charge.amountCents
+    ? 'PAID'
+    : charge.paidCents > 0
+      ? 'PARTIALLY_PAID'
+      : 'OPEN';
 
 export const formatCreditNoteNumber = (year: number, sequence: number): string =>
   `C${year}-${String(sequence).padStart(4, '0')}`;
@@ -68,6 +75,10 @@ export function planRefundRelease(
   for (const slice of slices) if (left > 0) take(slice, slice.allocatedCents);
   const releases = slices
     .filter((s) => taken.has(s.allocationId))
-    .map((s) => ({ allocationId: s.allocationId, chargeId: s.chargeId, cents: taken.get(s.allocationId)! }));
+    .map((s) => ({
+      allocationId: s.allocationId,
+      chargeId: s.chargeId,
+      cents: taken.get(s.allocationId)!,
+    }));
   return { fromUnallocatedCents, releases };
 }

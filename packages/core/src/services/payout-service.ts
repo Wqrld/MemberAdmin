@@ -589,7 +589,11 @@ export async function returnPayoutItemInTx(
   await uow.tx.payoutItem.update({
     where: { id: item.id },
     // `paidAt` stays: the journal keeps the payout and books the return on `returnedAt`.
-    data: { status: 'RETURNED', returnReason: reason?.slice(0, 300) ?? null, returnedAt: new Date() },
+    data: {
+      status: 'RETURNED',
+      returnReason: reason?.slice(0, 300) ?? null,
+      returnedAt: new Date(),
+    },
   });
   const reopened = await uow.tx.expenseClaim.updateMany({
     where: { id: item.claimId, status: { in: ['PAYING', 'PAID'] } },

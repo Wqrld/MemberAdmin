@@ -4,7 +4,11 @@ import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { logger } from '../observability/logger';
 import { ports } from '../ports';
 import { recordAudit } from './audit-service';
-import { releaseAllocationsForRefund, restoreReleasedAllocations, type ReleasedAllocation } from './payment-ledger';
+import {
+  releaseAllocationsForRefund,
+  restoreReleasedAllocations,
+  type ReleasedAllocation,
+} from './payment-ledger';
 
 /**
  * Refunds a paid payment through the provider (Mollie) or, with `manual`, only
@@ -148,7 +152,11 @@ export async function syncPaymentRefunds(
         refundedCents = Math.max(0, refundedCents - local.amountCents);
         if (status === 'REFUNDED' && refundedCents < payment.amountCents) status = 'PAID';
         // The money stayed: it settles the charges it was taken off again.
-        await restoreReleasedAllocations(uow, paymentId, local.releasedAllocations as unknown as ReleasedAllocation[]);
+        await restoreReleasedAllocations(
+          uow,
+          paymentId,
+          local.releasedAllocations as unknown as ReleasedAllocation[],
+        );
       }
       await recordAudit(uow, ctx, {
         action: 'refund.status_changed',

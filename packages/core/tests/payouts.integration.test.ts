@@ -565,7 +565,10 @@ describe.skipIf(!available)('expense-claim payouts (pain.001), bank matching and
 
       // The journal keeps the payout and books the return as its own row.
       const journal = (
-        await buildJournalRows(t.boardCtx, { from: new Date(Date.now() - DAY), to: new Date(Date.now() + DAY) })
+        await buildJournalRows(t.boardCtx, {
+          from: new Date(Date.now() - DAY),
+          to: new Date(Date.now() + DAY),
+        })
       ).filter((r) => r.reference === claim.number);
       expect(journal.filter((r) => r.type === 'EXPENSE_PAYOUT')).toEqual([
         expect.objectContaining({ cents: -5_000, method: 'BATCH' }),
