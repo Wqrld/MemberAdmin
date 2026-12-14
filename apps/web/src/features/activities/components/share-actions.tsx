@@ -45,9 +45,7 @@ export function ShareButton({ activity }: { activity: Activity }) {
       await navigator.clipboard.writeText(url)
       toast.success(t("share.copied"), {
         description:
-          activity.visibility === "PUBLIC"
-            ? undefined
-            : t("share.membersOnly"),
+          activity.visibility === "PUBLIC" ? undefined : t("share.membersOnly"),
       })
     } catch {
       toast.error(t("share.failed"))
@@ -92,10 +90,7 @@ export function AddToCalendarMenu({ activity }: { activity: Activity }) {
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuItem
           render={
-            <a
-              href={`/api/activities/${activity.id}/calendar.ics`}
-              download
-            />
+            <a href={`/api/activities/${activity.id}/calendar.ics`} download />
           }
         >
           <Download />

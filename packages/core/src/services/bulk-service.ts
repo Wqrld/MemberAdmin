@@ -58,7 +58,9 @@ export async function resolveSelection(
   assertPermission(ctx, PERMISSIONS.MEMBERS_READ);
   const filter =
     selection.filter ??
-    (selection.savedFilterId ? await loadSavedFilterDefinition(ctx, selection.savedFilterId) : null);
+    (selection.savedFilterId
+      ? await loadSavedFilterDefinition(ctx, selection.savedFilterId)
+      : null);
   const base = options.trashed
     ? { deletedAt: { not: null }, anonymizedAt: null }
     : { deletedAt: null };
@@ -79,12 +81,14 @@ export async function resolveSelection(
  * capped at BULK_MAX_MEMBERS so a request stays well inside its timeout; larger
  * selections should be split by filter.
  */
-export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): Promise<BulkResult> {
+export async function runBulkAction(
+  ctx: ServiceContext,
+  request: BulkRequest,
+): Promise<BulkResult> {
   const { action } = request;
   assertPermission(ctx, PERMISSIONS.MEMBERS_READ);
   assertPermission(ctx, ACTION_PERMISSION[action.kind]);
-  const invoiceAction =
-    action.kind === 'invoice' ? parseInvoiceAction(action) : undefined;
+  const invoiceAction = action.kind === 'invoice' ? parseInvoiceAction(action) : undefined;
 
   const selection = await resolveSelection(ctx, request);
   const db = forTenant(ctx.tenant.id);
@@ -116,7 +120,10 @@ export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): 
     if (!parsed.success) {
       throw new ValidationError(
         'The email action needs a subject and a bodyHtml',
-        parsed.error.issues.map((issue) => ({ path: `action.${issue.path.join('.')}`, message: issue.message })),
+        parsed.error.issues.map((issue) => ({
+          path: `action.${issue.path.join('.')}`,
+          message: issue.message,
+        })),
       );
     }
     const found = await db.member.findMany({
@@ -132,7 +139,11 @@ export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): 
       );
     }
     const sent = found.length
-      ? await sendBulkEmail(ctx, { memberIds: found.map((m) => m.id), ...parsed.data, dryRun: request.dryRun })
+      ? await sendBulkEmail(ctx, {
+          memberIds: found.map((m) => m.id),
+          ...parsed.data,
+          dryRun: request.dryRun,
+        })
       : { recipients: 0, excluded: { noNewsletterConsent: 0, suppressed: 0 } };
     const skippedCount = sent.excluded.noNewsletterConsent + sent.excluded.suppressed;
     return {
@@ -143,7 +154,13 @@ export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): 
       skippedCount,
       skipped: [
         ...(sent.excluded.noNewsletterConsent
-          ? [{ memberId: '*', reason: 'no_newsletter_consent', detail: String(sent.excluded.noNewsletterConsent) }]
+          ? [
+              {
+                memberId: '*',
+                reason: 'no_newsletter_consent',
+                detail: String(sent.excluded.noNewsletterConsent),
+              },
+            ]
           : []),
         ...(sent.excluded.suppressed
           ? [{ memberId: '*', reason: 'suppressed', detail: String(sent.excluded.suppressed) }]
@@ -254,7 +271,12 @@ export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): 
             if (!request.dryRun) {
               await createInvoiceInTx(uow, ctx, {
                 memberId: member.id,
-                lines: [{ description: invoiceAction!.description, unitCents: invoiceAction!.amountCents }],
+                lines: [
+                  {
+                    description: invoiceAction!.description,
+                    unitCents: invoiceAction!.amountCents,
+                  },
+                ],
                 dueAt: invoiceAction!.dueAt,
                 sendEmail: invoiceAction!.sendEmail,
               });
@@ -278,7 +300,9 @@ export async function runBulkAction(ctx: ServiceContext, request: BulkRequest): 
             kind: action.kind,
             ...(action.kind === 'change_status' ? { status: action.status } : {}),
             ...('groupId' in action ? { groupId: action.groupId } : {}),
-            ...(invoiceAction ? { amountCents: invoiceAction.amountCents, description: invoiceAction.description } : {}),
+            ...(invoiceAction
+              ? { amountCents: invoiceAction.amountCents, description: invoiceAction.description }
+              : {}),
             matched: members.length,
             affected,
             skipped: skipped.length,
@@ -309,7 +333,10 @@ function parseInvoiceAction(action: BulkAction) {
   if (!parsed.success) {
     throw new ValidationError(
       'The invoice action needs a description and an amountCents (and optional dueAt, sendEmail)',
-      parsed.error.issues.map((issue) => ({ path: `action.${issue.path.join('.')}`, message: issue.message })),
+      parsed.error.issues.map((issue) => ({
+        path: `action.${issue.path.join('.')}`,
+        message: issue.message,
+      })),
     );
   }
   return parsed.data;

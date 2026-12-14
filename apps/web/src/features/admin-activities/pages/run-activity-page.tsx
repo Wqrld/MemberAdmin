@@ -143,7 +143,9 @@ export function RunActivityPage() {
           >
             {t(`status.${activity.status}`)}
           </Badge>
-          <Badge variant="outline">{t(`visibility.${activity.visibility}`)}</Badge>
+          <Badge variant="outline">
+            {t(`visibility.${activity.visibility}`)}
+          </Badge>
         </div>
         <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance md:text-3xl">
           {activity.title}
@@ -213,7 +215,10 @@ export function RunActivityPage() {
       {live && !activity.teamId ? <LiveCheckInCard activityId={id} /> : null}
 
       {signups.isError ? (
-        <ErrorState error={signups.error} onRetry={() => void signups.refetch()} />
+        <ErrorState
+          error={signups.error}
+          onRetry={() => void signups.refetch()}
+        />
       ) : signups.isPending ? (
         <RunSkeleton />
       ) : (
@@ -246,7 +251,10 @@ export function RunActivityPage() {
                   </ToggleGroupItem>
                 ) : null}
                 {activity.collectAvailability ? (
-                  <ToggleGroupItem value="availability" className="min-h-11 px-4">
+                  <ToggleGroupItem
+                    value="availability"
+                    className="min-h-11 px-4"
+                  >
                     <CalendarCheck data-icon="inline-start" />
                     {t("run.availability")}
                   </ToggleGroupItem>
@@ -319,7 +327,9 @@ function AvailabilityList({ activityId }: { activityId: string }) {
   const { t } = useTranslation("admin-activities")
   const query = useAvailability(activityId, true)
   if (query.isError)
-    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+    return (
+      <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+    )
   if (!query.data) return <RunSkeleton />
   const { items, counts } = query.data
   return (
@@ -330,15 +340,24 @@ function AvailabilityList({ activityId }: { activityId: string }) {
         <Stat label={t("run.availNo")} value={counts.NO} />
       </div>
       {items.length === 0 ? (
-        <EmptyState icon={CalendarCheck} title={t("run.availNone")} description={t("run.availNoneBody")} />
+        <EmptyState
+          icon={CalendarCheck}
+          title={t("run.availNone")}
+          description={t("run.availNoneBody")}
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {items.map((entry) => (
-            <li key={entry.memberId} className="flex items-start justify-between gap-3 rounded-lg border p-3">
+            <li
+              key={entry.memberId}
+              className="flex items-start justify-between gap-3 rounded-lg border p-3"
+            >
               <div className="min-w-0">
                 <div className="font-medium">{entry.displayName}</div>
                 {entry.comment ? (
-                  <div className="text-sm text-muted-foreground">{entry.comment}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {entry.comment}
+                  </div>
                 ) : null}
               </div>
               <Badge
@@ -350,7 +369,9 @@ function AvailabilityList({ activityId }: { activityId: string }) {
                       : "secondary"
                 }
               >
-                {t(`run.avail${entry.response === "YES" ? "Yes" : entry.response === "NO" ? "No" : "Maybe"}`)}
+                {t(
+                  `run.avail${entry.response === "YES" ? "Yes" : entry.response === "NO" ? "No" : "Maybe"}`
+                )}
               </Badge>
             </li>
           ))}
@@ -575,9 +596,13 @@ function AttendanceSheet({
 
   const needle = filter.trim().toLowerCase()
   const visible = needle
-    ? rows.filter((row) => memberName(row.member).toLowerCase().includes(needle))
+    ? rows.filter((row) =>
+        memberName(row.member).toLowerCase().includes(needle)
+      )
     : rows
-  const presentCount = rows.filter((row) => valueOf(row.member.id) === true).length
+  const presentCount = rows.filter(
+    (row) => valueOf(row.member.id) === true
+  ).length
 
   if (rows.length === 0)
     return (
@@ -609,7 +634,8 @@ function AttendanceSheet({
             setLocal((previous) => {
               const next = new Map(previous)
               for (const row of rows)
-                if (valueOf(row.member.id) === undefined) next.set(row.member.id, true)
+                if (valueOf(row.member.id) === undefined)
+                  next.set(row.member.id, true)
               return next
             })
           }
@@ -649,8 +675,12 @@ function AttendanceSheet({
                 className="min-h-14 min-w-14 px-3"
                 disabled={disabled}
                 aria-pressed={value === true}
-                aria-label={t("run.markPresent", { name: memberName(row.member) })}
-                onClick={() => set(row.member.id, value === true ? undefined : true)}
+                aria-label={t("run.markPresent", {
+                  name: memberName(row.member),
+                })}
+                onClick={() =>
+                  set(row.member.id, value === true ? undefined : true)
+                }
               >
                 <Check data-icon="inline-start" />
                 <span className="max-sm:sr-only">{t("run.presentShort")}</span>
@@ -660,8 +690,12 @@ function AttendanceSheet({
                 className="min-h-14 min-w-14 px-3"
                 disabled={disabled}
                 aria-pressed={value === false}
-                aria-label={t("run.markAbsent", { name: memberName(row.member) })}
-                onClick={() => set(row.member.id, value === false ? undefined : false)}
+                aria-label={t("run.markAbsent", {
+                  name: memberName(row.member),
+                })}
+                onClick={() =>
+                  set(row.member.id, value === false ? undefined : false)
+                }
               >
                 <X data-icon="inline-start" />
                 <span className="max-sm:sr-only">{t("run.absentShort")}</span>

@@ -33,7 +33,7 @@ packages/database/prisma/dev.db*
 # ---------------------------------------------------------------------------
 # LocalStorageAdapter's default root (packages/core/src/adapters/local-storage.ts).
 .storage/
-# CI's npm cache dir (see .gitlab-ci.yml); irrelevant if it ever leaks locally.
+# npm cache dir of the old GitLab CI; harmless to keep ignoring.
 .npm-cache/
 
 # ---------------------------------------------------------------------------

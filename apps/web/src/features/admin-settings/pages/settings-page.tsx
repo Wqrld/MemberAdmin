@@ -78,7 +78,10 @@ export function SettingsPage() {
         description={t("settings.description")}
       />
       {settings.isError ? (
-        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+        <ErrorState
+          error={settings.error}
+          onRetry={() => void settings.refetch()}
+        />
       ) : settings.isPending ? (
         <Skeleton className="h-96 w-full rounded-xl" aria-busy />
       ) : (
@@ -141,17 +144,25 @@ function SettingsForm({ settings }: { settings: TenantSettingsView }) {
           <FieldGroup>
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="st-name">{t("settings.name")}</FieldLabel>
-              <Input id="st-name" aria-invalid={!!errors.name} {...register("name")} />
+              <Input
+                id="st-name"
+                aria-invalid={!!errors.name}
+                {...register("name")}
+              />
               <FieldError errors={[errors.name]} />
             </Field>
             <Field data-invalid={!!errors.legalName}>
-              <FieldLabel htmlFor="st-legal">{t("settings.legalName")}</FieldLabel>
+              <FieldLabel htmlFor="st-legal">
+                {t("settings.legalName")}
+              </FieldLabel>
               <Input id="st-legal" {...register("legalName")} />
               <FieldDescription>{t("settings.legalNameHint")}</FieldDescription>
               <FieldError errors={[errors.legalName]} />
             </Field>
             <Field data-invalid={!!errors.contactEmail}>
-              <FieldLabel htmlFor="st-email">{t("settings.contactEmail")}</FieldLabel>
+              <FieldLabel htmlFor="st-email">
+                {t("settings.contactEmail")}
+              </FieldLabel>
               <Input
                 id="st-email"
                 type="email"
@@ -159,7 +170,9 @@ function SettingsForm({ settings }: { settings: TenantSettingsView }) {
                 aria-invalid={!!errors.contactEmail}
                 {...register("contactEmail")}
               />
-              <FieldDescription>{t("settings.contactEmailHint")}</FieldDescription>
+              <FieldDescription>
+                {t("settings.contactEmailHint")}
+              </FieldDescription>
               <FieldError errors={[errors.contactEmail]} />
             </Field>
           </FieldGroup>
@@ -173,7 +186,9 @@ function SettingsForm({ settings }: { settings: TenantSettingsView }) {
         <CardContent>
           <FieldGroup className="grid gap-4 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="st-locale">{t("settings.locale")}</FieldLabel>
+              <FieldLabel htmlFor="st-locale">
+                {t("settings.locale")}
+              </FieldLabel>
               <NativeSelect id="st-locale" {...register("locale")}>
                 {(LOCALES.includes(settings.locale)
                   ? LOCALES
@@ -264,7 +279,10 @@ function SettingsForm({ settings }: { settings: TenantSettingsView }) {
       </Card>
 
       <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-xl border bg-background/95 p-3 shadow-sm backdrop-blur md:bottom-4">
-        <span className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+        <span
+          className="mr-auto text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {isDirty ? t("unsaved") : t("upToDate")}
         </span>
         <ButtonLink to="/admin" variant="ghost">

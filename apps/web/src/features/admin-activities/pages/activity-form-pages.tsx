@@ -95,7 +95,10 @@ export function EditActivityPage() {
       ) : (
         <>
           <ActivityForm mode="single" activity={query.data} />
-          <TicketTypesEditor activityId={query.data.id} timezone={query.data.timezone} />
+          <TicketTypesEditor
+            activityId={query.data.id}
+            timezone={query.data.timezone}
+          />
         </>
       )}
     </Frame>

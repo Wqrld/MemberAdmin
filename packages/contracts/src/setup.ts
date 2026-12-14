@@ -20,7 +20,13 @@ export const setupStepKeySchema = z.enum(SETUP_STEP_KEYS);
 export type SetupStepKey = z.infer<typeof setupStepKeySchema>;
 
 /** Steps that can be skipped ("start fresh", "not needed"). The rest stay open until done. */
-export const SKIPPABLE_SETUP_STEPS: SetupStepKey[] = ['import', 'board', 'email', 'billing', 'dues'];
+export const SKIPPABLE_SETUP_STEPS: SetupStepKey[] = [
+  'import',
+  'board',
+  'email',
+  'billing',
+  'dues',
+];
 
 export type SetupStepState = 'done' | 'skipped' | 'todo';
 

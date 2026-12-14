@@ -155,7 +155,9 @@ function ImageField({
             onClick={() => input.current?.click()}
           >
             {busy ? <Spinner data-icon="inline-start" /> : null}
-            {state.url ? t("branding.images.replace") : t("branding.images.upload")}
+            {state.url
+              ? t("branding.images.replace")
+              : t("branding.images.upload")}
           </Button>
           {state.url ? (
             <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
@@ -224,7 +226,11 @@ function MockLanding({
       className="pointer-events-none overflow-hidden rounded-xl border bg-background text-foreground select-none"
     >
       <div className="flex h-11 items-center gap-2 border-b px-3">
-        <BrandMark name={name} logoUrl={logoUrl} className="size-6 text-[10px]" />
+        <BrandMark
+          name={name}
+          logoUrl={logoUrl}
+          className="size-6 text-[10px]"
+        />
         <span className="truncate text-sm font-medium">{name}</span>
         <span className="ml-auto rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
           {t("branding.preview.signIn")}
@@ -235,7 +241,11 @@ function MockLanding({
       ) : null}
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
-          <BrandMark name={name} logoUrl={logoUrl} className="size-10 text-sm" />
+          <BrandMark
+            name={name}
+            logoUrl={logoUrl}
+            className="size-10 text-sm"
+          />
           <p className="font-heading text-xl font-semibold tracking-tight">
             {name}
           </p>
@@ -254,7 +264,9 @@ function MockLanding({
           </span>
         </div>
         <div className="flex flex-col gap-1 rounded-lg border bg-card p-3">
-          <span className="text-sm font-medium">{t("branding.preview.tier")}</span>
+          <span className="text-sm font-medium">
+            {t("branding.preview.tier")}
+          </span>
           <span className="text-lg font-semibold text-[var(--brand-ink)] tabular-nums">
             € 25,00
           </span>
@@ -329,7 +341,10 @@ function BrandingEditor() {
     setUploading(kind)
     try {
       // The files API has no favicon purpose; a favicon is a small LOGO.
-      const uploaded = await uploadFile(file, kind === "banner" ? "BANNER" : "LOGO")
+      const uploaded = await uploadFile(
+        file,
+        kind === "banner" ? "BANNER" : "LOGO"
+      )
       setImages((current) => ({
         ...current,
         [kind]: { fileId: uploaded.id, url: uploaded.url },
@@ -354,7 +369,8 @@ function BrandingEditor() {
       welcomeText: welcomeText.trim() === "" ? null : welcomeText,
     }
     if (images.logo.fileId !== undefined) input.logoFileId = images.logo.fileId
-    if (images.banner.fileId !== undefined) input.bannerFileId = images.banner.fileId
+    if (images.banner.fileId !== undefined)
+      input.bannerFileId = images.banner.fileId
     if (images.favicon.fileId !== undefined)
       input.faviconFileId = images.favicon.fileId
     const result: TenantBootstrap["branding"] = {
@@ -467,7 +483,10 @@ function BrandingEditor() {
       </div>
 
       <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-xl border bg-background/95 p-3 shadow-sm backdrop-blur md:bottom-4">
-        <span className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+        <span
+          className="mr-auto text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {dirty ? t("unsaved") : t("upToDate")}
         </span>
         <Button

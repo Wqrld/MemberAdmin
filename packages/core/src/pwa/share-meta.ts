@@ -95,7 +95,11 @@ export function buildShareHead(input: ShareMetaInput): ShellHead {
     meta('og:description', description),
     meta('og:url', url),
     meta('og:locale', input.locale.replace('-', '_')),
-    meta('twitter:card', input.imageUrl && input.imageIsBanner ? 'summary_large_image' : 'summary', 'name'),
+    meta(
+      'twitter:card',
+      input.imageUrl && input.imageIsBanner ? 'summary_large_image' : 'summary',
+      'name',
+    ),
     meta('twitter:title', title, 'name'),
     meta('twitter:description', description, 'name'),
   ];

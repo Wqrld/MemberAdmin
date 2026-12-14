@@ -38,7 +38,10 @@ export function LandingPage() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {FEATURES.map(({ key, icon: Icon }) => (
             <li key={key} className="flex gap-4 rounded-xl border bg-card p-5">
-              <Icon className="mt-0.5 size-6 shrink-0 text-[var(--brand-ink)]" aria-hidden />
+              <Icon
+                className="mt-0.5 size-6 shrink-0 text-[var(--brand-ink)]"
+                aria-hidden
+              />
               <div className="flex flex-col gap-1">
                 <h3 className="font-medium">{t(`features.${key}.title`)}</h3>
                 <p className="text-sm text-muted-foreground">

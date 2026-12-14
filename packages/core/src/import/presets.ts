@@ -146,12 +146,12 @@ const CONSCRIBO: Record<string, string> = {
   'datum uitschrijving': 'leftAt',
   'ingangsdatum lidmaatschap': 'joinedAt',
   'einddatum lidmaatschap': 'leftAt',
-  'bankrekeningnummer': 'iban',
-  'bankrekening': 'iban',
+  bankrekeningnummer: 'iban',
+  bankrekening: 'iban',
   'rekening nummer': 'iban',
   'ten name van': 'accountHolder',
   'tenaamstelling bankrekening': 'accountHolder',
-  'plaatsnaam': 'city',
+  plaatsnaam: 'city',
   selectienaam: 'fullName',
   'telefoon mobiel': 'phone',
   'telefoon prive': 'phone',
@@ -189,7 +189,9 @@ export function suggestMapping(
   const columns = PRESETS[preset].columns;
   const mapping: Record<string, string | null> = {};
   const hasSplitName = headers.some((h) =>
-    ['voornaam', 'first name', 'firstname', 'voornamen', 'first name s', 'voorna a m en'].includes(normaliseHeader(h)),
+    ['voornaam', 'first name', 'firstname', 'voornamen', 'first name s', 'voorna a m en'].includes(
+      normaliseHeader(h),
+    ),
   );
   for (const header of headers) {
     const norm = normaliseHeader(header);

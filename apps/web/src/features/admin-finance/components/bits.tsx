@@ -24,7 +24,9 @@ export function InvoiceStatusBadge({
       <Badge variant={invoiceBadge(status, overdue)}>
         {t(`invoiceStatus.${status}`)}
       </Badge>
-      {late ? <Badge variant="destructive">{t("invoiceStatus.OVERDUE")}</Badge> : null}
+      {late ? (
+        <Badge variant="destructive">{t("invoiceStatus.OVERDUE")}</Badge>
+      ) : null}
     </span>
   )
 }
@@ -104,7 +106,9 @@ export function MemberSearch({
   if (picked) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2">
-        <span className="min-w-0 truncate font-medium">{picked.displayName}</span>
+        <span className="min-w-0 truncate font-medium">
+          {picked.displayName}
+        </span>
         {onClear ? (
           <Button
             type="button"
@@ -152,7 +156,9 @@ export function MemberSearch({
                 className="flex w-full flex-col rounded-lg border p-2 text-left hover:bg-muted"
                 onClick={() => onPick(member)}
               >
-                <span className="truncate font-medium">{member.displayName}</span>
+                <span className="truncate font-medium">
+                  {member.displayName}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {member.email}
                 </span>

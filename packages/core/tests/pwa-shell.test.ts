@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyShellHead, buildManifest, buildShareHead, normaliseColor, shortName } from '../src/pwa';
+import {
+  applyShellHead,
+  buildManifest,
+  buildShareHead,
+  normaliseColor,
+  shortName,
+} from '../src/pwa';
 
 const INDEX = `<!doctype html><html lang="en"><head><title>Member portal</title>
 <meta name="description" content="generic" /><meta name="theme-color" content="#000" />
@@ -49,7 +55,12 @@ describe('link-preview shell', () => {
 
 describe('manifest', () => {
   it('covers the whole site and has the install icons', () => {
-    const m = buildManifest({ name: 'Studievereniging Voorbeeld', lang: 'nl', themeColor: '#1D4ED8FF', iconVersion: 'v1' });
+    const m = buildManifest({
+      name: 'Studievereniging Voorbeeld',
+      lang: 'nl',
+      themeColor: '#1D4ED8FF',
+      iconVersion: 'v1',
+    });
     expect(m.scope).toBe('/');
     expect(m.theme_color).toBe('#1d4ed8');
     expect(m.icons.map((i) => i.purpose)).toEqual(['any', 'any', 'maskable']);

@@ -21,7 +21,10 @@ const listRoute = createRoute({
 const newRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "/admin/activities/new",
-  beforeLoad: guardPermission("/admin/activities", PERMISSIONS.ACTIVITIES_WRITE),
+  beforeLoad: guardPermission(
+    "/admin/activities",
+    PERMISSIONS.ACTIVITIES_WRITE
+  ),
   loader: load,
   component: lazyRouteComponent(
     () => import("./pages/activity-form-pages"),
@@ -32,7 +35,10 @@ const newRoute = createRoute({
 const seriesRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "/admin/activities/series/new",
-  beforeLoad: guardPermission("/admin/activities", PERMISSIONS.ACTIVITIES_WRITE),
+  beforeLoad: guardPermission(
+    "/admin/activities",
+    PERMISSIONS.ACTIVITIES_WRITE
+  ),
   loader: load,
   component: lazyRouteComponent(
     () => import("./pages/activity-form-pages"),
@@ -43,7 +49,10 @@ const seriesRoute = createRoute({
 const editRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "/admin/activities/$id/edit",
-  beforeLoad: guardPermission("/admin/activities", PERMISSIONS.ACTIVITIES_WRITE),
+  beforeLoad: guardPermission(
+    "/admin/activities",
+    PERMISSIONS.ACTIVITIES_WRITE
+  ),
   loader: load,
   component: lazyRouteComponent(
     () => import("./pages/activity-form-pages"),

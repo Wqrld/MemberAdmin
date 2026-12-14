@@ -114,7 +114,13 @@ export function computeDuesAmount(
 
   let proRataFactor = 1;
   const starts = member.membershipStartsAt;
-  if (rule.proRata && period.kind !== 'ONE_TIME' && period.months > 1 && starts && starts > period.start) {
+  if (
+    rule.proRata &&
+    period.kind !== 'ONE_TIME' &&
+    period.months > 1 &&
+    starts &&
+    starts > period.start
+  ) {
     const monthsElapsed =
       (starts.getUTCFullYear() - period.start.getUTCFullYear()) * 12 +
       (starts.getUTCMonth() - period.start.getUTCMonth());

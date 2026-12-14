@@ -75,7 +75,10 @@ export async function createDuesRule(
     if (!tier) throw new NotFoundError('Membership tier', 'tier_not_found');
     const existing = await uow.tx.duesRule.findFirst({ where: { tierId: tier.id } });
     if (existing) {
-      throw new ConflictError('dues_rule.exists', 'This tier already has a dues rule; edit it instead');
+      throw new ConflictError(
+        'dues_rule.exists',
+        'This tier already has a dues rule; edit it instead',
+      );
     }
     const row = await uow.tx.duesRule.create({
       data: {
@@ -113,7 +116,8 @@ export async function updateDuesRule(
     if (input.name !== undefined) data.name = input.name;
     if (input.amountCents !== undefined) data.amountCents = input.amountCents;
     if (input.period !== undefined) data.period = input.period;
-    if (input.ageDiscounts !== undefined) data.ageDiscounts = input.ageDiscounts as unknown as Prisma.InputJsonValue;
+    if (input.ageDiscounts !== undefined)
+      data.ageDiscounts = input.ageDiscounts as unknown as Prisma.InputJsonValue;
     if (input.ageReferenceDate !== undefined) data.ageReferenceDate = input.ageReferenceDate;
     if (input.proRata !== undefined) data.proRata = input.proRata;
     const row = await uow.tx.duesRule.update({
@@ -140,7 +144,11 @@ export async function archiveDuesRule(ctx: ServiceContext, id: string): Promise<
     if (!rule) throw new NotFoundError('Dues rule');
     // Unique (tenant, tier): archived rules are deleted so the tier can get a new rule.
     await uow.tx.duesRule.delete({ where: { id } });
-    await recordAudit(uow, ctx, { action: 'dues_rule.deleted', entityType: 'DuesRule', entityId: id });
+    await recordAudit(uow, ctx, {
+      action: 'dues_rule.deleted',
+      entityType: 'DuesRule',
+      entityId: id,
+    });
   });
 }
 
@@ -160,7 +168,10 @@ export function exampleDues(input: DuesExampleInput) {
       ageReferenceDate: input.ageReferenceDate,
     },
     period,
-    { dateOfBirth: input.dateOfBirth ?? null, membershipStartsAt: input.membershipStartsAt ?? null },
+    {
+      dateOfBirth: input.dateOfBirth ?? null,
+      membershipStartsAt: input.membershipStartsAt ?? null,
+    },
   );
   return {
     ...result,
@@ -280,7 +291,12 @@ export async function computeBillingPlan(
         billedKeys.has(`${member.id}|${membership.tierId}:${params.periodKey}`) ||
         chargedMemberships.has(membership.id)
       ) {
-        skipped.push({ memberId: member.id, displayName: name, reason: 'already_billed', tierId: membership.tierId });
+        skipped.push({
+          memberId: member.id,
+          displayName: name,
+          reason: 'already_billed',
+          tierId: membership.tierId,
+        });
         continue;
       }
       const amount = computeDuesAmount(
@@ -294,7 +310,12 @@ export async function computeBillingPlan(
         { dateOfBirth: member.dateOfBirth, membershipStartsAt: membership.startsAt },
       );
       if (amount.amountCents <= 0) {
-        skipped.push({ memberId: member.id, displayName: name, reason: 'zero_amount', tierId: membership.tierId });
+        skipped.push({
+          memberId: member.id,
+          displayName: name,
+          reason: 'zero_amount',
+          tierId: membership.tierId,
+        });
         continue;
       }
       items.push({
@@ -312,7 +333,8 @@ export async function computeBillingPlan(
   }
 
   const skippedByReason: Record<string, number> = {};
-  for (const skip of skipped) skippedByReason[skip.reason] = (skippedByReason[skip.reason] ?? 0) + 1;
+  for (const skip of skipped)
+    skippedByReason[skip.reason] = (skippedByReason[skip.reason] ?? 0) + 1;
 
   const plan: BillingPlan = {
     periodKey: params.periodKey,
@@ -326,7 +348,9 @@ export async function computeBillingPlan(
     totalCents: items.reduce((sum, item) => sum + item.amountCents, 0),
     skippedCount: skipped.length,
     skippedByReason,
-    items: items.slice(0, LIST_LIMIT).map(({ membershipId: _m, membershipStartsAt: _s, ...rest }) => rest),
+    items: items
+      .slice(0, LIST_LIMIT)
+      .map(({ membershipId: _m, membershipStartsAt: _s, ...rest }) => rest),
     skipped: skipped.slice(0, LIST_LIMIT),
   };
   return { plan, items, skipped, periodStart: period.start, periodEnd: period.end };
@@ -384,7 +408,10 @@ export async function createBillingRun(
       select: { id: true },
     });
     if (running) {
-      throw new ConflictError('billing_run.in_progress', 'Another billing run is still in progress');
+      throw new ConflictError(
+        'billing_run.in_progress',
+        'Another billing run is still in progress',
+      );
     }
     const run = await uow.tx.billingRun.create({
       data: {
@@ -400,7 +427,11 @@ export async function createBillingRun(
       action: 'billing_run.created',
       entityType: 'BillingRun',
       entityId: run.id,
-      after: { periodKey: params.periodKey, expectedInvoices: plan.invoiceCount, expectedCents: plan.totalCents },
+      after: {
+        periodKey: params.periodKey,
+        expectedInvoices: plan.invoiceCount,
+        expectedCents: plan.totalCents,
+      },
     });
     uow.afterCommit(() => enqueue('billing', { tenantId: ctx.tenant.id, runId: run.id }));
     return toRunView(run);
@@ -419,7 +450,10 @@ export async function listBillingRuns(
   });
   const hasMore = rows.length > query.limit;
   const page = hasMore ? rows.slice(0, query.limit) : rows;
-  const open = await openByRun(ctx.tenant.id, page.map((r) => r.id));
+  const open = await openByRun(
+    ctx.tenant.id,
+    page.map((r) => r.id),
+  );
   return {
     items: page.map((row) => toRunView(row, open.get(row.id) ?? 0)),
     nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null,
@@ -464,10 +498,7 @@ async function openByRun(tenantId: string, runIds: string[]): Promise<Map<string
     _sum: { totalCents: true, paidCents: true },
   });
   return new Map(
-    rows.map((row) => [
-      row.billingRunId!,
-      (row._sum.totalCents ?? 0) - (row._sum.paidCents ?? 0),
-    ]),
+    rows.map((row) => [row.billingRunId!, (row._sum.totalCents ?? 0) - (row._sum.paidCents ?? 0)]),
   );
 }
 
@@ -487,7 +518,15 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
   if ((run.params as { kind?: string } | null)?.kind === 'TAB') return runTabRun(tenantId, runId);
   const tenant = await db.tenant.findUniqueOrThrow({
     where: { id: tenantId },
-    select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      timezone: true,
+      locale: true,
+      currency: true,
+      requiresApproval: true,
+    },
   });
   const ctx = systemContext(tenant, `billing-run:${runId}`);
   const params = run.params as unknown as BillingRunParams;
@@ -529,7 +568,8 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
             memberId: item.memberId,
             lines: [
               {
-                description: `${item.tierName} ${params.periodKey === 'once' ? '' : params.periodKey}`.trim(),
+                description:
+                  `${item.tierName} ${params.periodKey === 'once' ? '' : params.periodKey}`.trim(),
                 unitCents: item.amountCents,
               },
             ],
@@ -552,7 +592,10 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
           });
           await uow.tx.membership.update({
             where: { id: item.membershipId },
-            data: { currentPeriodStart: periodStart, currentPeriodEnd: periodEnd < new Date('9000-01-01') ? periodEnd : null },
+            data: {
+              currentPeriodStart: periodStart,
+              currentPeriodEnd: periodEnd < new Date('9000-01-01') ? periodEnd : null,
+            },
           });
           return invoice;
         });
@@ -560,12 +603,22 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
           invoiced += 1;
           totalCents += created.totalCents;
         } else {
-          allSkipped.push({ memberId: item.memberId, displayName: item.displayName, reason: 'already_billed', tierId: item.tierId });
+          allSkipped.push({
+            memberId: item.memberId,
+            displayName: item.displayName,
+            reason: 'already_billed',
+            tierId: item.tierId,
+          });
         }
       } catch (error) {
         // A concurrent creation (unique key) is "already billed", not a failure.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          allSkipped.push({ memberId: item.memberId, displayName: item.displayName, reason: 'already_billed', tierId: item.tierId });
+          allSkipped.push({
+            memberId: item.memberId,
+            displayName: item.displayName,
+            reason: 'already_billed',
+            tierId: item.tierId,
+          });
           continue;
         }
         throw error;
@@ -594,7 +647,13 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
       });
       uow.publish({
         type: 'billing_run.completed',
-        payload: { runId, periodKey: params.periodKey, invoiced, totalCents, skipped: allSkipped.length },
+        payload: {
+          runId,
+          periodKey: params.periodKey,
+          invoiced,
+          totalCents,
+          skipped: allSkipped.length,
+        },
       });
       await recordAudit(uow, ctx, {
         action: 'billing_run.completed',
@@ -607,7 +666,10 @@ export async function runBillingRun(tenantId: string, runId: string): Promise<vo
     await withTenantTransaction(tenantId, (uow) =>
       uow.tx.billingRun.update({
         where: { id: runId },
-        data: { status: 'FAILED', error: error instanceof Error ? error.message.slice(0, 500) : 'unknown' },
+        data: {
+          status: 'FAILED',
+          error: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+        },
       }),
     );
     throw error;

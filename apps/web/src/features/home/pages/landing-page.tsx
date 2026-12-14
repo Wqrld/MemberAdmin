@@ -77,7 +77,11 @@ function UpcomingPublic() {
       ) : (
         <div className="flex flex-col gap-3">
           {upcoming.items.slice(0, 5).map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} signedIn={false} />
+            <ActivityCard
+              key={activity.id}
+              activity={activity}
+              signedIn={false}
+            />
           ))}
         </div>
       )}
@@ -119,7 +123,7 @@ export function LandingPage() {
             </h1>
           </div>
           {branding.welcomeText ? (
-            <p className="max-w-prose text-lg text-pretty text-muted-foreground whitespace-pre-line">
+            <p className="max-w-prose text-lg text-pretty whitespace-pre-line text-muted-foreground">
               {branding.welcomeText}
             </p>
           ) : null}
@@ -162,7 +166,8 @@ export function LandingPage() {
                         {formatMoney(tier.priceCents, tier.currency)}
                         <span className="text-sm font-normal text-muted-foreground">
                           {" "}
-                          / {t(`tiers.interval.${tier.billingInterval}`, {
+                          /{" "}
+                          {t(`tiers.interval.${tier.billingInterval}`, {
                             defaultValue: tier.billingInterval.toLowerCase(),
                           })}
                         </span>

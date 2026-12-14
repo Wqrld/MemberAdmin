@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  moneyCentsSchema,
-  paginationSchema,
-  queryBooleanSchema,
-  uuidSchema,
-} from './common';
+import { moneyCentsSchema, paginationSchema, queryBooleanSchema, uuidSchema } from './common';
 import { chargeSourceSchema, refundStatusSchema } from './billing';
 import { bicSchema, ibanSchema, optionalIbanSchema } from './iban';
 
@@ -141,9 +136,7 @@ export const ageDiscountSchema = z.object({
 });
 export type AgeDiscount = z.infer<typeof ageDiscountSchema>;
 
-const monthDaySchema = z
-  .string()
-  .regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Use MM-DD');
+const monthDaySchema = z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Use MM-DD');
 
 export const createDuesRuleSchema = z.object({
   tierId: uuidSchema,
@@ -667,7 +660,12 @@ export interface DebtorRow {
 export interface DebtorList {
   items: DebtorRow[];
   nextCursor: string | null;
-  totals: { openCents: number; overdueCents: number; debtors: number; buckets: Record<DebtorBucket, number> };
+  totals: {
+    openCents: number;
+    overdueCents: number;
+    debtors: number;
+    buckets: Record<DebtorBucket, number>;
+  };
   currency: string;
 }
 
@@ -696,7 +694,9 @@ export interface FinanceOverview {
 // --- Public pay link ---------------------------------------------------------------------------------
 
 export const payTokenParamSchema = z.object({ token: z.string().min(16).max(64) });
-export const payQuerySchema = z.object({ format: z.enum(['json', 'redirect']).default('redirect') });
+export const payQuerySchema = z.object({
+  format: z.enum(['json', 'redirect']).default('redirect'),
+});
 
 export interface PayLinkInfo {
   association: string;

@@ -125,12 +125,16 @@ export async function updateBillingSettings(
   // A planned collection earlier than the pre-notification period could never be announced in time.
   if (rest.collectionOffsetDays !== undefined || rest.preNotificationDays !== undefined) {
     const current = await loadBillingSettings(ctx.tenant.id);
-    const offset = rest.collectionOffsetDays === undefined ? current.collectionOffsetDays : rest.collectionOffsetDays;
+    const offset =
+      rest.collectionOffsetDays === undefined
+        ? current.collectionOffsetDays
+        : rest.collectionOffsetDays;
     const days = rest.preNotificationDays ?? current.preNotificationDays;
     if (offset !== null && offset < days) {
-      throw new ValidationError('The planned collection must be at least the pre-notification period after the invoice date', [
-        { path: 'collectionOffsetDays', message: 'Must be at least the pre-notification period' },
-      ]);
+      throw new ValidationError(
+        'The planned collection must be at least the pre-notification period after the invoice date',
+        [{ path: 'collectionOffsetDays', message: 'Must be at least the pre-notification period' }],
+      );
     }
   }
 
@@ -148,7 +152,8 @@ export async function updateBillingSettings(
       data.ledgerCodes = merged;
     }
     if (creditorIban !== undefined) {
-      data.creditorIbanEncrypted = creditorIban === null ? null : encryptIban(creditorIban).encrypted;
+      data.creditorIbanEncrypted =
+        creditorIban === null ? null : encryptIban(creditorIban).encrypted;
     }
     await uow.tx.billingSettings.upsert({
       where: { tenantId: ctx.tenant.id },
@@ -162,7 +167,9 @@ export async function updateBillingSettings(
       after: {
         ...rest,
         ...(ledgerCodes !== undefined ? { ledgerCodes } : {}),
-        ...(creditorIban !== undefined ? { creditorIban: creditorIban === null ? null : '[changed]' } : {}),
+        ...(creditorIban !== undefined
+          ? { creditorIban: creditorIban === null ? null : '[changed]' }
+          : {}),
       },
     });
   });

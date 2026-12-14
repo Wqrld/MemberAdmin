@@ -16,27 +16,40 @@ export async function getAttentionCounts(ctx: ServiceContext): Promise<Attention
 
   if (can(ctx.actor, PERMISSIONS.MEMBERS_APPROVE)) {
     tasks.push(
-      ['pendingApplications', db.member.count({ where: { status: 'PENDING_APPROVAL', deletedAt: null } })],
+      [
+        'pendingApplications',
+        db.member.count({ where: { status: 'PENDING_APPROVAL', deletedAt: null } }),
+      ],
       ['pendingResignations', db.resignationRequest.count({ where: { status: 'PENDING' } })],
       [
         'autoDeactivated',
-        db.member.count({ where: { status: 'INACTIVE', unpaidExpiredAt: { not: null }, deletedAt: null } }),
+        db.member.count({
+          where: { status: 'INACTIVE', unpaidExpiredAt: { not: null }, deletedAt: null },
+        }),
       ],
     );
   }
   if (can(ctx.actor, PERMISSIONS.PAYMENTS_READ)) {
     tasks.push([
       'overdueInvoices',
-      db.invoice.count({ where: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueAt: { lt: new Date() } } }),
+      db.invoice.count({
+        where: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueAt: { lt: new Date() } },
+      }),
     ]);
   }
   if (can(ctx.actor, PERMISSIONS.PAYMENTS_MANAGE)) {
     tasks.push(
       ['unmatchedBankLines', db.bankLine.count({ where: { status: 'UNMATCHED' } })],
-      ['openCollections', db.collectionBatch.count({ where: { status: { in: ['CREATED', 'SUBMITTED'] } } })],
+      [
+        'openCollections',
+        db.collectionBatch.count({ where: { status: { in: ['CREATED', 'SUBMITTED'] } } }),
+      ],
     );
   }
-  if (can(ctx.actor, PERMISSIONS.EXPENSES_MANAGE) && (await isModuleEnabled(ctx.tenant, 'expenses'))) {
+  if (
+    can(ctx.actor, PERMISSIONS.EXPENSES_MANAGE) &&
+    (await isModuleEnabled(ctx.tenant, 'expenses'))
+  ) {
     tasks.push(['pendingExpenseClaims', countPendingExpenseClaims(ctx.tenant.id)]);
   }
   if (can(ctx.actor, PERMISSIONS.ACTIVITIES_PUBLISH)) {

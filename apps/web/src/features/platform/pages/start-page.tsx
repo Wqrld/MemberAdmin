@@ -52,9 +52,10 @@ function slugify(name: string): string {
 
 /** Debounced availability: only valid slugs reach the server, and stale answers are dropped. */
 function useSlugAvailability(slug: string): SlugState {
-  const [result, setResult] = React.useState<{ slug: string; state: SlugState }>(
-    { slug: "", state: { state: "idle" } }
-  )
+  const [result, setResult] = React.useState<{
+    slug: string
+    state: SlugState
+  }>({ slug: "", state: { state: "idle" } })
   React.useEffect(() => {
     if (!slug) return
     if (!slugSchema.safeParse(slug).success) return
@@ -67,7 +68,8 @@ function useSlugAvailability(slug: string): SlugState {
             state: { state: available ? "available" : "taken" },
           }),
         (error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError") return
+          if (error instanceof DOMException && error.name === "AbortError")
+            return
           setResult({ slug, state: { state: "error" } })
         }
       )
@@ -92,7 +94,9 @@ export function StartPage() {
   const [slugTouched, setSlugTouched] = React.useState(false)
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(createTenantSchema.omit({ timezone: true, locale: true })) as never,
+    resolver: zodResolver(
+      createTenantSchema.omit({ timezone: true, locale: true })
+    ) as never,
     defaultValues: {
       name: "",
       slug: "",
@@ -156,10 +160,7 @@ export function StartPage() {
           {created.slug}.{rootDomain()}
         </p>
         <div>
-          <a
-            href={url}
-            className={buttonVariants({ size: "lg" })}
-          >
+          <a href={url} className={buttonVariants({ size: "lg" })}>
             {t("done.cta")}
           </a>
         </div>
@@ -258,7 +259,9 @@ export function StartPage() {
                 aria-invalid={!!errors.contactEmail}
                 {...register("contactEmail")}
               />
-              <FieldDescription>{t("fields.contactEmailHint")}</FieldDescription>
+              <FieldDescription>
+                {t("fields.contactEmailHint")}
+              </FieldDescription>
               <FieldError errors={[errors.contactEmail]} />
             </Field>
           </FieldGroup>
@@ -292,11 +295,10 @@ export function StartPage() {
               />
               <FieldError errors={[errors.ownerLastName]} />
             </Field>
-            <Field
-              data-invalid={!!errors.ownerEmail}
-              className="sm:col-span-2"
-            >
-              <FieldLabel htmlFor="s-owner">{t("fields.ownerEmail")}</FieldLabel>
+            <Field data-invalid={!!errors.ownerEmail} className="sm:col-span-2">
+              <FieldLabel htmlFor="s-owner">
+                {t("fields.ownerEmail")}
+              </FieldLabel>
               <Input
                 id="s-owner"
                 type="email"

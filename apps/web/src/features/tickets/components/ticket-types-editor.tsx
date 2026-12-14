@@ -74,8 +74,12 @@ function toDraft(type: TicketTypeView, timezone: string): Draft {
     quota: type.quota === null ? "" : String(type.quota),
     maxPerOrder: String(type.maxPerOrder),
     membersOnly: type.membersOnly,
-    salesStart: type.salesStartAt ? dateToZoned(new Date(type.salesStartAt), timezone) : "",
-    salesEnd: type.salesEndAt ? dateToZoned(new Date(type.salesEndAt), timezone) : "",
+    salesStart: type.salesStartAt
+      ? dateToZoned(new Date(type.salesStartAt), timezone)
+      : "",
+    salesEnd: type.salesEndAt
+      ? dateToZoned(new Date(type.salesEndAt), timezone)
+      : "",
   }
 }
 
@@ -95,7 +99,9 @@ export function TicketTypesEditor({
   const on = useModule("ticketing")
   const types = useTicketTypes(activityId ?? "")
   const remove = useDeleteTicketType()
-  const [editing, setEditing] = React.useState<TicketTypeView | "new" | null>(null)
+  const [editing, setEditing] = React.useState<TicketTypeView | "new" | null>(
+    null
+  )
   const [removing, setRemoving] = React.useState<TicketTypeView | null>(null)
 
   return (
@@ -109,9 +115,13 @@ export function TicketTypesEditor({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {!on ? (
-          <p className="text-sm text-muted-foreground">{t("types.moduleOff")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("types.moduleOff")}
+          </p>
         ) : !activityId ? (
-          <p className="text-sm text-muted-foreground">{t("types.saveFirst")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("types.saveFirst")}
+          </p>
         ) : types.isPending ? (
           <Skeleton className="h-16 w-full" />
         ) : (
@@ -119,12 +129,17 @@ export function TicketTypesEditor({
             {types.data?.length ? (
               <ul className="flex flex-col divide-y rounded-lg border">
                 {types.data.map((type) => (
-                  <li key={type.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
+                  <li
+                    key={type.id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3"
+                  >
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 font-medium">
                         {type.name}
                         {type.membersOnly ? (
-                          <Badge variant="secondary">{t("checkout.membersOnly")}</Badge>
+                          <Badge variant="secondary">
+                            {t("checkout.membersOnly")}
+                          </Badge>
                         ) : null}
                       </span>
                       <span className="text-sm text-muted-foreground tabular-nums">
@@ -134,8 +149,13 @@ export function TicketTypesEditor({
                         {" · "}
                         {type.quota === null
                           ? t("types.sold", { sold: type.soldCount })
-                          : t("types.soldOfQuota", { sold: type.soldCount, quota: type.quota })}
-                        {type.heldCount > 0 ? ` · ${t("types.held", { count: type.heldCount })}` : ""}
+                          : t("types.soldOfQuota", {
+                              sold: type.soldCount,
+                              quota: type.quota,
+                            })}
+                        {type.heldCount > 0
+                          ? ` · ${t("types.held", { count: type.heldCount })}`
+                          : ""}
                       </span>
                     </div>
                     <div className="flex gap-1">
@@ -160,7 +180,9 @@ export function TicketTypesEditor({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("types.empty")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("types.empty")}
+              </p>
             )}
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setEditing("new")}>
@@ -192,14 +214,20 @@ export function TicketTypesEditor({
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}
         title={`${t("types.remove")}: ${removing?.name ?? ""}`}
-        description={removing && removing.soldCount + removing.heldCount > 0 ? t("types.archived") : ""}
+        description={
+          removing && removing.soldCount + removing.heldCount > 0
+            ? t("types.archived")
+            : ""
+        }
         confirmLabel={t("types.remove")}
         pending={remove.isPending}
         onConfirm={() =>
           removing &&
           remove.mutate(removing.id, {
             onSuccess: (result) => {
-              toast.success(result.archived ? t("types.archived") : t("types.deleted"))
+              toast.success(
+                result.archived ? t("types.archived") : t("types.deleted")
+              )
               setRemoving(null)
             },
             onError: toastError,
@@ -224,7 +252,9 @@ function TypeDialog({
   const { t } = useTranslation("tickets")
   const create = useCreateTicketType(activityId)
   const update = useUpdateTicketType()
-  const [draft, setDraft] = React.useState<Draft>(type ? toDraft(type, timezone) : empty)
+  const [draft, setDraft] = React.useState<Draft>(
+    type ? toDraft(type, timezone) : empty
+  )
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }))
@@ -234,19 +264,29 @@ function TypeDialog({
     event.preventDefault()
     const priceCents = inputToCents(draft.price) ?? 0
     const next: Record<string, string> = {}
-    if (!draft.name.trim()) next.name = t("common:validation.required", { defaultValue: "Required" })
-    if (Number.isNaN(priceCents) || priceCents < 0) next.priceCents = "€ 0,00 – € 100.000"
+    if (!draft.name.trim())
+      next.name = t("common:validation.required", { defaultValue: "Required" })
+    if (Number.isNaN(priceCents) || priceCents < 0)
+      next.priceCents = "€ 0,00 – € 100.000"
     setErrors(next)
     if (Object.keys(next).length) return
     const input = {
       name: draft.name.trim(),
       description: draft.description.trim() || null,
       priceCents,
-      quota: draft.quota.trim() === "" ? null : Math.max(0, Number(draft.quota)),
-      maxPerOrder: Math.min(TICKET_MAX_PER_ORDER, Math.max(1, Number(draft.maxPerOrder) || 1)),
+      quota:
+        draft.quota.trim() === "" ? null : Math.max(0, Number(draft.quota)),
+      maxPerOrder: Math.min(
+        TICKET_MAX_PER_ORDER,
+        Math.max(1, Number(draft.maxPerOrder) || 1)
+      ),
       membersOnly: draft.membersOnly,
-      salesStartAt: draft.salesStart ? (zonedToDate(draft.salesStart, timezone) ?? null) : null,
-      salesEndAt: draft.salesEnd ? (zonedToDate(draft.salesEnd, timezone) ?? null) : null,
+      salesStartAt: draft.salesStart
+        ? (zonedToDate(draft.salesStart, timezone) ?? null)
+        : null,
+      salesEndAt: draft.salesEnd
+        ? (zonedToDate(draft.salesEnd, timezone) ?? null)
+        : null,
     }
     const done = {
       onSuccess: () => {
@@ -274,10 +314,16 @@ function TypeDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{type ? `${t("types.edit")}: ${type.name}` : t("types.add")}</DialogTitle>
+          <DialogTitle>
+            {type ? `${t("types.edit")}: ${type.name}` : t("types.add")}
+          </DialogTitle>
           <DialogDescription>{t("types.description")}</DialogDescription>
         </DialogHeader>
-        <form id="ticket-type-form" className="flex flex-col gap-3" onSubmit={submit}>
+        <form
+          id="ticket-type-form"
+          className="flex flex-col gap-3"
+          onSubmit={submit}
+        >
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="tt-name">{t("types.name")}</Label>
             <Input
@@ -290,7 +336,9 @@ function TypeDialog({
             {error("name")}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="tt-description">{t("types.descriptionLabel")}</Label>
+            <Label htmlFor="tt-description">
+              {t("types.descriptionLabel")}
+            </Label>
             <Textarea
               id="tt-description"
               value={draft.description}
@@ -335,7 +383,9 @@ function TypeDialog({
               value={draft.quota}
               onChange={(e) => set("quota", e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">{t("types.quotaHint")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("types.quotaHint")}
+            </p>
             {error("quota")}
           </div>
           <label className="flex items-start gap-3 rounded-lg border p-3">
@@ -345,8 +395,12 @@ function TypeDialog({
               aria-label={t("types.membersOnly")}
             />
             <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">{t("types.membersOnly")}</span>
-              <span className="text-xs text-muted-foreground">{t("types.membersOnlyHint")}</span>
+              <span className="text-sm font-medium">
+                {t("types.membersOnly")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {t("types.membersOnlyHint")}
+              </span>
             </span>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -367,7 +421,9 @@ function TypeDialog({
                 value={draft.salesEnd}
                 onChange={(e) => set("salesEnd", e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">{t("types.salesEndHint")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("types.salesEndHint")}
+              </p>
               {error("salesEndAt")}
             </div>
           </div>

@@ -1,7 +1,13 @@
 import * as React from "react"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
-import { CircleCheck, FileSpreadsheet, Link2, TriangleAlert, Upload } from "lucide-react"
+import {
+  CircleCheck,
+  FileSpreadsheet,
+  Link2,
+  TriangleAlert,
+  Upload,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import type { BankUploadResult } from "@memberadmin/contracts"
@@ -62,20 +68,40 @@ export function BankPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 md:p-6">
       <PageHeader title={t("bank.title")} description={t("bank.description")} />
       <Can permission={PERMISSIONS.PAYMENTS_MANAGE}>
-        <UploadCard onDone={(r) => { setResult(r); if (r.unmatched > 0) setSearch({ tab: undefined }) }} />
+        <UploadCard
+          onDone={(r) => {
+            setResult(r)
+            if (r.unmatched > 0) setSearch({ tab: undefined })
+          }}
+        />
       </Can>
       {result ? <UploadResult result={result} /> : null}
 
-      <Tabs value={tab} onValueChange={(value) => setSearch({ tab: value === "unmatched" ? undefined : (value as BankSearch["tab"]), statementId: undefined })}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) =>
+          setSearch({
+            tab:
+              value === "unmatched" ? undefined : (value as BankSearch["tab"]),
+            statementId: undefined,
+          })
+        }
+      >
         <TabsList>
-          <TabsTrigger value="unmatched">{t("bank.tabs.unmatched")}</TabsTrigger>
+          <TabsTrigger value="unmatched">
+            {t("bank.tabs.unmatched")}
+          </TabsTrigger>
           <TabsTrigger value="lines">{t("bank.tabs.lines")}</TabsTrigger>
-          <TabsTrigger value="statements">{t("bank.tabs.statements")}</TabsTrigger>
+          <TabsTrigger value="statements">
+            {t("bank.tabs.statements")}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
       {tab === "statements" ? (
-        <Statements onOpen={(id) => setSearch({ tab: "lines", statementId: id })} />
+        <Statements
+          onOpen={(id) => setSearch({ tab: "lines", statementId: id })}
+        />
       ) : (
         <Lines
           key={`${tab}-${search.statementId ?? ""}`}
@@ -89,7 +115,11 @@ export function BankPage() {
   )
 }
 
-function UploadCard({ onDone }: { onDone: (result: BankUploadResult) => void }) {
+function UploadCard({
+  onDone,
+}: {
+  onDone: (result: BankUploadResult) => void
+}) {
   const { t } = useTranslation("admin-finance")
   const upload = useUploadStatement()
   const input = React.useRef<HTMLInputElement>(null)
@@ -122,7 +152,9 @@ function UploadCard({ onDone }: { onDone: (result: BankUploadResult) => void }) 
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium">{t("bank.uploadTitle")}</span>
-        <span className="text-sm text-muted-foreground">{t("bank.uploadBody")}</span>
+        <span className="text-sm text-muted-foreground">
+          {t("bank.uploadBody")}
+        </span>
       </div>
       <input
         ref={input}
@@ -135,8 +167,15 @@ function UploadCard({ onDone }: { onDone: (result: BankUploadResult) => void }) 
           event.target.value = ""
         }}
       />
-      <Button disabled={upload.isPending} onClick={() => input.current?.click()}>
-        {upload.isPending ? <Spinner data-icon="inline-start" /> : <Upload data-icon="inline-start" />}
+      <Button
+        disabled={upload.isPending}
+        onClick={() => input.current?.click()}
+      >
+        {upload.isPending ? (
+          <Spinner data-icon="inline-start" />
+        ) : (
+          <Upload data-icon="inline-start" />
+        )}
         {t("bank.choose")}
       </Button>
       {upload.isError ? (
@@ -187,7 +226,9 @@ function Statements({ onOpen }: { onOpen: (id: string) => void }) {
         id: "file",
         header: t("bank.file"),
         meta: { mobile: "title" },
-        cell: ({ row }) => <span className="font-medium">{row.original.filename}</span>,
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.filename}</span>
+        ),
       },
       {
         id: "ref",
@@ -276,7 +317,9 @@ function Lines({
         id: "date",
         header: t("bank.date"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{fmtDay(row.original.bookingDate)}</span>
+          <span className="whitespace-nowrap">
+            {fmtDay(row.original.bookingDate)}
+          </span>
         ),
       },
       {
@@ -285,7 +328,9 @@ function Lines({
         meta: { mobile: "title" },
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{row.original.counterpartyName ?? "—"}</span>
+            <span className="truncate font-medium">
+              {row.original.counterpartyName ?? "—"}
+            </span>
             {row.original.remittance ? (
               <span className="line-clamp-2 text-xs text-muted-foreground">
                 {row.original.remittance}
@@ -299,7 +344,7 @@ function Lines({
         header: t("invoices.amount"),
         meta: { className: "text-right" },
         cell: ({ row }) => (
-          <span className="tabular-nums whitespace-nowrap">
+          <span className="whitespace-nowrap tabular-nums">
             {row.original.direction === "DEBIT" ? "− " : ""}
             {formatMoney(row.original.amountCents, row.original.currency)}
           </span>
@@ -324,7 +369,9 @@ function Lines({
             {row.original.isReturn ? (
               <Badge variant="outline">
                 {t("bank.return")}
-                {row.original.returnReason ? ` · ${row.original.returnReason}` : ""}
+                {row.original.returnReason
+                  ? ` · ${row.original.returnReason}`
+                  : ""}
               </Badge>
             ) : null}
             {row.original.matchedInvoice ? (
@@ -393,12 +440,18 @@ function Lines({
           <EmptyState
             icon={unmatchedView ? CircleCheck : FileSpreadsheet}
             title={unmatchedView ? t("bank.allMatched") : t("bank.noLines")}
-            description={unmatchedView ? t("bank.allMatchedBody") : undefined as never}
+            description={
+              unmatchedView ? t("bank.allMatchedBody") : (undefined as never)
+            }
           />
         }
       />
-      {matching ? <MatchDialog line={matching} onClose={() => setMatching(null)} /> : null}
-      {ignoring ? <IgnoreDialog line={ignoring} onClose={() => setIgnoring(null)} /> : null}
+      {matching ? (
+        <MatchDialog line={matching} onClose={() => setMatching(null)} />
+      ) : null}
+      {ignoring ? (
+        <IgnoreDialog line={ignoring} onClose={() => setIgnoring(null)} />
+      ) : null}
     </div>
   )
 }
@@ -408,7 +461,13 @@ function Lines({
  * transfer between own accounts), or is it income or a cost the app knows nothing else about?
  * Only the second kind goes into the bookkeeping journal, so nothing is counted twice.
  */
-function IgnoreDialog({ line, onClose }: { line: BankLine; onClose: () => void }) {
+function IgnoreDialog({
+  line,
+  onClose,
+}: {
+  line: BankLine
+  onClose: () => void
+}) {
   const { t } = useTranslation("admin-finance")
   const ignore = useIgnoreLine()
   const [inJournal, setInJournal] = React.useState(false)
@@ -480,7 +539,13 @@ function IgnoreDialog({ line, onClose }: { line: BankLine; onClose: () => void }
   )
 }
 
-function MatchDialog({ line, onClose }: { line: BankLine; onClose: () => void }) {
+function MatchDialog({
+  line,
+  onClose,
+}: {
+  line: BankLine
+  onClose: () => void
+}) {
   const { t } = useTranslation("admin-finance")
   const match = useMatchLine()
   const [q, setQ] = React.useState("")
@@ -496,7 +561,8 @@ function MatchDialog({ line, onClose }: { line: BankLine; onClose: () => void })
     memberId !== undefined || debounced.length >= 2
   )
   const open = flatten(invoices.data).filter(
-    (invoice) => invoice.status === "OPEN" || invoice.status === "PARTIALLY_PAID"
+    (invoice) =>
+      invoice.status === "OPEN" || invoice.status === "PARTIALLY_PAID"
   )
 
   return (
@@ -546,7 +612,9 @@ function MatchDialog({ line, onClose }: { line: BankLine; onClose: () => void })
           {invoices.isPending && (memberId || debounced.length >= 2) ? (
             <li className="p-2 text-sm text-muted-foreground">…</li>
           ) : open.length === 0 && (memberId || debounced.length >= 2) ? (
-            <li className="p-2 text-sm text-muted-foreground">{t("bank.noInvoices")}</li>
+            <li className="p-2 text-sm text-muted-foreground">
+              {t("bank.noInvoices")}
+            </li>
           ) : (
             open.map((invoice) => (
               <li
@@ -554,12 +622,17 @@ function MatchDialog({ line, onClose }: { line: BankLine; onClose: () => void })
                 className="flex items-center justify-between gap-3 rounded-lg border p-2"
               >
                 <span className="flex min-w-0 flex-col text-sm">
-                  <span className="font-medium tabular-nums">{invoice.number}</span>
+                  <span className="font-medium tabular-nums">
+                    {invoice.number}
+                  </span>
                   <span className="truncate text-muted-foreground">
                     {invoice.member?.displayName} ·{" "}
                     {formatMoney(invoice.openCents, invoice.currency)}
                   </span>
-                  <InvoiceStatusBadge status={invoice.status} overdue={invoice.overdue} />
+                  <InvoiceStatusBadge
+                    status={invoice.status}
+                    overdue={invoice.overdue}
+                  />
                 </span>
                 <Button
                   size="sm"

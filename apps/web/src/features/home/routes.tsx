@@ -12,10 +12,7 @@ const homeRoute = createRoute({
   path: "/",
   beforeLoad: ({ context }) => ensureSession(context.queryClient),
   loader: () => loadNamespaces(["home", "dashboard", "activities", "billing"]),
-  component: lazyRouteComponent(
-    () => import("./pages/home-page"),
-    "HomePage"
-  ),
+  component: lazyRouteComponent(() => import("./pages/home-page"), "HomePage"),
 })
 
 export const homeRoutes = [homeRoute]

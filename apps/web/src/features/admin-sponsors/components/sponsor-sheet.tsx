@@ -87,8 +87,12 @@ function SponsorForm({
   const [weight, setWeight] = React.useState(
     sponsor?.weight ?? ORDER_PRESETS.normal
   )
-  const [startsAt, setStartsAt] = React.useState(toDateInput(sponsor?.startsAt ?? null))
-  const [endsAt, setEndsAt] = React.useState(toDateInput(sponsor?.endsAt ?? null))
+  const [startsAt, setStartsAt] = React.useState(
+    toDateInput(sponsor?.startsAt ?? null)
+  )
+  const [endsAt, setEndsAt] = React.useState(
+    toDateInput(sponsor?.endsAt ?? null)
+  )
   const [image, setImage] = React.useState({
     fileId: sponsor?.imageFileId ?? null,
     url: sponsor?.imageUrl ?? null,
@@ -180,18 +184,17 @@ function SponsorForm({
         )
       else toastError(error)
     }
-    if (sponsor) update.mutate({ id: sponsor.id, ...body }, { onSuccess, onError })
+    if (sponsor)
+      update.mutate({ id: sponsor.id, ...body }, { onSuccess, onError })
     else create.mutate(body, { onSuccess, onError })
   }
 
   return (
-    <form
-      className="flex min-h-0 flex-1 flex-col"
-      onSubmit={submit}
-      noValidate
-    >
+    <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit} noValidate>
       <SheetHeader>
-        <SheetTitle>{t(sponsor ? "form.editTitle" : "form.newTitle")}</SheetTitle>
+        <SheetTitle>
+          {t(sponsor ? "form.editTitle" : "form.newTitle")}
+        </SheetTitle>
         <SheetDescription>{t("form.intro")}</SheetDescription>
       </SheetHeader>
 
@@ -257,7 +260,11 @@ function SponsorForm({
               disabled={uploading}
               onClick={() => fileInput.current?.click()}
             >
-              {uploading ? <Spinner data-icon="inline-start" /> : <ImagePlus data-icon="inline-start" />}
+              {uploading ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <ImagePlus data-icon="inline-start" />
+              )}
               {t(image.url ? "form.image.replace" : "form.image.choose")}
             </Button>
             {image.url ? (
@@ -344,7 +351,9 @@ function SponsorForm({
               </option>
             ) : null}
           </NativeSelect>
-          <p className="text-sm text-muted-foreground">{t("form.order.hint")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("form.order.hint")}
+          </p>
         </div>
 
         <fieldset className="flex flex-col gap-3">

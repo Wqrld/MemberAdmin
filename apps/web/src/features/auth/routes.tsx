@@ -1,7 +1,15 @@
-import { createRoute, lazyRouteComponent, redirect } from "@tanstack/react-router"
+import {
+  createRoute,
+  lazyRouteComponent,
+  redirect,
+} from "@tanstack/react-router"
 import { authRoute, rootRoute } from "@/app/route-tree/parents"
 import type { RouterContext } from "@/app/guards"
-import { ensureSession, ensureTenant, safeRedirect } from "@/features/auth/session"
+import {
+  ensureSession,
+  ensureTenant,
+  safeRedirect,
+} from "@/features/auth/session"
 
 /** Signed-in visitors have no business on the sign-in pages. */
 async function leaveIfSignedIn(
@@ -14,9 +22,7 @@ async function leaveIfSignedIn(
 }
 
 /** Password pages do not exist while the association has password sign-in off. */
-async function requirePasswordLogin(
-  queryClient: RouterContext["queryClient"]
-) {
+async function requirePasswordLogin(queryClient: RouterContext["queryClient"]) {
   const tenant = await ensureTenant(queryClient)
   if (!tenant.features.passwordLogin) throw redirect({ to: "/login" })
 }

@@ -90,7 +90,10 @@ export function SectionNav({
 
       <nav aria-label={label} className="hidden lg:block">
         {grouped(regular).map((run, index) => (
-          <div key={run.group ?? index} className={index > 0 ? "mt-4" : undefined}>
+          <div
+            key={run.group ?? index}
+            className={index > 0 ? "mt-4" : undefined}
+          >
             {run.group ? (
               <p className="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {run.group}

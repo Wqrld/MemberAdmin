@@ -23,7 +23,11 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { fieldErrors, toastError } from "@/lib/errors"
-import { useCommitteeList, useCommitteeMutations, type CommitteeItem } from "../api"
+import {
+  useCommitteeList,
+  useCommitteeMutations,
+  type CommitteeItem,
+} from "../api"
 
 export function CommitteeDialog({
   committee,
@@ -35,7 +39,9 @@ export function CommitteeDialog({
   const { t } = useTranslation("admin-structure")
   const { create, update } = useCommitteeMutations()
   const [name, setName] = React.useState(committee?.name ?? "")
-  const [description, setDescription] = React.useState(committee?.description ?? "")
+  const [description, setDescription] = React.useState(
+    committee?.description ?? ""
+  )
   const [email, setEmail] = React.useState(committee?.email ?? "")
   const [errors, setErrors] = React.useState<Record<string, string>>({})
 
@@ -55,7 +61,8 @@ export function CommitteeDialog({
       if (Object.keys(server).length > 0) setErrors(server)
       else toastError(error)
     }
-    if (committee) update.mutate({ id: committee.id, ...body }, { onSuccess, onError })
+    if (committee)
+      update.mutate({ id: committee.id, ...body }, { onSuccess, onError })
     else create.mutate(body, { onSuccess, onError })
   }
 
@@ -71,23 +78,50 @@ export function CommitteeDialog({
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="c-name">{t("committees.name")}</Label>
-            <Input id="c-name" autoFocus maxLength={150} value={name} onChange={(e) => setName(e.target.value)} />
-            {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+            <Input
+              id="c-name"
+              autoFocus
+              maxLength={150}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            {errors.name ? (
+              <p className="text-sm text-destructive">{errors.name}</p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="c-email">{t("committees.email")}</Label>
-            <Input id="c-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            {errors.email ? <p className="text-sm text-destructive">{errors.email}</p> : null}
+            <Input
+              id="c-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {errors.email ? (
+              <p className="text-sm text-destructive">{errors.email}</p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="c-desc">{t("committees.description")}</Label>
-            <Textarea id="c-desc" maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Textarea
+              id="c-desc"
+              maxLength={2000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!name.trim() || create.isPending || update.isPending}>
+            <Button
+              type="submit"
+              disabled={!name.trim() || create.isPending || update.isPending}
+            >
               {t("save")}
             </Button>
           </DialogFooter>
@@ -102,7 +136,9 @@ export function CommitteesAdminPage() {
   const [archived, setArchived] = React.useState(false)
   const list = useCommitteeList(archived)
   const { archive } = useCommitteeMutations()
-  const [editing, setEditing] = React.useState<CommitteeItem | "new" | null>(null)
+  const [editing, setEditing] = React.useState<CommitteeItem | "new" | null>(
+    null
+  )
   const [archiving, setArchiving] = React.useState<CommitteeItem | null>(null)
 
   return (
@@ -118,7 +154,10 @@ export function CommitteesAdminPage() {
         }
       />
       <label className="flex items-center gap-2 text-sm">
-        <Checkbox checked={archived} onCheckedChange={(checked) => setArchived(!!checked)} />
+        <Checkbox
+          checked={archived}
+          onCheckedChange={(checked) => setArchived(!!checked)}
+        />
         {t("committees.showArchived")}
       </label>
       {list.isPending ? (
@@ -154,11 +193,15 @@ export function CommitteesAdminPage() {
                     {committee.name}
                   </Link>
                   {committee.archivedAt ? (
-                    <Badge variant="secondary">{t("committees.archived")}</Badge>
+                    <Badge variant="secondary">
+                      {t("committees.archived")}
+                    </Badge>
                   ) : null}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {[committee.email, committee.description].filter(Boolean).join(" · ")}
+                  {[committee.email, committee.description]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -172,10 +215,20 @@ export function CommitteesAdminPage() {
                 </Link>
                 {!committee.archivedAt ? (
                   <>
-                    <Button size="icon" variant="ghost" aria-label={t("committees.edit")} onClick={() => setEditing(committee)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t("committees.edit")}
+                      onClick={() => setEditing(committee)}
+                    >
                       <Pencil />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label={t("committees.archive")} onClick={() => setArchiving(committee)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t("committees.archive")}
+                      onClick={() => setArchiving(committee)}
+                    >
                       <Archive />
                     </Button>
                   </>

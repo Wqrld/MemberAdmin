@@ -138,9 +138,7 @@ export function SignupFormsPage() {
     return (
       <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
         <PageHeader
-          title={
-            editing === "new" ? t("forms.newTitle") : t("forms.editTitle")
-          }
+          title={editing === "new" ? t("forms.newTitle") : t("forms.editTitle")}
         />
         <FormEditor
           form={editing === "new" ? undefined : editing}
@@ -181,7 +179,11 @@ export function SignupFormsPage() {
       ) : (
         <ul className="flex flex-col gap-3">
           {forms.data.items.map((form) => (
-            <FormRow key={form.id} form={form} onEdit={() => setEditing(form)} />
+            <FormRow
+              key={form.id}
+              form={form}
+              onEdit={() => setEditing(form)}
+            />
           ))}
         </ul>
       )}
@@ -301,7 +303,8 @@ function FormEditor({
       if (Object.keys(result.errors).length > 0) {
         const errors = { ...result.errors } as Record<string, unknown>
         // The payload's name for the field differs from the form's.
-        if (errors.embedAllowedOrigins) errors.origins = errors.embedAllowedOrigins
+        if (errors.embedAllowedOrigins)
+          errors.origins = errors.embedAllowedOrigins
         return { values: {}, errors: errors as never }
       }
       return { values, errors: {} }
@@ -327,7 +330,8 @@ function FormEditor({
       onError: (error: unknown) => {
         const server = fieldErrors(error)
         const known = Object.keys(server)
-        for (const path of known) methods.setError(path as never, { message: server[path] })
+        for (const path of known)
+          methods.setError(path as never, { message: server[path] })
         if (known.length === 0) toastError(error)
       },
     }
@@ -367,7 +371,9 @@ function FormEditor({
             {...register("slug", { onChange: () => setSlugTouched(true) })}
           />
           <FieldDescription>
-            {form ? t("forms.fields.slugChangeHint") : t("forms.fields.slugHint")}
+            {form
+              ? t("forms.fields.slugChangeHint")
+              : t("forms.fields.slugHint")}
           </FieldDescription>
           <FieldError errors={[errors.slug]} />
         </Field>
@@ -394,15 +400,18 @@ function FormEditor({
         <h2 id="sf-fields-h" className="font-heading text-lg font-semibold">
           {t("forms.questionsTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">{t("forms.questionsBody")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("forms.questionsBody")}
+        </p>
         {fields.isPending ? (
           <Skeleton className="h-16 w-full" />
         ) : fields.isError ? (
-          <ErrorState error={fields.error} onRetry={() => void fields.refetch()} />
+          <ErrorState
+            error={fields.error}
+            onRetry={() => void fields.refetch()}
+          />
         ) : fields.data.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t("forms.noFields")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("forms.noFields")}</p>
         ) : (
           <Controller
             control={control}
@@ -412,7 +421,10 @@ function FormEditor({
                 {fields.data.items.map((definition) => {
                   const checked = field.value.includes(definition.id)
                   return (
-                    <li key={definition.id} className="flex items-center gap-3 p-3">
+                    <li
+                      key={definition.id}
+                      className="flex items-center gap-3 p-3"
+                    >
                       <Checkbox
                         id={`sf-cf-${definition.id}`}
                         checked={checked}
@@ -433,7 +445,9 @@ function FormEditor({
                           {t(`fields.types.${definition.type}`, {
                             defaultValue: definition.type,
                           })}
-                          {definition.required ? ` · ${t("fields.requiredBadge")}` : ""}
+                          {definition.required
+                            ? ` · ${t("fields.requiredBadge")}`
+                            : ""}
                         </span>
                       </Label>
                     </li>
@@ -449,12 +463,13 @@ function FormEditor({
         <h2 id="sf-consent-h" className="font-heading text-lg font-semibold">
           {t("forms.consentsTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">{t("forms.consentsBody")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("forms.consentsBody")}
+        </p>
         <ul className="flex flex-col gap-3">
           {consentRows.fields.map((row, index) => {
             const rowErrors = errors.consents?.[index] as
-              | Record<string, { message?: string }>
-              | undefined
+              Record<string, { message?: string }> | undefined
             return (
               <li
                 key={row.id}
@@ -494,7 +509,9 @@ function FormEditor({
                         <Checkbox
                           id={`sf-c-${index}-r`}
                           checked={field.value}
-                          onCheckedChange={(next) => field.onChange(next === true)}
+                          onCheckedChange={(next) =>
+                            field.onChange(next === true)
+                          }
                         />
                         <Label htmlFor={`sf-c-${index}-r`}>
                           {t("forms.consent.required")}
@@ -527,7 +544,11 @@ function FormEditor({
               type="button"
               variant="outline"
               onClick={() =>
-                consentRows.append({ purpose: "NEWSLETTER", label: "", required: false })
+                consentRows.append({
+                  purpose: "NEWSLETTER",
+                  label: "",
+                  required: false,
+                })
               }
             >
               <Plus data-icon="inline-start" />
@@ -542,7 +563,9 @@ function FormEditor({
           {t("forms.optionsTitle")}
         </h2>
         <Field>
-          <FieldLabel htmlFor="sf-approval">{t("forms.fields.approval")}</FieldLabel>
+          <FieldLabel htmlFor="sf-approval">
+            {t("forms.fields.approval")}
+          </FieldLabel>
           <NativeSelect id="sf-approval" {...register("approval")}>
             <option value="inherit">
               {t("forms.fields.approvalInherit", {
@@ -593,7 +616,9 @@ function FormEditor({
           />
         ))}
         <Field data-invalid={!!errors.origins}>
-          <FieldLabel htmlFor="sf-origins">{t("forms.fields.origins")}</FieldLabel>
+          <FieldLabel htmlFor="sf-origins">
+            {t("forms.fields.origins")}
+          </FieldLabel>
           <Textarea
             id="sf-origins"
             rows={3}
@@ -615,7 +640,11 @@ function FormEditor({
             {t("forms.shareTitle")}
           </h2>
           <CopyField label={t("forms.shareLink")} value={shareUrl} />
-          <CopyField label={t("forms.embedSnippet")} value={snippet} multiline />
+          <CopyField
+            label={t("forms.embedSnippet")}
+            value={snippet}
+            multiline
+          />
           <div className="flex flex-col gap-1 rounded-xl border bg-card p-4">
             <h3 className="font-medium">{t("forms.spamTitle")}</h3>
             <p className="text-sm" data-testid="blocked-count">
@@ -626,7 +655,9 @@ function FormEditor({
                   })}`
                 : ""}
             </p>
-            <p className="text-sm text-muted-foreground">{t("forms.spamBody")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("forms.spamBody")}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <a
@@ -638,7 +669,11 @@ function FormEditor({
               <ExternalLink data-icon="inline-start" />
               {t("forms.open")}
             </a>
-            <Button type="button" variant="outline" onClick={() => setPreview((v) => !v)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPreview((v) => !v)}
+            >
               {preview ? t("forms.hidePreview") : t("forms.showPreview")}
             </Button>
           </div>
@@ -651,11 +686,16 @@ function FormEditor({
           ) : null}
         </section>
       ) : (
-        <p className="text-sm text-muted-foreground">{t("forms.shareAfterSave")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("forms.shareAfterSave")}
+        </p>
       )}
 
       <div className="sticky bottom-20 z-10 flex items-center justify-end gap-3 rounded-xl border bg-background/95 p-3 shadow-sm backdrop-blur md:bottom-4">
-        <span className="mr-auto text-sm text-muted-foreground" aria-live="polite">
+        <span
+          className="mr-auto text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {isDirty ? t("unsaved") : ""}
         </span>
         <Button type="button" variant="ghost" onClick={onDone}>
@@ -669,4 +709,3 @@ function FormEditor({
     </form>
   )
 }
-

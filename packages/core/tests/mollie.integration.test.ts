@@ -205,8 +205,7 @@ describe.skipIf(!available)('Mollie against the fake server', () => {
       await fake.finish(id, 'paid');
       await handlePaymentNotification(id);
       await decideApplication(t.boardCtx, r.memberId, { decision: 'REJECTED' });
-      const view = async () =>
-        (await getMember(t.boardCtx, r.memberId)).application!.payment!;
+      const view = async () => (await getMember(t.boardCtx, r.memberId)).application!.payment!;
       const refunds = () =>
         forTenant(t.tenant.id).refund.findMany({ where: { payment: { providerPaymentId: id } } });
       return { r, id, view, refunds };

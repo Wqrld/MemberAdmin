@@ -123,7 +123,8 @@
         "tab_run": "Tab billing run",
         "team": "Team",
         "team_season": "Season",
-        "ticket": "Ticket"
+        "ticket": "Ticket",
+        "consent": "Consent"
       },
       "verb": {
         "created": "created",
@@ -239,7 +240,15 @@
         "orders_cancelled": "orders cancelled",
         "type_created": "type created",
         "type_updated": "type updated",
-        "test_email_sent": "test email sent"
+        "test_email_sent": "test email sent",
+        "approved": "approved",
+        "other_sessions_revoked": "other sessions ended",
+        "password_changed": "password changed",
+        "type_archived": "type archived",
+        "type_deleted": "type deleted",
+        "bounced": "bounced",
+        "complaint": "marked as spam",
+        "given": "given"
       },
       "action": {
         "expense_claim": {

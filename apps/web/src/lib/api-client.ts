@@ -100,13 +100,18 @@ async function toApiError(response: Response): Promise<ApiError> {
     payload = undefined
   }
   // The body carries `error.retryAfterSeconds` (the contract schema strips it); the header is the fallback.
-  const fromBody = (payload as { error?: { retryAfterSeconds?: unknown } } | undefined)
-    ?.error?.retryAfterSeconds
+  const fromBody = (
+    payload as { error?: { retryAfterSeconds?: unknown } } | undefined
+  )?.error?.retryAfterSeconds
   const retryAfter = Number(
-    typeof fromBody === "number" ? fromBody : response.headers.get("Retry-After")
+    typeof fromBody === "number"
+      ? fromBody
+      : response.headers.get("Retry-After")
   )
   const retryAfterSeconds =
-    Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : undefined
+    Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.ceil(retryAfter)
+      : undefined
 
   const parsed = apiErrorSchema.safeParse(payload)
   if (parsed.success) {

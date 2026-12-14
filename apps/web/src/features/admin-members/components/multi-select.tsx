@@ -50,7 +50,10 @@ export function MultiSelect({
         <span className="max-w-48 truncate">{summary}</span>
         <ChevronDown data-icon="inline-end" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-72 min-w-48 overflow-y-auto">
+      <DropdownMenuContent
+        align="start"
+        className="max-h-72 min-w-48 overflow-y-auto"
+      >
         {options.length === 0 ? (
           <p className="p-2 text-sm text-muted-foreground">
             {t("filters.noOptions")}

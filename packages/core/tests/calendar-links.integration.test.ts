@@ -5,7 +5,12 @@ import {
   renderCalendarFeed,
   resetOwnCalendarLink,
 } from '../src/services/calendar-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -48,7 +53,9 @@ describe.skipIf(!available)('calendar links', () => {
     expect(after.mine.url).toBe(fresh.url);
     expect(after.all.url).toBe(before.all.url);
 
-    await expect(renderCalendarFeed(t.tenant, tokenOf(before.mine.url))).rejects.toBeInstanceOf(NotFoundError);
+    await expect(renderCalendarFeed(t.tenant, tokenOf(before.mine.url))).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     expect(await renderCalendarFeed(t.tenant, tokenOf(fresh.url))).toContain('BEGIN:VCALENDAR');
   });
 

@@ -34,7 +34,9 @@ export function RoleChecks({
             <label htmlFor={id} className="flex min-w-0 flex-col">
               <span className="text-sm font-medium">{role.name}</span>
               {role.description ? (
-                <span className="text-xs text-muted-foreground">{role.description}</span>
+                <span className="text-xs text-muted-foreground">
+                  {role.description}
+                </span>
               ) : null}
             </label>
           </div>

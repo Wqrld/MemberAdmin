@@ -20,7 +20,13 @@ import {
 import { actorPermissions, systemContext, type ServiceContext } from '../context';
 import { assertPermission } from '../authz';
 import { loadEnv, tenantUrl } from '../config/env';
-import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '../errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from '../errors';
 import { generateToken, hashToken } from '../security/crypto';
 import { recordAudit } from './audit-service';
 import { createSession, displayName, refreshSessionCache, type RequestMeta } from './auth-service';
@@ -90,19 +96,28 @@ async function roleNameMap(tenantId: string): Promise<Map<string, string>> {
  * Nobody can hand out more than they hold: the roles offered must be covered by
  * the inviter's own permissions (the system actor is exempt).
  */
-async function assertCanGrant(uow: UnitOfWork, ctx: ServiceContext, roleIds: string[]): Promise<void> {
+async function assertCanGrant(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  roleIds: string[],
+): Promise<void> {
   const roles = await uow.tx.role.findMany({
     where: { id: { in: roleIds } },
     select: { id: true, permissions: true },
   });
   if (roles.length !== new Set(roleIds).size) {
-    throw new ValidationError('One or more roles do not exist', [{ path: 'roleIds', message: 'not_found' }]);
+    throw new ValidationError('One or more roles do not exist', [
+      { path: 'roleIds', message: 'not_found' },
+    ]);
   }
   if (ctx.actor.type === 'SYSTEM') return;
   const mine = new Set<Permission>(actorPermissions(ctx.actor));
   for (const role of roles) {
     if (role.permissions.some((p) => !mine.has(p as Permission))) {
-      throw new ForbiddenError('You cannot invite someone to a role with more permissions than your own', 'role_escalation');
+      throw new ForbiddenError(
+        'You cannot invite someone to a role with more permissions than your own',
+        'role_escalation',
+      );
     }
   }
 }
@@ -143,7 +158,10 @@ async function createInviteInTx(
     },
   });
 
-  const roles = await uow.tx.role.findMany({ where: { id: { in: input.roleIds } }, select: { name: true } });
+  const roles = await uow.tx.role.findMany({
+    where: { id: { in: input.roleIds } },
+    select: { name: true },
+  });
   const member = await uow.tx.member.findUnique({
     where: { tenantId_email: { tenantId: ctx.tenant.id, email } },
     select: { id: true, firstName: true },
@@ -174,13 +192,25 @@ async function createInviteInTx(
   return invite;
 }
 
-export async function createInvite(ctx: ServiceContext, input: CreateInviteInput): Promise<InviteView> {
+export async function createInvite(
+  ctx: ServiceContext,
+  input: CreateInviteInput,
+): Promise<InviteView> {
   assertPermission(ctx, PERMISSIONS.ROLES_MANAGE);
-  const row = await withTenantTransaction(ctx.tenant.id, (uow) => createInviteInTx(uow, ctx, input));
-  return toView(row, await roleNameMap(ctx.tenant.id), await memberNameMap(ctx.tenant.id, [row.invitedById ?? '']));
+  const row = await withTenantTransaction(ctx.tenant.id, (uow) =>
+    createInviteInTx(uow, ctx, input),
+  );
+  return toView(
+    row,
+    await roleNameMap(ctx.tenant.id),
+    await memberNameMap(ctx.tenant.id, [row.invitedById ?? '']),
+  );
 }
 
-export async function listInvites(ctx: ServiceContext, query: InviteListQuery): Promise<Page<InviteView>> {
+export async function listInvites(
+  ctx: ServiceContext,
+  query: InviteListQuery,
+): Promise<Page<InviteView>> {
   assertPermission(ctx, PERMISSIONS.ROLES_MANAGE);
   const now = new Date();
   const statusWhere =
@@ -202,8 +232,14 @@ export async function listInvites(ctx: ServiceContext, query: InviteListQuery): 
   const hasMore = items.length > query.limit;
   const page = hasMore ? items.slice(0, query.limit) : items;
   const names = await roleNameMap(ctx.tenant.id);
-  const people = await memberNameMap(ctx.tenant.id, page.flatMap((r) => (r.invitedById ? [r.invitedById] : [])));
-  return { items: page.map((r) => toView(r, names, people)), nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null };
+  const people = await memberNameMap(
+    ctx.tenant.id,
+    page.flatMap((r) => (r.invitedById ? [r.invitedById] : [])),
+  );
+  return {
+    items: page.map((r) => toView(r, names, people)),
+    nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null,
+  };
 }
 
 export async function revokeInvite(ctx: ServiceContext, inviteId: string): Promise<void> {
@@ -211,7 +247,8 @@ export async function revokeInvite(ctx: ServiceContext, inviteId: string): Promi
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const invite = await uow.tx.invite.findUnique({ where: { id: inviteId } });
     if (!invite) throw new NotFoundError('Invite');
-    if (invite.acceptedAt) throw new ConflictError('invite.accepted', 'This invitation was already accepted');
+    if (invite.acceptedAt)
+      throw new ConflictError('invite.accepted', 'This invitation was already accepted');
     if (invite.revokedAt) return;
     await uow.tx.invite.update({ where: { id: inviteId }, data: { revokedAt: new Date() } });
     await recordAudit(uow, ctx, {
@@ -274,7 +311,8 @@ export async function acceptInvite(
     });
     let created = false;
     if (member) {
-      if (member.deletedAt) throw new UnauthorizedError('This account no longer exists', 'account_removed');
+      if (member.deletedAt)
+        throw new UnauthorizedError('This account no longer exists', 'account_removed');
       if (member.status === 'BLOCKED' || member.status === 'REJECTED') {
         throw new ForbiddenError('This account cannot be used', 'account_blocked');
       }
@@ -312,13 +350,23 @@ export async function acceptInvite(
       await assignDefaultRole(uow, ctx, member.id);
     }
     if (!member.emailVerifiedAt) {
-      await uow.tx.member.update({ where: { id: member.id }, data: { emailVerifiedAt: new Date() } });
+      await uow.tx.member.update({
+        where: { id: member.id },
+        data: { emailVerifiedAt: new Date() },
+      });
     }
 
     for (const roleId of invite.roleIds) {
       await uow.tx.memberRole.upsert({
-        where: { tenantId_memberId_roleId: { tenantId: ctx.tenant.id, memberId: member.id, roleId } },
-        create: { tenantId: ctx.tenant.id, memberId: member.id, roleId, grantedBy: invite.invitedById },
+        where: {
+          tenantId_memberId_roleId: { tenantId: ctx.tenant.id, memberId: member.id, roleId },
+        },
+        create: {
+          tenantId: ctx.tenant.id,
+          memberId: member.id,
+          roleId,
+          grantedBy: invite.invitedById,
+        },
         update: { expiresAt: null },
       });
     }
@@ -375,17 +423,15 @@ async function loadHandoverView(tenantId: string, handoverId: string): Promise<H
 }
 
 /** Would anyone still be able to manage roles after this handover? */
-async function assertNoLockout(
-  uow: UnitOfWork,
-  input: CreateHandoverInput,
-): Promise<void> {
+async function assertNoLockout(uow: UnitOfWork, input: CreateHandoverInput): Promise<void> {
   const managing = await uow.tx.role.findMany({
     where: { permissions: { has: PERMISSIONS.ROLES_MANAGE } },
     select: { id: true },
   });
   const managingIds = new Set(managing.map((r) => r.id));
   const incomingManages =
-    input.mode !== 'IMMEDIATE' && input.incoming.some((i) => i.roleIds.some((r) => managingIds.has(r)));
+    input.mode !== 'IMMEDIATE' &&
+    input.incoming.some((i) => i.roleIds.some((r) => managingIds.has(r)));
   if (incomingManages) return;
   const remaining = await uow.tx.memberRole.findMany({
     where: {
@@ -410,14 +456,21 @@ async function assertNoLockout(
  * outgoing roles away (now, once everyone invited has accepted, or at a date).
  * See docs/email-board-trust.md.
  */
-export async function createHandover(ctx: ServiceContext, input: CreateHandoverInput): Promise<HandoverView> {
+export async function createHandover(
+  ctx: ServiceContext,
+  input: CreateHandoverInput,
+): Promise<HandoverView> {
   assertPermission(ctx, PERMISSIONS.ROLES_MANAGE);
 
   const handoverId = await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    await assertCanGrant(uow, ctx, [...new Set([...input.outgoing.roleIds, ...input.incoming.flatMap((i) => i.roleIds)])]);
+    await assertCanGrant(uow, ctx, [
+      ...new Set([...input.outgoing.roleIds, ...input.incoming.flatMap((i) => i.roleIds)]),
+    ]);
     const outgoing = await uow.tx.member.count({ where: { id: { in: input.outgoing.memberIds } } });
     if (outgoing !== new Set(input.outgoing.memberIds).size) {
-      throw new ValidationError('One or more outgoing members do not exist', [{ path: 'outgoing.memberIds', message: 'not_found' }]);
+      throw new ValidationError('One or more outgoing members do not exist', [
+        { path: 'outgoing.memberIds', message: 'not_found' },
+      ]);
     }
     await assertNoLockout(uow, input);
 
@@ -435,14 +488,21 @@ export async function createHandover(ctx: ServiceContext, input: CreateHandoverI
       },
     });
     for (const person of input.incoming) {
-      await createInviteInTx(uow, ctx, { ...person, expiresInDays: input.expiresInDays, handoverId: handover.id });
+      await createInviteInTx(uow, ctx, {
+        ...person,
+        expiresInDays: input.expiresInDays,
+        handoverId: handover.id,
+      });
     }
     if (immediate) {
       await completeHandover(uow, ctx, handover.id);
     } else if (input.mode === 'AT_DATE') {
       // Grants expire by themselves at the date; the sweep marks the handover done.
       await uow.tx.memberRole.updateMany({
-        where: { memberId: { in: input.outgoing.memberIds }, roleId: { in: input.outgoing.roleIds } },
+        where: {
+          memberId: { in: input.outgoing.memberIds },
+          roleId: { in: input.outgoing.roleIds },
+        },
         data: { expiresAt: input.effectiveAt! },
       });
     }
@@ -463,11 +523,18 @@ export async function createHandover(ctx: ServiceContext, input: CreateHandoverI
   return loadHandoverView(ctx.tenant.id, handoverId);
 }
 
-async function completeHandover(uow: UnitOfWork, ctx: ServiceContext, handoverId: string): Promise<void> {
+async function completeHandover(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  handoverId: string,
+): Promise<void> {
   const handover = await uow.tx.handover.findUnique({ where: { id: handoverId } });
   if (!handover || handover.status !== 'PENDING') return;
   await uow.tx.memberRole.deleteMany({
-    where: { memberId: { in: handover.outgoingMemberIds }, roleId: { in: handover.outgoingRoleIds } },
+    where: {
+      memberId: { in: handover.outgoingMemberIds },
+      roleId: { in: handover.outgoingRoleIds },
+    },
   });
   await uow.tx.handover.update({
     where: { id: handoverId },
@@ -477,7 +544,10 @@ async function completeHandover(uow: UnitOfWork, ctx: ServiceContext, handoverId
     action: 'handover.completed',
     entityType: 'Handover',
     entityId: handoverId,
-    after: { outgoingMemberIds: handover.outgoingMemberIds, outgoingRoleIds: handover.outgoingRoleIds },
+    after: {
+      outgoingMemberIds: handover.outgoingMemberIds,
+      outgoingRoleIds: handover.outgoingRoleIds,
+    },
   });
   const memberIds = handover.outgoingMemberIds;
   uow.afterCommit(async () => {
@@ -486,10 +556,16 @@ async function completeHandover(uow: UnitOfWork, ctx: ServiceContext, handoverId
 }
 
 /** ON_ACCEPTANCE: done when every invite that is still alive has been accepted. */
-async function maybeCompleteHandover(uow: UnitOfWork, ctx: ServiceContext, handoverId: string): Promise<void> {
+async function maybeCompleteHandover(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  handoverId: string,
+): Promise<void> {
   const handover = await uow.tx.handover.findUnique({ where: { id: handoverId } });
   if (!handover || handover.status !== 'PENDING' || handover.mode !== 'ON_ACCEPTANCE') return;
-  const open = await uow.tx.invite.count({ where: { handoverId, acceptedAt: null, revokedAt: null } });
+  const open = await uow.tx.invite.count({
+    where: { handoverId, acceptedAt: null, revokedAt: null },
+  });
   if (open === 0) await completeHandover(uow, ctx, handoverId);
 }
 
@@ -514,7 +590,8 @@ export async function completeHandoverNow(ctx: ServiceContext, id: string): Prom
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const handover = await uow.tx.handover.findUnique({ where: { id } });
     if (!handover) throw new NotFoundError('Handover');
-    if (handover.status !== 'PENDING') throw new ConflictError('handover.not_pending', 'This handover is already finished');
+    if (handover.status !== 'PENDING')
+      throw new ConflictError('handover.not_pending', 'This handover is already finished');
     await completeHandover(uow, ctx, id);
   });
   return loadHandoverView(ctx.tenant.id, id);
@@ -525,7 +602,8 @@ export async function cancelHandover(ctx: ServiceContext, id: string): Promise<H
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const handover = await uow.tx.handover.findUnique({ where: { id } });
     if (!handover) throw new NotFoundError('Handover');
-    if (handover.status !== 'PENDING') throw new ConflictError('handover.not_pending', 'This handover is already finished');
+    if (handover.status !== 'PENDING')
+      throw new ConflictError('handover.not_pending', 'This handover is already finished');
     await uow.tx.invite.updateMany({
       where: { handoverId: id, acceptedAt: null, revokedAt: null },
       data: { revokedAt: new Date() },
@@ -540,8 +618,15 @@ export async function cancelHandover(ctx: ServiceContext, id: string): Promise<H
         data: { expiresAt: null },
       });
     }
-    await uow.tx.handover.update({ where: { id }, data: { status: 'CANCELLED', completedAt: new Date() } });
-    await recordAudit(uow, ctx, { action: 'handover.cancelled', entityType: 'Handover', entityId: id });
+    await uow.tx.handover.update({
+      where: { id },
+      data: { status: 'CANCELLED', completedAt: new Date() },
+    });
+    await recordAudit(uow, ctx, {
+      action: 'handover.cancelled',
+      entityType: 'Handover',
+      entityId: id,
+    });
   });
   return loadHandoverView(ctx.tenant.id, id);
 }
@@ -555,7 +640,15 @@ export async function applyDueHandovers(): Promise<number> {
   for (const { id, tenantId } of due) {
     const tenant = await systemClient().tenant.findUniqueOrThrow({
       where: { id: tenantId },
-      select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        timezone: true,
+        locale: true,
+        currency: true,
+        requiresApproval: true,
+      },
     });
     const ctx = systemContext(tenant, 'scheduler:handovers');
     await withTenantTransaction(tenantId, (uow) => completeHandover(uow, ctx, id));

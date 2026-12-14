@@ -25,7 +25,9 @@ import { useTicketCheckout, useTicketOffer } from "../api"
 const RETENTION_DAYS = 30
 
 function priceLabel(t: (k: string) => string, type: TicketOfferType) {
-  return type.priceCents === 0 ? t("checkout.free") : formatMoney(type.priceCents, type.currency)
+  return type.priceCents === 0
+    ? t("checkout.free")
+    : formatMoney(type.priceCents, type.currency)
 }
 
 /**
@@ -38,7 +40,9 @@ export function TicketCheckoutCard({ activityId }: { activityId: string }) {
   const offer = useTicketOffer(activityId)
   const data = offer.data
   if (!data || data.types.length === 0) return null
-  return <CheckoutForm key={activityId} activityId={activityId} offer={data} t={t} />
+  return (
+    <CheckoutForm key={activityId} activityId={activityId} offer={data} t={t} />
+  )
 }
 
 function CheckoutForm({
@@ -59,11 +63,15 @@ function CheckoutForm({
   const [email, setEmail] = React.useState(offer.buyer?.email ?? "")
   const [website, setWebsite] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
-  const selected = offer.types.find((type) => type.id === typeId && type.state === "ON_SALE")
+  const selected = offer.types.find(
+    (type) => type.id === typeId && type.state === "ON_SALE"
+  )
   const max = selected?.maxQuantity ?? 0
   const qty = Math.min(Math.max(quantity, 1), Math.max(max, 1))
   const total = selected ? selected.priceCents * qty : 0
-  const membersOnlyLocked = offer.types.some((type) => type.state === "MEMBERS_ONLY")
+  const membersOnlyLocked = offer.types.some(
+    (type) => type.state === "MEMBERS_ONLY"
+  )
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -90,7 +98,9 @@ function CheckoutForm({
         onError: (cause) => {
           if (isApiError(cause)) {
             const key = `errors.${cause.code}`
-            setError(i18n.exists(`tickets:${key}`) ? t(key) : errorMessage(cause))
+            setError(
+              i18n.exists(`tickets:${key}`) ? t(key) : errorMessage(cause)
+            )
           } else setError(t("errors.protection"))
         },
       }
@@ -109,9 +119,15 @@ function CheckoutForm({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-4" onSubmit={submit} noValidate={false}>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={submit}
+          noValidate={false}
+        >
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t("checkout.type")}</legend>
+            <legend className="mb-2 text-sm font-medium">
+              {t("checkout.type")}
+            </legend>
             <div role="radiogroup" className="flex flex-col gap-2">
               {offer.types.map((type) => {
                 const onSale = type.state === "ON_SALE"
@@ -130,14 +146,18 @@ function CheckoutForm({
                     className={cn(
                       "flex min-h-14 w-full items-start justify-between gap-3 rounded-lg border p-3 text-left transition-colors",
                       "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                      active ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+                      active
+                        ? "border-primary bg-primary/5"
+                        : "hover:bg-muted/50",
                       !onSale && "cursor-not-allowed opacity-60"
                     )}
                   >
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="font-medium">{type.name}</span>
                       {type.description ? (
-                        <span className="text-xs text-muted-foreground">{type.description}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {type.description}
+                        </span>
                       ) : null}
                       {!onSale ? (
                         <span className="text-xs text-muted-foreground">
@@ -168,7 +188,11 @@ function CheckoutForm({
               <Link
                 to="/login"
                 search={{ redirectTo: `/activities/${activityId}` } as never}
-                className={buttonVariants({ variant: "link", size: "sm", className: "w-fit px-0" })}
+                className={buttonVariants({
+                  variant: "link",
+                  size: "sm",
+                  className: "w-fit px-0",
+                })}
               >
                 {t("checkout.signInForMemberPrice")}
               </Link>
@@ -243,12 +267,18 @@ function CheckoutForm({
                   onChange={(event) => setEmail(event.target.value)}
                   aria-describedby="ticket-email-hint"
                 />
-                <p id="ticket-email-hint" className="text-xs text-muted-foreground">
+                <p
+                  id="ticket-email-hint"
+                  className="text-xs text-muted-foreground"
+                >
                   {t("checkout.emailHint")}
                 </p>
               </div>
               {/* Honeypot: invisible to people, irresistible to form-filling bots. */}
-              <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <div
+                aria-hidden
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+              >
                 <label>
                   Website
                   <input
@@ -262,9 +292,16 @@ function CheckoutForm({
               </div>
 
               <div className="flex items-baseline justify-between border-t pt-3">
-                <span className="text-sm text-muted-foreground">{t("checkout.total")}</span>
-                <span className="text-lg font-semibold tabular-nums" data-testid="ticket-total">
-                  {selected.priceCents === 0 ? t("checkout.free") : formatMoney(total, selected.currency)}
+                <span className="text-sm text-muted-foreground">
+                  {t("checkout.total")}
+                </span>
+                <span
+                  className="text-lg font-semibold tabular-nums"
+                  data-testid="ticket-total"
+                >
+                  {selected.priceCents === 0
+                    ? t("checkout.free")
+                    : formatMoney(total, selected.currency)}
                 </span>
               </div>
 
@@ -274,15 +311,24 @@ function CheckoutForm({
                 </Alert>
               ) : null}
 
-              <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={checkout.isPending}>
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 w-full text-base"
+                disabled={checkout.isPending}
+              >
                 {checkout.isPending
                   ? t("checkout.paying")
                   : total > 0
-                    ? t("checkout.pay", { amount: formatMoney(total, selected.currency) })
+                    ? t("checkout.pay", {
+                        amount: formatMoney(total, selected.currency),
+                      })
                     : t("checkout.getFree")}
               </Button>
               <p className="text-xs text-muted-foreground">
-                {total > 0 ? `${t("checkout.hold", { minutes: offer.holdMinutes })} ` : ""}
+                {total > 0
+                  ? `${t("checkout.hold", { minutes: offer.holdMinutes })} `
+                  : ""}
                 {t("checkout.privacy", { days: RETENTION_DAYS })}
               </p>
             </>

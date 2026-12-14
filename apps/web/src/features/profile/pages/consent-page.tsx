@@ -39,7 +39,10 @@ export function ConsentPage() {
       />
 
       {consents.isError ? (
-        <ErrorState error={consents.error} onRetry={() => void consents.refetch()} />
+        <ErrorState
+          error={consents.error}
+          onRetry={() => void consents.refetch()}
+        />
       ) : consents.isPending ? (
         <div className="flex flex-col gap-3" aria-busy>
           {[0, 1, 2].map((row) => (
@@ -48,16 +51,15 @@ export function ConsentPage() {
         </div>
       ) : (
         (() => {
-          const current = new Map(consents.data.current.map((c) => [c.purpose, c]))
+          const current = new Map(
+            consents.data.current.map((c) => [c.purpose, c])
+          )
           const latest = new Map<string, ConsentView>()
           // History is newest first: the first record per purpose is the latest.
           for (const record of consents.data.history)
             if (!latest.has(record.purpose)) latest.set(record.purpose, record)
           const purposes = [
-            ...new Set<string>([
-              ...KNOWN_CONSENT_PURPOSES,
-              ...latest.keys(),
-            ]),
+            ...new Set<string>([...KNOWN_CONSENT_PURPOSES, ...latest.keys()]),
           ]
           return (
             <>
@@ -75,9 +77,13 @@ export function ConsentPage() {
                     >
                       <div className="flex min-w-0 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{purposeLabel(purpose)}</span>
+                          <span className="font-medium">
+                            {purposeLabel(purpose)}
+                          </span>
                           <Badge variant={active ? "default" : "secondary"}>
-                            {active ? t("consent.given") : t("consent.notGiven")}
+                            {active
+                              ? t("consent.given")
+                              : t("consent.notGiven")}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
@@ -119,8 +125,14 @@ export function ConsentPage() {
               </p>
 
               {consents.data.history.length > 0 ? (
-                <section className="flex flex-col gap-2" aria-labelledby="consent-h">
-                  <h2 id="consent-h" className="font-heading text-lg font-semibold">
+                <section
+                  className="flex flex-col gap-2"
+                  aria-labelledby="consent-h"
+                >
+                  <h2
+                    id="consent-h"
+                    className="font-heading text-lg font-semibold"
+                  >
                     {t("consent.history")}
                   </h2>
                   <ul className="flex flex-col divide-y rounded-xl border bg-card">

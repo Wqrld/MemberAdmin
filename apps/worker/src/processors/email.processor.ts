@@ -158,7 +158,13 @@ export async function processEmail(
     const campaign = campaignId
       ? await db.emailCampaign.findUnique({
           where: { id: campaignId },
-          select: { subject: true, bodyHtml: true, bodyText: true, replyTo: true, attachmentFileIds: true },
+          select: {
+            subject: true,
+            bodyHtml: true,
+            bodyText: true,
+            replyTo: true,
+            attachmentFileIds: true,
+          },
         })
       : null;
     if (!campaign) {

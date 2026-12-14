@@ -21,7 +21,7 @@
 
 # Adoption principle
 
-*Added 2026-11-02. Extends the plan below; nothing earlier was removed.*
+_Added 2026-11-02. Extends the plan below; nothing earlier was removed._
 
 An MVP people actually adopt isn't the smallest feature set. It is the smallest
 set that **fully replaces what a board does today with Excel, Google Forms and
@@ -77,7 +77,7 @@ and for one-off payments.
 ### MVP additions for adoption (2026-11-02)
 
 These come from the adoption principle above and are added to the MVP list.
-Items marked *(from Phase N)* were already planned and are pulled forward; they
+Items marked _(from Phase N)_ were already planned and are pulled forward; they
 stay listed in their original phase with a pointer back here.
 
 **Members**
@@ -86,9 +86,9 @@ stay listed in their original phase with a pointer back here.
   duplicates) and a dry-run preview before anything is written
 - Importers for Congressus and Conscribo exports, as the migration path
 - Profile: core fields plus custom fields, membership type, and **status history
-  with dates** *(member history, from Phase 4)*
+  with dates** _(member history, from Phase 4)_
 - IBAN (with account holder) on the member record, editable by the member
-- Groups and committees with simple start and end dates *(from Phase 3)*
+- Groups and committees with simple start and end dates _(from Phase 3)_
 - List view with filters, **saved filters**, and **bulk actions**: change status,
   add to group, email, invoice, export
 - Notes on members (dated, by author), and a **trash with restore**, separate
@@ -115,11 +115,11 @@ stay listed in their original phase with a pointer back here.
 
 1. Dues rules per membership type: amount, period, age-based discounts
 2. A billing run that bills only people not yet billed for the period
-3. Invoice PDF and email, and automatic reminders *(from Phase 2)*
+3. Invoice PDF and email, and automatic reminders _(from Phase 2)_
 4. SEPA mandate management and pain.008 batch export
 5. Manual "mark as paid", plus CAMT.053 upload with automatic matching
-6. A debtors overview of what is open and who is late *(payment status
-   tracking, from Phase 2)*
+6. A debtors overview of what is open and who is late _(payment status
+   tracking, from Phase 2)_
 7. A Mollie payment link on every invoice, for members without a mandate
 
 Treasurers will forgive manual work in the first months, but not missing
@@ -134,12 +134,11 @@ payment visibility.
 
 **Board and trust basics**
 
-- Roles (admin, treasurer, read-only), invites, 2FA *(from Phase 3)*, and an
-  audit log of who changed what *(from Phase 3)*
+- Roles (admin, treasurer, read-only), invites, 2FA _(from Phase 3)_, and an
+  audit log of who changed what _(from Phase 3)_
 - Board handover: invite the new board, transfer roles, revoke the old board's
   access in one flow
-- Full export of everything to CSV/Excel at any time *(CSV exports, from Phase
-  3)*. "You can always leave" builds trust
+- Full export of everything to CSV/Excel at any time _(CSV exports, from Phase 3)_. "You can always leave" builds trust
 - Dutch interface, EU/NL hosting, daily backups, and an in-app processing
   agreement (verwerkersovereenkomst)
 - Works well on a phone. Board members do admin on their phones far more than
@@ -211,7 +210,7 @@ the app every day, not just the treasurer once a year. Not started yet.
 4. **Install as an app (PWA).** Web app manifest with the association's name,
    icon and colours, so members can add it to their home screen; works
    offline for the agenda and own QR codes.
-5. **Teams (sports associations)** *(built 2026-11-04, see docs/mvp-progress.md).* A team with a fixed roster, trainer(s)
+5. **Teams (sports associations)** _(built 2026-11-04, see docs/mvp-progress.md)._ A team with a fixed roster, trainer(s)
    and season; a "my team" view; training attendance per team and season
    overviews for trainers.
 6. **General assembly (ALV).** Agenda with attached documents, attendance
@@ -469,7 +468,7 @@ Not started.
 
 ## API Surface
 
-*Added 2026-11-02.*
+_Added 2026-11-02._
 
 **Principle: the public API is the product, not an afterthought.** The web app
 is built on the same API (or a superset of it), so the API can't fall behind
@@ -542,7 +541,9 @@ use.
 - Works well on a phone, including admin tasks
 
 ## Security review
+
 Before we deploy, a thorough security review should be done
 
 ## UX
+
 Before we deploy, a thorough UI/UX review should be done.

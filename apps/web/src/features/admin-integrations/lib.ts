@@ -11,7 +11,9 @@ export function formatStamp(iso: string | null, timezone: string): string {
 }
 
 /** `members:read` -> `members`: scopes are grouped by their resource. */
-export function groupScopes(scopes: readonly string[]): Array<[string, string[]]> {
+export function groupScopes(
+  scopes: readonly string[]
+): Array<[string, string[]]> {
   const groups = new Map<string, string[]>()
   for (const scope of scopes) {
     const key = scope.split(":")[0] ?? scope

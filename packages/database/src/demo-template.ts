@@ -58,7 +58,8 @@ async function main(): Promise<void> {
             primaryColor: '#c2410c',
             secondaryColor: '#1c1917',
             accentColor: '#0d9488',
-            welcomeText: 'Welkom bij de demo van de ledenadministratie. Kies hieronder hoe je rond wilt kijken.',
+            welcomeText:
+              'Welkom bij de demo van de ledenadministratie. Kies hieronder hoe je rond wilt kijken.',
           },
         },
         roles: {

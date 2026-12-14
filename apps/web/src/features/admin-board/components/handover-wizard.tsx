@@ -15,7 +15,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -33,7 +38,12 @@ interface Incoming {
   lastName: string
   roleIds: string[]
 }
-const blank = (): Incoming => ({ email: "", firstName: "", lastName: "", roleIds: [] })
+const blank = (): Incoming => ({
+  email: "",
+  firstName: "",
+  lastName: "",
+  roleIds: [],
+})
 const MODES = ["ON_ACCEPTANCE", "AT_DATE", "IMMEDIATE"] as const
 type Mode = (typeof MODES)[number]
 
@@ -61,7 +71,9 @@ export function HandoverWizard({
 
   const holders = useMemberList(
     {
-      filter: outRoles.length ? { and: [{ field: "roleId", op: "in", value: outRoles }] } : roleFilter("-"),
+      filter: outRoles.length
+        ? { and: [{ field: "roleId", op: "in", value: outRoles }] }
+        : roleFilter("-"),
       asOf: undefined,
       pageSize: 100,
     },
@@ -71,14 +83,19 @@ export function HandoverWizard({
   // Default: everyone currently holding the chosen roles steps down.
   const chosen = outMembers ?? holderRows.map((member) => member.id)
 
-  const roleName = (id: string) => roles.find((role) => role.id === id)?.name ?? id
+  const roleName = (id: string) =>
+    roles.find((role) => role.id === id)?.name ?? id
   const setRow = (index: number, patch: Partial<Incoming>) =>
-    setIncoming((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
+    setIncoming((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row))
+    )
 
   function validate(): boolean {
     setError(undefined)
     if (step === 0) {
-      const bad = incoming.some((row) => !row.email.trim() || row.roleIds.length === 0)
+      const bad = incoming.some(
+        (row) => !row.email.trim() || row.roleIds.length === 0
+      )
       if (bad) return fail(t("handover.errors.incoming"))
     }
     if (step === 1) {
@@ -135,18 +152,27 @@ export function HandoverWizard({
 
         {step === 0 ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">{t("handover.incomingHint")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("handover.incomingHint")}
+            </p>
             {incoming.map((row, index) => (
-              <div key={index} className="flex flex-col gap-3 rounded-lg border p-3">
+              <div
+                key={index}
+                className="flex flex-col gap-3 rounded-lg border p-3"
+              >
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field className="sm:col-span-3">
-                    <FieldLabel htmlFor={`in-email-${index}`}>{t("invites.email")}</FieldLabel>
+                    <FieldLabel htmlFor={`in-email-${index}`}>
+                      {t("invites.email")}
+                    </FieldLabel>
                     <div className="flex gap-2">
                       <Input
                         id={`in-email-${index}`}
                         type="email"
                         value={row.email}
-                        onChange={(event) => setRow(index, { email: event.target.value })}
+                        onChange={(event) =>
+                          setRow(index, { email: event.target.value })
+                        }
                       />
                       <Button
                         type="button"
@@ -159,24 +185,34 @@ export function HandoverWizard({
                     </div>
                   </Field>
                   <Field className="sm:col-span-1">
-                    <FieldLabel htmlFor={`in-first-${index}`}>{t("invites.firstName")}</FieldLabel>
+                    <FieldLabel htmlFor={`in-first-${index}`}>
+                      {t("invites.firstName")}
+                    </FieldLabel>
                     <Input
                       id={`in-first-${index}`}
                       value={row.firstName}
-                      onChange={(event) => setRow(index, { firstName: event.target.value })}
+                      onChange={(event) =>
+                        setRow(index, { firstName: event.target.value })
+                      }
                     />
                   </Field>
                   <Field className="sm:col-span-2">
-                    <FieldLabel htmlFor={`in-last-${index}`}>{t("invites.lastName")}</FieldLabel>
+                    <FieldLabel htmlFor={`in-last-${index}`}>
+                      {t("invites.lastName")}
+                    </FieldLabel>
                     <Input
                       id={`in-last-${index}`}
                       value={row.lastName}
-                      onChange={(event) => setRow(index, { lastName: event.target.value })}
+                      onChange={(event) =>
+                        setRow(index, { lastName: event.target.value })
+                      }
                     />
                   </Field>
                 </div>
                 <div>
-                  <p className="mb-2 text-sm font-medium">{t("invites.roles")}</p>
+                  <p className="mb-2 text-sm font-medium">
+                    {t("invites.roles")}
+                  </p>
                   <RoleChecks
                     roles={roles}
                     idPrefix={`in-role-${index}`}
@@ -190,7 +226,11 @@ export function HandoverWizard({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      onClick={() => setIncoming((rows) => rows.filter((_, i) => i !== index))}
+                      onClick={() =>
+                        setIncoming((rows) =>
+                          rows.filter((_, i) => i !== index)
+                        )
+                      }
                     >
                       <Trash2 data-icon="inline-start" />
                       {t("handover.removePerson")}
@@ -230,9 +270,13 @@ export function HandoverWizard({
 
         {step === 1 ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">{t("handover.outgoingHint")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("handover.outgoingHint")}
+            </p>
             <div>
-              <p className="mb-2 text-sm font-medium">{t("handover.outRoles")}</p>
+              <p className="mb-2 text-sm font-medium">
+                {t("handover.outRoles")}
+              </p>
               <RoleChecks
                 roles={roles}
                 idPrefix="out-role"
@@ -245,15 +289,22 @@ export function HandoverWizard({
             </div>
             {outRoles.length > 0 ? (
               <div>
-                <p className="mb-2 text-sm font-medium">{t("handover.outMembers")}</p>
+                <p className="mb-2 text-sm font-medium">
+                  {t("handover.outMembers")}
+                </p>
                 {holders.isPending ? (
                   <Skeleton className="h-16 w-full" aria-busy />
                 ) : holderRows.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{t("handover.noHolders")}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("handover.noHolders")}
+                  </p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {holderRows.map((member) => (
-                      <li key={member.id} className="flex items-center gap-3 rounded-lg border p-2">
+                      <li
+                        key={member.id}
+                        className="flex items-center gap-3 rounded-lg border p-2"
+                      >
                         <Checkbox
                           id={`out-m-${member.id}`}
                           checked={chosen.includes(member.id)}
@@ -265,7 +316,10 @@ export function HandoverWizard({
                             )
                           }
                         />
-                        <label htmlFor={`out-m-${member.id}`} className="min-w-0">
+                        <label
+                          htmlFor={`out-m-${member.id}`}
+                          className="min-w-0"
+                        >
                           <span className="block truncate text-sm font-medium">
                             {member.displayName}
                           </span>
@@ -285,7 +339,9 @@ export function HandoverWizard({
         {step === 2 ? (
           <div className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-1 text-sm font-medium">{t("handover.mode")}</legend>
+              <legend className="mb-1 text-sm font-medium">
+                {t("handover.mode")}
+              </legend>
               {MODES.map((value) => (
                 <label
                   key={value}
@@ -299,7 +355,9 @@ export function HandoverWizard({
                     onChange={() => setMode(value)}
                   />
                   <span className="flex flex-col gap-0.5">
-                    <span className="text-sm font-medium">{t(`handover.modes.${value}.name`)}</span>
+                    <span className="text-sm font-medium">
+                      {t(`handover.modes.${value}.name`)}
+                    </span>
                     <span className="text-sm text-muted-foreground">
                       {t(`handover.modes.${value}.hint`)}
                     </span>
@@ -309,7 +367,9 @@ export function HandoverWizard({
             </fieldset>
             {mode === "AT_DATE" ? (
               <Field>
-                <FieldLabel htmlFor="ho-date">{t("handover.effectiveAt")}</FieldLabel>
+                <FieldLabel htmlFor="ho-date">
+                  {t("handover.effectiveAt")}
+                </FieldLabel>
                 <Input
                   id="ho-date"
                   type="datetime-local"
@@ -335,7 +395,9 @@ export function HandoverWizard({
         {step === 3 ? (
           <div className="flex flex-col gap-4 text-sm">
             <section>
-              <h3 className="mb-1 font-medium">{t("handover.reviewIncoming")}</h3>
+              <h3 className="mb-1 font-medium">
+                {t("handover.reviewIncoming")}
+              </h3>
               <ul className="flex flex-col gap-1">
                 {incoming.map((row, index) => (
                   <li key={index}>
@@ -350,7 +412,9 @@ export function HandoverWizard({
               </ul>
             </section>
             <section>
-              <h3 className="mb-1 font-medium">{t("handover.reviewOutgoing")}</h3>
+              <h3 className="mb-1 font-medium">
+                {t("handover.reviewOutgoing")}
+              </h3>
               <p>
                 {t("handover.reviewOutBody", { count: chosen.length })}{" "}
                 {outRoles.map((id) => (
@@ -367,7 +431,9 @@ export function HandoverWizard({
             {mode === "IMMEDIATE" ? (
               <Alert variant="destructive">
                 <AlertTitle>{t("handover.immediateTitle")}</AlertTitle>
-                <AlertDescription>{t("handover.immediateBody")}</AlertDescription>
+                <AlertDescription>
+                  {t("handover.immediateBody")}
+                </AlertDescription>
               </Alert>
             ) : null}
           </div>

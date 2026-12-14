@@ -105,11 +105,19 @@ const isoDay = (date: Date, timeZone: string): string => {
   return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 };
 
-const memberName = (m: Parameters<typeof displayName>[0] & { anonymizedAt: Date | null } | null): string =>
-  !m ? '' : m.anonymizedAt ? '(anonymised)' : displayName(m);
+const memberName = (
+  m: (Parameters<typeof displayName>[0] & { anonymizedAt: Date | null }) | null,
+): string => (!m ? '' : m.anonymizedAt ? '(anonymised)' : displayName(m));
 
 const memberRef = {
-  select: { id: true, firstName: true, preferredName: true, namePrefix: true, lastName: true, anonymizedAt: true },
+  select: {
+    id: true,
+    firstName: true,
+    preferredName: true,
+    namePrefix: true,
+    lastName: true,
+    anonymizedAt: true,
+  },
 } as const;
 
 const ticketOrderSelect = {
@@ -153,7 +161,10 @@ const payoutItemSelect = {
 const buyer = (o: { buyerName: string | null; purgedAt: Date | null }): string =>
   o.purgedAt ? '(purged)' : (o.buyerName ?? '');
 
-export async function buildJournalRows(ctx: ServiceContext, range: JournalExportQuery): Promise<JournalRow[]> {
+export async function buildJournalRows(
+  ctx: ServiceContext,
+  range: JournalExportQuery,
+): Promise<JournalRow[]> {
   const days = (range.to.getTime() - range.from.getTime()) / 86_400_000;
   if (days > MAX_DAYS) {
     throw new ValidationError('Choose a period of at most one year', [
@@ -164,8 +175,12 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
   const db = forTenant(ctx.tenant.id);
   // Whole days: from 00:00 of the first day to the end of the last (UTC bounds are close enough for
   // a day filter; the printed date uses the association's timezone).
-  const from = new Date(Date.UTC(range.from.getUTCFullYear(), range.from.getUTCMonth(), range.from.getUTCDate()));
-  const to = new Date(Date.UTC(range.to.getUTCFullYear(), range.to.getUTCMonth(), range.to.getUTCDate()) + 86_400_000);
+  const from = new Date(
+    Date.UTC(range.from.getUTCFullYear(), range.from.getUTCMonth(), range.from.getUTCDate()),
+  );
+  const to = new Date(
+    Date.UTC(range.to.getUTCFullYear(), range.to.getUTCMonth(), range.to.getUTCDate()) + 86_400_000,
+  );
   const take = MAX_ROWS;
 
   const settings = await loadBillingSettings(ctx.tenant.id);
@@ -228,7 +243,13 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
         currency: true,
         reason: true,
         invoice: {
-          select: { number: true, description: true, status: true, member: memberRef, charges: invoiceSources },
+          select: {
+            number: true,
+            description: true,
+            status: true,
+            member: memberRef,
+            charges: invoiceSources,
+          },
         },
       },
       orderBy: { number: 'asc' },
@@ -237,7 +258,10 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
     db.payment.findMany({
       // Everything that arrived, also when it went back later: a refund or a chargeback is its
       // own (negative) row on its own date.
-      where: { status: { in: ['PAID', 'REFUNDED', 'CHARGED_BACK'] }, paidAt: { gte: from, lt: to } },
+      where: {
+        status: { in: ['PAID', 'REFUNDED', 'CHARGED_BACK'] },
+        paidAt: { gte: from, lt: to },
+      },
       select: {
         id: true,
         paidAt: true,
@@ -288,7 +312,9 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
             member: memberRef,
             ticketOrderId: true,
             ticketOrder: { select: { buyerName: true, purgedAt: true } },
-            allocations: { select: { charge: { select: { invoice: { select: { number: true } } } } } },
+            allocations: {
+              select: { charge: { select: { invoice: { select: { number: true } } } } },
+            },
           },
         },
       },
@@ -300,7 +326,12 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       take,
     }),
     db.ticketOrder.findMany({
-      where: { status: 'CANCELLED', paidAt: { not: null }, cancelledAt: { gte: from, lt: to }, totalCents: { gt: 0 } },
+      where: {
+        status: 'CANCELLED',
+        paidAt: { not: null },
+        cancelledAt: { gte: from, lt: to },
+        totalCents: { gt: 0 },
+      },
       select: ticketOrderSelect,
       take,
     }),
@@ -372,8 +403,12 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
     }),
   ]);
 
-  const numbers = (allocations: Array<{ charge: { invoice: { number: string } | null } }>): string =>
-    [...new Set(allocations.map((a) => a.charge.invoice?.number).filter((n): n is string => !!n))].join(' ');
+  const numbers = (
+    allocations: Array<{ charge: { invoice: { number: string } | null } }>,
+  ): string =>
+    [
+      ...new Set(allocations.map((a) => a.charge.invoice?.number).filter((n): n is string => !!n)),
+    ].join(' ');
 
   const income = (charges: Array<{ source: string }>) => {
     const category = incomeCategoryOf(charges);
@@ -465,8 +500,13 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       sortAt: r.refundedAt!.getTime(),
       type: 'REFUND',
       reference: r.payment.providerPaymentId ?? r.id,
-      invoiceNumber: r.payment.ticketOrderId ? orderReference(r.payment.ticketOrderId) : numbers(r.payment.allocations),
-      member: r.payment.ticketOrder && !r.payment.member ? buyer(r.payment.ticketOrder) : memberName(r.payment.member),
+      invoiceNumber: r.payment.ticketOrderId
+        ? orderReference(r.payment.ticketOrderId)
+        : numbers(r.payment.allocations),
+      member:
+        r.payment.ticketOrder && !r.payment.member
+          ? buyer(r.payment.ticketOrder)
+          : memberName(r.payment.member),
       description: r.reason ?? '',
       cents: -r.amountCents,
       currency: r.currency,
@@ -567,7 +607,9 @@ export async function buildJournalRows(ctx: ServiceContext, range: JournalExport
       reference: line.endToEndId ?? '',
       invoiceNumber: '',
       member: line.counterpartyName ?? '',
-      description: [line.remittance, line.status === 'IGNORED' ? line.note : null].filter(Boolean).join(' / '),
+      description: [line.remittance, line.status === 'IGNORED' ? line.note : null]
+        .filter(Boolean)
+        .join(' / '),
       cents: line.direction === 'CREDIT' ? line.amountCents : -line.amountCents,
       currency: line.currency,
       method: 'BANK',

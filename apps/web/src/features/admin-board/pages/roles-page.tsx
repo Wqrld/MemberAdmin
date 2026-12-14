@@ -12,7 +12,13 @@ import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
@@ -22,7 +28,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -86,7 +97,9 @@ export function RolesPage() {
           onClose={() => setEditing(null)}
         />
       ) : null}
-      {members ? <MembersOfRoleDialog role={members} onClose={() => setMembers(null)} /> : null}
+      {members ? (
+        <MembersOfRoleDialog role={members} onClose={() => setMembers(null)} />
+      ) : null}
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
@@ -133,9 +146,13 @@ function RoleCard({
               {t("roles.system")}
             </Badge>
           ) : null}
-          {role.isDefault ? <Badge variant="outline">{t("roles.default")}</Badge> : null}
+          {role.isDefault ? (
+            <Badge variant="outline">{t("roles.default")}</Badge>
+          ) : null}
         </CardTitle>
-        {role.description ? <CardDescription>{role.description}</CardDescription> : null}
+        {role.description ? (
+          <CardDescription>{role.description}</CardDescription>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between gap-4">
         <p className="text-sm text-muted-foreground">
@@ -176,7 +193,13 @@ function RoleCard({
   )
 }
 
-function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => void }) {
+function RoleDialog({
+  role,
+  onClose,
+}: {
+  role: RoleItem | null
+  onClose: () => void
+}) {
   const { t } = useTranslation("admin-board")
   const { user } = useSession()
   const { create, update } = useRoleMutations()
@@ -190,9 +213,13 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
   )
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const pending = create.isPending || update.isPending
-  const ownRole = role ? user.roles.includes(role.key) || user.roles.includes(role.name) : false
+  const ownRole = role
+    ? user.roles.includes(role.key) || user.roles.includes(role.name)
+    : false
   const losesManage =
-    ownRole && role?.permissions.includes("roles:manage") && !selected.has("roles:manage")
+    ownRole &&
+    role?.permissions.includes("roles:manage") &&
+    !selected.has("roles:manage")
 
   const toggle = (permission: Permission, on: boolean) =>
     setSelected((previous) => {
@@ -215,7 +242,10 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
     if (!parsed.success) {
       const next: Record<string, string> = {}
       for (const issue of parsed.error.issues)
-        next[String(issue.path[0])] = issue.path[0] === "key" ? t("roles.errors.key") : t("roles.errors.name")
+        next[String(issue.path[0])] =
+          issue.path[0] === "key"
+            ? t("roles.errors.key")
+            : t("roles.errors.name")
       setErrors(next)
       return
     }
@@ -226,7 +256,11 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
     }
     const onError = (error: unknown) => {
       const server = fieldErrors(error)
-      if (server.key || server.name) setErrors({ ...(server.key ? { key: server.key } : {}), ...(server.name ? { name: server.name } : {}) })
+      if (server.key || server.name)
+        setErrors({
+          ...(server.key ? { key: server.key } : {}),
+          ...(server.name ? { name: server.name } : {}),
+        })
       else toast.error(errorMessage(error))
     }
     if (role) {
@@ -240,7 +274,11 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{role ? t("roles.editTitle", { name: role.name }) : t("roles.addTitle")}</DialogTitle>
+          <DialogTitle>
+            {role
+              ? t("roles.editTitle", { name: role.name })
+              : t("roles.addTitle")}
+          </DialogTitle>
           <DialogDescription>
             {role?.isSystem ? t("roles.systemHint") : t("roles.formHint")}
           </DialogDescription>
@@ -281,7 +319,9 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
             ) : null}
           </div>
           <Field>
-            <FieldLabel htmlFor="role-desc">{t("roles.descriptionLabel")}</FieldLabel>
+            <FieldLabel htmlFor="role-desc">
+              {t("roles.descriptionLabel")}
+            </FieldLabel>
             <Textarea
               id="role-desc"
               rows={2}
@@ -291,18 +331,31 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
             />
           </Field>
           <Field orientation="horizontal">
-            <Switch id="role-default" checked={isDefault} onCheckedChange={setIsDefault} />
+            <Switch
+              id="role-default"
+              checked={isDefault}
+              onCheckedChange={setIsDefault}
+            />
             <div className="flex flex-col gap-0.5">
-              <FieldLabel htmlFor="role-default">{t("roles.isDefault")}</FieldLabel>
+              <FieldLabel htmlFor="role-default">
+                {t("roles.isDefault")}
+              </FieldLabel>
               <FieldDescription>{t("roles.isDefaultHint")}</FieldDescription>
             </div>
           </Field>
 
           <fieldset className="flex flex-col gap-4">
-            <legend className="mb-1 font-medium">{t("roles.permissions")}</legend>
+            <legend className="mb-1 font-medium">
+              {t("roles.permissions")}
+            </legend>
             {PERMISSION_GROUPS.map((group) => (
-              <div key={group.key} className="flex flex-col gap-2 rounded-lg border p-3">
-                <p className="text-sm font-medium">{t(`roles.groups.${group.key}`)}</p>
+              <div
+                key={group.key}
+                className="flex flex-col gap-2 rounded-lg border p-3"
+              >
+                <p className="text-sm font-medium">
+                  {t(`roles.groups.${group.key}`)}
+                </p>
                 {group.permissions.map((permission) => {
                   const id = `perm-${permKey(permission)}`
                   return (
@@ -310,10 +363,15 @@ function RoleDialog({ role, onClose }: { role: RoleItem | null; onClose: () => v
                       <Checkbox
                         id={id}
                         checked={selected.has(permission)}
-                        onCheckedChange={(checked) => toggle(permission, checked === true)}
+                        onCheckedChange={(checked) =>
+                          toggle(permission, checked === true)
+                        }
                         className="mt-0.5"
                       />
-                      <label htmlFor={id} className="flex min-w-0 flex-col gap-0.5">
+                      <label
+                        htmlFor={id}
+                        className="flex min-w-0 flex-col gap-0.5"
+                      >
                         <span className="text-sm font-medium">
                           {t(`perm.${permKey(permission)}.name`)}
                           <code className="ml-2 text-xs font-normal text-muted-foreground">

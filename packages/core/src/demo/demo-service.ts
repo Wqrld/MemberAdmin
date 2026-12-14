@@ -1,11 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { SYSTEM_ROLES } from '@memberadmin/contracts';
-import {
-  forTenant,
-  purgeTenant,
-  systemClient,
-  withTenantTransaction,
-} from '@memberadmin/database';
+import { forTenant, purgeTenant, systemClient, withTenantTransaction } from '@memberadmin/database';
 import { loadEnv, tenantUrl } from '../config/env';
 import { AppError, NotFoundError } from '../errors';
 import { logger } from '../observability/logger';
@@ -29,11 +24,7 @@ function randomSlug(): string {
 
 export class DemoCapacityError extends AppError {
   constructor() {
-    super(
-      503,
-      'demo_capacity',
-      'The demo is busy right now; please try again in a few minutes',
-    );
+    super(503, 'demo_capacity', 'The demo is busy right now; please try again in a few minutes');
   }
 }
 
@@ -107,8 +98,12 @@ export async function startDemoSandbox(input: {
       demoExpiresAt: expiresAt,
       branding: {
         create: {
-          ...(template.branding?.primaryColor ? { primaryColor: template.branding.primaryColor } : {}),
-          ...(template.branding?.secondaryColor ? { secondaryColor: template.branding.secondaryColor } : {}),
+          ...(template.branding?.primaryColor
+            ? { primaryColor: template.branding.primaryColor }
+            : {}),
+          ...(template.branding?.secondaryColor
+            ? { secondaryColor: template.branding.secondaryColor }
+            : {}),
           ...(template.branding?.accentColor ? { accentColor: template.branding.accentColor } : {}),
           welcomeText: template.branding?.welcomeText ?? null,
         },
@@ -168,7 +163,10 @@ export async function expireSandbox(tenantId: string): Promise<void> {
     data: { demoExpiresAt: new Date() },
   });
   if (row.count > 0) {
-    const t = await systemClient().tenant.findUnique({ where: { id: tenantId }, select: { slug: true } });
+    const t = await systemClient().tenant.findUnique({
+      where: { id: tenantId },
+      select: { slug: true },
+    });
     if (t) await invalidateTenantCache([`${t.slug}.${loadEnv().ROOT_DOMAIN}`]);
   }
 }
@@ -235,7 +233,15 @@ export async function listDemoMailbox(tenantId: string) {
 export async function getDemoMail(tenantId: string, id: string) {
   const mail = await forTenant(tenantId).demoMailboxMessage.findUnique({
     where: { id },
-    select: { id: true, toEmail: true, fromName: true, subject: true, html: true, attachments: true, createdAt: true },
+    select: {
+      id: true,
+      toEmail: true,
+      fromName: true,
+      subject: true,
+      html: true,
+      attachments: true,
+      createdAt: true,
+    },
   });
   if (!mail) throw new NotFoundError('Mail');
   return mail;

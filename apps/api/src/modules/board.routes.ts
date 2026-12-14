@@ -76,16 +76,31 @@ export function inviteRoutes(): Router {
     }),
   );
 
-  router.get('/', ...manage, validateQuery(inviteListQuerySchema), handler(async (req, res) => {
-    res.json(await listInvites(requireContext(req).ctx, query(req)));
-  }));
-  router.post('/', ...manage, validateBody(createInviteSchema), handler(async (req, res) => {
-    res.status(201).json(await createInvite(requireContext(req).ctx, req.body));
-  }));
-  router.delete('/:id', ...manage, validateParams(idParamSchema), handler(async (req, res) => {
-    await revokeInvite(requireContext(req).ctx, req.params.id!);
-    res.status(204).end();
-  }));
+  router.get(
+    '/',
+    ...manage,
+    validateQuery(inviteListQuerySchema),
+    handler(async (req, res) => {
+      res.json(await listInvites(requireContext(req).ctx, query(req)));
+    }),
+  );
+  router.post(
+    '/',
+    ...manage,
+    validateBody(createInviteSchema),
+    handler(async (req, res) => {
+      res.status(201).json(await createInvite(requireContext(req).ctx, req.body));
+    }),
+  );
+  router.delete(
+    '/:id',
+    ...manage,
+    validateParams(idParamSchema),
+    handler(async (req, res) => {
+      await revokeInvite(requireContext(req).ctx, req.params.id!);
+      res.status(204).end();
+    }),
+  );
 
   return router;
 }
@@ -93,21 +108,45 @@ export function inviteRoutes(): Router {
 /** `/api/handovers`: swap the board in one call. */
 export function handoverRoutes(): Router {
   const router = Router();
-  router.get('/', ...manage, handler(async (req, res) => {
-    res.json(await listHandovers(requireContext(req).ctx));
-  }));
-  router.post('/', ...manage, validateBody(createHandoverSchema), handler(async (req, res) => {
-    res.status(201).json(await createHandover(requireContext(req).ctx, req.body));
-  }));
-  router.get('/:id', ...manage, validateParams(idParamSchema), handler(async (req, res) => {
-    res.json(await getHandover(requireContext(req).ctx, req.params.id!));
-  }));
-  router.post('/:id/complete', ...manage, validateParams(idParamSchema), handler(async (req, res) => {
-    res.json(await completeHandoverNow(requireContext(req).ctx, req.params.id!));
-  }));
-  router.post('/:id/cancel', ...manage, validateParams(idParamSchema), handler(async (req, res) => {
-    res.json(await cancelHandover(requireContext(req).ctx, req.params.id!));
-  }));
+  router.get(
+    '/',
+    ...manage,
+    handler(async (req, res) => {
+      res.json(await listHandovers(requireContext(req).ctx));
+    }),
+  );
+  router.post(
+    '/',
+    ...manage,
+    validateBody(createHandoverSchema),
+    handler(async (req, res) => {
+      res.status(201).json(await createHandover(requireContext(req).ctx, req.body));
+    }),
+  );
+  router.get(
+    '/:id',
+    ...manage,
+    validateParams(idParamSchema),
+    handler(async (req, res) => {
+      res.json(await getHandover(requireContext(req).ctx, req.params.id!));
+    }),
+  );
+  router.post(
+    '/:id/complete',
+    ...manage,
+    validateParams(idParamSchema),
+    handler(async (req, res) => {
+      res.json(await completeHandoverNow(requireContext(req).ctx, req.params.id!));
+    }),
+  );
+  router.post(
+    '/:id/cancel',
+    ...manage,
+    validateParams(idParamSchema),
+    handler(async (req, res) => {
+      res.json(await cancelHandover(requireContext(req).ctx, req.params.id!));
+    }),
+  );
   return router;
 }
 
@@ -115,45 +154,94 @@ export function handoverRoutes(): Router {
 export function dpaRoutes(): Router {
   const router = Router();
   const guard = [requireAuth(), requirePermission(PERMISSIONS.SETTINGS_MANAGE)];
-  router.get('/', ...guard, validateQuery(dpaQuerySchema), handler(async (req, res) => {
-    res.json(await getDpaStatus(requireContext(req).ctx, query<{ locale?: 'en' | 'nl' }>(req).locale));
-  }));
-  router.post('/sign', ...guard, validateBody(signDpaSchema), handler(async (req, res) => {
-    res.status(201).json(await signDpa(requireContext(req).ctx, req.body));
-  }));
-  router.get('/signatures/:id/pdf', ...guard, validateParams(idParamSchema), handler(async (req, res) => {
-    const pdf = await getDpaPdf(requireContext(req).ctx, req.params.id!);
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${pdf.filename}"`);
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.send(pdf.body);
-  }));
+  router.get(
+    '/',
+    ...guard,
+    validateQuery(dpaQuerySchema),
+    handler(async (req, res) => {
+      res.json(
+        await getDpaStatus(requireContext(req).ctx, query<{ locale?: 'en' | 'nl' }>(req).locale),
+      );
+    }),
+  );
+  router.post(
+    '/sign',
+    ...guard,
+    validateBody(signDpaSchema),
+    handler(async (req, res) => {
+      res.status(201).json(await signDpa(requireContext(req).ctx, req.body));
+    }),
+  );
+  router.get(
+    '/signatures/:id/pdf',
+    ...guard,
+    validateParams(idParamSchema),
+    handler(async (req, res) => {
+      const pdf = await getDpaPdf(requireContext(req).ctx, req.params.id!);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${pdf.filename}"`);
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.send(pdf.body);
+    }),
+  );
   return router;
 }
 
 /** `/api/admin`: dashboard helpers. */
 export function adminRoutes(): Router {
   const router = Router();
-  router.get('/attention', requireAuth(), handler(async (req, res) => {
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.json(await getAttentionCounts(requireContext(req).ctx));
-  }));
+  router.get(
+    '/attention',
+    requireAuth(),
+    handler(async (req, res) => {
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.json(await getAttentionCounts(requireContext(req).ctx));
+    }),
+  );
   // First-run checklist: completion is derived from data, only skip/hide is stored.
-  router.get('/setup-status', requireAuth(), handler(async (req, res) => {
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.json(await getSetupStatus(requireContext(req).ctx));
-  }));
-  router.patch('/setup', requireAuth(), validateBody(patchSetupSchema), handler(async (req, res) => {
-    res.json(await setSetupHidden(requireContext(req).ctx, req.body.hidden));
-  }));
-  router.put('/setup/steps/:key/dismissed', requireAuth(), validateParams(setupStepParamSchema), handler(async (req, res) => {
-    res.json(await setStepDismissed(requireContext(req).ctx, req.params.key as SetupStepKey, true));
-  }));
-  router.delete('/setup/steps/:key/dismissed', requireAuth(), validateParams(setupStepParamSchema), handler(async (req, res) => {
-    res.json(await setStepDismissed(requireContext(req).ctx, req.params.key as SetupStepKey, false));
-  }));
-  router.post('/setup/test-email', requireAuth(), rateLimit({ name: 'setup-test-email', limit: 10, windowSeconds: 3600 }), handler(async (req, res) => {
-    res.json(await sendSetupTestEmail(requireContext(req).ctx));
-  }));
+  router.get(
+    '/setup-status',
+    requireAuth(),
+    handler(async (req, res) => {
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.json(await getSetupStatus(requireContext(req).ctx));
+    }),
+  );
+  router.patch(
+    '/setup',
+    requireAuth(),
+    validateBody(patchSetupSchema),
+    handler(async (req, res) => {
+      res.json(await setSetupHidden(requireContext(req).ctx, req.body.hidden));
+    }),
+  );
+  router.put(
+    '/setup/steps/:key/dismissed',
+    requireAuth(),
+    validateParams(setupStepParamSchema),
+    handler(async (req, res) => {
+      res.json(
+        await setStepDismissed(requireContext(req).ctx, req.params.key as SetupStepKey, true),
+      );
+    }),
+  );
+  router.delete(
+    '/setup/steps/:key/dismissed',
+    requireAuth(),
+    validateParams(setupStepParamSchema),
+    handler(async (req, res) => {
+      res.json(
+        await setStepDismissed(requireContext(req).ctx, req.params.key as SetupStepKey, false),
+      );
+    }),
+  );
+  router.post(
+    '/setup/test-email',
+    requireAuth(),
+    rateLimit({ name: 'setup-test-email', limit: 10, windowSeconds: 3600 }),
+    handler(async (req, res) => {
+      res.json(await sendSetupTestEmail(requireContext(req).ctx));
+    }),
+  );
   return router;
 }

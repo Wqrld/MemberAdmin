@@ -29,27 +29,52 @@ const route = (
   createRoute({
     getParentRoute: () => adminParentFor(path),
     path,
-    ...(options.validateSearch ? { validateSearch: options.validateSearch } : {}),
+    ...(options.validateSearch
+      ? { validateSearch: options.validateSearch }
+      : {}),
     beforeLoad: guardPermission(path, options.permission),
     loader: load,
     component: lazyRouteComponent(load_ as never, exportName as never),
   } as never)
 
 export const adminFinanceRoutes = [
-  route("/admin/finance", "FinanceOverviewPage", () => import("./pages/overview-page")),
-  route("/admin/finance/debtors", "DebtorsPage", () => import("./pages/debtors-page"), {
-    validateSearch: validateDebtorsSearch,
-  }),
-  route("/admin/finance/invoices", "InvoicesPage", () => import("./pages/invoices-page"), {
-    validateSearch: validateInvoicesSearch,
-  }),
+  route(
+    "/admin/finance",
+    "FinanceOverviewPage",
+    () => import("./pages/overview-page")
+  ),
+  route(
+    "/admin/finance/debtors",
+    "DebtorsPage",
+    () => import("./pages/debtors-page"),
+    {
+      validateSearch: validateDebtorsSearch,
+    }
+  ),
+  route(
+    "/admin/finance/invoices",
+    "InvoicesPage",
+    () => import("./pages/invoices-page"),
+    {
+      validateSearch: validateInvoicesSearch,
+    }
+  ),
   route("/admin/finance/runs", "RunsPage", () => import("./pages/runs-page")),
   route("/admin/finance/tab", "TabPage", () => import("./pages/tab-page")),
   route("/admin/finance/dues", "DuesPage", () => import("./pages/dues-page")),
-  route("/admin/finance/tiers", "TiersPage", () => import("./pages/tiers-page")),
-  route("/admin/finance/mandates", "MandatesPage", () => import("./pages/mandates-page"), {
-    validateSearch: validateMandatesSearch,
-  }),
+  route(
+    "/admin/finance/tiers",
+    "TiersPage",
+    () => import("./pages/tiers-page")
+  ),
+  route(
+    "/admin/finance/mandates",
+    "MandatesPage",
+    () => import("./pages/mandates-page"),
+    {
+      validateSearch: validateMandatesSearch,
+    }
+  ),
   route(
     "/admin/finance/collections",
     "CollectionsPage",
@@ -70,9 +95,14 @@ export const adminFinanceRoutes = [
     "ExpenseCategoriesPage",
     () => import("./pages/expense-categories-page")
   ),
-  route("/admin/finance/payouts", "PayoutsPage", () => import("./pages/payouts-page"), {
-    validateSearch: validatePayoutsSearch,
-  }),
+  route(
+    "/admin/finance/payouts",
+    "PayoutsPage",
+    () => import("./pages/payouts-page"),
+    {
+      validateSearch: validatePayoutsSearch,
+    }
+  ),
   route(
     "/admin/settings/billing",
     "BillingSettingsPage",

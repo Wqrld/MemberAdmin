@@ -15,7 +15,11 @@ import { payoutPmtInfId } from '../finance/pain001';
 import { pmtInfId } from '../finance/pain008';
 import { recordAudit } from './audit-service';
 import { markItemCollected, reverseCollectionItemInTx } from './collection-service';
-import { markPayoutItemsPaidInTx, returnPayoutItemInTx, settlePayoutBatches } from './payout-service';
+import {
+  markPayoutItemsPaidInTx,
+  returnPayoutItemInTx,
+  settlePayoutBatches,
+} from './payout-service';
 import { applyPaymentToInvoice, reversePaymentInTx } from './payment-ledger';
 import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
@@ -75,20 +79,35 @@ const remainingOf = (invoice: { totalCents: number; creditedCents: number; paidC
   invoiceOpenCents(invoice);
 
 /** The matching ladder: end-to-end id, invoice number, IBAN + amount. */
-async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
-  const openInvoice = { status: { in: ['OPEN', 'PARTIALLY_PAID'] as Array<'OPEN' | 'PARTIALLY_PAID'> } };
+async function matchCredit(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  line: LineRef,
+): Promise<MatchOutcome> {
+  const openInvoice = {
+    status: { in: ['OPEN', 'PARTIALLY_PAID'] as Array<'OPEN' | 'PARTIALLY_PAID'> },
+  };
 
   // Tier 1: end-to-end id. Ours for direct debits; the payer may also have quoted an invoice number.
   if (line.endToEndId) {
     const item = await uow.tx.collectionItem.findFirst({
-      where: { endToEndId: line.endToEndId, status: 'PENDING', batch: { status: { in: ['SUBMITTED', 'PROCESSED', 'CREATED'] } } },
+      where: {
+        endToEndId: line.endToEndId,
+        status: 'PENDING',
+        batch: { status: { in: ['SUBMITTED', 'PROCESSED', 'CREATED'] } },
+      },
       orderBy: { createdAt: 'desc' },
       include: { invoice: { select: { id: true, status: true } } },
     });
     if (item && (item.invoice.status === 'OPEN' || item.invoice.status === 'PARTIALLY_PAID')) {
       const result = await payInvoice(uow, ctx, item.invoiceId, line, 'SEPA_DIRECT_DEBIT');
       await markItemCollected(uow, item.id, result.paymentId);
-      return { status: 'MATCHED', method: 'END_TO_END', invoiceId: item.invoiceId, paymentId: result.paymentId };
+      return {
+        status: 'MATCHED',
+        method: 'END_TO_END',
+        invoiceId: item.invoiceId,
+        paymentId: result.paymentId,
+      };
     }
     const byNumber = await uow.tx.invoice.findFirst({
       where: { number: line.endToEndId, ...openInvoice },
@@ -96,7 +115,12 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
     });
     if (byNumber) {
       const result = await payInvoice(uow, ctx, byNumber.id, line, 'BANK_TRANSFER');
-      return { status: 'MATCHED', method: 'END_TO_END', invoiceId: byNumber.id, paymentId: result.paymentId };
+      return {
+        status: 'MATCHED',
+        method: 'END_TO_END',
+        invoiceId: byNumber.id,
+        paymentId: result.paymentId,
+      };
     }
   }
 
@@ -104,23 +128,49 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
   if (line.batchRef) {
     const batches = await uow.tx.collectionBatch.findMany({
       where: { status: { in: ['SUBMITTED', 'PROCESSED'] } },
-      include: { items: { where: { status: 'PENDING' }, include: { invoice: { select: { id: true, status: true } } } } },
+      include: {
+        items: {
+          where: { status: 'PENDING' },
+          include: { invoice: { select: { id: true, status: true } } },
+        },
+      },
     });
     for (const batch of batches) {
       for (const sequence of ['FRST', 'RCUR'] as const) {
-        if (pmtInfId(batch.messageId, sequence) !== line.batchRef && batch.messageId !== line.batchRef) continue;
+        if (
+          pmtInfId(batch.messageId, sequence) !== line.batchRef &&
+          batch.messageId !== line.batchRef
+        )
+          continue;
         const items = batch.items.filter(
-          (item) => (batch.messageId === line.batchRef || item.sequence === sequence) &&
+          (item) =>
+            (batch.messageId === line.batchRef || item.sequence === sequence) &&
             (item.invoice.status === 'OPEN' || item.invoice.status === 'PARTIALLY_PAID'),
         );
-        if (items.length === 0 || items.reduce((sum, item) => sum + item.amountCents, 0) !== line.amountCents) continue;
+        if (
+          items.length === 0 ||
+          items.reduce((sum, item) => sum + item.amountCents, 0) !== line.amountCents
+        )
+          continue;
         let first: string | undefined;
         for (const item of items) {
-          const result = await payInvoice(uow, ctx, item.invoiceId, line, 'SEPA_DIRECT_DEBIT', item.amountCents);
+          const result = await payInvoice(
+            uow,
+            ctx,
+            item.invoiceId,
+            line,
+            'SEPA_DIRECT_DEBIT',
+            item.amountCents,
+          );
           await markItemCollected(uow, item.id, result.paymentId);
           first ??= item.invoiceId;
         }
-        return { status: 'MATCHED', method: 'BATCH', invoiceId: first!, note: `${items.length} collections` };
+        return {
+          status: 'MATCHED',
+          method: 'BATCH',
+          invoiceId: first!,
+          note: `${items.length} collections`,
+        };
       }
     }
   }
@@ -134,15 +184,36 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
     });
     if (invoices.length === 1) {
       const result = await payInvoice(uow, ctx, invoices[0]!.id, line, 'BANK_TRANSFER');
-      return { status: 'MATCHED', method: 'INVOICE_NUMBER', invoiceId: invoices[0]!.id, paymentId: result.paymentId };
+      return {
+        status: 'MATCHED',
+        method: 'INVOICE_NUMBER',
+        invoiceId: invoices[0]!.id,
+        paymentId: result.paymentId,
+      };
     }
-    if (invoices.length > 1 && invoices.reduce((sum, i) => sum + remainingOf(i), 0) === line.amountCents) {
+    if (
+      invoices.length > 1 &&
+      invoices.reduce((sum, i) => sum + remainingOf(i), 0) === line.amountCents
+    ) {
       let paymentId: string | undefined;
       for (const invoice of invoices) {
-        const result = await payInvoice(uow, ctx, invoice.id, line, 'BANK_TRANSFER', remainingOf(invoice));
+        const result = await payInvoice(
+          uow,
+          ctx,
+          invoice.id,
+          line,
+          'BANK_TRANSFER',
+          remainingOf(invoice),
+        );
         paymentId ??= result.paymentId;
       }
-      return { status: 'MATCHED', method: 'INVOICE_NUMBER', invoiceId: invoices[0]!.id, paymentId: paymentId!, note: `${invoices.length} invoices` };
+      return {
+        status: 'MATCHED',
+        method: 'INVOICE_NUMBER',
+        invoiceId: invoices[0]!.id,
+        paymentId: paymentId!,
+        note: `${invoices.length} invoices`,
+      };
     }
   }
 
@@ -166,7 +237,12 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
       const exact = invoices.filter((invoice) => remainingOf(invoice) === line.amountCents);
       if (exact.length === 1) {
         const result = await payInvoice(uow, ctx, exact[0]!.id, line, 'BANK_TRANSFER');
-        return { status: 'MATCHED', method: 'IBAN_AMOUNT', invoiceId: exact[0]!.id, paymentId: result.paymentId };
+        return {
+          status: 'MATCHED',
+          method: 'IBAN_AMOUNT',
+          invoiceId: exact[0]!.id,
+          paymentId: result.paymentId,
+        };
       }
     }
   }
@@ -174,7 +250,11 @@ async function matchCredit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
 }
 
 /** R-transactions: find the collection item by end-to-end id and reverse it. */
-async function matchReturn(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
+async function matchReturn(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  line: LineRef,
+): Promise<MatchOutcome> {
   const candidates = [line.endToEndId, ...extractInvoiceNumbers(line.remittance)].filter(
     (value): value is string => !!value,
   );
@@ -187,7 +267,13 @@ async function matchReturn(uow: UnitOfWork, ctx: ServiceContext, line: LineRef):
   if (!item) return { status: 'UNMATCHED' };
   const reason = line.returnReason ?? 'returned by bank';
   await reverseCollectionItemInTx(uow, ctx, item.id, reason);
-  return { status: 'MATCHED', method: 'RETURN', invoiceId: item.invoiceId, ...(item.paymentId ? { paymentId: item.paymentId } : {}), note: reason };
+  return {
+    status: 'MATCHED',
+    method: 'RETURN',
+    invoiceId: item.invoiceId,
+    ...(item.paymentId ? { paymentId: item.paymentId } : {}),
+    note: reason,
+  };
 }
 
 // --- Outgoing: expense-claim payouts (pain.001) -------------------------------------------------
@@ -200,11 +286,19 @@ const OPEN_PAYOUT_BATCH = ['CREATED', 'SUBMITTED'] as Array<'CREATED' | 'SUBMITT
  * whole payout batch by PmtInfId/MsgId (amount = everything still pending). Anything else is not
  * ours to reconcile and stays IGNORED as "outgoing".
  */
-async function matchDebit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
+async function matchDebit(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  line: LineRef,
+): Promise<MatchOutcome> {
   const paidAt = line.bookingDate ?? new Date();
   if (line.endToEndId) {
     const item = await uow.tx.payoutItem.findFirst({
-      where: { endToEndId: line.endToEndId, status: 'PENDING', batch: { status: { in: OPEN_PAYOUT_BATCH } } },
+      where: {
+        endToEndId: line.endToEndId,
+        status: 'PENDING',
+        batch: { status: { in: OPEN_PAYOUT_BATCH } },
+      },
       select: { id: true, batchId: true, amountCents: true, claim: { select: { number: true } } },
     });
     if (item && item.amountCents === line.amountCents) {
@@ -224,7 +318,11 @@ async function matchDebit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): 
   if (line.batchRef || line.remittance) {
     const batches = await uow.tx.payoutBatch.findMany({
       where: { status: { in: OPEN_PAYOUT_BATCH } },
-      select: { id: true, messageId: true, items: { where: { status: 'PENDING' }, select: { id: true, amountCents: true } } },
+      select: {
+        id: true,
+        messageId: true,
+        items: { where: { status: 'PENDING' }, select: { id: true, amountCents: true } },
+      },
     });
     for (const batch of batches) {
       const ids = [payoutPmtInfId(batch.messageId), batch.messageId];
@@ -232,8 +330,14 @@ async function matchDebit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): 
         ? ids.includes(line.batchRef)
         : ids.some((id) => line.remittance!.split(/\s+/).includes(id));
       if (!referenced || batch.items.length === 0) continue;
-      if (batch.items.reduce((sum, item) => sum + item.amountCents, 0) !== line.amountCents) continue;
-      const paid = await markPayoutItemsPaidInTx(uow, ctx, batch.items.map((item) => item.id), paidAt);
+      if (batch.items.reduce((sum, item) => sum + item.amountCents, 0) !== line.amountCents)
+        continue;
+      const paid = await markPayoutItemsPaidInTx(
+        uow,
+        ctx,
+        batch.items.map((item) => item.id),
+        paidAt,
+      );
       await recordAudit(uow, ctx, {
         action: 'payout.batch_paid',
         entityType: 'PayoutBatch',
@@ -241,14 +345,22 @@ async function matchDebit(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): 
         after: { messageId: batch.messageId, paidCount: paid.length, lineId: line.id },
       });
       await settlePayoutBatches(uow, ctx, [batch.id]);
-      return { status: 'MATCHED', method: 'BATCH', note: `${batch.messageId}: ${paid.length} payouts` };
+      return {
+        status: 'MATCHED',
+        method: 'BATCH',
+        note: `${batch.messageId}: ${paid.length} payouts`,
+      };
     }
   }
   return { status: 'IGNORED', note: 'outgoing' };
 }
 
 /** A credit transfer of ours came back: by end-to-end id, whatever the bank deducted. */
-async function matchPayoutReturn(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome | null> {
+async function matchPayoutReturn(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  line: LineRef,
+): Promise<MatchOutcome | null> {
   if (!line.endToEndId) return null;
   const item = await uow.tx.payoutItem.findFirst({
     where: { endToEndId: line.endToEndId, status: { in: ['PENDING', 'PAID'] } },
@@ -257,10 +369,18 @@ async function matchPayoutReturn(uow: UnitOfWork, ctx: ServiceContext, line: Lin
   if (!item) return null;
   const reason = line.returnReason ?? 'returned by bank';
   const result = await returnPayoutItemInTx(uow, ctx, item.id, reason);
-  return { status: 'MATCHED', method: 'RETURN', note: `Declaratie ${result.claimNumber} returned: ${reason}` };
+  return {
+    status: 'MATCHED',
+    method: 'RETURN',
+    note: `Declaratie ${result.claimNumber} returned: ${reason}`,
+  };
 }
 
-async function matchLine(uow: UnitOfWork, ctx: ServiceContext, line: LineRef): Promise<MatchOutcome> {
+async function matchLine(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  line: LineRef,
+): Promise<MatchOutcome> {
   if (line.isReturn) {
     // Money coming back with return information: a credit transfer of ours bounced.
     if (line.direction === 'CREDIT') {
@@ -406,8 +526,12 @@ async function storeLine(
   statementId: string,
   line: ParsedBankLine,
 ): Promise<LineRef> {
-  const iban = line.counterpartyIban ? encryptIban(line.counterpartyIban.replace(/\s+/g, '').toUpperCase()) : null;
-  const ibanHash = line.counterpartyIban ? hashIban(line.counterpartyIban.replace(/\s+/g, '').toUpperCase()) : null;
+  const iban = line.counterpartyIban
+    ? encryptIban(line.counterpartyIban.replace(/\s+/g, '').toUpperCase())
+    : null;
+  const ibanHash = line.counterpartyIban
+    ? hashIban(line.counterpartyIban.replace(/\s+/g, '').toUpperCase())
+    : null;
   const row = await uow.tx.bankLine.create({
     data: {
       tenantId: ctx.tenant.id,
@@ -445,7 +569,9 @@ async function storeLine(
 
 // --- Queue & manual resolution --------------------------------------------------------------------
 
-type LineRow = Prisma.BankLineGetPayload<{ include: { invoice: { select: { id: true; number: true } } } }>;
+type LineRow = Prisma.BankLineGetPayload<{
+  include: { invoice: { select: { id: true; number: true } } };
+}>;
 
 const toLineView = (row: LineRow): BankLineView => ({
   id: row.id,
@@ -467,7 +593,12 @@ const toLineView = (row: LineRow): BankLineView => ({
 
 export async function listBankLines(
   ctx: ServiceContext,
-  query: { limit: number; cursor?: string | undefined; status?: BankLineView['status'] | undefined; statementId?: string | undefined },
+  query: {
+    limit: number;
+    cursor?: string | undefined;
+    status?: BankLineView['status'] | undefined;
+    statementId?: string | undefined;
+  },
 ): Promise<Page<BankLineView>> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_READ);
   const rows = await forTenant(ctx.tenant.id).bankLine.findMany({
@@ -490,7 +621,10 @@ export const listUnmatchedLines = (
   query: { limit: number; cursor?: string | undefined },
 ) => listBankLines(ctx, { ...query, status: 'UNMATCHED' });
 
-export async function listBankStatements(ctx: ServiceContext, query: { limit: number; cursor?: string | undefined }) {
+export async function listBankStatements(
+  ctx: ServiceContext,
+  query: { limit: number; cursor?: string | undefined },
+) {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_READ);
   const rows = await forTenant(ctx.tenant.id).bankStatement.findMany({
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -513,7 +647,10 @@ export async function matchBankLineManually(
     const line = await uow.tx.bankLine.findUnique({ where: { id: lineId } });
     if (!line) throw new NotFoundError('Bank line');
     if (line.status !== 'UNMATCHED') {
-      throw new ConflictError('bank.line_resolved', `This line is already ${line.status.toLowerCase()}`);
+      throw new ConflictError(
+        'bank.line_resolved',
+        `This line is already ${line.status.toLowerCase()}`,
+      );
     }
     let paymentId: string | undefined;
     if (line.isReturn) {
@@ -532,12 +669,17 @@ export async function matchBankLineManually(
           orderBy: { paidAt: 'desc' },
           select: { id: true },
         });
-        if (!payment) throw new ConflictError('bank.nothing_to_reverse', 'That invoice has no payment to reverse');
+        if (!payment)
+          throw new ConflictError(
+            'bank.nothing_to_reverse',
+            'That invoice has no payment to reverse',
+          );
         await reversePaymentInTx(uow, ctx, payment.id, line.returnReason ?? 'returned by bank');
         paymentId = payment.id;
       }
     } else {
-      if (line.direction !== 'CREDIT') throw new ConflictError('bank.not_a_credit', 'Only incoming payments can be matched');
+      if (line.direction !== 'CREDIT')
+        throw new ConflictError('bank.not_a_credit', 'Only incoming payments can be matched');
       const result = await applyPaymentToInvoice(uow, ctx, invoiceId, {
         amountCents: line.amountCents,
         provider: 'BANK_TRANSFER',
@@ -580,14 +722,25 @@ export async function ignoreBankLine(
 ): Promise<void> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const line = await uow.tx.bankLine.findUnique({ where: { id: lineId }, select: { status: true } });
+    const line = await uow.tx.bankLine.findUnique({
+      where: { id: lineId },
+      select: { status: true },
+    });
     if (!line) throw new NotFoundError('Bank line');
     if (line.status !== 'UNMATCHED') {
-      throw new ConflictError('bank.line_resolved', `This line is already ${line.status.toLowerCase()}`);
+      throw new ConflictError(
+        'bank.line_resolved',
+        `This line is already ${line.status.toLowerCase()}`,
+      );
     }
     await uow.tx.bankLine.update({
       where: { id: lineId },
-      data: { status: 'IGNORED', note: note ?? 'ignored by treasurer', inJournal, resolvedAt: new Date() },
+      data: {
+        status: 'IGNORED',
+        note: note ?? 'ignored by treasurer',
+        inJournal,
+        resolvedAt: new Date(),
+      },
     });
     await recordAudit(uow, ctx, {
       action: 'bank.line_ignored',

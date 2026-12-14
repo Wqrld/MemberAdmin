@@ -9,8 +9,16 @@ export const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:3000"
 export const MAILPIT = process.env.E2E_MAILPIT ?? "http://127.0.0.1:58025"
 
 export const TENANTS = {
-  demo: { slug: "demo", host: "demo.localhost", url: `http://demo.localhost:${WEB_PORT}` },
-  alfa: { slug: "testalfa", host: "testalfa.localhost", url: `http://testalfa.localhost:${WEB_PORT}` },
+  demo: {
+    slug: "demo",
+    host: "demo.localhost",
+    url: `http://demo.localhost:${WEB_PORT}`,
+  },
+  alfa: {
+    slug: "testalfa",
+    host: "testalfa.localhost",
+    url: `http://testalfa.localhost:${WEB_PORT}`,
+  },
 } as const
 export type TenantKey = keyof typeof TENANTS
 

@@ -34,7 +34,8 @@ export function UnsubscribePage() {
         className="bg-card"
       />
     )
-  if (!info.data) return <Skeleton className="h-48 w-full rounded-xl" aria-busy />
+  if (!info.data)
+    return <Skeleton className="h-48 w-full rounded-xl" aria-busy />
 
   const done = unsubscribe.isSuccess || info.data.alreadyUnsubscribed
   return (
@@ -50,7 +51,9 @@ export function UnsubscribePage() {
       {!done ? (
         <>
           <CardContent>
-            <p className="text-sm text-muted-foreground">{t("unsubscribe.note")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("unsubscribe.note")}
+            </p>
             {unsubscribe.isError ? (
               <p role="alert" className="mt-2 text-sm text-destructive">
                 {errorMessage(unsubscribe.error)}
@@ -63,7 +66,9 @@ export function UnsubscribePage() {
               disabled={unsubscribe.isPending}
               onClick={() => unsubscribe.mutate()}
             >
-              {unsubscribe.isPending ? <Spinner data-icon="inline-start" /> : null}
+              {unsubscribe.isPending ? (
+                <Spinner data-icon="inline-start" />
+              ) : null}
               {t("unsubscribe.confirm")}
             </Button>
           </CardFooter>

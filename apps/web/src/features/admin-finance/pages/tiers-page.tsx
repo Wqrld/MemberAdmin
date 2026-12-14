@@ -3,10 +3,7 @@ import { Layers, Pencil, Plus, Trash2 } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import {
-  PERMISSIONS,
-  createMembershipTierSchema,
-} from "@memberadmin/contracts"
+import { PERMISSIONS, createMembershipTierSchema } from "@memberadmin/contracts"
 import { Can } from "@/app/session"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { EmptyState } from "@/components/empty-state"
@@ -227,9 +224,12 @@ function TierDialog({
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
       const path = String(issue?.path[0] ?? "name")
-      form.setError((path === "priceCents" ? "price" : path) as keyof FormValues, {
-        message: issue?.message ?? t("dues.errors.invalid"),
-      })
+      form.setError(
+        (path === "priceCents" ? "price" : path) as keyof FormValues,
+        {
+          message: issue?.message ?? t("dues.errors.invalid"),
+        }
+      )
       return
     }
     const done = () => {
@@ -241,11 +241,17 @@ function TierDialog({
       if (server.name) form.setError("name", { message: server.name })
       else toast.error(errorMessage(error))
     }
-    if (tier) update.mutate({ id: tier.id, ...parsed.data }, { onSuccess: done, onError })
+    if (tier)
+      update.mutate(
+        { id: tier.id, ...parsed.data },
+        { onSuccess: done, onError }
+      )
     else create.mutate(parsed.data, { onSuccess: done, onError })
   })
 
-  const toggle = (name: "selfServe" | "requiresApproval" | "requiresStudentVerification") => (
+  const toggle = (
+    name: "selfServe" | "requiresApproval" | "requiresStudentVerification"
+  ) => (
     <Field orientation="horizontal">
       <Controller
         control={control}
@@ -259,7 +265,9 @@ function TierDialog({
         )}
       />
       <div className="flex flex-col gap-0.5">
-        <FieldLabel htmlFor={`tier-${name}`}>{t(`tiers.flags.${name}`)}</FieldLabel>
+        <FieldLabel htmlFor={`tier-${name}`}>
+          {t(`tiers.flags.${name}`)}
+        </FieldLabel>
         <FieldDescription>{t(`tiers.flags.${name}Hint`)}</FieldDescription>
       </div>
     </Field>
@@ -269,18 +277,26 @@ function TierDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{tier ? t("tiers.editTitle") : t("tiers.addTitle")}</DialogTitle>
+          <DialogTitle>
+            {tier ? t("tiers.editTitle") : t("tiers.addTitle")}
+          </DialogTitle>
           <DialogDescription>{t("tiers.formHint")}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="tier-name">{t("tiers.name")}</FieldLabel>
-              <Input id="tier-name" aria-invalid={!!errors.name} {...register("name")} />
+              <Input
+                id="tier-name"
+                aria-invalid={!!errors.name}
+                {...register("name")}
+              />
               <FieldError errors={[errors.name]} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="tier-desc">{t("tiers.descriptionLabel")}</FieldLabel>
+              <FieldLabel htmlFor="tier-desc">
+                {t("tiers.descriptionLabel")}
+              </FieldLabel>
               <Textarea id="tier-desc" rows={2} {...register("description")} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -295,8 +311,13 @@ function TierDialog({
                 <FieldError errors={[errors.price]} />
               </Field>
               <Field>
-                <FieldLabel htmlFor="tier-interval">{t("tiers.intervalLabel")}</FieldLabel>
-                <NativeSelect id="tier-interval" {...register("billingInterval")}>
+                <FieldLabel htmlFor="tier-interval">
+                  {t("tiers.intervalLabel")}
+                </FieldLabel>
+                <NativeSelect
+                  id="tier-interval"
+                  {...register("billingInterval")}
+                >
                   {INTERVALS.map((interval) => (
                     <option key={interval} value={interval}>
                       {t(`tiers.interval.${interval}`)}

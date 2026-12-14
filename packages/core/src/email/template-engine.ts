@@ -47,7 +47,10 @@ function resolveBlocks(template: string, map: Map<string, unknown>): string {
   for (const token of template.split(BLOCK_TOKEN)) {
     const open = /^\{\{#if\s+([A-Za-z0-9_]+)\s*\}\}$/.exec(token);
     if (open) {
-      stack.push({ show: isPresent(map.get(open[1]!) ?? map.get(toSnake(open[1]!))), inElse: false });
+      stack.push({
+        show: isPresent(map.get(open[1]!) ?? map.get(toSnake(open[1]!))),
+        inElse: false,
+      });
     } else if (token === '{{else}}') {
       const top = stack.at(-1);
       if (top) top.inElse = true;
@@ -77,7 +80,8 @@ export function renderPlaceholders(
 /** Every variable name a template mentions, in snake_case, deduplicated. */
 export function findPlaceholders(template: string): string[] {
   const names = new Set<string>();
-  for (const match of template.matchAll(/\{\{#if\s+([A-Za-z0-9_]+)\s*\}\}/g)) names.add(toSnake(match[1]!));
+  for (const match of template.matchAll(/\{\{#if\s+([A-Za-z0-9_]+)\s*\}\}/g))
+    names.add(toSnake(match[1]!));
   for (const match of template.matchAll(VARIABLE)) names.add(toSnake(match[1]!));
   names.delete('else');
   return [...names];

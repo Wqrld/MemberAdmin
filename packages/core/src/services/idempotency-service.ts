@@ -15,7 +15,9 @@ export type IdempotencyBegin =
 export function hashRequest(method: string, path: string, body: unknown): string {
   const canonical = JSON.stringify(body ?? null, (_k, value: unknown) =>
     value && typeof value === 'object' && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      ? Object.fromEntries(
+          Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)),
+        )
       : value,
   );
   return createHash('sha256').update(`${method.toUpperCase()} ${path}\n${canonical}`).digest('hex');

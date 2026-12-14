@@ -1,6 +1,13 @@
 import type { AuditFilters } from "./api"
 
-const KEYS = ["action", "entityType", "entityId", "actorId", "from", "to"] as const
+const KEYS = [
+  "action",
+  "entityType",
+  "entityId",
+  "actorId",
+  "from",
+  "to",
+] as const
 
 /** Audit filters live in the URL so an investigation can be shared as a link. */
 export function auditSearch(search: Record<string, unknown>): AuditFilters {

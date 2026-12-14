@@ -20,7 +20,10 @@ const listRoute = createRoute({
   path: "/committees",
   beforeLoad: guard,
   loader: () => loadNamespaces(["committees"]),
-  component: lazyRouteComponent(() => import("./pages/committees-page"), "CommitteesPage"),
+  component: lazyRouteComponent(
+    () => import("./pages/committees-page"),
+    "CommitteesPage"
+  ),
 })
 
 const detailRoute = createRoute({
@@ -28,7 +31,10 @@ const detailRoute = createRoute({
   path: "/committees/$id",
   beforeLoad: guard,
   loader: () => loadNamespaces(["committees"]),
-  component: lazyRouteComponent(() => import("./pages/committee-page"), "CommitteePage"),
+  component: lazyRouteComponent(
+    () => import("./pages/committee-page"),
+    "CommitteePage"
+  ),
 })
 
 export const committeeRoutes = [listRoute, detailRoute]

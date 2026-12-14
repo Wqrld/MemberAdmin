@@ -124,7 +124,8 @@ export async function updateSponsor(
       throw new ValidationError('The end date cannot be before the start date');
     }
 
-    const imageChanged = input.imageFileId !== undefined && input.imageFileId !== before.imageFileId;
+    const imageChanged =
+      input.imageFileId !== undefined && input.imageFileId !== before.imageFileId;
     if (imageChanged && input.imageFileId) await assertSponsorImage(uow, input.imageFileId);
 
     const { imageFile: _imageFile, ...beforeFields } = before;

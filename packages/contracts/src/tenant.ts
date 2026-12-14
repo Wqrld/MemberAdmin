@@ -10,6 +10,13 @@ import type { ModuleSet } from './modules';
  * so an unknown hostname fails fast with a clear message.
  */
 export interface TenantBootstrap {
+  kind: 'association';
+  /**
+   * The platform's root domain (the API's `ROOT_DOMAIN`): associations live on
+   * `<slug>.<rootDomain>`, the platform itself on the bare domain. Sent at
+   * runtime so one SPA build works on any domain.
+   */
+  rootDomain: string;
   tenantId: string;
   slug: string;
   name: string;
@@ -77,6 +84,18 @@ export interface TenantBootstrap {
   privacy: { mode: boolean; strictConsent: boolean };
 }
 
+/**
+ * Bootstrap on the root domain itself (or `www.` of it): the platform's landing
+ * and sign-up pages, which belong to no association.
+ */
+export interface PlatformBootstrap {
+  kind: 'platform';
+  rootDomain: string;
+}
+
+/** What `GET /api/tenant/bootstrap` answers: the host is the platform or an association. */
+export type HostBootstrap = TenantBootstrap | PlatformBootstrap;
+
 // --- Custom domains ---------------------------------------------------------
 
 /** Where the association publishes its ownership proof: `_memberadmin-challenge.<hostname>`. */
@@ -109,8 +128,14 @@ const hostnameInput = z.preprocess(
     .min(4, 'Enter a domain such as leden.vereniging.nl')
     .max(253)
     .regex(hostnameRegex, 'Must be a valid domain name')
-    .refine((host) => !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host), 'Use a domain name, not an IP address')
-    .refine((host) => host !== 'localhost' && !host.endsWith('.localhost'), 'Must be a public domain'),
+    .refine(
+      (host) => !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host),
+      'Use a domain name, not an IP address',
+    )
+    .refine(
+      (host) => host !== 'localhost' && !host.endsWith('.localhost'),
+      'Must be a public domain',
+    ),
 );
 
 export const addCustomDomainSchema = z.object({ hostname: hostnameInput });

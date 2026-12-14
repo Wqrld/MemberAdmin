@@ -40,7 +40,9 @@ const POLL_MS = 40_000
 export function TicketOrderPage() {
   const { t } = useTranslation("tickets")
   const tenant = useTenant()
-  const { orderToken = "" } = useParams({ strict: false }) as { orderToken?: string }
+  const { orderToken = "" } = useParams({ strict: false }) as {
+    orderToken?: string
+  }
   const [polling, setPolling] = React.useState(true)
   React.useEffect(() => {
     const handle = setTimeout(() => setPolling(false), POLL_MS)
@@ -63,7 +65,10 @@ export function TicketOrderPage() {
       <main className="flex flex-1 flex-col items-center px-4 py-6">
         <div className="w-full max-w-sm">
           {query.isPending ? (
-            <div className="flex flex-col items-center gap-4 rounded-2xl border bg-card p-6" aria-busy>
+            <div
+              className="flex flex-col items-center gap-4 rounded-2xl border bg-card p-6"
+              aria-busy
+            >
               <Skeleton className="h-6 w-1/2" />
               <Skeleton className="h-8 w-3/4" />
               <Skeleton className="aspect-square w-full max-w-72 rounded-xl" />
@@ -76,7 +81,10 @@ export function TicketOrderPage() {
                 description={t("order.notFound.body")}
               />
             ) : (
-              <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+              <ErrorState
+                error={query.error}
+                onRetry={() => void query.refetch()}
+              />
             )
           ) : (
             <OrderBody
@@ -117,13 +125,17 @@ function Banner({
           "border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
         tone === "warning" &&
           "border-amber-600/30 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
-        tone === "error" && "border-destructive/30 bg-destructive/10 text-destructive",
+        tone === "error" &&
+          "border-destructive/30 bg-destructive/10 text-destructive",
         tone === "info" && "bg-muted/60"
       )}
     >
       <p className="flex items-center gap-2 font-medium">
         <Icon
-          className={cn("size-4 shrink-0", tone === "info" && "motion-safe:animate-spin")}
+          className={cn(
+            "size-4 shrink-0",
+            tone === "info" && "motion-safe:animate-spin"
+          )}
           aria-hidden
         />
         {title}
@@ -156,7 +168,8 @@ function OrderBody({
   const payAgain = () =>
     retry.mutate(undefined, {
       onSuccess: (result) => {
-        if (result.status === "checkout") window.location.assign(result.checkoutUrl)
+        if (result.status === "checkout")
+          window.location.assign(result.checkoutUrl)
         else onCheckAgain()
       },
     })
@@ -171,7 +184,11 @@ function OrderBody({
   } else if (order.status === "PENDING") {
     if (order.payment === "FAILED" && order.canRetry) {
       banner = (
-        <Banner tone="error" icon={TriangleAlert} title={t("order.failedTitle")}>
+        <Banner
+          tone="error"
+          icon={TriangleAlert}
+          title={t("order.failedTitle")}
+        >
           {t("order.failedBody", { time: holdUntil })}
         </Banner>
       )
@@ -183,7 +200,11 @@ function OrderBody({
       )
     } else {
       banner = (
-        <Banner tone="warning" icon={Clock} title={t("order.stillPendingTitle")}>
+        <Banner
+          tone="warning"
+          icon={Clock}
+          title={t("order.stillPendingTitle")}
+        >
           {t("order.stillPendingBody", { time: holdUntil })}
         </Banner>
       )
@@ -198,7 +219,11 @@ function OrderBody({
     banner = (
       <Banner tone="error" icon={CircleX} title={t("order.cancelledTitle")}>
         {order.cancelReason ? (
-          <p>{t(`order.cancelledReason.${order.cancelReason}`, { defaultValue: "" })}</p>
+          <p>
+            {t(`order.cancelledReason.${order.cancelReason}`, {
+              defaultValue: "",
+            })}
+          </p>
         ) : null}
         {order.refund ? (
           <p>
@@ -220,7 +245,9 @@ function OrderBody({
     >
       <div className="flex flex-col gap-1">
         {order.firstName ? (
-          <p className="text-sm text-muted-foreground">{t("order.ticketFor")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("order.ticketFor")}
+          </p>
         ) : null}
         <h1
           id="ticket-holder"
@@ -233,24 +260,43 @@ function OrderBody({
       {banner}
 
       {order.status === "PAID" && order.qrPayload ? (
-        <TicketQr value={order.qrPayload} label={t("order.qrLabel", { title: order.activity.title })} />
+        <TicketQr
+          value={order.qrPayload}
+          label={t("order.qrLabel", { title: order.activity.title })}
+        />
       ) : null}
 
-      {order.status === "PENDING" && (order.payment === "FAILED" || !polling) && order.canRetry ? (
+      {order.status === "PENDING" &&
+      (order.payment === "FAILED" || !polling) &&
+      order.canRetry ? (
         <div className="flex w-full flex-col gap-2">
-          <Button size="lg" className="h-12 w-full text-base" onClick={payAgain} disabled={retry.isPending}>
+          <Button
+            size="lg"
+            className="h-12 w-full text-base"
+            onClick={payAgain}
+            disabled={retry.isPending}
+          >
             {t("order.retry")}
           </Button>
-          <Button variant="outline" className="h-11 w-full" onClick={onCheckAgain}>
+          <Button
+            variant="outline"
+            className="h-11 w-full"
+            onClick={onCheckAgain}
+          >
             {t("order.checkAgain")}
           </Button>
         </div>
       ) : null}
 
       <div className="flex w-full flex-col gap-2 border-t pt-4 text-left">
-        <h2 className="font-heading text-lg font-semibold text-balance">{order.activity.title}</h2>
-        {order.activity.status === "CANCELLED" && order.status !== "CANCELLED" ? (
-          <p className="text-sm text-destructive">{t("order.activityCancelled")}</p>
+        <h2 className="font-heading text-lg font-semibold text-balance">
+          {order.activity.title}
+        </h2>
+        {order.activity.status === "CANCELLED" &&
+        order.status !== "CANCELLED" ? (
+          <p className="text-sm text-destructive">
+            {t("order.activityCancelled")}
+          </p>
         ) : null}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="size-4 shrink-0" aria-hidden />
@@ -270,9 +316,14 @@ function OrderBody({
         ) : null}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Users className="size-4 shrink-0" aria-hidden />
-          {t("order.count", { count: order.quantity, type: order.ticketTypeName })}
+          {t("order.count", {
+            count: order.quantity,
+            type: order.ticketTypeName,
+          })}
           {order.status === "PAID" && order.totalCents > 0 ? (
-            <span className="ml-auto tabular-nums">{t("order.paid", { amount })}</span>
+            <span className="ml-auto tabular-nums">
+              {t("order.paid", { amount })}
+            </span>
           ) : null}
         </p>
       </div>

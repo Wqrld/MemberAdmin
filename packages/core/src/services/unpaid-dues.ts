@@ -45,7 +45,9 @@ const dayStart = (day: string) => Date.parse(`${day}T00:00:00Z`);
  * 30×24 h after the due instant.
  */
 export function localDaysOverdue(dueAt: Date, now: Date, timeZone: string): number {
-  return Math.round((dayStart(localDay(now, timeZone)) - dayStart(localDay(dueAt, timeZone))) / DAY);
+  return Math.round(
+    (dayStart(localDay(now, timeZone)) - dayStart(localDay(dueAt, timeZone))) / DAY,
+  );
 }
 
 /** The local date `days` after the due date, as YYYY-MM-DD. */

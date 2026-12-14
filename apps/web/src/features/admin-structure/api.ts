@@ -39,7 +39,12 @@ export function useGroupList() {
   return useQuery({
     queryKey: queryKeys.structure.groups(tenantId),
     queryFn: async ({ signal }) =>
-      (await api.get<Page<GroupItem>>("/groups", { query: { limit: 100 }, signal })).items,
+      (
+        await api.get<Page<GroupItem>>("/groups", {
+          query: { limit: 100 },
+          signal,
+        })
+      ).items,
   })
 }
 
@@ -54,7 +59,8 @@ export function useGroupMutations() {
   const opts = { onSuccess: refresh }
   return {
     create: useMutation({
-      mutationFn: (body: Record<string, unknown>) => api.post<GroupItem>("/groups", body),
+      mutationFn: (body: Record<string, unknown>) =>
+        api.post<GroupItem>("/groups", body),
       ...opts,
     }),
     update: useMutation({
@@ -70,7 +76,10 @@ export function useGroupMutations() {
   }
 }
 
-export function useGroupMembers(groupId: string | undefined, includeEnded: boolean) {
+export function useGroupMembers(
+  groupId: string | undefined,
+  includeEnded: boolean
+) {
   const { tenantId } = useTenant()
   return useInfiniteQuery({
     queryKey: ["t", tenantId, "groups", "members", groupId, includeEnded],
@@ -94,13 +103,18 @@ export function useGroupMemberMutations(groupId: string) {
   const opts = { onSuccess: refresh, onError: toastError }
   return {
     add: useMutation({
-      mutationFn: (body: { memberId: string; startedAt?: string; endedAt?: string | null }) =>
-        api.post(`/groups/${groupId}/members`, body),
+      mutationFn: (body: {
+        memberId: string
+        startedAt?: string
+        endedAt?: string | null
+      }) => api.post(`/groups/${groupId}/members`, body),
       ...opts,
     }),
     end: useMutation({
       mutationFn: (input: { memberId: string; endedAt: string }) =>
-        api.patch(`/groups/${groupId}/members/${input.memberId}`, { endedAt: input.endedAt }),
+        api.patch(`/groups/${groupId}/members/${input.memberId}`, {
+          endedAt: input.endedAt,
+        }),
       ...opts,
     }),
     remove: useMutation({
@@ -114,11 +128,18 @@ export function useGroupMemberMutations(groupId: string) {
 export function useCommitteeList(includeArchived: boolean) {
   const { tenantId } = useTenant()
   return useQuery({
-    queryKey: [...queryKeys.structure.committees(tenantId), "list", includeArchived],
+    queryKey: [
+      ...queryKeys.structure.committees(tenantId),
+      "list",
+      includeArchived,
+    ],
     queryFn: async ({ signal }) =>
       (
         await api.get<Page<CommitteeItem>>("/committees", {
-          query: { limit: 100, includeArchived: includeArchived ? true : undefined },
+          query: {
+            limit: 100,
+            includeArchived: includeArchived ? true : undefined,
+          },
           signal,
         })
       ).items,
@@ -129,7 +150,8 @@ export function useCommittee(id: string) {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: [...queryKeys.structure.committees(tenantId), "detail", id],
-    queryFn: ({ signal }) => api.get<CommitteeDetail>(`/committees/${id}`, { signal }),
+    queryFn: ({ signal }) =>
+      api.get<CommitteeDetail>(`/committees/${id}`, { signal }),
   })
 }
 

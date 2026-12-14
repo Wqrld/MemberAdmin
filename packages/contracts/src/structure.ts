@@ -225,7 +225,11 @@ function checkSponsorWindow(
   ctx: z.RefinementCtx,
 ): void {
   if (value.startsAt && value.endsAt && value.endsAt < value.startsAt) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['endsAt'], message: SPONSOR_WINDOW_MESSAGE });
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['endsAt'],
+      message: SPONSOR_WINDOW_MESSAGE,
+    });
   }
 }
 

@@ -47,27 +47,51 @@ export async function getSetupStatus(ctx: ServiceContext): Promise<SetupStatus> 
   const has = (key: SetupStepKey) => visible.includes(key);
   const selfId = ctx.actor.type === 'MEMBER' ? ctx.actor.memberId : null;
 
-  const [state, branding, tiers, dues, billing, imports, form, otherBoard, openInvites, dpa, overrides] =
-    await Promise.all([
-      db.tenantSetupState.findUnique({ where: { tenantId: ctx.tenant.id } }),
-      has('branding') ? db.tenantBranding.findUnique({ where: { tenantId: ctx.tenant.id } }) : null,
-      has('tiers') ? db.membershipTier.count({ where: { archivedAt: null } }) : 0,
-      has('dues') ? db.duesRule.count({ where: { archivedAt: null } }) : 0,
-      has('billing') ? db.billingSettings.findUnique({ where: { tenantId: ctx.tenant.id } }) : null,
-      has('import') ? db.importJob.count({ where: { status: 'COMPLETED' } }) : 0,
-      has('signupForm') ? db.signupForm.findFirst({ where: { active: true }, orderBy: { createdAt: 'asc' }, select: { slug: true } }) : null,
-      has('board')
-        ? db.memberRole.count({
-            where: {
-              ...(selfId ? { memberId: { not: selfId } } : {}),
-              OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-            },
-          })
-        : 0,
-      has('board') ? db.invite.count({ where: { revokedAt: null, OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }] } }) : 0,
-      has('dpa') ? db.dpaSignature.count({ where: { version: DPA_VERSION } }) : 0,
-      has('email') ? db.emailTemplateOverride.count() : 0,
-    ]);
+  const [
+    state,
+    branding,
+    tiers,
+    dues,
+    billing,
+    imports,
+    form,
+    otherBoard,
+    openInvites,
+    dpa,
+    overrides,
+  ] = await Promise.all([
+    db.tenantSetupState.findUnique({ where: { tenantId: ctx.tenant.id } }),
+    has('branding') ? db.tenantBranding.findUnique({ where: { tenantId: ctx.tenant.id } }) : null,
+    has('tiers') ? db.membershipTier.count({ where: { archivedAt: null } }) : 0,
+    has('dues') ? db.duesRule.count({ where: { archivedAt: null } }) : 0,
+    has('billing') ? db.billingSettings.findUnique({ where: { tenantId: ctx.tenant.id } }) : null,
+    has('import') ? db.importJob.count({ where: { status: 'COMPLETED' } }) : 0,
+    has('signupForm')
+      ? db.signupForm.findFirst({
+          where: { active: true },
+          orderBy: { createdAt: 'asc' },
+          select: { slug: true },
+        })
+      : null,
+    has('board')
+      ? db.memberRole.count({
+          where: {
+            ...(selfId ? { memberId: { not: selfId } } : {}),
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+        })
+      : 0,
+    has('board')
+      ? db.invite.count({
+          where: {
+            revokedAt: null,
+            OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }],
+          },
+        })
+      : 0,
+    has('dpa') ? db.dpaSignature.count({ where: { version: DPA_VERSION } }) : 0,
+    has('email') ? db.emailTemplateOverride.count() : 0,
+  ]);
 
   const dismissed = storedSteps(state?.steps);
   const done: Record<SetupStepKey, boolean> = {
@@ -113,7 +137,11 @@ export async function getSetupStatus(ctx: ServiceContext): Promise<SetupStatus> 
     total: steps.length,
     allDone: steps.length > 0 && completed === steps.length,
     hidden: !!state?.hiddenAt,
-    brandNew: steps.length > 0 && !steps.some((s) => s.state === 'done') && !state?.hiddenAt && Object.keys(dismissed).length === 0,
+    brandNew:
+      steps.length > 0 &&
+      !steps.some((s) => s.state === 'done') &&
+      !state?.hiddenAt &&
+      Object.keys(dismissed).length === 0,
     signupFormSlug: form?.slug ?? null,
   };
 }
@@ -125,11 +153,15 @@ export async function setStepDismissed(
   dismissed: boolean,
 ): Promise<SetupStatus> {
   if (!SKIPPABLE_SETUP_STEPS.includes(key)) {
-    throw new ValidationError('This step cannot be skipped', [{ path: 'key', message: 'not_skippable' }]);
+    throw new ValidationError('This step cannot be skipped', [
+      { path: 'key', message: 'not_skippable' },
+    ]);
   }
   assertPermission(ctx, STEP_PERMISSION[key]);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const current = await uow.tx.tenantSetupState.findUnique({ where: { tenantId: ctx.tenant.id } });
+    const current = await uow.tx.tenantSetupState.findUnique({
+      where: { tenantId: ctx.tenant.id },
+    });
     const steps = { ...storedSteps(current?.steps) };
     if (dismissed) steps[key] = { dismissedAt: new Date().toISOString() };
     else delete steps[key];
@@ -179,7 +211,11 @@ export async function sendSetupTestEmail(ctx: ServiceContext): Promise<SetupStat
       create: { tenantId: ctx.tenant.id, testEmailSentAt: new Date() },
       update: { testEmailSentAt: new Date() },
     });
-    await recordAudit(uow, ctx, { action: 'setup.test_email_sent', entityType: 'Tenant', entityId: ctx.tenant.id });
+    await recordAudit(uow, ctx, {
+      action: 'setup.test_email_sent',
+      entityType: 'Tenant',
+      entityId: ctx.tenant.id,
+    });
   });
   return getSetupStatus(ctx);
 }

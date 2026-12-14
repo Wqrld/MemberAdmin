@@ -175,6 +175,9 @@ export async function clearUnsubscribeOf(
   tenantId: string,
   memberId: string,
 ): Promise<void> {
-  const member = await uow.tx.member.findUnique({ where: { id: memberId }, select: { email: true } });
+  const member = await uow.tx.member.findUnique({
+    where: { id: memberId },
+    select: { email: true },
+  });
   if (member) await clearUnsubscribe(uow.tx, tenantId, member.email);
 }

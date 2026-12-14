@@ -34,7 +34,10 @@ export function CommitteeAdminPage() {
   const [editing, setEditing] = React.useState(false)
   const [picking, setPicking] = React.useState(false)
   const [role, setRole] = React.useState<string>("MEMBER")
-  const [roleFor, setRoleFor] = React.useState<{ memberId: string; name: string } | null>(null)
+  const [roleFor, setRoleFor] = React.useState<{
+    memberId: string
+    name: string
+  } | null>(null)
   const [removing, setRemoving] = React.useState<CommitteeSeat | null>(null)
 
   const back = (
@@ -58,7 +61,10 @@ export function CommitteeAdminPage() {
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:p-6">
         {back}
-        <ErrorState error={committee.error} onRetry={() => void committee.refetch()} />
+        <ErrorState
+          error={committee.error}
+          onRetry={() => void committee.refetch()}
+        />
       </div>
     )
 
@@ -73,10 +79,15 @@ export function CommitteeAdminPage() {
         title={
           <span className="flex flex-wrap items-center gap-2">
             {data.name}
-            {data.archivedAt ? <Badge variant="secondary">{t("committees.archived")}</Badge> : null}
+            {data.archivedAt ? (
+              <Badge variant="secondary">{t("committees.archived")}</Badge>
+            ) : null}
           </span>
         }
-        description={[data.email, data.description].filter(Boolean).join(" · ") || undefined}
+        description={
+          [data.email, data.description].filter(Boolean).join(" · ") ||
+          undefined
+        }
         actions={
           !data.archivedAt ? (
             <>
@@ -99,7 +110,9 @@ export function CommitteeAdminPage() {
           {t("committees.seats", { count: current.length })}
         </h2>
         {seats.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("committees.noMembers")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("committees.noMembers")}
+          </p>
         ) : (
           <ul className="flex flex-col gap-2">
             {seats.map((seat) => (
@@ -117,7 +130,9 @@ export function CommitteeAdminPage() {
                   </Link>
                   <p className="text-sm text-muted-foreground">
                     {t(`roles.${seat.role}`)} · {fmtDate(seat.startedAt)} –{" "}
-                    {seat.endedAt ? fmtDate(seat.endedAt) : t("committees.present")}
+                    {seat.endedAt
+                      ? fmtDate(seat.endedAt)
+                      : t("committees.present")}
                   </p>
                 </div>
                 {!seat.endedAt ? (
@@ -150,7 +165,10 @@ export function CommitteeAdminPage() {
         }}
       />
 
-      <Dialog open={roleFor !== null} onOpenChange={(open) => !open && setRoleFor(null)}>
+      <Dialog
+        open={roleFor !== null}
+        onOpenChange={(open) => !open && setRoleFor(null)}
+      >
         <DialogContent className="sm:max-w-sm">
           <form
             className="flex flex-col gap-4"
@@ -161,7 +179,9 @@ export function CommitteeAdminPage() {
                 { id, memberId: roleFor.memberId, role },
                 {
                   onSuccess: () => {
-                    toast.success(t("committees.memberAdded", { name: roleFor.name }))
+                    toast.success(
+                      t("committees.memberAdded", { name: roleFor.name })
+                    )
                     setRoleFor(null)
                   },
                 }
@@ -169,12 +189,18 @@ export function CommitteeAdminPage() {
             }}
           >
             <DialogHeader>
-              <DialogTitle>{t("committees.roleTitle", { name: roleFor?.name })}</DialogTitle>
+              <DialogTitle>
+                {t("committees.roleTitle", { name: roleFor?.name })}
+              </DialogTitle>
               <DialogDescription>{t("committees.roleBody")}</DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="cm-role">{t("committees.role")}</Label>
-              <NativeSelect id="cm-role" value={role} onChange={(e) => setRole(e.target.value)}>
+              <NativeSelect
+                id="cm-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
                 {ROLES.map((value) => (
                   <option key={value} value={value}>
                     {t(`roles.${value}`)}
@@ -183,7 +209,11 @@ export function CommitteeAdminPage() {
               </NativeSelect>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setRoleFor(null)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRoleFor(null)}
+              >
                 {t("cancel")}
               </Button>
               <Button type="submit" disabled={addMember.isPending}>
@@ -195,13 +225,18 @@ export function CommitteeAdminPage() {
       </Dialog>
 
       {editing ? (
-        <CommitteeDialog committee={data} onOpenChange={(open) => !open && setEditing(false)} />
+        <CommitteeDialog
+          committee={data}
+          onOpenChange={(open) => !open && setEditing(false)}
+        />
       ) : null}
 
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={t("committees.removeTitle", { name: removing ? `${removing.firstName} ${removing.lastName}` : "" })}
+        title={t("committees.removeTitle", {
+          name: removing ? `${removing.firstName} ${removing.lastName}` : "",
+        })}
         description={t("committees.removeBody")}
         confirmLabel={t("committees.removeMember")}
         pending={removeMember.isPending}

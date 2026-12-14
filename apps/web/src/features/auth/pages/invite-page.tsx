@@ -41,10 +41,12 @@ export function InvitePage() {
       />
     )
   }
-  if (!preview.data) return <Skeleton className="h-64 w-full rounded-xl" aria-busy />
+  if (!preview.data)
+    return <Skeleton className="h-64 w-full rounded-xl" aria-busy />
 
   const invite = preview.data
-  const needsName = !invite.existingMember && !(invite.firstName && invite.lastName)
+  const needsName =
+    !invite.existingMember && !(invite.firstName && invite.lastName)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -98,7 +100,9 @@ export function InvitePage() {
           {needsName ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="inv-first">{t("invite.firstName")}</FieldLabel>
+                <FieldLabel htmlFor="inv-first">
+                  {t("invite.firstName")}
+                </FieldLabel>
                 <Input
                   id="inv-first"
                   autoComplete="given-name"
@@ -107,7 +111,9 @@ export function InvitePage() {
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="inv-last">{t("invite.lastName")}</FieldLabel>
+                <FieldLabel htmlFor="inv-last">
+                  {t("invite.lastName")}
+                </FieldLabel>
                 <Input
                   id="inv-last"
                   autoComplete="family-name"

@@ -1,4 +1,8 @@
-import { PERMISSIONS, type MemberFilter, type Permission } from "@memberadmin/contracts"
+import {
+  PERMISSIONS,
+  type MemberFilter,
+  type Permission,
+} from "@memberadmin/contracts"
 
 /** Display order and grouping of the permission vocabulary. */
 export const PERMISSION_GROUPS: { key: string; permissions: Permission[] }[] = [
@@ -71,7 +75,11 @@ export interface DiffRow {
 }
 
 const show = (value: unknown): string =>
-  value === null ? "—" : typeof value === "string" ? value : JSON.stringify(value)
+  value === null
+    ? "—"
+    : typeof value === "string"
+      ? value
+      : JSON.stringify(value)
 
 /** Field-by-field before/after from the raw JSON blobs; unchanged fields are dropped. */
 export function diffRows(before: unknown, after: unknown): DiffRow[] {
@@ -80,17 +88,24 @@ export function diffRows(before: unknown, after: unknown): DiffRow[] {
   const left = isObject(before) ? before : undefined
   const right = isObject(after) ? after : undefined
   if (!left && !right) {
-    return before !== undefined && before !== null || after !== undefined && after !== null
+    return (before !== undefined && before !== null) ||
+      (after !== undefined && after !== null)
       ? [
           {
             field: "value",
-            ...(before !== undefined && before !== null ? { before: show(before) } : {}),
-            ...(after !== undefined && after !== null ? { after: show(after) } : {}),
+            ...(before !== undefined && before !== null
+              ? { before: show(before) }
+              : {}),
+            ...(after !== undefined && after !== null
+              ? { after: show(after) }
+              : {}),
           },
         ]
       : []
   }
-  const fields = [...new Set([...Object.keys(left ?? {}), ...Object.keys(right ?? {})])]
+  const fields = [
+    ...new Set([...Object.keys(left ?? {}), ...Object.keys(right ?? {})]),
+  ]
   const rows: DiffRow[] = []
   for (const field of fields) {
     const b = left?.[field]
@@ -109,7 +124,9 @@ export const roleFilter = (roleId: string): MemberFilter => ({
   and: [{ field: "roleId", op: "in", value: [roleId] }],
 })
 
-export function statusVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
+export function statusVariant(
+  status: string
+): "default" | "secondary" | "destructive" | "outline" {
   if (status === "COMPLETED") return "default"
   if (status === "FAILED") return "destructive"
   return "secondary"

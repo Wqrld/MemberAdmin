@@ -23,7 +23,8 @@ await build({
       name: 'external-node-modules',
       setup(b) {
         b.onResolve({ filter: /^[^./]/ }, (args) => {
-          if (args.path.startsWith('@memberadmin/') || args.path.startsWith('node:')) return undefined;
+          if (args.path.startsWith('@memberadmin/') || args.path.startsWith('node:'))
+            return undefined;
           return { path: args.path, external: true };
         });
       },

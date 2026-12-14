@@ -73,7 +73,8 @@ function plain(value: unknown): string | number | boolean | null {
   if (value === null || value === undefined) return null;
   if (value instanceof Date) return value.toISOString();
   if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string')
+    return value;
   if (Buffer.isBuffer(value)) return null;
   if (typeof value === 'object') {
     // Prisma Decimal serialises through toString(); everything else is JSON.
@@ -111,8 +112,14 @@ export function csvCell(value: unknown): string {
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-async function* readEntity(tenantId: string, delegate: string, hasId: boolean): AsyncGenerator<Row> {
-  const model = (forTenant(tenantId) as unknown as Record<string, { findMany(args: object): Promise<Row[]> }>)[delegate];
+async function* readEntity(
+  tenantId: string,
+  delegate: string,
+  hasId: boolean,
+): AsyncGenerator<Row> {
+  const model = (
+    forTenant(tenantId) as unknown as Record<string, { findMany(args: object): Promise<Row[]> }>
+  )[delegate];
   if (!model) throw new Error(`Unknown export entity ${delegate}`);
   if (!hasId) {
     for (const row of await model.findMany({})) yield row;
@@ -177,7 +184,8 @@ export async function buildFullExportArchive(
         }
       }
       const values = header.map((h) => row[h] ?? null);
-      if (sheet) sheet.addRow(values.map((v) => (typeof v === 'string' ? neutraliseFormula(v) : v)));
+      if (sheet)
+        sheet.addRow(values.map((v) => (typeof v === 'string' ? neutraliseFormula(v) : v)));
       else lines.push(values.map(csvCell).join(','));
       count++;
     }
@@ -196,9 +204,15 @@ export async function buildFullExportArchive(
   zip.file(
     'README.txt',
     'Full export of the association.\n' +
-      (format === 'csv' ? 'One CSV file per entity (UTF-8, comma separated, ISO 8601 dates).\n' : 'One workbook (export.xlsx) with a sheet per entity.\n') +
+      (format === 'csv'
+        ? 'One CSV file per entity (UTF-8, comma separated, ISO 8601 dates).\n'
+        : 'One workbook (export.xlsx) with a sheet per entity.\n') +
       'Credentials, token hashes and encrypted columns are not included; member IBANs are written in clear.\n' +
       'Treat this archive like the member register itself.\n',
   );
-  return { zip: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }), rowCount: total, entities: counts };
+  return {
+    zip: await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }),
+    rowCount: total,
+    entities: counts,
+  };
 }

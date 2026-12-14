@@ -5,7 +5,12 @@ import { updateBillingSettings } from '../src/services/billing-settings-service'
 import { processUnpaidDues } from '../src/services/membership-expiry-service';
 import { updateMemberAsBoard } from '../src/services/member-service';
 import { localDaysOverdue } from '../src/services/unpaid-dues';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const DAY = 86_400_000;
@@ -29,11 +34,21 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
   let n = 0;
 
   /** A member with a live membership and a dues invoice that is `daysOverdue` days late. */
-  const owing = async (name: string, daysOverdue: number, opts: { tier?: boolean; membership?: boolean } = {}) => {
+  const owing = async (
+    name: string,
+    daysOverdue: number,
+    opts: { tier?: boolean; membership?: boolean } = {},
+  ) => {
     const memberId = await t.createMember(`${name}-${stamp}-${n++}@exp.test`);
     if (opts.membership !== false) {
       await systemClient().membership.create({
-        data: { tenantId: t.tenant.id, memberId, tierId, status: 'ACTIVE', startsAt: new Date(Date.now() - 400 * DAY) },
+        data: {
+          tenantId: t.tenant.id,
+          memberId,
+          tierId,
+          status: 'ACTIVE',
+          startsAt: new Date(Date.now() - 400 * DAY),
+        },
       });
     }
     const invoice = await createInvoice(t.boardCtx, {
@@ -51,11 +66,15 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
   };
 
   const member = (id: string) => systemClient().member.findUniqueOrThrow({ where: { id } });
-  const memberships = (id: string) => systemClient().membership.findMany({ where: { memberId: id } });
+  const memberships = (id: string) =>
+    systemClient().membership.findMany({ where: { memberId: id } });
   const mails = (id: string, template: string) =>
     systemClient().emailMessage.findMany({ where: { memberId: id, template } });
   const history = (id: string) =>
-    systemClient().memberStatusChange.findMany({ where: { memberId: id }, orderBy: { createdAt: 'asc' } });
+    systemClient().memberStatusChange.findMany({
+      where: { memberId: id },
+      orderBy: { createdAt: 'asc' },
+    });
 
   /** Pretends the date the warning promised has passed. */
   const warningDatePassed = async (id: string) => {
@@ -75,7 +94,10 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
       select: { id: true },
     });
     tierId = tier.id;
-    await updateBillingSettings(t.boardCtx, { expireUnpaidEnabled: true, expireUnpaidGraceDays: 30 });
+    await updateBillingSettings(t.boardCtx, {
+      expireUnpaidEnabled: true,
+      expireUnpaidGraceDays: 30,
+    });
   });
   afterAll(async () => {
     await t?.cleanup();
@@ -88,7 +110,10 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     expect(await mails(late.memberId, WARNING)).toHaveLength(0);
     await updateBillingSettings(t.boardCtx, { expireUnpaidEnabled: true });
     // Leave the others a clean slate: this member is out of the picture.
-    await systemClient().member.update({ where: { id: late.memberId }, data: { expiryExempt: true } });
+    await systemClient().member.update({
+      where: { id: late.memberId },
+      data: { expiryExempt: true },
+    });
   });
 
   it('warns first and never deactivates in the same run, however late the debt is', async () => {
@@ -102,7 +127,9 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     const payload = warning!.payload as { invoiceId: string; expiresOn: string };
     expect(payload.invoiceId).toBe(late.invoiceId);
     // At least a week from today even though the grace period ended long ago.
-    expect(Date.parse(`${payload.expiresOn}T00:00:00Z`)).toBeGreaterThanOrEqual(Date.now() + 6 * DAY);
+    expect(Date.parse(`${payload.expiresOn}T00:00:00Z`)).toBeGreaterThanOrEqual(
+      Date.now() + 6 * DAY,
+    );
     expect((await member(late.memberId)).status).toBe('ACTIVE');
     expect(await mails(fresh.memberId, WARNING)).toHaveLength(0);
 
@@ -130,7 +157,11 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
       reason: 'Unpaid contribution',
     });
     const audit = await systemClient().auditLog.findFirst({
-      where: { tenantId: t.tenant.id, action: 'membership.expired_unpaid', entityId: late.memberId },
+      where: {
+        tenantId: t.tenant.id,
+        action: 'membership.expired_unpaid',
+        entityId: late.memberId,
+      },
     });
     expect(audit).not.toBeNull();
 
@@ -148,10 +179,19 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     const inFlight = await owing('flight', 45);
     const manual = await owing('manual', 45);
 
-    await markInvoicePaid(t.boardCtx, partial.invoiceId, { amountCents: 1_000, method: 'BANK_TRANSFER' });
-    await systemClient().member.update({ where: { id: exempt.memberId }, data: { expiryExempt: true } });
+    await markInvoicePaid(t.boardCtx, partial.invoiceId, {
+      amountCents: 1_000,
+      method: 'BANK_TRANSFER',
+    });
+    await systemClient().member.update({
+      where: { id: exempt.memberId },
+      data: { expiryExempt: true },
+    });
     await voidInvoice(t.boardCtx, voided.invoiceId, 'oops');
-    await systemClient().member.update({ where: { id: manual.memberId }, data: { status: 'INACTIVE' } });
+    await systemClient().member.update({
+      where: { id: manual.memberId },
+      data: { status: 'INACTIVE' },
+    });
     const db = systemClient();
     const batch = await db.collectionBatch.create({
       data: {
@@ -209,7 +249,10 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
       } as never);
       const dueAt = new Date(Date.now() - daysOverdue * DAY);
       await systemClient().invoice.update({ where: { id: invoice.id }, data: { dueAt } });
-      await systemClient().charge.update({ where: { id: invoice.chargeId! }, data: { dueAt, source: 'TAB' } });
+      await systemClient().charge.update({
+        where: { id: invoice.chargeId! },
+        data: { dueAt, source: 'TAB' },
+      });
       return invoice.id;
     };
 
@@ -229,7 +272,9 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     await markInvoicePaid(t.boardCtx, tabId, { amountCents: 500, method: 'BANK_TRANSFER' });
     await processUnpaidDues(t.tenant);
     const [warning] = await mails(both.memberId, WARNING);
-    expect((warning?.payload as { invoiceId?: string } | undefined)?.invoiceId).toBe(both.invoiceId);
+    expect((warning?.payload as { invoiceId?: string } | undefined)?.invoiceId).toBe(
+      both.invoiceId,
+    );
   });
 
   it('reactivates by payment, and only the members it deactivated itself', async () => {
@@ -243,13 +288,19 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
 
     // The board marked this one inactive by hand before the job got to them: no automatic comeback.
     const manual = await owing('boardmade', 45);
-    await updateMemberAsBoard(t.boardCtx, manual.memberId, { status: 'INACTIVE', statusReason: 'Year abroad' });
+    await updateMemberAsBoard(t.boardCtx, manual.memberId, {
+      status: 'INACTIVE',
+      statusReason: 'Year abroad',
+    });
     await markInvoicePaid(t.boardCtx, manual.invoiceId, { method: 'BANK_TRANSFER' });
     expect((await member(manual.memberId)).status).toBe('INACTIVE');
     expect(await mails(manual.memberId, 'member.welcome-back')).toHaveLength(0);
 
     // A partial payment is not enough.
-    await markInvoicePaid(t.boardCtx, paying.invoiceId, { amountCents: 1_000, method: 'BANK_TRANSFER' });
+    await markInvoicePaid(t.boardCtx, paying.invoiceId, {
+      amountCents: 1_000,
+      method: 'BANK_TRANSFER',
+    });
     expect((await member(paying.memberId)).status).toBe('INACTIVE');
 
     await markInvoicePaid(t.boardCtx, paying.invoiceId, { method: 'BANK_TRANSFER' });
@@ -265,7 +316,11 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     expect(await mails(paying.memberId, 'member.welcome-back')).toHaveLength(1);
     expect(
       await systemClient().auditLog.count({
-        where: { tenantId: t.tenant.id, action: 'member.reactivated_after_payment', entityId: paying.memberId },
+        where: {
+          tenantId: t.tenant.id,
+          action: 'member.reactivated_after_payment',
+          entityId: paying.memberId,
+        },
       }),
     ).toBe(1);
   });
@@ -300,7 +355,10 @@ describe.skipIf(!available)('unpaid dues deactivate and reactivate members', () 
     await processUnpaidDues(t.tenant);
     expect((await member(late.memberId)).status).toBe('INACTIVE');
 
-    await updateMemberAsBoard(t.boardCtx, late.memberId, { status: 'ACTIVE', statusReason: 'Reactivated manually by the board' });
+    await updateMemberAsBoard(t.boardCtx, late.memberId, {
+      status: 'ACTIVE',
+      statusReason: 'Reactivated manually by the board',
+    });
     const reactivated = await member(late.memberId);
     expect(reactivated.status).toBe('ACTIVE');
     expect(reactivated.unpaidExpiredAt).toBeNull();

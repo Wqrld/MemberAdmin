@@ -28,7 +28,12 @@ import {
   updateTicketType,
 } from '../src/services/ticket-service';
 import { startFakeMollie, type FakeMollie } from './helpers/fake-mollie';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const KEY = 'test_fakekey_tickets_123456';
@@ -97,7 +102,10 @@ describe.skipIf(!available)('public ticketing', () => {
   }
 
   const counters = async (activityId: string) =>
-    db().activity.findUniqueOrThrow({ where: { id: activityId }, select: { registeredCount: true } });
+    db().activity.findUniqueOrThrow({
+      where: { id: activityId },
+      select: { registeredCount: true },
+    });
 
   beforeAll(async () => {
     fake = await startFakeMollie({ apiKey: KEY, autoWebhook: false });
@@ -105,7 +113,12 @@ describe.skipIf(!available)('public ticketing', () => {
     registerPorts({ payments: new MollieAdapter(KEY, fake.baseUrl) });
     t = await createTestTenant(`tickets-${stamp}`);
     other = await createTestTenant(`tickets-other-${stamp}`);
-    anon = { tenant: t.tenant, actor: ANONYMOUS_ACTOR, requestId: 'test', ipAddress: '203.0.113.7' };
+    anon = {
+      tenant: t.tenant,
+      actor: ANONYMOUS_ACTOR,
+      requestId: 'test',
+      ipAddress: '203.0.113.7',
+    };
   });
 
   afterAll(async () => {
@@ -149,7 +162,10 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(offer.open).toBe(false);
 
     const sales = await getTicketSales(t.boardCtx, activityId);
-    expect(sales.types.find((x) => x.id === nonMember.id)).toMatchObject({ heldCount: 3, soldCount: 0 });
+    expect(sales.types.find((x) => x.id === nonMember.id)).toMatchObject({
+      heldCount: 3,
+      soldCount: 0,
+    });
     // A quota below what is already taken is refused.
     await expect(updateTicketType(t.boardCtx, nonMember.id, { quota: 2 })).rejects.toMatchObject({
       code: 'ticket.quota_below_taken',
@@ -164,7 +180,12 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(result.checkoutUrl).toContain('/checkout/');
 
     const before = await getTicketOrderPublic(t.tenant, result.orderToken);
-    expect(before).toMatchObject({ status: 'PENDING', payment: 'OPEN', canRetry: true, qrPayload: null });
+    expect(before).toMatchObject({
+      status: 'PENDING',
+      payment: 'OPEN',
+      canRetry: true,
+      qrPayload: null,
+    });
     expect(before.firstName).toBe('Sanne');
 
     // The return page can retry while the hold lasts; the pending payment is reused.
@@ -184,9 +205,13 @@ describe.skipIf(!available)('public ticketing', () => {
 
     // A duplicate webhook changes nothing.
     await handlePaymentNotification(mollieId);
-    expect(await db().payment.count({ where: { ticketOrderId: order.id, status: 'PAID' } })).toBe(1);
+    expect(await db().payment.count({ where: { ticketOrderId: order.id, status: 'PAID' } })).toBe(
+      1,
+    );
     expect(
-      await db().emailMessage.count({ where: { template: 'ticket.confirmed', toEmail: order.buyerEmail! } }),
+      await db().emailMessage.count({
+        where: { template: 'ticket.confirmed', toEmail: order.buyerEmail! },
+      }),
     ).toBe(1);
     // No buyer data went to Mollie.
     expect(fake.payments.get(mollieId)!.description).not.toContain('Sanne');
@@ -199,7 +224,10 @@ describe.skipIf(!available)('public ticketing', () => {
     await expect(buy(activityId, ticket.id)).rejects.toMatchObject({ code: 'ticket.sold_out' });
 
     const order = await orderRow(first.orderToken);
-    await db().ticketOrder.update({ where: { id: order.id }, data: { holdExpiresAt: new Date(Date.now() - 1000) } });
+    await db().ticketOrder.update({
+      where: { id: order.id },
+      data: { holdExpiresAt: new Date(Date.now() - 1000) },
+    });
     // The page already says expired before the sweeper ran? Not while the payment is open.
     expect((await getTicketOrderPublic(t.tenant, first.orderToken)).canRetry).toBe(false);
 
@@ -228,7 +256,10 @@ describe.skipIf(!available)('public ticketing', () => {
     const ticket = await type(activityId, { name: 'Entry', priceCents: 900 });
     const order = await buy(activityId, ticket.id, 2);
     const row = await orderRow(order.orderToken);
-    await db().ticketOrder.update({ where: { id: row.id }, data: { holdExpiresAt: new Date(Date.now() - 1000) } });
+    await db().ticketOrder.update({
+      where: { id: row.id },
+      data: { holdExpiresAt: new Date(Date.now() - 1000) },
+    });
     // The sweeper sees an open payment at Mollie and expires the hold.
     await expireTicketHolds();
     expect((await orderRow(order.orderToken)).status).toBe('EXPIRED');
@@ -243,7 +274,10 @@ describe.skipIf(!available)('public ticketing', () => {
     const ticket = await type(activityId, { name: 'Entry', priceCents: 900 });
     const late = await buy(activityId, ticket.id, 2);
     const lateRow = await orderRow(late.orderToken);
-    await db().ticketOrder.update({ where: { id: lateRow.id }, data: { holdExpiresAt: new Date(Date.now() - 1000) } });
+    await db().ticketOrder.update({
+      where: { id: lateRow.id },
+      data: { holdExpiresAt: new Date(Date.now() - 1000) },
+    });
     await expireTicketHolds();
     // Someone else takes the seats in the meantime.
     const winner = await buy(activityId, ticket.id, 2);
@@ -258,7 +292,9 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(payment.refundedCents).toBe(1800);
     expect((await counters(activityId)).registeredCount).toBe(2);
     expect(
-      await db().emailMessage.count({ where: { template: 'ticket.cancelled', toEmail: after.buyerEmail! } }),
+      await db().emailMessage.count({
+        where: { template: 'ticket.cancelled', toEmail: after.buyerEmail! },
+      }),
     ).toBe(1);
   });
 
@@ -269,14 +305,17 @@ describe.skipIf(!available)('public ticketing', () => {
     const paidMollie = await pay(paid.checkoutUrl!);
     const pending = await buy(activityId, ticket.id, 1);
 
-    await cancelActivity(t.boardCtx, activityId, { reason: 'Venue flooded', notifyParticipants: true });
+    await cancelActivity(t.boardCtx, activityId, {
+      reason: 'Venue flooded',
+      notifyParticipants: true,
+    });
 
     const paidRow = await orderRow(paid.orderToken);
     expect(paidRow).toMatchObject({ status: 'CANCELLED', cancelReason: 'ACTIVITY_CANCELLED' });
     expect(fake.payments.get(paidMollie)!.refunds).toHaveLength(1);
-    expect((await db().payment.findFirstOrThrow({ where: { providerPaymentId: paidMollie } })).status).toBe(
-      'REFUNDED',
-    );
+    expect(
+      (await db().payment.findFirstOrThrow({ where: { providerPaymentId: paidMollie } })).status,
+    ).toBe('REFUNDED');
     const mail = await db().emailMessage.findFirstOrThrow({
       where: { template: 'ticket.cancelled', toEmail: paidRow.buyerEmail! },
     });
@@ -298,7 +337,9 @@ describe.skipIf(!available)('public ticketing', () => {
       to: new Date(Date.now() + 86_400_000),
     } as never);
     const ref = rows.find((r) => r.type === 'TICKET_SALE' && r.cents === 5000)!.reference;
-    const mine = rows.filter((r) => r.reference === ref || r.invoiceNumber === ref).map((r) => [r.type, r.cents]);
+    const mine = rows
+      .filter((r) => r.reference === ref || r.invoiceNumber === ref)
+      .map((r) => [r.type, r.cents]);
     expect(mine).toEqual(
       expect.arrayContaining([
         ['TICKET_SALE', 5000],
@@ -316,9 +357,9 @@ describe.skipIf(!available)('public ticketing', () => {
     const row = await orderRow(order.orderToken);
     const someone = await t.createMember(`nobody-${stamp}@tickets.test`);
 
-    await expect(refundTicketOrder(t.memberCtx(someone), row.id, { manual: false })).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    await expect(
+      refundTicketOrder(t.memberCtx(someone), row.id, { manual: false }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
     await refundTicketOrder(t.boardCtx, row.id, { manual: false, reason: 'Asked nicely' });
     const after = await orderRow(order.orderToken);
     expect(after).toMatchObject({ status: 'CANCELLED', cancelReason: 'REFUNDED_BY_BOARD' });
@@ -335,7 +376,12 @@ describe.skipIf(!available)('public ticketing', () => {
 
   it('sells member-priced tickets only to signed-in members, within the per-member limit', async () => {
     const activityId = await makeActivity('Members price', { capacity: 100 });
-    const member = await type(activityId, { name: 'Member', priceCents: 500, membersOnly: true, maxPerOrder: 2 });
+    const member = await type(activityId, {
+      name: 'Member',
+      priceCents: 500,
+      membersOnly: true,
+      maxPerOrder: 2,
+    });
     await expect(buy(activityId, member.id)).rejects.toMatchObject({ code: 'ticket.members_only' });
     const memberId = await t.createMember(`price-${stamp}@tickets.test`);
     const ctx = t.memberCtx(memberId);
@@ -345,8 +391,12 @@ describe.skipIf(!available)('public ticketing', () => {
     expect((await getTicketOffer(anon, activityId)).types[0]!.state).toBe('MEMBERS_ONLY');
 
     await buy(activityId, member.id, 2, ctx);
-    await expect(buy(activityId, member.id, 1, ctx)).rejects.toMatchObject({ code: 'ticket.member_limit' });
-    expect((await db().ticketOrder.findFirstOrThrow({ where: { ticketTypeId: member.id } })).memberId).toBe(memberId);
+    await expect(buy(activityId, member.id, 1, ctx)).rejects.toMatchObject({
+      code: 'ticket.member_limit',
+    });
+    expect(
+      (await db().ticketOrder.findFirstOrThrow({ where: { ticketTypeId: member.id } })).memberId,
+    ).toBe(memberId);
   });
 
   it('confirms free tickets at once, and archives types that have orders', async () => {
@@ -373,18 +423,26 @@ describe.skipIf(!available)('public ticketing', () => {
       ...input,
       proof: { token: 'x', number: 1, website: 'spam.example' },
     });
-    await expect(getTicketOrderPublic(t.tenant, fakeResult.orderToken)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getTicketOrderPublic(t.tenant, fakeResult.orderToken)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     await expect(createTicketCheckout(anon, activityId, input)).rejects.toMatchObject({
       code: 'signup.protection_missing',
     });
 
     const challenge = await issueTicketChallenge(anon, activityId);
     let n = 0;
-    while (createHash('sha256').update(`${challenge.salt}${n}`).digest('hex') !== challenge.challenge) n += 1;
+    while (
+      createHash('sha256').update(`${challenge.salt}${n}`).digest('hex') !== challenge.challenge
+    )
+      n += 1;
     const later = new Date(Date.now() + 5000);
     // Too fast is refused; after the minimum fill time it goes through, once.
     await expect(
-      createTicketCheckout(anon, activityId, { ...input, proof: { token: challenge.token, number: n } }),
+      createTicketCheckout(anon, activityId, {
+        ...input,
+        proof: { token: challenge.token, number: n },
+      }),
     ).rejects.toMatchObject({ code: 'signup.too_fast' });
     const ok = await createTicketCheckout(
       anon,
@@ -394,7 +452,12 @@ describe.skipIf(!available)('public ticketing', () => {
     );
     expect(ok.status).toBe('PAID');
     await expect(
-      createTicketCheckout(anon, activityId, { ...input, proof: { token: challenge.token, number: n } }, later),
+      createTicketCheckout(
+        anon,
+        activityId,
+        { ...input, proof: { token: challenge.token, number: n } },
+        later,
+      ),
     ).rejects.toMatchObject({ code: 'signup.token_replayed' });
   });
 
@@ -412,12 +475,21 @@ describe.skipIf(!available)('public ticketing', () => {
       outcome: 'CHECKED_IN',
       tone: 'success',
       member: null,
-      ticket: { orderId: row.id, holderFirstName: 'Pieter', ticketTypeName: 'Non-member', quantity: 3 },
+      ticket: {
+        orderId: row.id,
+        holderFirstName: 'Pieter',
+        ticketTypeName: 'Non-member',
+        quantity: 3,
+      },
       expectedCount: 3,
       arrivedCount: 3,
       payment: { status: 'PAID' },
     });
-    expect(result.totals.tickets).toMatchObject({ orders: 1, checkedInOrders: 1, arrivedPeople: 3 });
+    expect(result.totals.tickets).toMatchObject({
+      orders: 1,
+      checkedInOrders: 1,
+      arrivedPeople: 3,
+    });
     expect(result.totals.arrivedPeople).toBe(3);
 
     // Two phones at once: still one check-in.
@@ -431,10 +503,15 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(wrong.outcome).toBe('WRONG_ACTIVITY');
 
     await undoTicketOrderCheckIn(t.boardCtx, activityId, row.id);
-    expect((await scanCheckIn(t.boardCtx, activityId, { code: order.orderToken, arrivedCount: 2 })).arrivedCount).toBe(2);
+    expect(
+      (await scanCheckIn(t.boardCtx, activityId, { code: order.orderToken, arrivedCount: 2 }))
+        .arrivedCount,
+    ).toBe(2);
 
     const unpaid = await buy(activityId, ticket.id, 1);
-    expect((await scanCheckIn(t.boardCtx, activityId, { code: unpaid.orderToken })).outcome).toBe('TICKET_NOT_PAID');
+    expect((await scanCheckIn(t.boardCtx, activityId, { code: unpaid.orderToken })).outcome).toBe(
+      'TICKET_NOT_PAID',
+    );
     const refunded = await buy(activityId, ticket.id, 1);
     await pay(refunded.checkoutUrl!);
     await refundTicketOrder(t.boardCtx, (await orderRow(refunded.orderToken)).id, { manual: true });
@@ -443,7 +520,9 @@ describe.skipIf(!available)('public ticketing', () => {
 
     // A forged token (signed for another tenant) is just an invalid code.
     const forged = signTicketOrderToken({ tenantId: other.tenant.id, activityId, orderId: row.id });
-    expect((await scanCheckIn(t.boardCtx, activityId, { code: forged })).outcome).toBe('INVALID_CODE');
+    expect((await scanCheckIn(t.boardCtx, activityId, { code: forged })).outcome).toBe(
+      'INVALID_CODE',
+    );
   });
 
   it('keeps orders and types of one association invisible to another (RLS)', async () => {
@@ -454,7 +533,9 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(await forTenant(other.tenant.id).ticketOrder.count()).toBe(0);
     expect(await forTenant(other.tenant.id).ticketType.count()).toBe(0);
     expect(await forTenant(t.tenant.id).ticketOrder.count()).toBeGreaterThan(0);
-    await expect(getTicketOrderPublic(other.tenant, order.orderToken)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getTicketOrderPublic(other.tenant, order.orderToken)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     await expect(getTicketSales(other.boardCtx, activityId)).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       placeOrder({ ...anon, tenant: other.tenant }, activityId, {
@@ -490,7 +571,10 @@ describe.skipIf(!available)('public ticketing', () => {
     const recent = await buy(upcomingId, upcomingType.id, 1);
     await db().activity.update({
       where: { id: activityId },
-      data: { startsAt: new Date(Date.now() - 41 * 86_400_000), endsAt: new Date(Date.now() - 40 * 86_400_000) },
+      data: {
+        startsAt: new Date(Date.now() - 41 * 86_400_000),
+        endsAt: new Date(Date.now() - 40 * 86_400_000),
+      },
     });
 
     expect(await purgeTicketBuyerData()).toBeGreaterThanOrEqual(1);
@@ -499,7 +583,11 @@ describe.skipIf(!available)('public ticketing', () => {
     expect(purged.purgedAt).toBeInstanceOf(Date);
     expect(purged.totalCents).toBe(row.totalCents);
     const mail = await db().emailMessage.findFirstOrThrow({
-      where: { tenantId: t.tenant.id, template: 'ticket.confirmed', payload: { path: ['ticket_order_id'], equals: row.id } },
+      where: {
+        tenantId: t.tenant.id,
+        template: 'ticket.confirmed',
+        payload: { path: ['ticket_order_id'], equals: row.id },
+      },
     });
     expect(mail.toEmail).toBe('redacted@invalid');
     expect(mail.payload).toEqual({ ticket_order_id: row.id });

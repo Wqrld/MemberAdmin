@@ -29,7 +29,11 @@ const route = (
   })
 
 export const adminSettingsRoutes = [
-  route("/admin", "AdminOverviewPage", () => import("./pages/admin-overview-page")),
+  route(
+    "/admin",
+    "AdminOverviewPage",
+    () => import("./pages/admin-overview-page")
+  ),
   route(
     "/admin/setup",
     "SetupPage",

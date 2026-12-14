@@ -24,7 +24,12 @@ export function internalRoutes(): Router {
    */
   router.get(
     '/domain-allowed',
-    rateLimit({ name: 'domain-allowed', limit: 120, windowSeconds: 60, key: (req) => req.ip ?? 'unknown' }),
+    rateLimit({
+      name: 'domain-allowed',
+      limit: 120,
+      windowSeconds: 60,
+      key: (req) => req.ip ?? 'unknown',
+    }),
     handler(async (req, res) => {
       const secret = loadEnv().CADDY_ASK_SECRET;
       if (!secret) {

@@ -52,11 +52,41 @@ export interface PolicyFieldDef {
 }
 
 export const POLICY_FIELDS: readonly PolicyFieldDef[] = [
-  { key: 'namePrefix', group: 'name', columns: ['namePrefix'], requiredColumns: ['namePrefix'], defaultState: 'OPTIONAL' },
-  { key: 'preferredName', group: 'name', columns: ['preferredName'], requiredColumns: ['preferredName'], defaultState: 'HIDDEN_AT_SIGNUP' },
-  { key: 'pronouns', group: 'name', columns: ['pronouns'], requiredColumns: ['pronouns'], defaultState: 'HIDDEN_AT_SIGNUP' },
-  { key: 'phone', group: 'contact', columns: ['phone'], requiredColumns: ['phone'], defaultState: 'OPTIONAL' },
-  { key: 'dateOfBirth', group: 'contact', columns: ['dateOfBirth'], requiredColumns: ['dateOfBirth'], defaultState: 'OPTIONAL' },
+  {
+    key: 'namePrefix',
+    group: 'name',
+    columns: ['namePrefix'],
+    requiredColumns: ['namePrefix'],
+    defaultState: 'OPTIONAL',
+  },
+  {
+    key: 'preferredName',
+    group: 'name',
+    columns: ['preferredName'],
+    requiredColumns: ['preferredName'],
+    defaultState: 'HIDDEN_AT_SIGNUP',
+  },
+  {
+    key: 'pronouns',
+    group: 'name',
+    columns: ['pronouns'],
+    requiredColumns: ['pronouns'],
+    defaultState: 'HIDDEN_AT_SIGNUP',
+  },
+  {
+    key: 'phone',
+    group: 'contact',
+    columns: ['phone'],
+    requiredColumns: ['phone'],
+    defaultState: 'OPTIONAL',
+  },
+  {
+    key: 'dateOfBirth',
+    group: 'contact',
+    columns: ['dateOfBirth'],
+    requiredColumns: ['dateOfBirth'],
+    defaultState: 'OPTIONAL',
+  },
   {
     key: 'address',
     group: 'contact',
@@ -64,8 +94,20 @@ export const POLICY_FIELDS: readonly PolicyFieldDef[] = [
     requiredColumns: ['addressLine1', 'postalCode', 'city'],
     defaultState: 'HIDDEN_AT_SIGNUP',
   },
-  { key: 'studentNumber', group: 'student', columns: ['studentNumber'], requiredColumns: ['studentNumber'], defaultState: 'OPTIONAL' },
-  { key: 'institution', group: 'student', columns: ['institution'], requiredColumns: ['institution'], defaultState: 'OPTIONAL' },
+  {
+    key: 'studentNumber',
+    group: 'student',
+    columns: ['studentNumber'],
+    requiredColumns: ['studentNumber'],
+    defaultState: 'OPTIONAL',
+  },
+  {
+    key: 'institution',
+    group: 'student',
+    columns: ['institution'],
+    requiredColumns: ['institution'],
+    defaultState: 'OPTIONAL',
+  },
   {
     key: 'emergencyContact',
     group: 'safety',
@@ -221,7 +263,8 @@ export function clearedRequiredColumns(
   for (const def of POLICY_FIELDS) {
     if (policy[def.key] !== 'REQUIRED') continue;
     for (const column of def.requiredColumns) {
-      if (column in next && isEmpty(next[column]) && !isEmpty(current[column])) cleared.push(column);
+      if (column in next && isEmpty(next[column]) && !isEmpty(current[column]))
+        cleared.push(column);
     }
   }
   return cleared;

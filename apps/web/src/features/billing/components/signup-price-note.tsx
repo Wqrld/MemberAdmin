@@ -22,7 +22,10 @@ export function SignupPriceNote({
   const onTab = signedIn && tab.data !== undefined && tab.data.mode !== "OFF"
   if (signedIn && tab.isPending && !tab.isError) return null
   return (
-    <p className="text-sm text-muted-foreground" data-testid="signup-price-note">
+    <p
+      className="text-sm text-muted-foreground"
+      data-testid="signup-price-note"
+    >
       {onTab ? t("signup.paidTab", { price }) : t("signup.paidNow", { price })}
     </p>
   )

@@ -70,7 +70,10 @@ export async function createSignup(
     // Team trainings have no signups: the roster is the attendee list and members
     // answer "will you be there?" instead (see team-service).
     if (locked.team_id) {
-      throw new ConflictError('activity.team_event', 'Team trainings have no signup; use availability');
+      throw new ConflictError(
+        'activity.team_event',
+        'Team trainings have no signup; use availability',
+      );
     }
     assertSignupAllowed(locked);
     await assertEligible(ctx, activityId, memberId, locked.visibility);

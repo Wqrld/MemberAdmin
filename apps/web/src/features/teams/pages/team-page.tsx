@@ -46,8 +46,15 @@ import {
   type TeamDetail,
   type TeamTrainingView,
 } from "../api"
-import { CancelTrainingDialog, TrainingDialog } from "../components/training-dialogs"
-import { NextSessionCard, SessionRow, type SessionPerms } from "../components/session-card"
+import {
+  CancelTrainingDialog,
+  TrainingDialog,
+} from "../components/training-dialogs"
+import {
+  NextSessionCard,
+  SessionRow,
+  type SessionPerms,
+} from "../components/session-card"
 import { RosterPanel } from "../components/roster-panel"
 import { SeasonPanel } from "../components/season-panel"
 
@@ -108,10 +115,19 @@ function EditTeamDialog({
             />
           </div>
           <DialogFooter className="gap-2 sm:gap-2">
-            <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 sm:h-8"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" className="h-11 sm:h-8" disabled={update.isPending || !name.trim()}>
+            <Button
+              type="submit"
+              className="h-11 sm:h-8"
+              disabled={update.isPending || !name.trim()}
+            >
               {t("common.save")}
             </Button>
           </DialogFooter>
@@ -129,7 +145,9 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
   const [showAll, setShowAll] = React.useState(false)
   const [scheduling, setScheduling] = React.useState(false)
   const [editing, setEditing] = React.useState<TeamTrainingView | null>(null)
-  const [cancelling, setCancelling] = React.useState<TeamTrainingView | null>(null)
+  const [cancelling, setCancelling] = React.useState<TeamTrainingView | null>(
+    null
+  )
 
   const perms: SessionPerms = {
     canManage: team.access.canManage,
@@ -139,7 +157,12 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
 
   if (upcoming.isPending) return <Skeleton className="h-72 w-full" />
   if (upcoming.isError)
-    return <ErrorState error={upcoming.error} onRetry={() => void upcoming.refetch()} />
+    return (
+      <ErrorState
+        error={upcoming.error}
+        onRetry={() => void upcoming.refetch()}
+      />
+    )
 
   const all = upcoming.data
   const next = all.find((training) => training.status !== "CANCELLED")
@@ -154,7 +177,9 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
           icon={CalendarPlus}
           title={t("trainings.emptyTitle")}
           description={
-            perms.canManage && !archived ? t("trainings.emptyBodyManage") : t("trainings.emptyBody")
+            perms.canManage && !archived
+              ? t("trainings.emptyBodyManage")
+              : t("trainings.emptyBody")
           }
           action={
             perms.canManage && !archived ? (
@@ -194,7 +219,11 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
                 ))}
               </ul>
               {later.length > 5 && !showAll ? (
-                <Button variant="ghost" className="h-11 w-fit" onClick={() => setShowAll(true)}>
+                <Button
+                  variant="ghost"
+                  className="h-11 w-fit"
+                  onClick={() => setShowAll(true)}
+                >
                   {t("trainings.showAll", { count: later.length })}
                 </Button>
               ) : null}
@@ -204,7 +233,11 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
       )}
 
       {perms.canManage && !archived && all.length > 0 ? (
-        <Button variant="outline" className="h-11 w-fit" onClick={() => setScheduling(true)}>
+        <Button
+          variant="outline"
+          className="h-11 w-fit"
+          onClick={() => setScheduling(true)}
+        >
           <CalendarPlus aria-hidden /> {t("trainings.schedule")}
         </Button>
       ) : null}
@@ -220,7 +253,10 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
             {t("trainings.past")}
             <ChevronDown
               aria-hidden
-              className={cn("size-4 transition-transform motion-reduce:transition-none", showPast && "rotate-180")}
+              className={cn(
+                "size-4 transition-transform motion-reduce:transition-none",
+                showPast && "rotate-180"
+              )}
             />
           </button>
         </h2>
@@ -228,9 +264,14 @@ function TrainingsPanel({ team }: { team: TeamDetail }) {
           past.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : past.isError ? (
-            <ErrorState error={past.error} onRetry={() => void past.refetch()} />
+            <ErrorState
+              error={past.error}
+              onRetry={() => void past.refetch()}
+            />
           ) : past.data.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("trainings.noPast")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("trainings.noPast")}
+            </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {past.data.map((training) => (
@@ -317,19 +358,30 @@ export function TeamPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{data.season.name}</Badge>
                     {data.myRole ? (
-                      <Badge variant="secondary">{t(`role.${data.myRole}`)}</Badge>
+                      <Badge variant="secondary">
+                        {t(`role.${data.myRole}`)}
+                      </Badge>
                     ) : null}
-                    {data.archived ? <Badge variant="destructive">{t("archived")}</Badge> : null}
+                    {data.archived ? (
+                      <Badge variant="destructive">{t("archived")}</Badge>
+                    ) : null}
                   </div>
                   {data.description ? (
-                    <p className="text-pretty text-muted-foreground">{data.description}</p>
+                    <p className="text-pretty text-muted-foreground">
+                      {data.description}
+                    </p>
                   ) : null}
                 </div>
                 {data.access.canManage ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
-                        <Button variant="ghost" size="icon" className="size-10" aria-label={t("menu")} />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-10"
+                          aria-label={t("menu")}
+                        />
                       }
                     >
                       <MoreHorizontal />
@@ -350,7 +402,10 @@ export function TeamPage() {
                             <ArchiveRestore /> {t("restore")}
                           </DropdownMenuItem>
                         ) : (
-                          <DropdownMenuItem variant="destructive" onClick={() => setArchiving(true)}>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => setArchiving(true)}
+                          >
                             <Archive /> {t("archive")}
                           </DropdownMenuItem>
                         )
@@ -360,7 +415,9 @@ export function TeamPage() {
                 ) : null}
               </header>
 
-              {data.access.canManage && !data.archived && data.warnings.length > 0 ? (
+              {data.access.canManage &&
+              !data.archived &&
+              data.warnings.length > 0 ? (
                 <Alert>
                   <TriangleAlert />
                   <AlertTitle>{t("warnings.title")}</AlertTitle>
@@ -371,12 +428,19 @@ export function TeamPage() {
               ) : null}
 
               <Tabs defaultValue="trainings">
-                <TabsList variant="line" className="w-full justify-start overflow-x-auto">
-                  <TabsTrigger value="trainings" className="h-10 flex-none px-3">
+                <TabsList
+                  variant="line"
+                  className="w-full justify-start overflow-x-auto"
+                >
+                  <TabsTrigger
+                    value="trainings"
+                    className="h-10 flex-none px-3"
+                  >
                     {t("tabs.trainings")}
                   </TabsTrigger>
                   <TabsTrigger value="team" className="h-10 flex-none px-3">
-                    <Users aria-hidden /> {t("tabs.team", { count: data.rosterCount })}
+                    <Users aria-hidden />{" "}
+                    {t("tabs.team", { count: data.rosterCount })}
                   </TabsTrigger>
                   {staffView ? (
                     <TabsTrigger value="season" className="h-10 flex-none px-3">
@@ -398,7 +462,11 @@ export function TeamPage() {
               </Tabs>
 
               {editing ? (
-                <EditTeamDialog team={data} open onOpenChange={(open) => !open && setEditing(false)} />
+                <EditTeamDialog
+                  team={data}
+                  open
+                  onOpenChange={(open) => !open && setEditing(false)}
+                />
               ) : null}
               <ConfirmDialog
                 open={archiving}

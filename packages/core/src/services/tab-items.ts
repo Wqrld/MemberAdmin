@@ -19,9 +19,16 @@ export interface TabSettings {
   minimumCents: number;
 }
 
-export async function loadTabSettings(tenantId: string, tx?: UnitOfWork['tx']): Promise<TabSettings> {
+export async function loadTabSettings(
+  tenantId: string,
+  tx?: UnitOfWork['tx'],
+): Promise<TabSettings> {
   const settings = await loadBillingSettings(tenantId, tx);
-  return { mode: settings.tabMode, billingDay: settings.tabBillingDay, minimumCents: settings.tabMinimumCents };
+  return {
+    mode: settings.tabMode,
+    billingDay: settings.tabBillingDay,
+    minimumCents: settings.tabMinimumCents,
+  };
 }
 
 // --- Item creation and retraction (used by the signup flow) --------------------------------
@@ -77,7 +84,9 @@ export async function retractActivityCharges(
   where: { signupId: string } | { activityId: string },
 ): Promise<void> {
   const scope: Prisma.ChargeWhereInput =
-    'signupId' in where ? { signupId: where.signupId } : { signup: { activityId: where.activityId } };
+    'signupId' in where
+      ? { signupId: where.signupId }
+      : { signup: { activityId: where.activityId } };
   const now = new Date();
 
   await uow.tx.charge.updateMany({
@@ -88,7 +97,14 @@ export async function retractActivityCharges(
   // Read after the update: a run that claimed an item first has committed by now.
   const invoiced = await uow.tx.charge.findMany({
     where: { ...scope, source: 'ACTIVITY', status: 'INVOICED', voidedAt: null },
-    select: { id: true, memberId: true, signupId: true, description: true, amountCents: true, currency: true },
+    select: {
+      id: true,
+      memberId: true,
+      signupId: true,
+      description: true,
+      amountCents: true,
+      currency: true,
+    },
   });
   for (const item of invoiced) {
     await uow.tx.charge.create({
@@ -150,4 +166,3 @@ export async function releaseTabItemsOfInvoice(
     });
   }
 }
-

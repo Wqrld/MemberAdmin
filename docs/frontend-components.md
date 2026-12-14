@@ -40,15 +40,15 @@ and `item` is the primitive the mobile card-list degradation is built from.
 
 ## 2. App shell and navigation
 
-| Need                        | Components                                          |
-| --------------------------- | --------------------------------------------------- |
-| Admin sidebar               | `sidebar` (start from block `sidebar-07`, icon-collapsible) |
+| Need                        | Components                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| Admin sidebar               | `sidebar` (start from block `sidebar-07`, icon-collapsible)                   |
 | Mobile nav                  | `sheet` (admin) — member bottom bar is a small custom component over `button` |
-| Location                    | `breadcrumb`                                        |
-| Public site header          | `navigation-menu`                                   |
-| User menu, row actions      | `dropdown-menu`, `avatar` (always with `AvatarFallback`) |
-| Command palette             | `command` inside `dialog`, `kbd` for shortcut hints |
-| Section switching in a page | `tabs`                                              |
+| Location                    | `breadcrumb`                                                                  |
+| Public site header          | `navigation-menu`                                                             |
+| User menu, row actions      | `dropdown-menu`, `avatar` (always with `AvatarFallback`)                      |
+| Command palette             | `command` inside `dialog`, `kbd` for shortcut hints                           |
+| Section switching in a page | `tabs`                                                                        |
 
 The sidebar is generated from `me.permissions`, so the same component renders a
 genuinely different tree for a treasurer and a trainer.
@@ -62,20 +62,20 @@ Covers `/admin/members`, `/admin/activities`, `/admin/campaigns`,
 `/admin/settings/webhooks`, `/admin/sponsors`, `/admin/finance/tiers`,
 `/admin/groups`, `/admin/roles`, `/admin/custom-fields`.
 
-| Need                        | Components                                                    |
-| --------------------------- | ------------------------------------------------------------- |
-| The table itself            | `table` + `@tanstack/react-table` (the shadcn "data table" is a documented pattern, not a registry item — build `<DataTable>` once) |
-| Mobile degradation          | `item` inside the shared `<ResponsiveList>`                    |
-| Status, counts, tags        | `badge`                                                        |
-| Row selection               | `checkbox`                                                     |
-| Row actions                 | `dropdown-menu`                                                |
-| Search box                  | `input-group` (`InputGroupInput` + icon addon + clear button)   |
-| Enum filters                | `toggle-group` for 2–5 options (activity status), `combobox` above that (member status is seven values, groups and committees are unbounded) |
-| Date-range filter           | `calendar` inside `popover`                                    |
-| View switches (list/calendar)| `button-group`                                                |
-| Loading                     | `skeleton` rows matching the real column widths                 |
-| Nothing to show             | `empty` — with the two variants from architecture §9            |
-| Paging                      | **Not `pagination`.** The API is cursor-paginated (`nextCursor`), so numbered pages are unrepresentable. Two `button`s, or infinite scroll on the member-facing lists. |
+| Need                          | Components                                                                                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The table itself              | `table` + `@tanstack/react-table` (the shadcn "data table" is a documented pattern, not a registry item — build `<DataTable>` once)                                    |
+| Mobile degradation            | `item` inside the shared `<ResponsiveList>`                                                                                                                            |
+| Status, counts, tags          | `badge`                                                                                                                                                                |
+| Row selection                 | `checkbox`                                                                                                                                                             |
+| Row actions                   | `dropdown-menu`                                                                                                                                                        |
+| Search box                    | `input-group` (`InputGroupInput` + icon addon + clear button)                                                                                                          |
+| Enum filters                  | `toggle-group` for 2–5 options (activity status), `combobox` above that (member status is seven values, groups and committees are unbounded)                           |
+| Date-range filter             | `calendar` inside `popover`                                                                                                                                            |
+| View switches (list/calendar) | `button-group`                                                                                                                                                         |
+| Loading                       | `skeleton` rows matching the real column widths                                                                                                                        |
+| Nothing to show               | `empty` — with the two variants from architecture §9                                                                                                                   |
+| Paging                        | **Not `pagination`.** The API is cursor-paginated (`nextCursor`), so numbered pages are unrepresentable. Two `button`s, or infinite scroll on the member-facing lists. |
 
 That last row is a genuine constraint people get wrong: `paginationSchema` has
 `cursor` and `limit`, no offset and no total count, so any UI implying "page 7 of
@@ -88,18 +88,18 @@ That last row is a genuine constraint people get wrong: `paginationSchema` has
 The forms rule from the shadcn guidance applies throughout: layout is
 `FieldGroup` + `Field`, never a `div` with `space-y-*`.
 
-| Need                                 | Components                                             |
-| ------------------------------------ | ------------------------------------------------------- |
-| Form wiring                          | `form` + `field` (react-hook-form + `zodResolver` over the contract schema) |
-| Text, long text                      | `input`, `textarea`                                     |
-| Choice                               | `select` / `native-select` (mobile-friendly), `radio-group`, `checkbox`, `switch` |
-| 2–7 options                          | `toggle-group`                                          |
-| Searchable entity picking            | `combobox` (member picker, committee, group, tier)      |
-| Money, URLs, slugs                   | `input-group` with an addon (`€`, `https://`, `.yourdomain.com`) |
-| Dates and datetimes                  | `calendar` in `popover`                                 |
-| Grouped booleans                     | `field` → `FieldSet` + `FieldLegend` (role permissions, webhook event types, custom-field options) |
-| Ordering                             | `slider` only where a number is meant; drag-reorder is custom (`dnd-kit`) for `position` fields |
-| Validation state                     | `data-invalid` on `Field`, `aria-invalid` on the control |
+| Need                      | Components                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Form wiring               | `form` + `field` (react-hook-form + `zodResolver` over the contract schema)                        |
+| Text, long text           | `input`, `textarea`                                                                                |
+| Choice                    | `select` / `native-select` (mobile-friendly), `radio-group`, `checkbox`, `switch`                  |
+| 2–7 options               | `toggle-group`                                                                                     |
+| Searchable entity picking | `combobox` (member picker, committee, group, tier)                                                 |
+| Money, URLs, slugs        | `input-group` with an addon (`€`, `https://`, `.yourdomain.com`)                                   |
+| Dates and datetimes       | `calendar` in `popover`                                                                            |
+| Grouped booleans          | `field` → `FieldSet` + `FieldLegend` (role permissions, webhook event types, custom-field options) |
+| Ordering                  | `slider` only where a number is meant; drag-reorder is custom (`dnd-kit`) for `position` fields    |
+| Validation state          | `data-invalid` on `Field`, `aria-invalid` on the control                                           |
 
 ---
 
@@ -180,19 +180,19 @@ inline while the slug check debounces.
 
 Each one is a deliberate addition, listed so none of them arrives by accident:
 
-| Package                                  | For                                        | Phase |
-| ---------------------------------------- | ------------------------------------------ | ----- |
-| `@tanstack/react-router`                 | routing, typed search params               | 0     |
-| `@tanstack/react-table`                  | the data table                             | 0     |
-| `react-hook-form`, `@hookform/resolvers@3` | forms against the zod v3 contracts       | 0     |
-| `react-i18next`, `i18next`               | en/nl                                      | 0     |
-| `culori`                                 | hex → OKLCH theme derivation, contrast math | 0     |
-| `lucide-react`                           | icons (shadcn default)                     | 0     |
-| `qrcode`                                 | TOTP QR rendered locally, never remotely   | 3     |
-| `rrule`                                  | recurrence build + occurrence preview      | 2     |
-| `dnd-kit`                                | drag-reorder for `position` fields         | 2     |
-| `@tiptap/*`                              | campaign WYSIWYG                           | 4     |
-| `recharts`                               | via `chart`, financial reports             | 4     |
+| Package                                    | For                                         | Phase |
+| ------------------------------------------ | ------------------------------------------- | ----- |
+| `@tanstack/react-router`                   | routing, typed search params                | 0     |
+| `@tanstack/react-table`                    | the data table                              | 0     |
+| `react-hook-form`, `@hookform/resolvers@3` | forms against the zod v3 contracts          | 0     |
+| `react-i18next`, `i18next`                 | en/nl                                       | 0     |
+| `culori`                                   | hex → OKLCH theme derivation, contrast math | 0     |
+| `lucide-react`                             | icons (shadcn default)                      | 0     |
+| `qrcode`                                   | TOTP QR rendered locally, never remotely    | 3     |
+| `rrule`                                    | recurrence build + occurrence preview       | 2     |
+| `dnd-kit`                                  | drag-reorder for `position` fields          | 2     |
+| `@tiptap/*`                                | campaign WYSIWYG                            | 4     |
+| `recharts`                                 | via `chart`, financial reports              | 4     |
 
 Deliberately **not** included: a date library (`Intl` plus the activity's own
 `timezone` covers it), a state manager (TanStack Query plus router search params

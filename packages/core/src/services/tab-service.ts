@@ -12,16 +12,16 @@ import {
   type TabPlanSkip,
   type TabRunParams,
 } from '@memberadmin/contracts';
-import {
-  Prisma,
-  forTenant,
-  systemClient,
-  withTenantTransaction,
-} from '@memberadmin/database';
+import { Prisma, forTenant, systemClient, withTenantTransaction } from '@memberadmin/database';
 import { assertPermission, assertSelfOrPermission } from '../authz';
 import { actorId, systemContext, type ServiceContext, type TenantContext } from '../context';
 import { ConflictError, NotFoundError } from '../errors';
-import { dueTabPeriodKey, localDate, nextTabBillingDate, type ScheduledTabMode } from '../finance/tab-schedule';
+import {
+  dueTabPeriodKey,
+  localDate,
+  nextTabBillingDate,
+  type ScheduledTabMode,
+} from '../finance/tab-schedule';
 import { logger } from '../observability/logger';
 import { enqueue } from '../queue/queues';
 import { recordAudit } from './audit-service';
@@ -32,7 +32,12 @@ import { loadTabSettings, type TabSettings } from './tab-items';
 import { isModuleEnabled } from './module-service';
 import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
-export { createActivityCharge, loadTabSettings, releaseTabItemsOfInvoice, retractActivityCharges } from './tab-items';
+export {
+  createActivityCharge,
+  loadTabSettings,
+  releaseTabItemsOfInvoice,
+  retractActivityCharges,
+} from './tab-items';
 
 /**
  * The activity tab.
@@ -96,7 +101,10 @@ function toItemView(row: ItemRow, now: Date): TabItemView {
 
 async function ranPeriods(tenantId: string): Promise<Set<string>> {
   const runs = await forTenant(tenantId).billingRun.findMany({
-    where: { periodKey: { startsWith: 'tab-' }, status: { in: ['PENDING', 'RUNNING', 'COMPLETED'] } },
+    where: {
+      periodKey: { startsWith: 'tab-' },
+      status: { in: ['PENDING', 'RUNNING', 'COMPLETED'] },
+    },
     select: { periodKey: true },
     take: 50,
     orderBy: { createdAt: 'desc' },
@@ -104,7 +112,11 @@ async function ranPeriods(tenantId: string): Promise<Set<string>> {
   return new Set(runs.map((run) => run.periodKey));
 }
 
-export async function nextTabDate(tenant: TenantContext, settings: TabSettings, now = new Date()): Promise<string | null> {
+export async function nextTabDate(
+  tenant: TenantContext,
+  settings: TabSettings,
+  now = new Date(),
+): Promise<string | null> {
   if (settings.mode !== 'MONTHLY' && settings.mode !== 'QUARTERLY') return null;
   return nextTabBillingDate(
     settings.mode,
@@ -115,7 +127,10 @@ export async function nextTabDate(tenant: TenantContext, settings: TabSettings, 
 }
 
 /** Which members have an active mandate (and the association can actually collect). */
-async function methodsFor(tenantId: string, memberIds: string[]): Promise<Map<string, TabCollectionMethod>> {
+async function methodsFor(
+  tenantId: string,
+  memberIds: string[],
+): Promise<Map<string, TabCollectionMethod>> {
   const result = new Map<string, TabCollectionMethod>();
   if (memberIds.length === 0) return result;
   const settings = await loadBillingSettings(tenantId);
@@ -144,7 +159,9 @@ export async function getMemberTab(ctx: ServiceContext, memberId: string): Promi
   });
   const items = rows.map((row) => toItemView(row, now));
   const totalCents = items.reduce((sum, item) => sum + item.amountCents, 0);
-  const billableCents = items.filter((item) => item.billable).reduce((sum, item) => sum + item.amountCents, 0);
+  const billableCents = items
+    .filter((item) => item.billable)
+    .reduce((sum, item) => sum + item.amountCents, 0);
   const method = (await methodsFor(ctx.tenant.id, [memberId])).get(memberId) ?? 'PAYMENT_LINK';
   return {
     mode: settings.mode,
@@ -186,7 +203,10 @@ export async function getTabOverview(ctx: ServiceContext): Promise<TabOverview> 
   const methods = await methodsFor(ctx.tenant.id, [...new Set(rows.map((r) => r.memberId))]);
 
   const members = new Map<string, TabMemberRow>();
-  const activities = new Map<string, { title: string; startsAt: Date; count: number; total: number }>();
+  const activities = new Map<
+    string,
+    { title: string; startsAt: Date; count: number; total: number }
+  >();
   for (const row of rows) {
     const entry =
       members.get(row.memberId) ??
@@ -206,7 +226,12 @@ export async function getTabOverview(ctx: ServiceContext): Promise<TabOverview> 
 
     const activity = row.signup?.activity;
     if (activity && row.amountCents > 0) {
-      const a = activities.get(activity.id) ?? { title: activity.title, startsAt: activity.startsAt, count: 0, total: 0 };
+      const a = activities.get(activity.id) ?? {
+        title: activity.title,
+        startsAt: activity.startsAt,
+        count: 0,
+        total: 0,
+      };
       a.count += 1;
       a.total += row.amountCents;
       activities.set(activity.id, a);
@@ -234,7 +259,10 @@ export async function getTabOverview(ctx: ServiceContext): Promise<TabOverview> 
 }
 
 /** Who still owes for one activity: on the tab, on an open invoice, or already paid. */
-export async function getActivityTab(ctx: ServiceContext, activityId: string): Promise<TabActivityDetail> {
+export async function getActivityTab(
+  ctx: ServiceContext,
+  activityId: string,
+): Promise<TabActivityDetail> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_READ);
   const db = forTenant(ctx.tenant.id);
   const activity = await db.activity.findUnique({
@@ -257,7 +285,20 @@ export async function getActivityTab(ctx: ServiceContext, activityId: string): P
       voidedAt: true,
       member: { select: memberSelect },
       signup: { select: { guestCount: true } },
-      rolledUpInto: { select: { invoice: { select: { id: true, number: true, status: true, paidCents: true, totalCents: true, creditedCents: true } } } },
+      rolledUpInto: {
+        select: {
+          invoice: {
+            select: {
+              id: true,
+              number: true,
+              status: true,
+              paidCents: true,
+              totalCents: true,
+              creditedCents: true,
+            },
+          },
+        },
+      },
     },
     take: LIST_LIMIT,
   });
@@ -305,12 +346,19 @@ interface InternalTabPlan {
 }
 
 const formatLineDate = (date: Date, locale: string, timeZone: string): string =>
-  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone }).format(date);
+  new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }).format(date);
 
 function lineDescription(row: ItemRow, tenant: TenantContext): string {
   const nl = tenant.locale.toLowerCase().startsWith('nl');
   const title = row.signup?.activity.title ?? row.description;
-  const when = row.signup ? ` (${formatLineDate(row.signup.activity.startsAt, tenant.locale, tenant.timezone)})` : '';
+  const when = row.signup
+    ? ` (${formatLineDate(row.signup.activity.startsAt, tenant.locale, tenant.timezone)})`
+    : '';
   const guests = row.signup?.guestCount
     ? nl
       ? `, jij + ${row.signup.guestCount} ${row.signup.guestCount === 1 ? 'gast' : 'gasten'}`
@@ -332,7 +380,10 @@ export async function computeTabPlan(
   const db = forTenant(tenant.id);
   const settings = await loadTabSettings(tenant.id);
   const rows = await db.charge.findMany({
-    where: { status: TAB_STATUS, ...(params.memberIds ? { memberId: { in: params.memberIds } } : {}) },
+    where: {
+      status: TAB_STATUS,
+      ...(params.memberIds ? { memberId: { in: params.memberIds } } : {}),
+    },
     select: { ...itemSelect, member: { select: memberSelect } },
     orderBy: [{ memberId: 'asc' }, { createdAt: 'asc' }],
   });
@@ -357,14 +408,21 @@ export async function computeTabPlan(
     else if (member.deletedAt) skip('member_trashed');
     else if (totalCents === 0) skip('zero_total');
     else if (totalCents < 0) skip('credit_balance');
-    else if (!params.includeBelowMinimum && !isFinalMember(member.status) && totalCents < settings.minimumCents) {
+    else if (
+      !params.includeBelowMinimum &&
+      !isFinalMember(member.status) &&
+      totalCents < settings.minimumCents
+    ) {
       skip('below_minimum');
     } else {
       members.push({
         memberId,
         displayName: name,
         chargeIds: items.map((item) => item.id),
-        lines: items.map((item) => ({ description: lineDescription(item, tenant), unitCents: item.amountCents })),
+        lines: items.map((item) => ({
+          description: lineDescription(item, tenant),
+          unitCents: item.amountCents,
+        })),
         totalCents,
       });
     }
@@ -413,12 +471,18 @@ async function createRun(
       where: { status: { in: ['PENDING', 'RUNNING'] } },
       select: { id: true },
     });
-    if (running) throw new ConflictError('billing_run.in_progress', 'Another billing run is still in progress');
+    if (running)
+      throw new ConflictError(
+        'billing_run.in_progress',
+        'Another billing run is still in progress',
+      );
     const run = await uow.tx.billingRun.create({
       data: {
         tenantId: ctx.tenant.id,
         periodKey,
-        params: JSON.parse(JSON.stringify({ ...params, kind: 'TAB', scheduled })) as Prisma.InputJsonValue,
+        params: JSON.parse(
+          JSON.stringify({ ...params, kind: 'TAB', scheduled }),
+        ) as Prisma.InputJsonValue,
         candidates: plan.invoiceCount + plan.skipped.length,
         currency: ctx.tenant.currency,
         createdById: actorId(ctx.actor),
@@ -428,7 +492,12 @@ async function createRun(
       action: 'tab_run.created',
       entityType: 'BillingRun',
       entityId: run.id,
-      after: { periodKey, scheduled, expectedInvoices: plan.invoiceCount, expectedCents: plan.totalCents },
+      after: {
+        periodKey,
+        scheduled,
+        expectedInvoices: plan.invoiceCount,
+        expectedCents: plan.totalCents,
+      },
     });
     uow.afterCommit(() => enqueue('billing', { tenantId: ctx.tenant.id, runId: run.id }));
     return {
@@ -453,13 +522,20 @@ async function createRun(
 }
 
 /** "Bill now": the board bills the tab outside the schedule. */
-export async function createTabRun(ctx: ServiceContext, params: TabRunParams): Promise<BillingRunView> {
+export async function createTabRun(
+  ctx: ServiceContext,
+  params: TabRunParams,
+): Promise<BillingRunView> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   const { plan } = await computeTabPlan(ctx.tenant, params);
   if (plan.invoiceCount === 0) {
-    throw new ConflictError('tab_run.nothing_to_bill', 'There is nothing to bill on the tab right now');
+    throw new ConflictError(
+      'tab_run.nothing_to_bill',
+      'There is nothing to bill on the tab right now',
+    );
   }
-  return (await createRun(ctx, params, manualPeriodKey(new Date(), ctx.tenant.timezone), false)).run;
+  return (await createRun(ctx, params, manualPeriodKey(new Date(), ctx.tenant.timezone), false))
+    .run;
 }
 
 /**
@@ -472,7 +548,15 @@ export async function runTabRun(tenantId: string, runId: string): Promise<void> 
   if (!run || run.status === 'COMPLETED') return;
   const tenant = await db.tenant.findUniqueOrThrow({
     where: { id: tenantId },
-    select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      timezone: true,
+      locale: true,
+      currency: true,
+      requiresApproval: true,
+    },
   });
   const ctx = systemContext(tenant, `tab-run:${runId}`);
   const params = run.params as unknown as TabRunParams;
@@ -521,7 +605,12 @@ export async function runTabRun(tenantId: string, runId: string): Promise<void> 
         totalCents += created.totalCents;
       } catch (error) {
         if (error instanceof TabChangedError) {
-          allSkipped.push({ memberId: member.memberId, displayName: member.displayName, reason: 'changed', totalCents: member.totalCents } as never);
+          allSkipped.push({
+            memberId: member.memberId,
+            displayName: member.displayName,
+            reason: 'changed',
+            totalCents: member.totalCents,
+          } as never);
           continue;
         }
         throw error;
@@ -542,7 +631,13 @@ export async function runTabRun(tenantId: string, runId: string): Promise<void> 
       });
       uow.publish({
         type: 'billing_run.completed',
-        payload: { runId, periodKey: run.periodKey, invoiced, totalCents, skipped: allSkipped.length },
+        payload: {
+          runId,
+          periodKey: run.periodKey,
+          invoiced,
+          totalCents,
+          skipped: allSkipped.length,
+        },
       });
       await recordAudit(uow, ctx, {
         action: 'tab_run.completed',
@@ -555,7 +650,10 @@ export async function runTabRun(tenantId: string, runId: string): Promise<void> 
     await withTenantTransaction(tenantId, (uow) =>
       uow.tx.billingRun.update({
         where: { id: runId },
-        data: { status: 'FAILED', error: error instanceof Error ? error.message.slice(0, 500) : 'unknown' },
+        data: {
+          status: 'FAILED',
+          error: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+        },
       }),
     );
     throw error;
@@ -575,8 +673,20 @@ class TabChangedError extends Error {
  */
 export async function startDueTabRuns(now: Date = new Date()): Promise<number> {
   const tenants = await systemClient().tenant.findMany({
-    where: { deletedAt: null, status: { in: ['TRIAL', 'ACTIVE'] }, billingSettings: { tabMode: { in: ['MONTHLY', 'QUARTERLY'] } } },
-    select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+    where: {
+      deletedAt: null,
+      status: { in: ['TRIAL', 'ACTIVE'] },
+      billingSettings: { tabMode: { in: ['MONTHLY', 'QUARTERLY'] } },
+    },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      timezone: true,
+      locale: true,
+      currency: true,
+      requiresApproval: true,
+    },
   });
   let started = 0;
   for (const tenant of tenants) {
@@ -610,10 +720,19 @@ export async function queueFinalTab(tenant: TenantContext, memberId: string): Pr
   try {
     const settings = await loadTabSettings(tenant.id);
     if (settings.mode === 'OFF') return;
-    const params: TabRunParams = { memberIds: [memberId], includeBelowMinimum: true, sendEmails: true };
+    const params: TabRunParams = {
+      memberIds: [memberId],
+      includeBelowMinimum: true,
+      sendEmails: true,
+    };
     const { plan } = await computeTabPlan(tenant, params);
     if (plan.invoiceCount === 0) return;
-    await createRun(systemContext(tenant, 'resignation:final-tab'), params, manualPeriodKey(new Date(), tenant.timezone), false);
+    await createRun(
+      systemContext(tenant, 'resignation:final-tab'),
+      params,
+      manualPeriodKey(new Date(), tenant.timezone),
+      false,
+    );
   } catch (error) {
     // Never fail a resignation over this. If another run is busy the member is picked up by the
     // next one: members who left skip the minimum.
@@ -622,7 +741,11 @@ export async function queueFinalTab(tenant: TenantContext, memberId: string): Pr
 }
 
 /** The treasurer gives up on a tab (e.g. an anonymised member): items are written off, not deleted. */
-export async function writeOffTab(ctx: ServiceContext, memberId: string, reason?: string): Promise<{ writtenOff: number }> {
+export async function writeOffTab(
+  ctx: ServiceContext,
+  memberId: string,
+  reason?: string,
+): Promise<{ writtenOff: number }> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   return withTenantTransaction(ctx.tenant.id, async (uow) => {
     const result = await uow.tx.charge.updateMany({

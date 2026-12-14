@@ -22,7 +22,9 @@ export async function ensureE2eData() {
 
 async function ensureAlfa() {
   const alfa = TENANTS.alfa
-  const bootstrap = await hfetch(`${API_URL}/api/tenant/bootstrap`, { headers: { host: alfa.host } })
+  const bootstrap = await hfetch(`${API_URL}/api/tenant/bootstrap`, {
+    headers: { host: alfa.host },
+  })
   if (bootstrap.status === 404) {
     const res = await hfetch(`${API_URL}/provisioning`, {
       method: "POST",
@@ -36,12 +38,20 @@ async function ensureAlfa() {
         ownerLastName: "Alfa",
       }),
     })
-    if (!res.ok) throw new Error(`e2e seed: provisioning ${alfa.slug} failed (${res.status}): ${await res.text()}`)
+    if (!res.ok)
+      throw new Error(
+        `e2e seed: provisioning ${alfa.slug} failed (${res.status}): ${await res.text()}`
+      )
   } else if (!bootstrap.ok) {
-    throw new Error(`e2e seed: bootstrap for ${alfa.host} answered ${bootstrap.status}`)
+    throw new Error(
+      `e2e seed: bootstrap for ${alfa.host} answered ${bootstrap.status}`
+    )
   }
   const board = await apiAs("alfaBoard")
-  await board.patch("/settings", { name: "Test Vereniging Alfa", locale: "en-GB" })
+  await board.patch("/settings", {
+    name: "Test Vereniging Alfa",
+    locale: "en-GB",
+  })
   await board.put("/settings/modules", { modules: ALL_MODULES_ON })
 }
 
@@ -57,7 +67,8 @@ const DEMO_FORMS = [
     consents: [
       {
         purpose: "DATA_SHARING",
-        label: "Ik geef toestemming voor het delen van mijn gegevens met de bond",
+        label:
+          "Ik geef toestemming voor het delen van mijn gegevens met de bond",
         required: false,
       },
     ],
@@ -74,7 +85,11 @@ const DEMO_FORMS = [
 async function ensureDemo() {
   const board = await apiAs("board")
   const billing = await board.get("/settings/billing")
-  if (!billing.creditorId || !billing.creditorName || !billing.creditorIbanMasked)
+  if (
+    !billing.creditorId ||
+    !billing.creditorName ||
+    !billing.creditorIbanMasked
+  )
     await board.put("/settings/billing", {
       creditorId: "NL69ZZZ123456780000",
       creditorName: "U.S.V. Demo",
@@ -86,7 +101,10 @@ async function ensureDemo() {
   const forms = (await board.get("/signup-forms")).items as Form[]
   for (const spec of DEMO_FORMS) {
     const tier = tiers.find((t) => t.name === spec.tier)
-    if (!tier) throw new Error(`e2e seed: demo has no tier "${spec.tier}"; run npm run db:seed first`)
+    if (!tier)
+      throw new Error(
+        `e2e seed: demo has no tier "${spec.tier}"; run npm run db:seed first`
+      )
     const body = {
       title: spec.title,
       tierId: tier.id,

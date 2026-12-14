@@ -7,7 +7,9 @@ export const adminSponsorRoutes = [
   createRoute({
     getParentRoute: () => adminRoute,
     path: "/admin/sponsors",
-    beforeLoad: guardPermission("/admin/sponsors", [PERMISSIONS.SETTINGS_MANAGE]),
+    beforeLoad: guardPermission("/admin/sponsors", [
+      PERMISSIONS.SETTINGS_MANAGE,
+    ]),
     loader: () => loadNamespaces(["admin-sponsors"]),
     component: lazyRouteComponent(
       () => import("./pages/sponsors-page"),

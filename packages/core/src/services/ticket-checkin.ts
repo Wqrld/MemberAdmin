@@ -124,7 +124,14 @@ export async function scanTicketOrder(
       where: { id: claims.activityId },
       select: { id: true, title: true },
     });
-    return ticketOrderResult(ctx, other ? 'WRONG_ACTIVITY' : 'INVALID_CODE', null, activity.id, totals, other);
+    return ticketOrderResult(
+      ctx,
+      other ? 'WRONG_ACTIVITY' : 'INVALID_CODE',
+      null,
+      activity.id,
+      totals,
+      other,
+    );
   }
   const order = await db.ticketOrder.findFirst({
     where: { id: claims.orderId, activityId: activity.id },

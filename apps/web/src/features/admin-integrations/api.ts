@@ -25,9 +25,10 @@ function useInvalidate(scope: "api-keys" | "webhooks") {
   const queryClient = useQueryClient()
   return () =>
     queryClient.invalidateQueries({
-      queryKey: queryKeys.integrations[scope === "api-keys" ? "apiKeys" : "webhooks"](
-        tenantId
-      ),
+      queryKey:
+        queryKeys.integrations[scope === "api-keys" ? "apiKeys" : "webhooks"](
+          tenantId
+        ),
     })
 }
 
@@ -114,8 +115,13 @@ export function useCreateWebhook() {
 export function useUpdateWebhook() {
   const invalidate = useInvalidate("webhooks")
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateWebhookEndpointInput }) =>
-      api.patch<WebhookEndpointView>(`/webhooks/${id}`, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string
+      input: UpdateWebhookEndpointInput
+    }) => api.patch<WebhookEndpointView>(`/webhooks/${id}`, input),
     onSuccess: () => void invalidate(),
   })
 }

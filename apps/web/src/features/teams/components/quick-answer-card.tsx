@@ -65,17 +65,23 @@ export function NextAnswer({ team }: { team: TeamSummary }) {
     <div className="flex flex-col gap-2 border-t pt-3">
       <p className="text-sm">
         <span className="font-medium">
-          {formatDayLabel(start, session.timezone)}, {formatTime(start, session.timezone)}
+          {formatDayLabel(start, session.timezone)},{" "}
+          {formatTime(start, session.timezone)}
         </span>
         {session.locationName ? (
-          <span className="text-muted-foreground"> · {session.locationName}</span>
+          <span className="text-muted-foreground">
+            {" "}
+            · {session.locationName}
+          </span>
         ) : null}
       </p>
       <AnswerButtons
         size="sm"
         value={session.myAvailability}
         label={t("answer.prompt")}
-        onChange={(response) => answer.mutate({ trainingId: session.id, response })}
+        onChange={(response) =>
+          answer.mutate({ trainingId: session.id, response })
+        }
       />
     </div>
   )

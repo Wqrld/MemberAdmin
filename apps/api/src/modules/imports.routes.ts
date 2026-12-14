@@ -88,9 +88,7 @@ export function importRoutes(): Router {
     validateParams(idParamSchema),
     validateBody(z.object({ skipInvalidRows: z.boolean().default(false) })),
     handler(async (req, res) => {
-      res
-        .status(202)
-        .json(await commitImport(requireContext(req).ctx, req.params.id!, req.body));
+      res.status(202).json(await commitImport(requireContext(req).ctx, req.params.id!, req.body));
     }),
   );
 

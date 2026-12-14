@@ -172,7 +172,10 @@ export async function deleteGroup(ctx: ServiceContext, groupId: string): Promise
     if (!group) throw new NotFoundError('Group');
     // A team's roster is its group; archive the team instead.
     if (await uow.tx.team.findFirst({ where: { groupId }, select: { id: true } })) {
-      throw new ConflictError('group.is_team', 'This group is the roster of a team; archive the team instead');
+      throw new ConflictError(
+        'group.is_team',
+        'This group is the roster of a team; archive the team instead',
+      );
     }
 
     await uow.tx.memberGroupMembership.deleteMany({ where: { groupId } });

@@ -3,8 +3,18 @@ import { systemClient } from '@memberadmin/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ForbiddenError } from '../src/errors';
 import { getTenantBootstrap } from '../src/services/tenant-service';
-import { createSponsor, deleteSponsor, listSponsors, updateSponsor } from '../src/services/sponsor-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createSponsor,
+  deleteSponsor,
+  listSponsors,
+  updateSponsor,
+} from '../src/services/sponsor-service';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 describe('sponsor contract', () => {
   const base = { name: 'Bakkerij Bloem' };
@@ -20,7 +30,9 @@ describe('sponsor contract', () => {
     const window = { startsAt: '2027-02-01', endsAt: '2027-01-01' };
     expect(sponsorSchema.safeParse({ ...base, ...window }).success).toBe(false);
     expect(sponsorUpdateSchema.safeParse(window).success).toBe(false);
-    expect(sponsorUpdateSchema.safeParse({ startsAt: '2027-01-01', endsAt: '2027-01-01' }).success).toBe(true);
+    expect(
+      sponsorUpdateSchema.safeParse({ startsAt: '2027-01-01', endsAt: '2027-01-01' }).success,
+    ).toBe(true);
   });
 
   it('defaults to the footer and rejects unknown placements', () => {
@@ -66,7 +78,10 @@ describe.skipIf(!available)('sponsor service', () => {
 
   it('creates a sponsor with a resolved image URL and lists it', async () => {
     const imageFileId = await upload(t);
-    const created = await createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Bloem', imageFileId, weight: 100 }));
+    const created = await createSponsor(
+      t.boardCtx,
+      sponsorSchema.parse({ name: 'Bloem', imageFileId, weight: 100 }),
+    );
     expect(created.imageUrl).toMatch(/^\/test\/sponsor\//);
     expect(created.placement).toBe('footer');
 
@@ -75,20 +90,27 @@ describe.skipIf(!available)('sponsor service', () => {
   });
 
   it('requires settings:manage', async () => {
-    await expect(listSponsors(t.memberCtx(memberId), { limit: 10 })).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(createSponsor(t.memberCtx(memberId), sponsorSchema.parse({ name: 'X' }))).rejects.toBeInstanceOf(
+    await expect(listSponsors(t.memberCtx(memberId), { limit: 10 })).rejects.toBeInstanceOf(
       ForbiddenError,
     );
+    await expect(
+      createSponsor(t.memberCtx(memberId), sponsorSchema.parse({ name: 'X' })),
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
-  it('refuses images that are not this tenant\'s live public SPONSOR upload of a raster type', async () => {
-    const make = (imageFileId: string) => createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Bad', imageFileId }));
+  it("refuses images that are not this tenant's live public SPONSOR upload of a raster type", async () => {
+    const make = (imageFileId: string) =>
+      createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Bad', imageFileId }));
     await expect(make(await upload(other))).rejects.toMatchObject({ code: 'validation_failed' }); // other tenant
-    await expect(make(await upload(t, { purpose: 'LOGO' }))).rejects.toMatchObject({ code: 'validation_failed' });
+    await expect(make(await upload(t, { purpose: 'LOGO' }))).rejects.toMatchObject({
+      code: 'validation_failed',
+    });
     await expect(make(await upload(t, { contentType: 'image/svg+xml' }))).rejects.toMatchObject({
       code: 'validation_failed',
     });
-    await expect(make(await upload(t, { deletedAt: new Date() }))).rejects.toMatchObject({ code: 'validation_failed' });
+    await expect(make(await upload(t, { deletedAt: new Date() }))).rejects.toMatchObject({
+      code: 'validation_failed',
+    });
   });
 
   it('checks the merged window on a partial update', async () => {
@@ -96,10 +118,16 @@ describe.skipIf(!available)('sponsor service', () => {
       t.boardCtx,
       sponsorSchema.parse({ name: 'Window', startsAt: '2027-03-01', endsAt: '2027-04-01' }),
     );
-    await expect(updateSponsor(t.boardCtx, s.id, { endsAt: new Date('2027-02-01') })).rejects.toMatchObject({
+    await expect(
+      updateSponsor(t.boardCtx, s.id, { endsAt: new Date('2027-02-01') }),
+    ).rejects.toMatchObject({
       code: 'validation_failed',
     });
-    const ok = await updateSponsor(t.boardCtx, s.id, sponsorUpdateSchema.parse({ endsAt: '2027-05-01' }));
+    const ok = await updateSponsor(
+      t.boardCtx,
+      s.id,
+      sponsorUpdateSchema.parse({ endsAt: '2027-05-01' }),
+    );
     expect(ok.endsAt).toMatch(/^2027-05-01/);
   });
 
@@ -107,7 +135,10 @@ describe.skipIf(!available)('sponsor service', () => {
     const db = systemClient();
     const first = await upload(t);
     const second = await upload(t);
-    const s = await createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Images', imageFileId: first }));
+    const s = await createSponsor(
+      t.boardCtx,
+      sponsorSchema.parse({ name: 'Images', imageFileId: first }),
+    );
 
     await updateSponsor(t.boardCtx, s.id, { imageFileId: second });
     expect((await db.fileObject.findUnique({ where: { id: first } }))?.deletedAt).not.toBeNull();
@@ -124,7 +155,10 @@ describe.skipIf(!available)('sponsor service', () => {
   it('shows only sponsors inside their window on the public bootstrap', async () => {
     const day = 86_400_000;
     const at = (offset: number) => new Date(Date.now() + offset * day);
-    await createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Live-now', startsAt: at(-1), endsAt: at(1) }));
+    await createSponsor(
+      t.boardCtx,
+      sponsorSchema.parse({ name: 'Live-now', startsAt: at(-1), endsAt: at(1) }),
+    );
     await createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Future', startsAt: at(5) }));
     await createSponsor(t.boardCtx, sponsorSchema.parse({ name: 'Past', endsAt: at(-5) }));
 

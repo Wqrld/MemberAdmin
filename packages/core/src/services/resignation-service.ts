@@ -7,7 +7,13 @@ import {
   type ResignationStatus,
   type ResignationView,
 } from '@memberadmin/contracts';
-import { Prisma, forTenant, systemClient, withTenantTransaction, type UnitOfWork } from '@memberadmin/database';
+import {
+  Prisma,
+  forTenant,
+  systemClient,
+  withTenantTransaction,
+  type UnitOfWork,
+} from '@memberadmin/database';
 import { assertPermission, isSelf } from '../authz';
 import { actorId, systemContext, type ServiceContext } from '../context';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors';
@@ -87,7 +93,10 @@ export async function requestResignation(
       select: { id: true },
     });
     if (open) {
-      throw new ConflictError('resignation.already_requested', 'A resignation is already in progress');
+      throw new ConflictError(
+        'resignation.already_requested',
+        'A resignation is already in progress',
+      );
     }
 
     const row = await uow.tx.resignationRequest.create({
@@ -240,9 +249,7 @@ export async function decideResignation(
         note: input.note ?? '',
       },
     });
-    return toView(
-      await uow.tx.resignationRequest.findUniqueOrThrow({ where: { id }, select }),
-    );
+    return toView(await uow.tx.resignationRequest.findUniqueOrThrow({ where: { id }, select }));
   });
 }
 
@@ -275,7 +282,12 @@ async function applyResignation(uow: UnitOfWork, ctx: ServiceContext, id: string
   for (const m of cancelling) {
     uow.publish({
       type: 'membership.cancelled',
-      payload: { membershipId: m.id, memberId: request.memberId, tierId: m.tierId, reason: 'resignation' },
+      payload: {
+        membershipId: m.id,
+        memberId: request.memberId,
+        tierId: m.tierId,
+        reason: 'resignation',
+      },
     });
   }
   await uow.tx.membership.updateMany({

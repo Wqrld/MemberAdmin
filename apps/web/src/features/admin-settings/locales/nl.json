@@ -123,7 +123,8 @@
         "tab_run": "Rekeningrun",
         "team": "Team",
         "team_season": "Seizoen",
-        "ticket": "Kaartje"
+        "ticket": "Kaartje",
+        "consent": "Toestemming"
       },
       "verb": {
         "created": "aangemaakt",
@@ -239,7 +240,15 @@
         "orders_cancelled": "bestellingen geannuleerd",
         "type_created": "soort aangemaakt",
         "type_updated": "soort bijgewerkt",
-        "test_email_sent": "testmail verstuurd"
+        "test_email_sent": "testmail verstuurd",
+        "approved": "goedgekeurd",
+        "other_sessions_revoked": "andere sessies beëindigd",
+        "password_changed": "wachtwoord gewijzigd",
+        "type_archived": "soort gearchiveerd",
+        "type_deleted": "soort verwijderd",
+        "bounced": "niet afgeleverd (bounce)",
+        "complaint": "als spam gemarkeerd",
+        "given": "gegeven"
       },
       "action": {
         "expense_claim": {

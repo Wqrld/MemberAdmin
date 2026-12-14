@@ -11,7 +11,11 @@ import { ensureE2eData } from "./helpers/seed"
 export default async function globalSetup() {
   const checks: [string, string, Record<string, string>?][] = [
     ["API", `${API_URL}/api/tenant/bootstrap`, { host: "demo.localhost" }],
-    ["API testalfa", `${API_URL}/api/tenant/bootstrap`, { host: "testalfa.localhost" }],
+    [
+      "API testalfa",
+      `${API_URL}/api/tenant/bootstrap`,
+      { host: "testalfa.localhost" },
+    ],
     ["Vite", `http://127.0.0.1:${WEB_PORT}/`],
     ["Mailpit", `${MAILPIT}/api/v1/info`],
   ]
@@ -21,9 +25,13 @@ export default async function globalSetup() {
       throw new Error(`E2E prerequisite not reachable: ${name} (${url})`)
   }
   try {
-    const keys = execFileSync("redis-cli", ["-p", "56379", "--scan", "--pattern", "ratelimit:*"], {
-      encoding: "utf8",
-    })
+    const keys = execFileSync(
+      "redis-cli",
+      ["-p", "56379", "--scan", "--pattern", "ratelimit:*"],
+      {
+        encoding: "utf8",
+      }
+    )
       .split("\n")
       .filter(Boolean)
     if (keys.length) execFileSync("redis-cli", ["-p", "56379", "del", ...keys])

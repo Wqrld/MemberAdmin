@@ -20,10 +20,22 @@ export const CAMPAIGN_VARIABLES: MergeVariable[] = [
   { name: 'full_name', description: 'Full display name', example: 'Anna de Vries' },
   { name: 'email', description: 'Email address of the recipient', example: 'anna@example.org' },
   { name: 'association_name', description: 'Name of the association', example: 'U.S.V. Demo' },
-  { name: 'open_amount', description: 'Total of the recipient\'s open invoices, formatted (empty when nothing is open)', example: '€ 45,00' },
+  {
+    name: 'open_amount',
+    description: "Total of the recipient's open invoices, formatted (empty when nothing is open)",
+    example: '€ 45,00',
+  },
   { name: 'open_invoice_count', description: 'Number of open invoices', example: '2' },
-  { name: 'portal_url', description: 'Address of the member portal', example: 'https://demo.example.org' },
-  { name: 'unsubscribe_url', description: 'Personal unsubscribe link (added to the footer automatically)', example: 'https://demo.example.org/api/email/unsubscribe/...' },
+  {
+    name: 'portal_url',
+    description: 'Address of the member portal',
+    example: 'https://demo.example.org',
+  },
+  {
+    name: 'unsubscribe_url',
+    description: 'Personal unsubscribe link (added to the footer automatically)',
+    example: 'https://demo.example.org/api/email/unsubscribe/...',
+  },
 ];
 
 export const templateLocaleSchema = z.enum(['en', 'nl']);

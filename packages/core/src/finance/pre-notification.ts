@@ -5,7 +5,8 @@
  */
 const DAY = 86_400_000;
 
-export const utcDay = (d: Date): Date => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+export const utcDay = (d: Date): Date =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
 export function rollToBusinessDay(date: Date): Date {
   const out = utcDay(date);

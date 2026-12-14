@@ -41,7 +41,11 @@ function signature(body: string): Buffer {
  */
 export function signUnsubscribeToken(tenantId: string, email: string, messageId?: string): string {
   const body = b64(
-    JSON.stringify({ t: tenantId, e: normaliseEmail(email), ...(messageId ? { m: messageId } : {}) }),
+    JSON.stringify({
+      t: tenantId,
+      e: normaliseEmail(email),
+      ...(messageId ? { m: messageId } : {}),
+    }),
   );
   return `${body}.${b64(signature(body))}`;
 }
@@ -58,7 +62,9 @@ export function verifyUnsubscribeToken(token: string): UnsubscribePayload | null
   }
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as UnsubscribePayload;
+    const parsed = JSON.parse(
+      Buffer.from(body, 'base64url').toString('utf8'),
+    ) as UnsubscribePayload;
     return typeof parsed.t === 'string' && typeof parsed.e === 'string' ? parsed : null;
   } catch {
     return null;
@@ -79,7 +85,7 @@ function payloadFor(tenant: TenantContext, token: string): UnsubscribePayload {
 const maskEmail = (email: string): string => {
   const [name = '', domain = ''] = email.split('@');
   return `${name.slice(0, 2)}${'*'.repeat(Math.max(name.length - 2, 1))}@${domain}`;
-}
+};
 
 export async function getUnsubscribeInfo(
   tenant: TenantContext,
@@ -258,7 +264,13 @@ export async function applyEmailEvents(input: EmailEventsInput): Promise<EmailEv
     const tenant = await base.tenant.findUniqueOrThrow({
       where: { id: tenantId },
       select: {
-        id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true,
+        id: true,
+        slug: true,
+        name: true,
+        timezone: true,
+        locale: true,
+        currency: true,
+        requiresApproval: true,
       },
     });
     const ctx = systemContext(tenant, 'email-webhook');

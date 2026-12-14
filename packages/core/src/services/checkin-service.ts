@@ -31,7 +31,12 @@ import {
   verifyTicketOrderToken,
   verifyTicketToken,
 } from './checkin-token';
-import { adjustTicketCheckIn, scanTicketOrder, ticketTotalsOf, undoTicketCheckIn } from './ticket-checkin';
+import {
+  adjustTicketCheckIn,
+  scanTicketOrder,
+  ticketTotalsOf,
+  undoTicketCheckIn,
+} from './ticket-checkin';
 import { queueEmail } from './mailer';
 import { isPrivacyModeOn, privacyRestrictedError, privacyRestricts } from './privacy-service';
 
@@ -126,7 +131,10 @@ function paymentOf(charges: SignupRow['charges']): CheckInPayment {
   return { status: 'PAID', openAmountCents: 0 };
 }
 
-async function memberNames(ctx: ServiceContext, ids: Array<string | null>): Promise<Map<string, string>> {
+async function memberNames(
+  ctx: ServiceContext,
+  ids: Array<string | null>,
+): Promise<Map<string, string>> {
   const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
   if (unique.length === 0) return new Map();
   const rows = await forTenant(ctx.tenant.id).member.findMany({
@@ -340,7 +348,9 @@ export async function scanCheckIn(
   // A public ticket order (version 2 token) instead of a member signup.
   const orderClaims = claims ? null : verifyTicketOrderToken(extractTicketToken(input.code));
   if (orderClaims && orderClaims.tenantId === ctx.tenant.id) {
-    return scanTicketOrder(ctx, activity, orderClaims, input.arrivedCount, (id) => totalsOf(ctx, id));
+    return scanTicketOrder(ctx, activity, orderClaims, input.arrivedCount, (id) =>
+      totalsOf(ctx, id),
+    );
   }
 
   if (!claims || claims.tenantId !== ctx.tenant.id) {
@@ -417,7 +427,11 @@ export async function manualCheckIn(
       checkInMethod: 'WALKIN',
     };
     const signup = existing
-      ? await uow.tx.activitySignup.update({ where: { id: existing.id }, data, select: { id: true } })
+      ? await uow.tx.activitySignup.update({
+          where: { id: existing.id },
+          data,
+          select: { id: true },
+        })
       : await uow.tx.activitySignup.create({
           data: { tenantId: ctx.tenant.id, activityId, memberId: member.id, ...data },
           select: { id: true },
@@ -571,7 +585,10 @@ export async function getCheckInSummary(
     take: hideRecent ? 0 : 20,
     select: signupSelect,
   });
-  const names = await memberNames(ctx, rows.map((row) => row.checkedInBy));
+  const names = await memberNames(
+    ctx,
+    rows.map((row) => row.checkedInBy),
+  );
   const recent: CheckInEntry[] = rows.map((row) => ({
     signupId: row.id,
     member: memberView(row.member),
@@ -702,7 +719,8 @@ export async function listMyTickets(
   ctx: ServiceContext,
   filter: { activityId?: string } = {},
 ): Promise<TicketView[]> {
-  if (ctx.actor.type !== 'MEMBER') throw new ForbiddenError('Sign in to see your tickets', 'not_a_member');
+  if (ctx.actor.type !== 'MEMBER')
+    throw new ForbiddenError('Sign in to see your tickets', 'not_a_member');
   const rows = await forTenant(ctx.tenant.id).activitySignup.findMany({
     where: {
       memberId: ctx.actor.memberId,
@@ -766,7 +784,10 @@ export async function listMyTickets(
  * in (people open it on the way to the door). The token is the capability; the
  * page shows the first name only.
  */
-export async function getPublicTicket(tenant: TenantContext, token: string): Promise<PublicTicketView> {
+export async function getPublicTicket(
+  tenant: TenantContext,
+  token: string,
+): Promise<PublicTicketView> {
   const claims = verifyTicketToken(extractTicketToken(token));
   if (!claims || claims.tenantId !== tenant.id) throw new NotFoundError('Ticket');
   const signup = await forTenant(tenant.id).activitySignup.findFirst({
@@ -778,7 +799,14 @@ export async function getPublicTicket(tenant: TenantContext, token: string): Pro
       guestCount: true,
       member: { select: { firstName: true, preferredName: true } },
       activity: {
-        select: { title: true, startsAt: true, endsAt: true, timezone: true, locationName: true, status: true },
+        select: {
+          title: true,
+          startsAt: true,
+          endsAt: true,
+          timezone: true,
+          locationName: true,
+          status: true,
+        },
       },
     },
   });

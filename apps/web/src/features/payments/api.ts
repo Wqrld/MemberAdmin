@@ -123,7 +123,9 @@ export function useMyPayments(poll: boolean) {
       const items = query.state.data?.items
       const settling =
         !items?.length ||
-        items.some((item) => item.status === "PENDING" || item.status === "AUTHORIZED")
+        items.some(
+          (item) => item.status === "PENDING" || item.status === "AUTHORIZED"
+        )
       return poll && settling ? 2500 : false
     },
   })
@@ -135,7 +137,8 @@ export function useMyMandate() {
   return useQuery({
     enabled,
     queryKey: key(tenantId, "mandate", "me"),
-    queryFn: ({ signal }) => api.get<MyMandate>("/members/me/mandate", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<MyMandate>("/members/me/mandate", { signal }),
   })
 }
 
@@ -146,7 +149,9 @@ export function useSignMandate() {
     mutationFn: (input: SignMandateInput) =>
       api.post("/members/me/mandate", input),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.billing.all(tenantId) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.billing.all(tenantId),
+      }),
   })
 }
 
@@ -156,7 +161,9 @@ export function useRevokeMyMandate() {
   return useMutation({
     mutationFn: () => api.delete("/members/me/mandate"),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.billing.all(tenantId) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.billing.all(tenantId),
+      }),
     onError: toastError,
   })
 }

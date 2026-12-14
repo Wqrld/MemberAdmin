@@ -5,7 +5,12 @@ import { updateBillingSettings } from '../src/services/billing-settings-service'
 import { loadInvoicePdfData } from '../src/services/invoice-pdf';
 import { createInvoice, getInvoice } from '../src/services/invoice-service';
 import { invalidateTenantCache } from '../src/tenancy/tenant-resolver';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -17,7 +22,12 @@ describe.skipIf(!available)('invoice pay links follow the onlinePayments module'
   let t: TestTenant;
   const stamp = Date.now();
   const render = (vars: Record<string, unknown>, locale: 'nl' | 'en') =>
-    renderTemplate('invoice.new', { tenantName: 'Test Vereniging', primaryColor: '#123456', appUrl: 'http://x.test' } as never, vars, { locale });
+    renderTemplate(
+      'invoice.new',
+      { tenantName: 'Test Vereniging', primaryColor: '#123456', appUrl: 'http://x.test' } as never,
+      vars,
+      { locale },
+    );
   const setOnline = async (on: boolean) => {
     await systemClient().tenant.update({
       where: { id: t.tenant.id },
@@ -33,14 +43,19 @@ describe.skipIf(!available)('invoice pay links follow the onlinePayments module'
       lines: [{ description: 'Contributie', quantity: 1, unitCents: 4_500 }],
       sendEmail: true,
     } as never);
-    const [mail] = await forTenant(t.tenant.id).emailMessage.findMany({ where: { toEmail: email, template: 'invoice.new' } });
+    const [mail] = await forTenant(t.tenant.id).emailMessage.findMany({
+      where: { toEmail: email, template: 'invoice.new' },
+    });
     return { inv, vars: mail!.payload as Record<string, unknown> };
   };
 
   beforeAll(async () => {
     registerTestPorts();
     t = await createTestTenant('paylink');
-    await updateBillingSettings(t.boardCtx, { creditorName: 'Test Vereniging', creditorIban: 'NL91ABNA0417164300' } as never);
+    await updateBillingSettings(t.boardCtx, {
+      creditorName: 'Test Vereniging',
+      creditorIban: 'NL91ABNA0417164300',
+    } as never);
   });
   afterAll(async () => {
     await t?.cleanup();

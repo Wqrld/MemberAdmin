@@ -87,7 +87,9 @@ export function ActivityCard({
         aria-hidden
         className="flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-muted text-center leading-none"
       >
-        <span className="text-xl font-semibold tabular-nums text-[var(--brand-ink)]">{day}</span>
+        <span className="text-xl font-semibold text-[var(--brand-ink)] tabular-nums">
+          {day}
+        </span>
         <span className="mt-1 text-[11px] font-medium text-muted-foreground uppercase">
           {month}
         </span>
@@ -108,7 +110,11 @@ export function ActivityCard({
             >
               {activity.title}
             </span>
-            <StateBadges activity={activity} signedUp={activity.signedUp} result={signupState(activity)} />
+            <StateBadges
+              activity={activity}
+              signedUp={activity.signedUp}
+              result={signupState(activity)}
+            />
           </span>
           <span className="text-sm text-muted-foreground">
             {activity.allDay

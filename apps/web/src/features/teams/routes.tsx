@@ -8,7 +8,10 @@ const teamsRoute = createRoute({
   getParentRoute: () => memberRoute,
   path: "/teams",
   loader: load,
-  component: lazyRouteComponent(() => import("./pages/teams-page"), "TeamsPage"),
+  component: lazyRouteComponent(
+    () => import("./pages/teams-page"),
+    "TeamsPage"
+  ),
 })
 
 const teamRoute = createRoute({

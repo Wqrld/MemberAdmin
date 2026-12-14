@@ -42,13 +42,18 @@ async function loadBranding(tenant: TenantContext): Promise<BrandingRow> {
       primaryColor: true,
       welcomeText: true,
       updatedAt: true,
-      logoFile: { select: { storageKey: true, contentType: true, isPublic: true, deletedAt: true } },
-      bannerFile: { select: { storageKey: true, contentType: true, isPublic: true, deletedAt: true } },
+      logoFile: {
+        select: { storageKey: true, contentType: true, isPublic: true, deletedAt: true },
+      },
+      bannerFile: {
+        select: { storageKey: true, contentType: true, isPublic: true, deletedAt: true },
+      },
     },
   });
   // Only public, live files may leave the building (a private file's URL would 403 anyway).
-  const usable = <T extends { isPublic: boolean; deletedAt: Date | null }>(file: T | null | undefined) =>
-    file && file.isPublic && !file.deletedAt ? file : null;
+  const usable = <T extends { isPublic: boolean; deletedAt: Date | null }>(
+    file: T | null | undefined,
+  ) => (file && file.isPublic && !file.deletedAt ? file : null);
   return {
     primaryColor: normaliseColor(row?.primaryColor),
     welcomeText: row?.welcomeText ?? null,
@@ -61,7 +66,9 @@ async function loadBranding(tenant: TenantContext): Promise<BrandingRow> {
 /** Changes whenever the logo or colour does, so icon URLs can be cached for long. */
 function brandingVersion(branding: BrandingRow): string {
   return createHash('sha1')
-    .update(`${branding.updatedAt.toISOString()}|${branding.primaryColor}|${branding.logo?.storageKey ?? ''}`)
+    .update(
+      `${branding.updatedAt.toISOString()}|${branding.primaryColor}|${branding.logo?.storageKey ?? ''}`,
+    )
     .digest('base64url')
     .slice(0, 10);
 }
@@ -122,7 +129,8 @@ export async function loadPublicActivityShare(
   return activity;
 }
 
-export type ShellRoute = { kind: 'home' } | { kind: 'activities' } | { kind: 'activity'; id: string };
+export type ShellRoute =
+  { kind: 'home' } | { kind: 'activities' } | { kind: 'activity'; id: string };
 
 /** Absolute URL of the preview image, or null. Banner beats logo (wide card). */
 function previewImage(
@@ -152,11 +160,16 @@ export async function renderShell(
   indexHtml: string,
 ): Promise<string> {
   const [branding, privacy] = await Promise.all([loadBranding(tenant), loadPrivacyMode(tenant.id)]);
-  const activity = route.kind === 'activity' ? await loadPublicActivityShare(tenant, route.id) : null;
+  const activity =
+    route.kind === 'activity' ? await loadPublicActivityShare(tenant, route.id) : null;
   const image = previewImage(tenant, branding);
 
   const path =
-    route.kind === 'home' ? '/' : route.kind === 'activities' ? '/activities' : `/activities/${activity?.id ?? ''}`;
+    route.kind === 'home'
+      ? '/'
+      : route.kind === 'activities'
+        ? '/activities'
+        : `/activities/${activity?.id ?? ''}`;
 
   const head = buildShareHead({
     tenantName: tenant.name,

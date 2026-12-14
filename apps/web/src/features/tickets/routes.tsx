@@ -1,6 +1,10 @@
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router"
 import { PERMISSIONS } from "@memberadmin/contracts"
-import { adminRoute, guardPermission, rootRoute } from "@/app/route-tree/parents"
+import {
+  adminRoute,
+  guardPermission,
+  rootRoute,
+} from "@/app/route-tree/parents"
 import { ensureTenant } from "@/features/auth/session"
 import { loadNamespaces } from "@/lib/i18n"
 

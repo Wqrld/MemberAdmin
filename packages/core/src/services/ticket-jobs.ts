@@ -33,7 +33,15 @@ export async function expireTicketHolds(now: Date = new Date()): Promise<number>
     (
       await systemClient().tenant.findMany({
         where: { id: { in: [...new Set(rows.map((row) => row.tenantId))] } },
-        select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          timezone: true,
+          locale: true,
+          currency: true,
+          requiresApproval: true,
+        },
       })
     ).map((tenant) => [tenant.id, tenant]),
   );
@@ -52,7 +60,10 @@ export async function expireTicketHolds(now: Date = new Date()): Promise<number>
       }
       if (!settled && (await expireTicketHold(tenant, row.id, now))) expired += 1;
     } catch (error) {
-      logger.warn({ err: error, orderId: row.id }, 'ticket hold expiry failed; retried next minute');
+      logger.warn(
+        { err: error, orderId: row.id },
+        'ticket hold expiry failed; retried next minute',
+      );
     }
   }
   return expired;

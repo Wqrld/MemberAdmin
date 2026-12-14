@@ -16,7 +16,8 @@ export function InactiveNotice() {
   const { t } = useTranslation()
   const profile = useOwnProfile()
   const charges = useMyCharges()
-  if (profile.data?.status !== "INACTIVE" || !profile.data.unpaidExpiredAt) return null
+  if (profile.data?.status !== "INACTIVE" || !profile.data.unpaidExpiredAt)
+    return null
 
   const open = charges.data ?? []
   const due = open.reduce((sum, c) => sum + c.amountCents - c.paidCents, 0)
@@ -33,7 +34,11 @@ export function InactiveNotice() {
               ? t("inactiveNotice.body", { amount: formatMoney(due, currency) })
               : t("inactiveNotice.bodyNoAmount")}
           </span>
-          <ButtonLink to="/payments" size="lg" className="shrink-0 sm:size-auto">
+          <ButtonLink
+            to="/payments"
+            size="lg"
+            className="shrink-0 sm:size-auto"
+          >
             {t("inactiveNotice.pay")}
           </ButtonLink>
         </AlertDescription>

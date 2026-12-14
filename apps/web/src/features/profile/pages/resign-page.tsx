@@ -209,7 +209,12 @@ function RequestForm() {
         <FieldLabel htmlFor="r-reason">
           {t("resign.reason")} {t("form.optional")}
         </FieldLabel>
-        <Textarea id="r-reason" rows={3} maxLength={1000} {...form.register("reason")} />
+        <Textarea
+          id="r-reason"
+          rows={3}
+          maxLength={1000}
+          {...form.register("reason")}
+        />
         <FieldError errors={[errors.reason]} />
       </Field>
       <OpenInvoicesNote />

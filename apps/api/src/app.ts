@@ -51,7 +51,7 @@ import { internalRoutes } from './modules/internal.routes';
 import { pwaRoutes } from './modules/pwa.routes';
 import { teamRoutes } from './modules/teams.routes';
 import { journalRoutes, tabRoutes } from './modules/tab.routes';
-import { calendarRoutes, tenantRoutes } from './modules/tenant.routes';
+import { calendarRoutes, platformBootstrap, tenantRoutes } from './modules/tenant.routes';
 import { demoRoutes } from './modules/demo.routes';
 import { expensePayoutRoutes } from './modules/expenses-payouts.routes';
 import { expenseRoutes } from './modules/expenses.routes';
@@ -142,6 +142,8 @@ export function createApp(): Express {
   api.use(express.json({ limit: '1mb' }));
   // Public, tenant-independent API description.
   api.get('/v1/openapi.json', openApiHandler);
+  // The root domain has no association to resolve; every other host falls through.
+  api.get('/tenant/bootstrap', platformBootstrap());
   api.use(resolveTenant());
   api.use(demoGuard());
   api.use(moduleGuard());

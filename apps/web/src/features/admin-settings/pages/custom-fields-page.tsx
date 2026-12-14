@@ -54,7 +54,8 @@ interface FormValues {
   position: string
 }
 
-const hasOptions = (type: string) => type === "SELECT" || type === "MULTI_SELECT"
+const hasOptions = (type: string) =>
+  type === "SELECT" || type === "MULTI_SELECT"
 
 function toValues(field?: CustomFieldRecord): FormValues {
   return {
@@ -75,7 +76,10 @@ function toPayload(values: FormValues) {
     label: values.label,
     type: values.type,
     options: hasOptions(values.type)
-      ? values.options.split("\n").map((o) => o.trim()).filter(Boolean)
+      ? values.options
+          .split("\n")
+          .map((o) => o.trim())
+          .filter(Boolean)
       : [],
     required: values.required,
     onSignupForm: values.onSignupForm,
@@ -93,7 +97,9 @@ export function CustomFieldsPage() {
     return (
       <div className="flex w-full max-w-2xl min-w-0 flex-col gap-5">
         <PageHeader
-          title={editing === "new" ? t("fields.newTitle") : t("fields.editTitle")}
+          title={
+            editing === "new" ? t("fields.newTitle") : t("fields.editTitle")
+          }
         />
         <FieldEditor
           field={editing === "new" ? undefined : editing}
@@ -116,19 +122,28 @@ export function CustomFieldsPage() {
         }
       />
       {fields.isError ? (
-        <ErrorState error={fields.error} onRetry={() => void fields.refetch()} />
+        <ErrorState
+          error={fields.error}
+          onRetry={() => void fields.refetch()}
+        />
       ) : fields.isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" aria-busy />
       ) : fields.data.items.length === 0 ? (
         <EmptyState
           title={t("fields.emptyTitle")}
           description={t("fields.emptyBody")}
-          action={<Button onClick={() => setEditing("new")}>{t("fields.new")}</Button>}
+          action={
+            <Button onClick={() => setEditing("new")}>{t("fields.new")}</Button>
+          }
         />
       ) : (
         <ul className="flex flex-col gap-3">
           {fields.data.items.map((field) => (
-            <FieldRow key={field.id} field={field} onEdit={() => setEditing(field)} />
+            <FieldRow
+              key={field.id}
+              field={field}
+              onEdit={() => setEditing(field)}
+            />
           ))}
         </ul>
       )}
@@ -159,7 +174,9 @@ function FieldRow({
             <Badge variant="secondary">{t("fields.onSignupBadge")}</Badge>
           ) : null}
         </div>
-        <span className="font-mono text-sm text-muted-foreground">{field.key}</span>
+        <span className="font-mono text-sm text-muted-foreground">
+          {field.key}
+        </span>
       </div>
       <div className="flex gap-2">
         <Button variant="outline" onClick={onEdit}>
@@ -210,8 +227,12 @@ function FieldEditor({
       )
       const errors = { ...result.errors } as Record<string, unknown>
       if (hasOptions(values.type) && toPayload(values).options.length === 0)
-        errors.options = { type: "required", message: t("fields.optionsRequired") }
-      if (Object.keys(errors).length > 0) return { values: {}, errors: errors as never }
+        errors.options = {
+          type: "required",
+          message: t("fields.optionsRequired"),
+        }
+      if (Object.keys(errors).length > 0)
+        return { values: {}, errors: errors as never }
       return { values, errors: {} }
     },
     [t]
@@ -232,7 +253,8 @@ function FieldEditor({
       onError: (error: unknown) => {
         const server = fieldErrors(error)
         const known = Object.keys(server)
-        for (const path of known) form.setError(path as never, { message: server[path] })
+        for (const path of known)
+          form.setError(path as never, { message: server[path] })
         if (known.length === 0) {
           if ((error as { code?: string }).code === "custom_field.key_taken")
             form.setError("key", { message: t("fields.keyTaken") })
@@ -253,7 +275,11 @@ function FieldEditor({
       <FieldGroup>
         <Field data-invalid={!!errors.label}>
           <FieldLabel htmlFor="cf-label">{t("fields.label")}</FieldLabel>
-          <Input id="cf-label" aria-invalid={!!errors.label} {...register("label")} />
+          <Input
+            id="cf-label"
+            aria-invalid={!!errors.label}
+            {...register("label")}
+          />
           <FieldError errors={[errors.label]} />
         </Field>
         <Field data-invalid={!!errors.key}>

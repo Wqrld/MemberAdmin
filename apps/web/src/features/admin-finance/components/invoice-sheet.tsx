@@ -453,7 +453,9 @@ function InvoiceBody({ invoice }: { invoice: InvoiceFull }) {
             </Button>
             <Button
               variant="destructive"
-              disabled={action.isPending || (confirm === "credit" && creditInvalid)}
+              disabled={
+                action.isPending || (confirm === "credit" && creditInvalid)
+              }
               onClick={() =>
                 run(
                   confirm === "credit" ? "credit" : "void",

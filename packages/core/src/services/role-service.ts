@@ -162,7 +162,10 @@ export async function listRoleMembers(
   query: RoleListQuery,
 ): Promise<Page<RoleMemberItem>> {
   if (!canAny(ctx.actor, [PERMISSIONS.ROLES_MANAGE, PERMISSIONS.MEMBERS_READ])) {
-    throw new ForbiddenError(`Missing permission: ${PERMISSIONS.ROLES_MANAGE}`, 'missing_permission');
+    throw new ForbiddenError(
+      `Missing permission: ${PERMISSIONS.ROLES_MANAGE}`,
+      'missing_permission',
+    );
   }
   const db = forTenant(ctx.tenant.id);
   const role = await db.role.findFirst({ where: { id: roleId }, select: { id: true } });
@@ -187,7 +190,12 @@ export async function listRoleMembers(
     orderBy: [{ member: { lastName: 'asc' } }, { memberId: 'asc' }],
     take: query.limit + 1,
     ...(query.cursor
-      ? { cursor: { tenantId_memberId_roleId: { tenantId: ctx.tenant.id, memberId: query.cursor, roleId } }, skip: 1 }
+      ? {
+          cursor: {
+            tenantId_memberId_roleId: { tenantId: ctx.tenant.id, memberId: query.cursor, roleId },
+          },
+          skip: 1,
+        }
       : {}),
   });
   const hasMore = rows.length > query.limit;

@@ -12,7 +12,12 @@ import {
   protectedSignUp,
   type SignupChallenge,
 } from '../src/services/signup-protection';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -30,7 +35,14 @@ describe.skipIf(!available)('sign-up spam protection', () => {
   const stamp = Date.now();
   const slug = 'spam';
   const body = (n: string, extra: Record<string, unknown> = {}) =>
-    ({ firstName: n, lastName: 'Lid', email: `${n}-${stamp}@spam.test`, acceptTerms: true as const, formSlug: slug, ...extra }) as never;
+    ({
+      firstName: n,
+      lastName: 'Lid',
+      email: `${n}-${stamp}@spam.test`,
+      acceptTerms: true as const,
+      formSlug: slug,
+      ...extra,
+    }) as never;
   /** A challenge that was issued `ageMs` ago, with its proof. */
   const proof = (ageMs: number, formKey = slug) => {
     const c = issueSignupChallenge(anon, formKey, new Date(Date.now() - ageMs));
@@ -38,7 +50,10 @@ describe.skipIf(!available)('sign-up spam protection', () => {
   };
   const blocked = async () =>
     (await forTenant(t.tenant.id).signupForm.findFirstOrThrow({ where: { slug } })).blockedCount;
-  const memberCount = () => systemClient().member.count({ where: { tenantId: t.tenant.id, status: { in: ['PENDING_APPROVAL', 'ACTIVE'] } } });
+  const memberCount = () =>
+    systemClient().member.count({
+      where: { tenantId: t.tenant.id, status: { in: ['PENDING_APPROVAL', 'ACTIVE'] } },
+    });
 
   beforeAll(async () => {
     registerTestPorts();
@@ -68,7 +83,10 @@ describe.skipIf(!available)('sign-up spam protection', () => {
 
   it('answers a honeypot hit with a fake success, stores nothing and counts it', async () => {
     const before = await memberCount();
-    const r = await protectedSignUp(anon, body('bot'), { ...proof(5_000), website: 'http://spam.example' });
+    const r = await protectedSignUp(anon, body('bot'), {
+      ...proof(5_000),
+      website: 'http://spam.example',
+    });
     expect(r.status).toBe('PENDING_APPROVAL');
     expect(r.memberId).toMatch(/^[0-9a-f-]{36}$/);
     expect(await memberCount()).toBe(before);
@@ -76,33 +94,58 @@ describe.skipIf(!available)('sign-up spam protection', () => {
   });
 
   it('rejects a missing proof, a too-fast submit and an expired token with friendly codes', async () => {
-    await expect(protectedSignUp(anon, body('noproof'), undefined)).rejects.toMatchObject({ code: 'signup.protection_missing' });
-    await expect(protectedSignUp(anon, body('fast'), proof(500))).rejects.toMatchObject({ code: 'signup.too_fast' });
-    await expect(protectedSignUp(anon, body('old'), proof(MAX_AGE_MS + 60_000))).rejects.toMatchObject({ code: 'signup.token_expired' });
+    await expect(protectedSignUp(anon, body('noproof'), undefined)).rejects.toMatchObject({
+      code: 'signup.protection_missing',
+    });
+    await expect(protectedSignUp(anon, body('fast'), proof(500))).rejects.toMatchObject({
+      code: 'signup.too_fast',
+    });
+    await expect(
+      protectedSignUp(anon, body('old'), proof(MAX_AGE_MS + 60_000)),
+    ).rejects.toMatchObject({ code: 'signup.token_expired' });
     expect(await blocked()).toBe(4);
   });
 
   it('rejects forged tokens, other forms, other tenants and a wrong proof-of-work', async () => {
     const good = proof(5_000);
     const [payload, sig] = good.token.split('.');
-    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload!, 'base64url').toString()), iat: 1 })).toString('base64url');
-    await expect(protectedSignUp(anon, body('forged'), { token: `${forged}.${sig}`, number: good.number })).rejects.toMatchObject({ code: 'signup.token_invalid' });
-    await expect(protectedSignUp(anon, body('junk'), { token: 'abc.def', number: 1 })).rejects.toMatchObject({ code: 'signup.token_invalid' });
-    await expect(protectedSignUp(anon, body('otherform'), proof(5_000, 'another-form'))).rejects.toMatchObject({ code: 'signup.token_invalid' });
-    const elsewhere = { ...anon, tenant: { ...t.tenant, id: '00000000-0000-7000-8000-000000000000' } };
+    const forged = Buffer.from(
+      JSON.stringify({ ...JSON.parse(Buffer.from(payload!, 'base64url').toString()), iat: 1 }),
+    ).toString('base64url');
+    await expect(
+      protectedSignUp(anon, body('forged'), { token: `${forged}.${sig}`, number: good.number }),
+    ).rejects.toMatchObject({ code: 'signup.token_invalid' });
+    await expect(
+      protectedSignUp(anon, body('junk'), { token: 'abc.def', number: 1 }),
+    ).rejects.toMatchObject({ code: 'signup.token_invalid' });
+    await expect(
+      protectedSignUp(anon, body('otherform'), proof(5_000, 'another-form')),
+    ).rejects.toMatchObject({ code: 'signup.token_invalid' });
+    const elsewhere = {
+      ...anon,
+      tenant: { ...t.tenant, id: '00000000-0000-7000-8000-000000000000' },
+    };
     const foreign = issueSignupChallenge(elsewhere, slug, new Date(Date.now() - 5_000));
-    await expect(protectedSignUp(anon, body('foreign'), { token: foreign.token, number: solve(foreign) })).rejects.toMatchObject({ code: 'signup.token_invalid' });
-    await expect(protectedSignUp(anon, body('badpow'), { token: good.token, number: good.number + 1 })).rejects.toMatchObject({ code: 'signup.pow_invalid' });
+    await expect(
+      protectedSignUp(anon, body('foreign'), { token: foreign.token, number: solve(foreign) }),
+    ).rejects.toMatchObject({ code: 'signup.token_invalid' });
+    await expect(
+      protectedSignUp(anon, body('badpow'), { token: good.token, number: good.number + 1 }),
+    ).rejects.toMatchObject({ code: 'signup.pow_invalid' });
   });
 
   it('refuses a replayed proof, but lets a human retry after a validation failure', async () => {
     const p = proof(5_000);
     await protectedSignUp(anon, body('once'), p);
-    await expect(protectedSignUp(anon, body('twice'), p)).rejects.toMatchObject({ code: 'signup.token_replayed' });
+    await expect(protectedSignUp(anon, body('twice'), p)).rejects.toMatchObject({
+      code: 'signup.token_replayed',
+    });
 
     // Email already registered -> 409, claim released, same token works for a corrected email.
     const q = proof(5_000);
-    await expect(protectedSignUp(anon, body('human'), q)).rejects.toMatchObject({ code: 'member.email_taken' });
+    await expect(protectedSignUp(anon, body('human'), q)).rejects.toMatchObject({
+      code: 'member.email_taken',
+    });
     const r = await protectedSignUp(anon, body('retry'), q);
     expect(r.status).toBe('PENDING_APPROVAL');
   });
@@ -112,7 +155,9 @@ describe.skipIf(!available)('sign-up spam protection', () => {
     for (let i = 0; i < MAX_PENDING_PER_EMAIL; i++) {
       await protectedSignUp(anon, body(`cap${i}`, mail(`+${i}`)), proof(5_000));
     }
-    await expect(protectedSignUp(anon, body('capx', mail('+x')), proof(5_000))).rejects.toMatchObject({ code: 'signup.too_many_pending' });
+    await expect(
+      protectedSignUp(anon, body('capx', mail('+x')), proof(5_000)),
+    ).rejects.toMatchObject({ code: 'signup.too_many_pending' });
   });
 
   it('limits attempts per email per day', async () => {
@@ -127,7 +172,9 @@ describe.skipIf(!available)('sign-up spam protection', () => {
       }
     }
     expect(codes).toContain('rate_limited');
-    await getRedis().keys(`signup-email:${t.tenant.id}:*`).then((k) => (k.length ? getRedis().del(...k) : 0));
+    await getRedis()
+      .keys(`signup-email:${t.tenant.id}:*`)
+      .then((k) => (k.length ? getRedis().del(...k) : 0));
   });
 
   it('bulk-dismisses pending spam silently (reject or trash) and skips decided ones', async () => {
@@ -138,17 +185,25 @@ describe.skipIf(!available)('sign-up spam protection', () => {
     });
     expect(pending.length).toBeGreaterThanOrEqual(4);
     const [a, b, c] = pending;
-    const rejectionMails = () => systemClient().emailMessage.count({ where: { tenantId: t.tenant.id, template: 'member.rejected' } });
+    const rejectionMails = () =>
+      systemClient().emailMessage.count({
+        where: { tenantId: t.tenant.id, template: 'member.rejected' },
+      });
     const mailsBefore = await rejectionMails();
     const r1 = await dismissApplications(t.boardCtx, { ids: [a!.id, b!.id], action: 'REJECT' });
     expect(r1).toEqual({ dismissed: 2, skipped: 0 });
     const r2 = await dismissApplications(t.boardCtx, { ids: [a!.id, c!.id], action: 'DELETE' });
     expect(r2).toEqual({ dismissed: 1, skipped: 1 });
-    const rows = await systemClient().member.findMany({ where: { id: { in: [a!.id, b!.id, c!.id] } }, select: { id: true, status: true, deletedAt: true } });
+    const rows = await systemClient().member.findMany({
+      where: { id: { in: [a!.id, b!.id, c!.id] } },
+      select: { id: true, status: true, deletedAt: true },
+    });
     expect(rows.find((m) => m.id === a!.id)).toMatchObject({ status: 'REJECTED', deletedAt: null });
     expect(rows.find((m) => m.id === c!.id)).toMatchObject({ status: 'REJECTED' });
     expect(rows.find((m) => m.id === c!.id)!.deletedAt).not.toBeNull();
-    await expect(dismissApplications(t.memberCtx(t.boardMemberId), { ids: [a!.id], action: 'REJECT' })).rejects.toBeTruthy();
+    await expect(
+      dismissApplications(t.memberCtx(t.boardMemberId), { ids: [a!.id], action: 'REJECT' }),
+    ).rejects.toBeTruthy();
     expect(await rejectionMails()).toBe(mailsBefore);
   });
 });

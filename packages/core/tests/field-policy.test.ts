@@ -14,7 +14,10 @@ import {
 import { describe, expect, it } from 'vitest';
 import { prepareRows } from '../src/import/validate';
 
-const policy = (changes: Partial<FieldPolicy>): FieldPolicy => ({ ...DEFAULT_FIELD_POLICY, ...changes });
+const policy = (changes: Partial<FieldPolicy>): FieldPolicy => ({
+  ...DEFAULT_FIELD_POLICY,
+  ...changes,
+});
 
 describe('field policy defaults', () => {
   it('matches what the sign-up form asked before policies existed', () => {
@@ -45,7 +48,8 @@ describe('field policy defaults', () => {
     expect(updateFieldPolicySchema.safeParse({ fields: DEFAULT_FIELD_POLICY }).success).toBe(true);
     expect(updateFieldPolicySchema.safeParse({ fields: { phone: 'OFF' } }).success).toBe(false);
     expect(
-      updateFieldPolicySchema.safeParse({ fields: { ...DEFAULT_FIELD_POLICY, phone: 'SOMETIMES' } }).success,
+      updateFieldPolicySchema.safeParse({ fields: { ...DEFAULT_FIELD_POLICY, phone: 'SOMETIMES' } })
+        .success,
     ).toBe(false);
   });
 });
@@ -92,7 +96,10 @@ describe('applyFieldPolicy', () => {
   });
 
   it('does not report empty values as ignored', () => {
-    const { value, ignored } = applyFieldPolicy(policy({ phone: 'OFF' }), 'edit', { phone: '', city: null });
+    const { value, ignored } = applyFieldPolicy(policy({ phone: 'OFF' }), 'edit', {
+      phone: '',
+      city: null,
+    });
     expect(value).toEqual({ city: null });
     expect(ignored).toEqual([]);
   });
@@ -115,7 +122,9 @@ describe('required fields', () => {
 
   it('needs both emergency contact columns', () => {
     expect(
-      missingRequiredColumns(policy({ emergencyContact: 'REQUIRED' }), 'create', { emergencyContactName: 'Mum' }),
+      missingRequiredColumns(policy({ emergencyContact: 'REQUIRED' }), 'create', {
+        emergencyContactName: 'Mum',
+      }),
     ).toEqual(['emergencyContactPhone']);
   });
 
@@ -125,7 +134,9 @@ describe('required fields', () => {
   });
 
   it('does not demand a required field that sign-up does not ask (cannot happen: required is always asked)', () => {
-    expect(missingRequiredColumns(policy({ phone: 'REQUIRED' }), 'signup', { phone: '0612345678' })).toEqual([]);
+    expect(
+      missingRequiredColumns(policy({ phone: 'REQUIRED' }), 'signup', { phone: '0612345678' }),
+    ).toEqual([]);
   });
 
   it('lets an edit leave an old, unfilled required field alone', () => {
@@ -157,7 +168,11 @@ describe('importing with a policy', () => {
     Telefoon: 'phone',
     Geboortedatum: 'dateOfBirth',
   };
-  const options = { onDuplicate: 'update', defaultStatus: 'ACTIVE', createMissingGroups: false } as never;
+  const options = {
+    onDuplicate: 'update',
+    defaultStatus: 'ACTIVE',
+    createMissingGroups: false,
+  } as never;
   const lookups = (p: FieldPolicy) => ({
     tiers: new Map(),
     groups: new Map(),
@@ -167,7 +182,12 @@ describe('importing with a policy', () => {
   });
 
   it('drops switched-off columns and says so once, on the header row', () => {
-    const { rows, report } = prepareRows(sheet, mapping, options, lookups(policy({ dateOfBirth: 'OFF' })));
+    const { rows, report } = prepareRows(
+      sheet,
+      mapping,
+      options,
+      lookups(policy({ dateOfBirth: 'OFF' })),
+    );
     expect(rows.every((r) => !('dateOfBirth' in r.data))).toBe(true);
     expect(rows[0]!.data.phone).toBe('0612345678');
     expect(report.issues.filter((i) => i.code === 'field_off')).toEqual([
@@ -177,7 +197,12 @@ describe('importing with a policy', () => {
   });
 
   it('reports rows that miss a required field, but not members that already exist', () => {
-    const { rows, report } = prepareRows(sheet, mapping, options, lookups(policy({ phone: 'REQUIRED' })));
+    const { rows, report } = prepareRows(
+      sheet,
+      mapping,
+      options,
+      lookups(policy({ phone: 'REQUIRED' })),
+    );
     expect(rows.map((r) => r.action)).toEqual(['create', 'error', 'update']);
     expect(report.issues).toContainEqual(
       expect.objectContaining({ row: 3, level: 'error', code: 'field_required', field: 'phone' }),

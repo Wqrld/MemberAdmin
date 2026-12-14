@@ -61,13 +61,20 @@ export function PlayerPickerDialog({
             onChange={(event) => setQ(event.target.value)}
           />
         </div>
-        <div className="flex max-h-72 min-h-24 flex-col gap-1 overflow-y-auto" aria-live="polite">
+        <div
+          className="flex max-h-72 min-h-24 flex-col gap-1 overflow-y-auto"
+          aria-live="polite"
+        >
           {debounced.length < 2 ? (
-            <p className="p-2 text-sm text-muted-foreground">{t("roster.searchHint")}</p>
+            <p className="p-2 text-sm text-muted-foreground">
+              {t("roster.searchHint")}
+            </p>
           ) : results.isPending ? (
             <Skeleton className="h-12 w-full" />
           ) : (results.data?.length ?? 0) === 0 ? (
-            <p className="p-2 text-sm text-muted-foreground">{t("roster.none")}</p>
+            <p className="p-2 text-sm text-muted-foreground">
+              {t("roster.none")}
+            </p>
           ) : (
             results.data?.map((person) => {
               const done = added.has(person.memberId)
@@ -87,7 +94,9 @@ export function PlayerPickerDialog({
                     onClick={() =>
                       addPlayer.mutate(person.memberId, {
                         onSuccess: () =>
-                          setAdded((prev) => new Set(prev).add(person.memberId)),
+                          setAdded((prev) =>
+                            new Set(prev).add(person.memberId)
+                          ),
                       })
                     }
                   >

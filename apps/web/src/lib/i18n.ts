@@ -126,7 +126,9 @@ const CONTRACT_MESSAGE_KEYS: Record<string, string> = {
 /** Translates the few English messages that contracts carry; others pass through. */
 export function localizeValidationMessage(message: string): string {
   const key = CONTRACT_MESSAGE_KEYS[message]
-  return key ? i18n.t(`common:validation.${key}`, { defaultValue: message }) : message
+  return key
+    ? i18n.t(`common:validation.${key}`, { defaultValue: message })
+    : message
 }
 
 /**

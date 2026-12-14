@@ -17,7 +17,12 @@ import {
 } from '../src/services/checkin-service';
 import { createSignup } from '../src/services/signup-service';
 import { signTicketToken } from '../src/services/checkin-token';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -75,7 +80,13 @@ describe.skipIf(!available)('check-in', () => {
   async function signup(activity: string, memberId: string, status: string, guestCount = 0) {
     return (
       await db().activitySignup.create({
-        data: { tenantId: t.tenant.id, activityId: activity, memberId, status: status as never, guestCount },
+        data: {
+          tenantId: t.tenant.id,
+          activityId: activity,
+          memberId,
+          status: status as never,
+          guestCount,
+        },
         select: { id: true },
       })
     ).id;
@@ -85,9 +96,11 @@ describe.skipIf(!available)('check-in', () => {
     registerTestPorts();
     t = await createTestTenant('checkin');
     other = await createTestTenant('checkin-other');
-    [anna, bram, carla, dirk, eva, committeeMember, outsider] = await Promise.all(
-      ['anna', 'bram', 'carla', 'dirk', 'eva', 'comm', 'outsider'].map((n) => t.createMember(`${n}@checkin.test`)),
-    ) as [string, string, string, string, string, string, string];
+    [anna, bram, carla, dirk, eva, committeeMember, outsider] = (await Promise.all(
+      ['anna', 'bram', 'carla', 'dirk', 'eva', 'comm', 'outsider'].map((n) =>
+        t.createMember(`${n}@checkin.test`),
+      ),
+    )) as [string, string, string, string, string, string, string];
 
     const committee = await db().committee.create({
       data: { tenantId: t.tenant.id, name: 'Feestcommissie', slug: 'feest' },
@@ -123,7 +136,12 @@ describe.skipIf(!available)('check-in', () => {
     expect(result.arrivedCount).toBe(2);
     expect(result.member?.displayName).toContain('anna');
     expect(result.method).toBe('QR');
-    expect(result.totals).toMatchObject({ expectedPeople: 3, arrivedPeople: 2, checkedInSignups: 1, totalSignups: 2 });
+    expect(result.totals).toMatchObject({
+      expectedPeople: 3,
+      arrivedPeople: 2,
+      checkedInSignups: 1,
+      totalSignups: 2,
+    });
 
     const row = await db().activitySignup.findUniqueOrThrow({ where: { id: signups.anna! } });
     expect(row.status).toBe('ATTENDED');
@@ -160,13 +178,21 @@ describe.skipIf(!available)('check-in', () => {
   });
 
   it('answers waitlisted, cancelled, wrong-activity, forged and foreign codes without throwing', async () => {
-    const waitlisted = await scanCheckIn(t.boardCtx, activityId, { code: tokenFor(signups.carla!) });
+    const waitlisted = await scanCheckIn(t.boardCtx, activityId, {
+      code: tokenFor(signups.carla!),
+    });
     expect(waitlisted.outcome).toBe('WAITLISTED');
-    expect((await db().activitySignup.findUniqueOrThrow({ where: { id: signups.carla! } })).status).toBe('WAITLISTED');
+    expect(
+      (await db().activitySignup.findUniqueOrThrow({ where: { id: signups.carla! } })).status,
+    ).toBe('WAITLISTED');
 
-    expect((await scanCheckIn(t.boardCtx, activityId, { code: tokenFor(signups.dirk!) })).outcome).toBe('NOT_REGISTERED');
+    expect(
+      (await scanCheckIn(t.boardCtx, activityId, { code: tokenFor(signups.dirk!) })).outcome,
+    ).toBe('NOT_REGISTERED');
 
-    const wrong = await scanCheckIn(t.boardCtx, activityId, { code: tokenFor(signups.annaOther!, otherActivityId) });
+    const wrong = await scanCheckIn(t.boardCtx, activityId, {
+      code: tokenFor(signups.annaOther!, otherActivityId),
+    });
     expect(wrong.outcome).toBe('WRONG_ACTIVITY');
     expect(wrong.otherActivity?.title).toBe('Pubquiz');
     expect(wrong.member).toBeNull();
@@ -193,13 +219,17 @@ describe.skipIf(!available)('check-in', () => {
         amountCents: 500,
       },
     });
-    const result = await scanCheckIn(t.boardCtx, paidActivityId, { code: tokenFor(paid, paidActivityId) });
+    const result = await scanCheckIn(t.boardCtx, paidActivityId, {
+      code: tokenFor(paid, paidActivityId),
+    });
     expect(result.outcome).toBe('CHECKED_IN');
     expect(result.payment).toEqual({ status: 'OPEN', openAmountCents: 500 });
 
     const cancelled = await makeActivity('Afgelast', { status: 'CANCELLED' });
     const s = await signup(cancelled, anna, 'REGISTERED');
-    expect((await scanCheckIn(t.boardCtx, cancelled, { code: tokenFor(s, cancelled) })).outcome).toBe('ACTIVITY_CANCELLED');
+    expect(
+      (await scanCheckIn(t.boardCtx, cancelled, { code: tokenFor(s, cancelled) })).outcome,
+    ).toBe('ACTIVITY_CANCELLED');
   });
 
   it('lets staff correct the headcount (never above the booking) and undo', async () => {
@@ -211,12 +241,22 @@ describe.skipIf(!available)('check-in', () => {
     const totals = await undoCheckIn(t.boardCtx, activityId, signups.anna!);
     expect(totals.checkedInSignups).toBe(1);
     const row = await db().activitySignup.findUniqueOrThrow({ where: { id: signups.anna! } });
-    expect(row).toMatchObject({ status: 'REGISTERED', attendedAt: null, arrivedCount: null, checkedInBy: null });
-    await expect(undoCheckIn(t.boardCtx, activityId, signups.anna!)).rejects.toBeInstanceOf(NotFoundError);
+    expect(row).toMatchObject({
+      status: 'REGISTERED',
+      attendedAt: null,
+      arrivedCount: null,
+      checkedInBy: null,
+    });
+    await expect(undoCheckIn(t.boardCtx, activityId, signups.anna!)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 
   it('checks in with less than the whole party when the scan says so', async () => {
-    const result = await scanCheckIn(t.boardCtx, activityId, { code: tokenFor(signups.anna!), arrivedCount: 1 });
+    const result = await scanCheckIn(t.boardCtx, activityId, {
+      code: tokenFor(signups.anna!),
+      arrivedCount: 1,
+    });
     expect(result.arrivedCount).toBe(1);
     await undoCheckIn(t.boardCtx, activityId, signups.anna!);
   });
@@ -225,28 +265,44 @@ describe.skipIf(!available)('check-in', () => {
     const manual = await manualCheckIn(t.boardCtx, activityId, { memberId: anna });
     expect(manual).toMatchObject({ outcome: 'CHECKED_IN', method: 'MANUAL', arrivedCount: 2 });
 
-    const walkUp = await manualCheckIn(t.boardCtx, paidActivityId, { memberId: eva, arrivedCount: 2 });
-    expect(walkUp).toMatchObject({ outcome: 'CHECKED_IN', method: 'WALKIN', arrivedCount: 2, expectedCount: 2 });
+    const walkUp = await manualCheckIn(t.boardCtx, paidActivityId, {
+      memberId: eva,
+      arrivedCount: 2,
+    });
+    expect(walkUp).toMatchObject({
+      outcome: 'CHECKED_IN',
+      method: 'WALKIN',
+      arrivedCount: 2,
+      expectedCount: 2,
+    });
     expect(walkUp.payment).toEqual({ status: 'OPEN', openAmountCents: 1000 });
     // Not "expected": people added at the door do not inflate the denominator.
     const summary = await getCheckInSummary(t.boardCtx, paidActivityId);
     expect(summary.totals.expectedPeople).toBe(1);
     expect(summary.totals.arrivedPeople).toBe(3);
-    expect((await db().activity.findUniqueOrThrow({ where: { id: paidActivityId } })).registeredCount).toBe(2);
+    expect(
+      (await db().activity.findUniqueOrThrow({ where: { id: paidActivityId } })).registeredCount,
+    ).toBe(2);
 
     // Undoing a walk-up removes the signup again and voids its charge.
     await undoCheckIn(t.boardCtx, paidActivityId, walkUp.signupId!);
     const gone = await db().activitySignup.findUniqueOrThrow({ where: { id: walkUp.signupId! } });
     expect(gone.status).toBe('CANCELLED');
-    expect(await db().charge.count({ where: { signupId: walkUp.signupId!, status: 'VOID' } })).toBe(1);
-    expect((await db().activity.findUniqueOrThrow({ where: { id: paidActivityId } })).registeredCount).toBe(0);
+    expect(await db().charge.count({ where: { signupId: walkUp.signupId!, status: 'VOID' } })).toBe(
+      1,
+    );
+    expect(
+      (await db().activity.findUniqueOrThrow({ where: { id: paidActivityId } })).registeredCount,
+    ).toBe(0);
     await undoCheckIn(t.boardCtx, activityId, signups.anna!);
   });
 
   it('refuses walk-ups who are not active members', async () => {
     const trashed = await t.createMember('trashed@checkin.test');
     await db().member.update({ where: { id: trashed }, data: { deletedAt: new Date() } });
-    await expect(manualCheckIn(t.boardCtx, activityId, { memberId: trashed })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      manualCheckIn(t.boardCtx, activityId, { memberId: trashed }),
+    ).rejects.toBeInstanceOf(NotFoundError);
     await expect(
       manualCheckIn(t.boardCtx, activityId, { memberId: '00000000-0000-4000-8000-000000000000' }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -276,19 +332,30 @@ describe.skipIf(!available)('check-in', () => {
 
   it('limits who may run the door', async () => {
     // Trainer role: yes. Plain member and a member of an unrelated committee: no.
-    expect((await scanCheckIn(trainerCtx(outsider), activityId, { code: tokenFor(signups.bram!) })).outcome).toBe(
-      'ALREADY_CHECKED_IN',
-    );
-    await expect(scanCheckIn(t.memberCtx(outsider), activityId, { code: tokenFor(signups.bram!) })).rejects.toBeInstanceOf(
+    expect(
+      (await scanCheckIn(trainerCtx(outsider), activityId, { code: tokenFor(signups.bram!) }))
+        .outcome,
+    ).toBe('ALREADY_CHECKED_IN');
+    await expect(
+      scanCheckIn(t.memberCtx(outsider), activityId, { code: tokenFor(signups.bram!) }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getCheckInSummary(t.memberCtx(outsider), activityId)).rejects.toBeInstanceOf(
       NotFoundError,
     );
-    await expect(getCheckInSummary(t.memberCtx(outsider), activityId)).rejects.toBeInstanceOf(NotFoundError);
-    await expect(searchForCheckIn(t.memberCtx(outsider), activityId, 'anna')).rejects.toBeInstanceOf(NotFoundError);
-    await expect(adjustWalkInGuests(t.memberCtx(outsider), activityId, 1)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      searchForCheckIn(t.memberCtx(outsider), activityId, 'anna'),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(adjustWalkInGuests(t.memberCtx(outsider), activityId, 1)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
 
     // The committee that runs the Borrel can, but only for the Borrel.
-    expect((await getCheckInSummary(t.memberCtx(committeeMember), activityId)).activity.title).toBe('Borrel');
-    await expect(getCheckInSummary(t.memberCtx(committeeMember), otherActivityId)).rejects.toBeInstanceOf(NotFoundError);
+    expect((await getCheckInSummary(t.memberCtx(committeeMember), activityId)).activity.title).toBe(
+      'Borrel',
+    );
+    await expect(
+      getCheckInSummary(t.memberCtx(committeeMember), otherActivityId),
+    ).rejects.toBeInstanceOf(NotFoundError);
     const mine = await listCheckInActivities(t.memberCtx(committeeMember));
     expect(mine.map((a) => a.title)).toEqual(['Borrel']);
     expect(await listCheckInActivities(t.memberCtx(outsider))).toEqual([]);
@@ -298,12 +365,19 @@ describe.skipIf(!available)('check-in', () => {
       where: { memberId: committeeMember },
       data: { endedAt: new Date(Date.now() - 1000) },
     });
-    await expect(getCheckInSummary(t.memberCtx(committeeMember), activityId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      getCheckInSummary(t.memberCtx(committeeMember), activityId),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('refuses team trainings, which use the team attendance sheet', async () => {
     const season = await db().teamSeason.create({
-      data: { tenantId: t.tenant.id, name: '26-27', startsOn: new Date('2026-09-01'), endsOn: new Date('2027-06-30') },
+      data: {
+        tenantId: t.tenant.id,
+        name: '26-27',
+        startsOn: new Date('2026-09-01'),
+        endsOn: new Date('2027-06-30'),
+      },
       select: { id: true },
     });
     const group = await db().memberGroup.create({
@@ -315,11 +389,15 @@ describe.skipIf(!available)('check-in', () => {
       select: { id: true },
     });
     const training = await makeActivity('Training', { teamId: team.id });
-    await expect(getCheckInSummary(t.boardCtx, training)).rejects.toMatchObject({ code: 'activity.team_event' });
+    await expect(getCheckInSummary(t.boardCtx, training)).rejects.toMatchObject({
+      code: 'activity.team_event',
+    });
   });
 
   it('keeps tenants apart', async () => {
-    await expect(getCheckInSummary(other.boardCtx, activityId)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(getCheckInSummary(other.boardCtx, activityId)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     await expect(
       scanCheckIn(other.boardCtx, activityId, { code: tokenFor(signups.bram!) }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -336,13 +414,18 @@ describe.skipIf(!available)('check-in', () => {
     expect(await listMyTickets(t.memberCtx(carla))).toEqual([]);
     expect(await listMyTickets(t.memberCtx(dirk))).toEqual([]);
     expect(await listMyTickets(t.memberCtx(anna), { activityId })).toHaveLength(1);
-    await expect(listMyTickets({ ...t.memberCtx(anna), actor: { type: 'ANONYMOUS', label: 'x' } as never })).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    await expect(
+      listMyTickets({ ...t.memberCtx(anna), actor: { type: 'ANONYMOUS', label: 'x' } as never }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
 
     const token = ticket.url.split('/ticket/')[1]!;
     const publicView = await getPublicTicket(t.tenant, token);
-    expect(publicView).toMatchObject({ state: 'VALID', firstName: 'anna', activityTitle: 'Borrel', expectedCount: 2 });
+    expect(publicView).toMatchObject({
+      state: 'VALID',
+      firstName: 'anna',
+      activityTitle: 'Borrel',
+      expectedCount: 2,
+    });
     expect(JSON.stringify(publicView)).not.toContain('Tester');
     expect(JSON.stringify(publicView)).not.toContain('@');
 
@@ -354,7 +437,9 @@ describe.skipIf(!available)('check-in', () => {
     const open = await makeActivity('Filmavond', { locationName: 'Zaal 1', capacity: 1 });
     const result = await createSignup(t.memberCtx(eva), open, { guestCount: 0 });
     expect(result.status).toBe('REGISTERED');
-    const mail = await db().emailMessage.findFirst({ where: { tenantId: t.tenant.id, memberId: eva, template: 'signup.confirmed' } });
+    const mail = await db().emailMessage.findFirst({
+      where: { tenantId: t.tenant.id, memberId: eva, template: 'signup.confirmed' },
+    });
     expect(mail).not.toBeNull();
     const vars = mail!.payload as Record<string, string>;
     expect(vars.title).toBe('Filmavond');
@@ -363,6 +448,10 @@ describe.skipIf(!available)('check-in', () => {
 
     const waitlisted = await createSignup(t.memberCtx(committeeMember), open, { guestCount: 0 });
     expect(waitlisted.status).toBe('WAITLISTED');
-    expect(await db().emailMessage.count({ where: { memberId: committeeMember, template: 'signup.confirmed' } })).toBe(0);
+    expect(
+      await db().emailMessage.count({
+        where: { memberId: committeeMember, template: 'signup.confirmed' },
+      }),
+    ).toBe(0);
   });
 });

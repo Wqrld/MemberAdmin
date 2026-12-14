@@ -10,7 +10,9 @@ export interface AdminSearch {
 }
 
 const STATUSES: ActivityStatus[] = ["DRAFT", "PUBLISHED", "CANCELLED"]
-export function validateAdminSearch(search: Record<string, unknown>): AdminSearch {
+export function validateAdminSearch(
+  search: Record<string, unknown>
+): AdminSearch {
   return {
     status: STATUSES.includes(search.status as ActivityStatus)
       ? (search.status as ActivityStatus)
@@ -28,4 +30,3 @@ export function validateAdminSearch(search: Record<string, unknown>): AdminSearc
     q: typeof search.q === "string" && search.q ? search.q : undefined,
   }
 }
-

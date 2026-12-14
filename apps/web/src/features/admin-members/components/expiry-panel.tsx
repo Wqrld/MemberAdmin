@@ -41,8 +41,14 @@ export function ExpiryPanel({ member }: { member: MemberDetailDto }) {
               disabled={update.isPending}
               onClick={() =>
                 update.mutate(
-                  { status: "ACTIVE", statusReason: MANUAL_REACTIVATION_REASON },
-                  { onSuccess: () => toast.success(t("expiry.reactivated")), onError: toastError }
+                  {
+                    status: "ACTIVE",
+                    statusReason: MANUAL_REACTIVATION_REASON,
+                  },
+                  {
+                    onSuccess: () => toast.success(t("expiry.reactivated")),
+                    onError: toastError,
+                  }
                 )
               }
             >
@@ -60,12 +66,17 @@ export function ExpiryPanel({ member }: { member: MemberDetailDto }) {
           onCheckedChange={(expiryExempt) =>
             update.mutate(
               { expiryExempt },
-              { onSuccess: () => toast.success(t("expiry.exemptSaved")), onError: toastError }
+              {
+                onSuccess: () => toast.success(t("expiry.exemptSaved")),
+                onError: toastError,
+              }
             )
           }
         />
         <div className="flex flex-col gap-1">
-          <FieldLabel htmlFor="m-expiry-exempt">{t("expiry.exempt")}</FieldLabel>
+          <FieldLabel htmlFor="m-expiry-exempt">
+            {t("expiry.exempt")}
+          </FieldLabel>
           <FieldDescription>{t("expiry.exemptHint")}</FieldDescription>
         </div>
       </Field>

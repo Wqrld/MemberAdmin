@@ -64,13 +64,17 @@ export function PaymentReturnPage() {
             <Clock />
             <AlertTitle>{t("return.pending")}</AlertTitle>
             <AlertDescription>
-              {settling && !polls ? t("return.pendingLong") : t("return.pendingBody")}
+              {settling && !polls
+                ? t("return.pendingLong")
+                : t("return.pendingBody")}
             </AlertDescription>
           </Alert>
         )}
         <div className="flex flex-wrap gap-2">
           <ButtonLink to="/payments">
-            {payment && FAILED.has(payment.status) ? t("return.tryAgain") : t("return.back")}
+            {payment && FAILED.has(payment.status)
+              ? t("return.tryAgain")
+              : t("return.back")}
           </ButtonLink>
         </div>
       </div>

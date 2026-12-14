@@ -68,7 +68,8 @@ export function nextTabBillingDate(
       const date = iso(year, month, billingDay);
       // A run that is due this month and whose day has passed still happens today.
       if (date >= iso(today.year, today.month, today.day)) return date;
-      if (year === today.year && month === today.month) return iso(today.year, today.month, today.day);
+      if (year === today.year && month === today.month)
+        return iso(today.year, today.month, today.day);
     }
     month += 1;
     if (month > 12) {

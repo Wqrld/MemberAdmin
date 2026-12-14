@@ -405,11 +405,16 @@ test.describe.serial("iDEAL on sign-up", () => {
       )
     )
     for (const p of inFlight)
-      await hfetch(`${FAKE}/__fake/refunds/${p.id}/refunded`, { method: "POST" })
+      await hfetch(`${FAKE}/__fake/refunds/${p.id}/refunded`, {
+        method: "POST",
+      })
     await expect
       .poll(async () => (await payment()).refundStatus)
       .toBe("REFUNDED")
-    expect(await payment()).toMatchObject({ status: "REFUNDED", refundNeeded: false })
+    expect(await payment()).toMatchObject({
+      status: "REFUNDED",
+      refundNeeded: false,
+    })
   })
 
   test("i) a refund Mollie cannot do is flagged to the board", async ({

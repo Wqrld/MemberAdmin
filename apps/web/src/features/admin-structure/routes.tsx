@@ -9,7 +9,10 @@ const groupsRoute = createRoute({
   path: "/admin/groups",
   beforeLoad: guardPermission("/admin/groups"),
   loader: load,
-  component: lazyRouteComponent(() => import("./pages/groups-page"), "GroupsPage"),
+  component: lazyRouteComponent(
+    () => import("./pages/groups-page"),
+    "GroupsPage"
+  ),
 })
 
 const committeesRoute = createRoute({
@@ -34,4 +37,8 @@ const committeeRoute = createRoute({
   ),
 })
 
-export const adminStructureRoutes = [groupsRoute, committeesRoute, committeeRoute]
+export const adminStructureRoutes = [
+  groupsRoute,
+  committeesRoute,
+  committeeRoute,
+]

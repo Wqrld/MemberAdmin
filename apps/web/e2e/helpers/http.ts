@@ -6,7 +6,11 @@ import http from "node:http"
  */
 export function hfetch(
   url: string,
-  init: { method?: string; headers?: Record<string, string>; body?: string | Buffer | FormData } = {},
+  init: {
+    method?: string
+    headers?: Record<string, string>
+    body?: string | Buffer | FormData
+  } = {}
 ): Promise<Response> {
   return new Promise((resolve, reject) => {
     void (async () => {
@@ -19,19 +23,31 @@ export function hfetch(
       } else body = init.body
       const u = new URL(url)
       const req = http.request(
-        { host: u.hostname, port: u.port, path: u.pathname + u.search, method: init.method ?? "GET", headers },
+        {
+          host: u.hostname,
+          port: u.port,
+          path: u.pathname + u.search,
+          method: init.method ?? "GET",
+          headers,
+        },
         (res) => {
           const chunks: Buffer[] = []
           res.on("data", (c: Buffer) => chunks.push(c))
           res.on("end", () => {
             const h = new Headers()
             for (const [k, v] of Object.entries(res.headers))
-              for (const x of Array.isArray(v) ? v : [v]) if (x !== undefined) h.append(k, x)
+              for (const x of Array.isArray(v) ? v : [v])
+                if (x !== undefined) h.append(k, x)
             const status = res.statusCode ?? 0
             const nullBody = status === 204 || status === 304
-            resolve(new Response(nullBody ? null : Buffer.concat(chunks), { status, headers: h }))
+            resolve(
+              new Response(nullBody ? null : Buffer.concat(chunks), {
+                status,
+                headers: h,
+              })
+            )
           })
-        },
+        }
       )
       req.on("error", reject)
       if (body !== undefined) req.write(body)

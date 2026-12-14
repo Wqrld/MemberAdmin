@@ -36,7 +36,10 @@ describe('same-origin guard (CSRF)', () => {
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('cross_origin');
   });
   it('lets the token-authenticated unsubscribe form post (browsers send Origin: null there)', async () => {
-    const res = await fetch(`${base}/email/unsubscribe/abc`, { method: 'POST', headers: { origin: 'null', host: '127.0.0.1' } });
+    const res = await fetch(`${base}/email/unsubscribe/abc`, {
+      method: 'POST',
+      headers: { origin: 'null', host: '127.0.0.1' },
+    });
     expect(res.status).toBe(200);
     expect((await post('null')).status).toBe(403);
   });

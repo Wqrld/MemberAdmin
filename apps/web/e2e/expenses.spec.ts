@@ -22,13 +22,24 @@ const tag = uniq("exp")
 const DESC = `E2E declaratie ${tag}`
 const OWN_DESC = `E2E eigen declaratie ${tag}`
 const RETURN_REASON = `De bon van de tweede regel is onleesbaar (${tag})`
-const throwaway = { email: `e2e-exp-${tag}@e2e.test`.toLowerCase(), first: "Eva", last: `Leeg${tag}` }
-const shots = process.env.E2E_SHOTS ?? path.join(import.meta.dirname, ".results", "expenses")
+const throwaway = {
+  email: `e2e-exp-${tag}@e2e.test`.toLowerCase(),
+  first: "Eva",
+  last: `Leeg${tag}`,
+}
+const shots =
+  process.env.E2E_SHOTS ??
+  path.join(import.meta.dirname, ".results", "expenses")
 
-const shot = (page: Page, name: string) => page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true })
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true })
 
 async function noSideScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
+  )
   expect(overflow).toBeLessThanOrEqual(1)
 }
 
@@ -39,7 +50,12 @@ function daysAgo(days: number): string {
 }
 
 /** Draws lines of text on a white canvas in the browser and returns the PNG bytes. */
-async function canvasPng(page: Page, lines: string[], size = { w: 240, h: 160 }, font = 18): Promise<Buffer> {
+async function canvasPng(
+  page: Page,
+  lines: string[],
+  size = { w: 240, h: 160 },
+  font = 18
+): Promise<Buffer> {
   const b64 = await page.evaluate(
     ({ lines, size, font }) => {
       const c = document.createElement("canvas")
@@ -53,7 +69,7 @@ async function canvasPng(page: Page, lines: string[], size = { w: 240, h: 160 },
       lines.forEach((l, i) => g.fillText(l, 20, 20 + font * 1.6 * (i + 1)))
       return c.toDataURL("image/png").split(",")[1]!
     },
-    { lines, size, font },
+    { lines, size, font }
   )
   return Buffer.from(b64, "base64")
 }
@@ -76,18 +92,34 @@ function tinyPdf(text: string): Buffer {
   })
   const xref = out.length
   out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  for (const off of offsets) out += `${String(off).padStart(10, "0")} 00000 n \n`
+  for (const off of offsets)
+    out += `${String(off).padStart(10, "0")} 00000 n \n`
   out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
   return Buffer.from(out, "latin1")
 }
 
 /** Uploads a receipt the way the SPA does (raw body, metadata on the query string). */
-async function uploadReceipt(api: Api, bytes: Buffer, filename: string, contentType: string): Promise<string> {
+async function uploadReceipt(
+  api: Api,
+  bytes: Buffer,
+  filename: string,
+  contentType: string
+): Promise<string> {
   const t = TENANTS[api.tenant]
-  const q = new URLSearchParams({ purpose: "RECEIPT", isPublic: "false", filename, contentType })
+  const q = new URLSearchParams({
+    purpose: "RECEIPT",
+    isPublic: "false",
+    filename,
+    contentType,
+  })
   const res = await hfetch(`${API_URL}/api/files?${q}`, {
     method: "POST",
-    headers: { host: t.host, origin: t.url, cookie: api.cookie!, "content-type": contentType },
+    headers: {
+      host: t.host,
+      origin: t.url,
+      cookie: api.cookie!,
+      "content-type": contentType,
+    },
     body: bytes,
   })
   const body = (await res.json()) as { id: string }
@@ -97,12 +129,20 @@ async function uploadReceipt(api: Api, bytes: Buffer, filename: string, contentT
 
 /** The form card for receipt line `n` (1-based). */
 const lineCard = (page: Page, n: number): Locator =>
-  page.locator('[data-slot="card"]').filter({ has: page.getByText(`Bon ${n}`, { exact: true }) })
+  page
+    .locator('[data-slot="card"]')
+    .filter({ has: page.getByText(`Bon ${n}`, { exact: true }) })
 
 async function fillLine(
   page: Page,
   n: number,
-  line: { date: string; amount: string; what: string; category: string; file: { name: string; mimeType: string; buffer: Buffer } },
+  line: {
+    date: string
+    amount: string
+    what: string
+    category: string
+    file: { name: string; mimeType: string; buffer: Buffer }
+  }
 ) {
   const card = lineCard(page, n)
   // Typed first, so a receipt reading (which only fills empty fields) cannot race the input.
@@ -133,7 +173,10 @@ test.describe.serial("Expense claims", () => {
     expect(modules.modules.expenses).toBe(true)
     const billing = await board.get("/settings/billing")
     if (!billing.creditorName || !billing.creditorIbanMasked)
-      await board.put("/settings/billing", { creditorName: "U.S.V. Demo", creditorIban: makeIban("INGB") })
+      await board.put("/settings/billing", {
+        creditorName: "U.S.V. Demo",
+        creditorIban: makeIban("INGB"),
+      })
 
     // Strays from an aborted earlier run must not sit in the queue or in this run's batch.
     for (const [api, p] of [
@@ -141,16 +184,26 @@ test.describe.serial("Expense claims", () => {
       [board, "/expenses/claims/me?limit=100"],
     ] as const) {
       for (const c of (await api.get(p)).items as ClaimRow[])
-        if (String(c.description).startsWith("E2E") && ["SUBMITTED", "RETURNED"].includes(c.status))
+        if (
+          String(c.description).startsWith("E2E") &&
+          ["SUBMITTED", "RETURNED"].includes(c.status)
+        )
           await api.call("POST", `/expenses/claims/${c.id}/withdraw`, {})
     }
-    for (const c of (await board.get("/expenses/claims?status=APPROVED&limit=100")).items as ClaimRow[])
+    for (const c of (
+      await board.get("/expenses/claims?status=APPROVED&limit=100")
+    ).items as ClaimRow[])
       if (String(c.description).startsWith("E2E"))
-        await board.call("POST", `/expenses/claims/${c.id}/mark-paid`, { paidOn: daysAgo(0) })
+        await board.call("POST", `/expenses/claims/${c.id}/mark-paid`, {
+          paidOn: daysAgo(0),
+        })
 
-    categoryId = ((await member.get("/expenses/categories")).items as Array<{ id: string; name: string }>).find(
-      (c) => c.name === "Materiaal"
-    )!.id
+    categoryId = (
+      (await member.get("/expenses/categories")).items as Array<{
+        id: string
+        name: string
+      }>
+    ).find((c) => c.name === "Materiaal")!.id
 
     const ctx = await browser.newContext()
     png = await canvasPng(await ctx.newPage(), ["Bakker Bart", "2x krentenbol"])
@@ -159,12 +212,20 @@ test.describe.serial("Expense claims", () => {
   })
 
   test.afterAll(async () => {
-    if (ownClaimId) await board.call("POST", `/expenses/claims/${ownClaimId}/withdraw`, {})
+    if (ownClaimId)
+      await board.call("POST", `/expenses/claims/${ownClaimId}/withdraw`, {})
     await eraseByEmail(board, throwaway.email)
   })
 
-  test("a member without claims sees the empty state (390px)", async ({ browser }) => {
-    await board.post("/members", { firstName: throwaway.first, lastName: throwaway.last, email: throwaway.email, status: "ACTIVE" })
+  test("a member without claims sees the empty state (390px)", async ({
+    browser,
+  }) => {
+    await board.post("/members", {
+      firstName: throwaway.first,
+      lastName: throwaway.last,
+      email: throwaway.email,
+      status: "ACTIVE",
+    })
     const cookie = await loginWithMagicLink("demo", throwaway.email)
     const ctx = await browser.newContext({
       baseURL: TENANTS.demo.url,
@@ -175,19 +236,25 @@ test.describe.serial("Expense claims", () => {
     const page = await ctx.newPage()
     await page.goto("/expenses")
     await expect(page.getByText("Nog geen declaraties")).toBeVisible()
-    await expect(page.getByRole("link", { name: "Nieuwe declaratie" })).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: "Nieuwe declaratie" })
+    ).toBeVisible()
     await noSideScroll(page)
     await shot(page, "01-member-list-empty-390")
     await ctx.close()
   })
 
-  test("member submits a claim with two receipts on a phone (390px)", async ({ as }) => {
+  test("member submits a claim with two receipts on a phone (390px)", async ({
+    as,
+  }) => {
     const { page, errors } = await as("member", { width: 390 })
     await page.goto("/")
     await page.getByRole("button", { name: "Toggle Sidebar" }).first().click()
     await page.getByRole("link", { name: "Declaraties", exact: true }).click()
     await expect(page).toHaveURL(/\/expenses$/)
-    await expect(page.getByRole("heading", { name: "Declaraties", level: 1 })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Declaraties", level: 1 })
+    ).toBeVisible()
 
     await page.getByRole("link", { name: "Nieuwe declaratie" }).first().click()
     await expect(page).toHaveURL(/\/expenses\/new$/)
@@ -209,17 +276,22 @@ test.describe.serial("Expense claims", () => {
       file: { name: "webshop.pdf", mimeType: "application/pdf", buffer: pdf },
     })
     // Running total: 12,34 + 7,50.
-    await expect(page.getByText("Totaal", { exact: true }).locator("..")).toContainText("19,84")
+    await expect(
+      page.getByText("Totaal", { exact: true }).locator("..")
+    ).toContainText("19,84")
 
     // Always enter an account: the first run (no profile IBAN) saves it to the profile by default,
     // later runs pick "Een andere rekening" next to it.
     const iban = page.locator("#c-iban")
-    if (!(await iban.isVisible())) await page.getByText("Een andere rekening").click()
+    if (!(await iban.isVisible()))
+      await page.getByText("Een andere rekening").click()
     await iban.fill(makeIban("RABO"))
     await page.locator("#c-holder").fill("S. Jansen")
     await expect(page.getByText("Geldig IBAN")).toBeVisible()
     // Once the readers are done: amount and date were already typed, so no "nothing recognised" note.
-    await expect(page.getByText(/^Bon (voorbereiden|lezen)/)).toHaveCount(0, { timeout: 90_000 })
+    await expect(page.getByText(/^Bon (voorbereiden|lezen)/)).toHaveCount(0, {
+      timeout: 90_000,
+    })
     await expect(page.getByText("Geen bedrag of datum herkend")).toHaveCount(0)
     await noSideScroll(page)
     await shot(page, "02-member-claim-form-390")
@@ -253,7 +325,9 @@ test.describe.serial("Expense claims", () => {
     expect(errors).toEqual([])
   })
 
-  test("board sees the attention card and the queue (390px)", async ({ as }) => {
+  test("board sees the attention card and the queue (390px)", async ({
+    as,
+  }) => {
     const { page } = await as("board", { width: 390 })
     await page.goto("/admin")
     const card = page.getByRole("link", { name: /Declaraties te beoordelen/ })
@@ -264,16 +338,26 @@ test.describe.serial("Expense claims", () => {
     await expect(page.getByText(claimNumber).first()).toBeVisible()
     await noSideScroll(page)
     // All status tabs fit (they wrap), none hidden off-screen.
-    await expect(page.getByRole("tab", { name: "Betaald" })).toBeInViewport({ ratio: 1 })
-    await expect(page.getByRole("tab", { name: "Alle", exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole("tab", { name: "Betaald" })).toBeInViewport({
+      ratio: 1,
+    })
+    await expect(
+      page.getByRole("tab", { name: "Alle", exact: true })
+    ).toBeInViewport({ ratio: 1 })
     await shot(page, "05-admin-queue-390")
   })
 
-  test("board opens the claim and sends it back with a reason (1280px)", async ({ as }) => {
+  test("board opens the claim and sends it back with a reason (1280px)", async ({
+    as,
+  }) => {
     const { page, errors } = await as("board")
     await page.goto("/admin/finance/expenses")
-    await expect(page.getByRole("heading", { name: "Declaraties", level: 1 })).toBeVisible()
-    await expect(page.getByRole("tab", { name: "Te beoordelen" })).toHaveAttribute("aria-selected", "true")
+    await expect(
+      page.getByRole("heading", { name: "Declaraties", level: 1 })
+    ).toBeVisible()
+    await expect(
+      page.getByRole("tab", { name: "Te beoordelen" })
+    ).toHaveAttribute("aria-selected", "true")
     await expect(page.getByText(claimNumber)).toBeVisible()
     await shot(page, "06-admin-queue-1280")
 
@@ -283,30 +367,42 @@ test.describe.serial("Expense claims", () => {
     await expect(sheet.getByText("Chips en fris voor de borrel")).toBeVisible()
     await expect(sheet.getByText("19,84").first()).toBeVisible()
     // Receipts inline: the photo as an image, the PDF as a link.
-    await expect(sheet.getByRole("img", { name: /bon-bakker\.png/ })).toBeVisible()
-    await expect(sheet.getByRole("link", { name: /Bon openen \(PDF\)/ })).toBeVisible()
+    await expect(
+      sheet.getByRole("img", { name: /bon-bakker\.png/ })
+    ).toBeVisible()
+    await expect(
+      sheet.getByRole("link", { name: /Bon openen \(PDF\)/ })
+    ).toBeVisible()
     await shot(page, "07-admin-claim-drawer-1280")
 
     await sheet.getByRole("button", { name: "Terugsturen" }).click()
-    const dialog = page.getByRole("dialog", { name: `${claimNumber} terugsturen` })
+    const dialog = page.getByRole("dialog", {
+      name: `${claimNumber} terugsturen`,
+    })
     // A reason is required.
     await dialog.getByRole("button", { name: "Terugsturen" }).click()
     await expect(dialog.getByText("Schrijf kort waarom")).toBeVisible()
     await dialog.locator("#claim-reason").fill(RETURN_REASON)
     await dialog.getByRole("button", { name: "Terugsturen" }).click()
     await expect(page.getByText(`${claimNumber} teruggestuurd`)).toBeVisible()
-    expect((await board.get(`/expenses/claims/${claimId}`)).status).toBe("RETURNED")
+    expect((await board.get(`/expenses/claims/${claimId}`)).status).toBe(
+      "RETURNED"
+    )
     expect(errors).toEqual([])
   })
 
-  test("member reads the reason, edits and resubmits (390px)", async ({ as }) => {
+  test("member reads the reason, edits and resubmits (390px)", async ({
+    as,
+  }) => {
     const { page, errors } = await as("member", { width: 390 })
     await page.goto("/expenses")
     const row = page.getByRole("link", { name: new RegExp(DESC) })
     await expect(row).toContainText("Teruggestuurd")
     await expect(row).toContainText("Actie nodig")
     await row.click()
-    await expect(page.getByText("De penningmeester heeft je declaratie teruggestuurd")).toBeVisible()
+    await expect(
+      page.getByText("De penningmeester heeft je declaratie teruggestuurd")
+    ).toBeVisible()
     await expect(page.getByRole("blockquote")).toHaveText(RETURN_REASON)
     const timeline = page.getByTestId("claim-timeline")
     await expect(timeline).toContainText("Teruggestuurd door de penningmeester")
@@ -315,18 +411,27 @@ test.describe.serial("Expense claims", () => {
     await shot(page, "08-member-detail-returned-390")
 
     await page.getByRole("link", { name: "Aanpassen" }).click()
-    await expect(page.getByRole("heading", { name: `Declaratie ${claimNumber} aanpassen` })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: `Declaratie ${claimNumber} aanpassen` })
+    ).toBeVisible()
     const second = lineCard(page, 2)
     await second.getByLabel("Bedrag").fill("8,25")
-    await second.locator('input[type="file"]').first().setInputFiles({
-      name: "webshop-beter.pdf",
-      mimeType: "application/pdf",
-      buffer: tinyPdf("Webshop factuur, nu leesbaar"),
-    })
+    await second
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles({
+        name: "webshop-beter.pdf",
+        mimeType: "application/pdf",
+        buffer: tinyPdf("Webshop factuur, nu leesbaar"),
+      })
     await expect(second.getByText("Geüpload")).toBeVisible()
-    await expect(page.getByText("Totaal", { exact: true }).locator("..")).toContainText("20,59")
+    await expect(
+      page.getByText("Totaal", { exact: true }).locator("..")
+    ).toContainText("20,59")
     await shot(page, "09-member-edit-returned-390")
-    await page.getByRole("button", { name: "Opslaan en opnieuw indienen" }).click()
+    await page
+      .getByRole("button", { name: "Opslaan en opnieuw indienen" })
+      .click()
 
     await expect(page).toHaveURL(new RegExp(`/expenses/${claimId}$`))
     await expect(page.getByText("Ingediend").first()).toBeVisible()
@@ -337,7 +442,9 @@ test.describe.serial("Expense claims", () => {
     expect(errors).toEqual([])
   })
 
-  test("board approves and pays out with a pain.001 batch; the member sees it paid", async ({ as }) => {
+  test("board approves and pays out with a pain.001 batch; the member sees it paid", async ({
+    as,
+  }) => {
     const { page, errors } = await as("board")
     await page.goto(`/admin/finance/expenses?id=${claimId}`)
     const sheet = page.getByRole("dialog")
@@ -353,23 +460,40 @@ test.describe.serial("Expense claims", () => {
 
     // Payout batch from the Uitbetalingen page, with only this run's claim selected.
     await page.goto("/admin/finance/payouts")
-    await expect(page.getByRole("heading", { name: "Uitbetalingen", level: 1 })).toBeVisible()
-    await page.getByRole("button", { name: "Nieuwe uitbetaling" }).first().click()
+    await expect(
+      page.getByRole("heading", { name: "Uitbetalingen", level: 1 })
+    ).toBeVisible()
+    await page
+      .getByRole("button", { name: "Nieuwe uitbetaling" })
+      .first()
+      .click()
     const dialog = page.getByRole("dialog", { name: "Nieuwe uitbetaling" })
     const mine = dialog.locator("li label").filter({ hasText: claimNumber })
     await expect(mine).toBeVisible()
     await expect(mine).toContainText("20,59")
-    const others = dialog.locator("li label").filter({ hasNotText: claimNumber })
-    for (const other of await others.all()) await other.getByRole("checkbox").click()
-    await expect(dialog.getByRole("button", { name: "Bestand maken voor 1 declaratie" })).toBeEnabled()
+    const others = dialog
+      .locator("li label")
+      .filter({ hasNotText: claimNumber })
+    for (const other of await others.all())
+      await other.getByRole("checkbox").click()
+    await expect(
+      dialog.getByRole("button", { name: "Bestand maken voor 1 declaratie" })
+    ).toBeEnabled()
     await expect(dialog.getByText(/Wordt betaald vanaf/)).toBeVisible()
     await shot(page, "10-admin-payout-dialog-1280")
 
-    await dialog.getByRole("button", { name: "Bestand maken voor 1 declaratie" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Bestand maken" }).click()
+    await dialog
+      .getByRole("button", { name: "Bestand maken voor 1 declaratie" })
+      .click()
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Bestand maken" })
+      .click()
     await expect(page.getByText("Uitbetaling gemaakt")).toBeVisible()
     const batchSheet = page.getByRole("dialog")
-    await expect(batchSheet.getByText("Download het bestand en upload het bij je bank")).toBeVisible()
+    await expect(
+      batchSheet.getByText("Download het bestand en upload het bij je bank")
+    ).toBeVisible()
     await shot(page, "11-admin-payout-batch-created-1280")
 
     const [download] = await Promise.all([
@@ -385,30 +509,55 @@ test.describe.serial("Expense claims", () => {
     expect(xml).toMatch(new RegExp(`<Ustrd>[^<]*${claimNumber}[^<]*</Ustrd>`))
     expect(xml).toContain("S. Jansen")
 
-    await batchSheet.getByRole("button", { name: "Markeren als verstuurd" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Ja, verstuurd" }).click()
-    await expect(batchSheet.getByText("Verstuurd naar de bank, wacht op uitvoering")).toBeVisible()
-    expect((await board.get(`/expenses/claims/${claimId}`)).status).toBe("PAYING")
+    await batchSheet
+      .getByRole("button", { name: "Markeren als verstuurd" })
+      .click()
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Ja, verstuurd" })
+      .click()
+    await expect(
+      batchSheet.getByText("Verstuurd naar de bank, wacht op uitvoering")
+    ).toBeVisible()
+    expect((await board.get(`/expenses/claims/${claimId}`)).status).toBe(
+      "PAYING"
+    )
 
-    await batchSheet.getByRole("button", { name: "Markeren als verwerkt" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Markeren als verwerkt" }).click()
-    await expect(batchSheet.getByText("De bank heeft deze uitbetaling uitgevoerd")).toBeVisible()
+    await batchSheet
+      .getByRole("button", { name: "Markeren als verwerkt" })
+      .click()
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Markeren als verwerkt" })
+      .click()
+    await expect(
+      batchSheet.getByText("De bank heeft deze uitbetaling uitgevoerd")
+    ).toBeVisible()
     await shot(page, "12-admin-payout-batch-processed-1280")
     await page.keyboard.press("Escape")
 
     const paid = await board.get(`/expenses/claims/${claimId}`)
     expect(paid.status).toBe("PAID")
     expect(paid.paidVia).toBe("BATCH")
-    expect(paid.payout).toMatchObject({ status: "PROCESSED", itemStatus: "PAID" })
+    expect(paid.payout).toMatchObject({
+      status: "PROCESSED",
+      itemStatus: "PAID",
+    })
     await page.goto(`/admin/finance/expenses?status=PAID&id=${claimId}`)
-    await expect(page.getByRole("dialog").getByText("Betaald").first()).toBeVisible()
+    await expect(
+      page.getByRole("dialog").getByText("Betaald").first()
+    ).toBeVisible()
     // The full history survives the resubmit, and links to the batch.
     const history = page.getByTestId("claim-history")
-    await expect(history.locator('[data-event="returned"]')).toContainText(RETURN_REASON)
+    await expect(history.locator('[data-event="returned"]')).toContainText(
+      RETURN_REASON
+    )
     await expect(history.locator('[data-event="resubmitted"]')).toBeVisible()
     await expect(history.locator('[data-event="approved"]')).toBeVisible()
     await expect(history.locator('[data-event="paid"]')).toBeVisible()
-    await expect(history.locator('[data-event="payout_started"]').getByRole("link")).toHaveAttribute(
+    await expect(
+      history.locator('[data-event="payout_started"]').getByRole("link")
+    ).toHaveAttribute(
       "href",
       new RegExp(`/admin/finance/payouts\\?id=${paid.payout.batchId}`)
     )
@@ -418,7 +567,9 @@ test.describe.serial("Expense claims", () => {
 
     const phone = await as("member", { width: 390 })
     await phone.page.goto("/expenses")
-    await expect(phone.page.getByRole("link", { name: new RegExp(DESC) })).toContainText(/betaald/i)
+    await expect(
+      phone.page.getByRole("link", { name: new RegExp(DESC) })
+    ).toContainText(/betaald/i)
     await phone.page.goto(`/expenses/${claimId}`)
     await expect(phone.page.getByText(/betaald/i).first()).toBeVisible()
     const timeline = phone.page.getByTestId("claim-timeline")
@@ -431,10 +582,23 @@ test.describe.serial("Expense claims", () => {
   })
 
   test("board cannot decide on its own claim", async ({ as }) => {
-    const receiptId = await uploadReceipt(board, png, "eigen-bon.png", "image/png")
+    const receiptId = await uploadReceipt(
+      board,
+      png,
+      "eigen-bon.png",
+      "image/png"
+    )
     const own = await board.post("/expenses/claims/me", {
       description: OWN_DESC,
-      lines: [{ spentOn: daysAgo(1), description: "Bloemen voor de jubilaris", categoryId, amountCents: 1995, receiptFileId: receiptId }],
+      lines: [
+        {
+          spentOn: daysAgo(1),
+          description: "Bloemen voor de jubilaris",
+          categoryId,
+          amountCents: 1995,
+          receiptFileId: receiptId,
+        },
+      ],
       iban: makeIban(),
       accountHolder: "M. van der Berg",
     })
@@ -445,12 +609,20 @@ test.describe.serial("Expense claims", () => {
     const sheet = page.getByRole("dialog")
     await expect(sheet.getByText(OWN_DESC)).toBeVisible()
     await expect(sheet.getByText("Dit is je eigen declaratie")).toBeVisible()
-    await expect(sheet.getByRole("button", { name: "Goedkeuren" })).toHaveCount(0)
-    await expect(sheet.getByRole("button", { name: "Terugsturen" })).toHaveCount(0)
+    await expect(sheet.getByRole("button", { name: "Goedkeuren" })).toHaveCount(
+      0
+    )
+    await expect(
+      sheet.getByRole("button", { name: "Terugsturen" })
+    ).toHaveCount(0)
     await expect(sheet.getByRole("button", { name: "Afwijzen" })).toHaveCount(0)
     await shot(page, "14-admin-own-claim-1280")
 
-    const r = await board.call("POST", `/expenses/claims/${ownClaimId}/approve`, {})
+    const r = await board.call(
+      "POST",
+      `/expenses/claims/${ownClaimId}/approve`,
+      {}
+    )
     expect(r.status).toBe(403)
     expect(JSON.stringify(r.body)).toContain("own_claim")
   })
@@ -459,31 +631,52 @@ test.describe.serial("Expense claims", () => {
     for (const width of [1280, 390]) {
       const { page } = await as("board", { width })
       await page.goto("/admin/finance/expenses/categories")
-      await expect(page.getByRole("heading", { name: "Kostensoorten", level: 1 })).toBeVisible()
+      await expect(
+        page.getByRole("heading", { name: "Kostensoorten", level: 1 })
+      ).toBeVisible()
       for (const name of ["Boodschappen", "Materiaal", "Reiskosten", "Overig"])
-        await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
+        await expect(
+          page.getByText(name, { exact: true }).first()
+        ).toBeVisible()
       await noSideScroll(page)
       await shot(page, `15-admin-categories-${width}`)
     }
   })
 
-  test("the receipt reader pre-fills amount and date from a photo (390px)", async ({ as }) => {
+  test("the receipt reader pre-fills amount and date from a photo (390px)", async ({
+    as,
+  }) => {
     test.slow()
     const { page } = await as("member", { width: 390 })
     await page.goto("/expenses/new")
-    await expect(page.getByRole("heading", { name: "Nieuwe declaratie" })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Nieuwe declaratie" })
+    ).toBeVisible()
     const date = daysAgo(4)
     const [y, m, d] = date.split("-")
     const receipt = await canvasPng(
       page,
-      ["SUPERMARKT DE HOEK", `Datum: ${d}-${m}-${y}`, "Brood         2,50", "Kaas         10,00", "TOTAAL       12,50", "PIN          12,50"],
+      [
+        "SUPERMARKT DE HOEK",
+        `Datum: ${d}-${m}-${y}`,
+        "Brood         2,50",
+        "Kaas         10,00",
+        "TOTAAL       12,50",
+        "PIN          12,50",
+      ],
       { w: 900, h: 560 },
-      40,
+      40
     )
     const card = lineCard(page, 1)
-    await card.locator('input[type="file"]').first().setInputFiles({ name: "kassabon.png", mimeType: "image/png", buffer: receipt })
+    await card.locator('input[type="file"]').first().setInputFiles({
+      name: "kassabon.png",
+      mimeType: "image/png",
+      buffer: receipt,
+    })
     await expect(card.getByText("Geüpload")).toBeVisible()
-    await expect(card.getByLabel("Bedrag")).toHaveValue("12,50", { timeout: 90_000 })
+    await expect(card.getByLabel("Bedrag")).toHaveValue("12,50", {
+      timeout: 90_000,
+    })
     await expect(card.getByLabel("Datum aankoop")).toHaveValue(date)
     await expect(card.getByText("Uit bon gelezen — controleer")).toHaveCount(2)
     await shot(page, "16-member-receipt-prefill-390")

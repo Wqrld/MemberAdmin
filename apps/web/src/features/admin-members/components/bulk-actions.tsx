@@ -51,8 +51,7 @@ import { memberKeys, useBulk, useGroupOptions } from "../api"
 import { MEMBER_STATUSES, todayInput } from "../lib"
 
 export type BulkSelection =
-  | { ids: string[] }
-  | { filter: MemberFilter; asOf?: string | undefined }
+  { ids: string[] } | { filter: MemberFilter; asOf?: string | undefined }
 
 export type BulkKind =
   | "change_status"
@@ -132,10 +131,7 @@ export function BulkBar({
   )
 }
 
-function usePreview(
-  selection: BulkSelection,
-  action: BulkAction | null
-) {
+function usePreview(selection: BulkSelection, action: BulkAction | null) {
   const { tenantId } = useTenant()
   const request = { ...selection, action, dryRun: true }
   return useQuery({
@@ -153,7 +149,9 @@ function reasonLabel(
   t: (key: string, options?: Record<string, unknown>) => string,
   reason: string
 ) {
-  return t(`bulk.reasons.${reason}`, { defaultValue: reason.replaceAll("_", " ") })
+  return t(`bulk.reasons.${reason}`, {
+    defaultValue: reason.replaceAll("_", " "),
+  })
 }
 
 /** Parameters, a dry-run preview of what would change, then confirm. */
@@ -174,7 +172,9 @@ export function BulkDialog({
 }) {
   const { t } = useTranslation("admin-members")
   const navigate = useNavigate()
-  const groups = useGroupOptions(kind === "add_to_group" || kind === "remove_from_group")
+  const groups = useGroupOptions(
+    kind === "add_to_group" || kind === "remove_from_group"
+  )
   const bulk = useBulk()
 
   const [status, setStatus] = React.useState("")
@@ -245,47 +245,56 @@ export function BulkDialog({
       default:
         return null
     }
-  }, [kind, status, effectiveAt, groupId, debouncedReason, debounced, dueAt, sendEmail])
+  }, [
+    kind,
+    status,
+    effectiveAt,
+    groupId,
+    debouncedReason,
+    debounced,
+    dueAt,
+    sendEmail,
+  ])
 
   const preview = usePreview(selection, action)
   const result = preview.data
 
   const run = () => {
     if (!action) return
-    bulk.mutate(
-      { ...selection, action, dryRun: false } as never,
-      {
-        onSuccess: (done) => {
-          if (done.action === "export") {
-            toast.success(t("bulk.exportQueued"), {
-              action: {
-                label: t("bulk.openExports"),
-                onClick: () => void navigate({ to: "/admin/exports" }),
-              },
+    bulk.mutate({ ...selection, action, dryRun: false } as never, {
+      onSuccess: (done) => {
+        if (done.action === "export") {
+          toast.success(t("bulk.exportQueued"), {
+            action: {
+              label: t("bulk.openExports"),
+              onClick: () => void navigate({ to: "/admin/exports" }),
+            },
+          })
+        } else if (done.action === "email") {
+          toast.success(t("bulk.emailDone", { affected: done.affected }), {
+            action: done.campaignId
+              ? {
+                  label: t("bulk.openCampaign"),
+                  onClick: () =>
+                    void navigate({
+                      to: "/admin/campaigns/$id" as never,
+                      params: { id: done.campaignId } as never,
+                    }),
+                }
+              : undefined,
+          })
+        } else {
+          toast.success(
+            t("bulk.done", {
+              affected: done.affected,
+              skipped: done.skippedCount,
             })
-          } else if (done.action === "email") {
-            toast.success(t("bulk.emailDone", { affected: done.affected }), {
-              action: done.campaignId
-                ? {
-                    label: t("bulk.openCampaign"),
-                    onClick: () =>
-                      void navigate({
-                        to: "/admin/campaigns/$id" as never,
-                        params: { id: done.campaignId } as never,
-                      }),
-                  }
-                : undefined,
-            })
-          } else {
-            toast.success(
-              t("bulk.done", { affected: done.affected, skipped: done.skippedCount })
-            )
-          }
-          onDone()
-        },
-        onError: toastError,
-      }
-    )
+          )
+        }
+        onDone()
+      },
+      onError: toastError,
+    })
   }
 
   const tooMany = count > 2000
@@ -379,7 +388,9 @@ export function BulkDialog({
                     value={body}
                     onChange={(event) => setBody(event.target.value)}
                   />
-                  <p className="text-xs text-muted-foreground">{t("bulk.bodyHint")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("bulk.bodyHint")}
+                  </p>
                 </div>
               </div>
             ) : null}
@@ -387,7 +398,9 @@ export function BulkDialog({
             {kind === "invoice" ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="bulk-desc">{t("bulk.invoiceDescription")}</Label>
+                  <Label htmlFor="bulk-desc">
+                    {t("bulk.invoiceDescription")}
+                  </Label>
                   <Input
                     id="bulk-desc"
                     maxLength={300}
@@ -444,11 +457,16 @@ export function BulkDialog({
             >
               <h3 className="font-medium">{t("bulk.previewTitle")}</h3>
               {action === null ? (
-                <p className="text-muted-foreground">{t("bulk.previewWaiting")}</p>
+                <p className="text-muted-foreground">
+                  {t("bulk.previewWaiting")}
+                </p>
               ) : preview.isPending ? (
                 <Skeleton className="h-10 w-full" />
               ) : preview.isError ? (
-                <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
+                <ErrorState
+                  error={preview.error}
+                  onRetry={() => void preview.refetch()}
+                />
               ) : result ? (
                 <>
                   <p>
@@ -470,7 +488,8 @@ export function BulkDialog({
                             className="flex justify-between gap-3 border-b py-1 last:border-0"
                           >
                             <span className="truncate">
-                              {names.get(entry.memberId) ?? entry.memberId.slice(0, 8)}
+                              {names.get(entry.memberId) ??
+                                entry.memberId.slice(0, 8)}
                             </span>
                             <span className="text-muted-foreground">
                               {reasonLabel(t, entry.reason)}

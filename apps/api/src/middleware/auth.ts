@@ -110,7 +110,9 @@ export function requirePermission(permission: Permission): RequestHandler {
 export function requireAnyPermission(permissions: Permission[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.ctx || !permissions.some((permission) => can(req.ctx!.actor, permission))) {
-      next(new ForbiddenError(`Missing permission: ${permissions.join(' or ')}`, 'missing_permission'));
+      next(
+        new ForbiddenError(`Missing permission: ${permissions.join(' or ')}`, 'missing_permission'),
+      );
       return;
     }
     next();

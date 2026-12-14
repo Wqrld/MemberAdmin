@@ -1,4 +1,10 @@
-import { DOMAIN_CHALLENGE_LABEL, DOMAIN_CHALLENGE_PREFIX, MAX_CUSTOM_DOMAINS, addCustomDomainSchema, type TenantDomainView } from '@memberadmin/contracts';
+import {
+  DOMAIN_CHALLENGE_LABEL,
+  DOMAIN_CHALLENGE_PREFIX,
+  MAX_CUSTOM_DOMAINS,
+  addCustomDomainSchema,
+  type TenantDomainView,
+} from '@memberadmin/contracts';
 import { systemClient } from '@memberadmin/database';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadEnv, resetEnvCache, tenantUrl } from '../src/config/env';
@@ -17,10 +23,20 @@ import {
   verifyDomain,
 } from '../src/services/domain-service';
 import { resolveTenantByHost } from '../src/tenancy/tenant-resolver';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
-const redisUp = await getRedis().ping().then(() => true, () => false);
+const redisUp = await getRedis()
+  .ping()
+  .then(
+    () => true,
+    () => false,
+  );
 
 /** DNS the test controls: set records, or make lookups fail. */
 class FakeDns implements DnsPort {
@@ -52,12 +68,19 @@ describe('hostname validation', () => {
     expect(parse('  club.nl. ').data?.hostname).toBe('club.nl');
   });
 
-  it.each(['club', 'localhost', 'x.localhost', '10.0.0.1', '-a.club.nl', 'a_b.club.nl', 'club.n', 'http://', ''])(
-    'rejects %j',
-    (value) => {
-      expect(parse(value).success).toBe(false);
-    },
-  );
+  it.each([
+    'club',
+    'localhost',
+    'x.localhost',
+    '10.0.0.1',
+    '-a.club.nl',
+    'a_b.club.nl',
+    'club.n',
+    'http://',
+    '',
+  ])('rejects %j', (value) => {
+    expect(parse(value).success).toBe(false);
+  });
 
   it('accepts punycode and deep subdomains', () => {
     expect(parse('xn--caf-dma.nl').success).toBe(true);
@@ -76,20 +99,31 @@ describe('tenantUrl', () => {
 
   it('falls back to the canonical address', () => {
     expect(tenantUrl(env, 'club', '/x')).toBe('https://club.example.app/x');
-    expect(tenantUrl(env, { slug: 'club', primaryHostname: null })).toBe('https://club.example.app/');
+    expect(tenantUrl(env, { slug: 'club', primaryHostname: null })).toBe(
+      'https://club.example.app/',
+    );
   });
 });
 
 describe('evaluateDomainDns', () => {
-  const dnsEnv = (target?: string, ips: string[] = []) => ({ CUSTOM_DOMAIN_TARGET: target, CUSTOM_DOMAIN_IPS: ips });
+  const dnsEnv = (target?: string, ips: string[] = []) => ({
+    CUSTOM_DOMAIN_TARGET: target,
+    CUSTOM_DOMAIN_IPS: ips,
+  });
   const proof = (dns: FakeDns, host: string, token: string) =>
     dns.txt.set(`${DOMAIN_CHALLENGE_LABEL}.${host}`, [`${DOMAIN_CHALLENGE_PREFIX}${token}`]);
 
   it('distinguishes missing from wrong ownership proof', async () => {
     const dns = new FakeDns();
-    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({ ok: false, reason: 'ownership_missing' });
+    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({
+      ok: false,
+      reason: 'ownership_missing',
+    });
     proof(dns, 'a.club.nl', 'other');
-    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({ ok: false, reason: 'ownership_mismatch' });
+    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({
+      ok: false,
+      reason: 'ownership_mismatch',
+    });
   });
 
   it('skips routing when the platform configured no target', async () => {
@@ -101,21 +135,32 @@ describe('evaluateDomainDns', () => {
   it('accepts a CNAME to the target, or addresses that overlap', async () => {
     const dns = new FakeDns();
     proof(dns, 'a.club.nl', 't1');
-    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({ ok: false, reason: 'routing_missing' });
+    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({
+      ok: false,
+      reason: 'routing_missing',
+    });
 
     dns.cname.set('a.club.nl', ['Edge.Example.App.']);
-    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({ ok: true });
+    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({
+      ok: true,
+    });
 
     // CNAME-flattened apex: only A records visible, matching the target's.
     dns.cname.clear();
     dns.addresses.set('edge.example.app', ['203.0.113.7']);
     dns.addresses.set('a.club.nl', ['203.0.113.7']);
-    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({ ok: true });
+    expect(await evaluateDomainDns(dns, dnsEnv('edge.example.app'), 'a.club.nl', 't1')).toEqual({
+      ok: true,
+    });
 
     dns.addresses.set('a.club.nl', ['198.51.100.1']);
-    expect(await evaluateDomainDns(dns, dnsEnv(undefined, ['203.0.113.7']), 'a.club.nl', 't1')).toEqual({ ok: false, reason: 'routing_missing' });
+    expect(
+      await evaluateDomainDns(dns, dnsEnv(undefined, ['203.0.113.7']), 'a.club.nl', 't1'),
+    ).toEqual({ ok: false, reason: 'routing_missing' });
     dns.addresses.set('a.club.nl', ['203.0.113.7']);
-    expect(await evaluateDomainDns(dns, dnsEnv(undefined, ['203.0.113.7']), 'a.club.nl', 't1')).toEqual({ ok: true });
+    expect(
+      await evaluateDomainDns(dns, dnsEnv(undefined, ['203.0.113.7']), 'a.club.nl', 't1'),
+    ).toEqual({ ok: true });
   });
 
   it('reports a failing resolver as unavailable, not as missing records', async () => {
@@ -124,7 +169,10 @@ describe('evaluateDomainDns', () => {
       const { UpstreamError } = await import('../src/errors');
       throw new UpstreamError('dns', 'timeout');
     };
-    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({ ok: false, reason: 'dns_unavailable' });
+    expect(await evaluateDomainDns(dns, dnsEnv(), 'a.club.nl', 't1')).toEqual({
+      ok: false,
+      reason: 'dns_unavailable',
+    });
   });
 });
 
@@ -145,7 +193,13 @@ describe.skipIf(!available)('custom domains', () => {
     b = await createTestTenant('domb');
     const root = loadEnv().ROOT_DOMAIN;
     const row = await systemClient().tenantDomain.create({
-      data: { tenantId: a.tenant.id, hostname: `${a.tenant.slug}.${root}`, isPrimary: true, verificationStatus: 'VERIFIED', verifiedAt: new Date() },
+      data: {
+        tenantId: a.tenant.id,
+        hostname: `${a.tenant.slug}.${root}`,
+        isPrimary: true,
+        verificationStatus: 'VERIFIED',
+        verifiedAt: new Date(),
+      },
     });
     canonicalA = row.id;
   });
@@ -161,29 +215,43 @@ describe.skipIf(!available)('custom domains', () => {
   it('lists the built-in address first and requires settings:manage', async () => {
     const list = await listDomains(a.boardCtx);
     expect(list.limit).toBe(MAX_CUSTOM_DOMAINS);
-    expect(list.domains[0]).toMatchObject({ kind: 'CANONICAL', status: 'VERIFIED', isPrimary: true, dns: null });
+    expect(list.domains[0]).toMatchObject({
+      kind: 'CANONICAL',
+      status: 'VERIFIED',
+      isPrimary: true,
+      dns: null,
+    });
 
     const member = a.memberCtx(await a.createMember(`m-${unique}@x.test`));
     await expect(listDomains(member)).rejects.toMatchObject({ status: 403 });
-    await expect(addDomain(member, { hostname: host('nope') })).rejects.toMatchObject({ status: 403 });
+    await expect(addDomain(member, { hostname: host('nope') })).rejects.toMatchObject({
+      status: 403,
+    });
   });
 
   it('rejects platform-owned addresses', async () => {
     const root = loadEnv().ROOT_DOMAIN;
-    await expect(addDomain(a.boardCtx, { hostname: `evil.${root}` })).rejects.toMatchObject({ status: 400 });
+    await expect(addDomain(a.boardCtx, { hostname: `evil.${root}` })).rejects.toMatchObject({
+      status: 400,
+    });
   });
 
   it('adds a pending domain with DNS instructions and refuses duplicates', async () => {
     const view = await addDomain(a.boardCtx, { hostname: host('leden') });
     expect(view).toMatchObject({ kind: 'CUSTOM', status: 'PENDING', isPrimary: false });
     expect(view.dns?.ownership.name).toBe(`${DOMAIN_CHALLENGE_LABEL}.${host('leden')}`);
-    expect(view.dns?.ownership.value).toMatch(new RegExp(`^${DOMAIN_CHALLENGE_PREFIX}[0-9a-f]{32}$`));
-    await expect(addDomain(a.boardCtx, { hostname: host('leden') })).rejects.toMatchObject({ code: 'domain.already_added' });
+    expect(view.dns?.ownership.value).toMatch(
+      new RegExp(`^${DOMAIN_CHALLENGE_PREFIX}[0-9a-f]{32}$`),
+    );
+    await expect(addDomain(a.boardCtx, { hostname: host('leden') })).rejects.toMatchObject({
+      code: 'domain.already_added',
+    });
   });
 
   it('keeps a pending domain out of tenant resolution and the TLS hook', async () => {
     expect(await isHostnameServed(host('leden'))).toBe(false);
-    if (redisUp) await expect(resolveTenantByHost(host('leden'))).rejects.toMatchObject({ status: 404 });
+    if (redisUp)
+      await expect(resolveTenantByHost(host('leden'))).rejects.toMatchObject({ status: 404 });
   });
 
   it('records why a check failed, then verifies once DNS is right', async () => {
@@ -199,7 +267,10 @@ describe.skipIf(!available)('custom domains', () => {
       const { UpstreamError } = await import('../src/errors');
       throw new UpstreamError('dns', 'timeout');
     };
-    expect(await verifyDomain(a.boardCtx, pending.id)).toMatchObject({ status: 'PENDING', failureReason: 'dns_unavailable' });
+    expect(await verifyDomain(a.boardCtx, pending.id)).toMatchObject({
+      status: 'PENDING',
+      failureReason: 'dns_unavailable',
+    });
 
     dns = new FakeDns();
     registerPorts({ dns });
@@ -212,7 +283,9 @@ describe.skipIf(!available)('custom domains', () => {
 
   it('only a verified domain owns the hostname: other tenants can claim it but not verify it', async () => {
     // b may add the same hostname? No: it is VERIFIED for a now, so it is refused up front.
-    await expect(addDomain(b.boardCtx, { hostname: host('leden') })).rejects.toMatchObject({ code: 'domain.taken' });
+    await expect(addDomain(b.boardCtx, { hostname: host('leden') })).rejects.toMatchObject({
+      code: 'domain.taken',
+    });
   });
 
   it('first to prove DNS wins when two associations claim the same pending hostname', async () => {
@@ -223,12 +296,17 @@ describe.skipIf(!available)('custom domains', () => {
 
     // Only b proves ownership (its token), so only b verifies.
     publish(claimB, shared);
-    expect(await verifyDomain(a.boardCtx, claimA.id)).toMatchObject({ status: 'PENDING', failureReason: 'ownership_mismatch' });
+    expect(await verifyDomain(a.boardCtx, claimA.id)).toMatchObject({
+      status: 'PENDING',
+      failureReason: 'ownership_mismatch',
+    });
     expect(await verifyDomain(b.boardCtx, claimB.id)).toMatchObject({ status: 'VERIFIED' });
 
     // a can no longer win with a's own token: the row is blocked by the partial unique index.
     publish(claimA, shared);
-    await expect(verifyDomain(a.boardCtx, claimA.id)).rejects.toMatchObject({ code: 'domain.taken' });
+    await expect(verifyDomain(a.boardCtx, claimA.id)).rejects.toMatchObject({
+      code: 'domain.taken',
+    });
     const lost = (await listDomains(a.boardCtx)).domains.find((d) => d.id === claimA.id);
     expect(lost).toMatchObject({ status: 'FAILED', failureReason: 'taken' });
 
@@ -263,7 +341,9 @@ describe.skipIf(!available)('custom domains', () => {
     const domains = (await listDomains(a.boardCtx)).domains;
     const leden = domains.find((d) => d.hostname === host('leden'))!;
     const pending = await addDomain(a.boardCtx, { hostname: host('later') });
-    await expect(setPrimaryDomain(a.boardCtx, pending.id)).rejects.toMatchObject({ code: 'domain.not_verified' });
+    await expect(setPrimaryDomain(a.boardCtx, pending.id)).rejects.toMatchObject({
+      code: 'domain.not_verified',
+    });
 
     const made = await setPrimaryDomain(a.boardCtx, leden.id);
     expect(made.isPrimary).toBe(true);
@@ -280,7 +360,9 @@ describe.skipIf(!available)('custom domains', () => {
 
   it('removing the primary falls back to the built-in address; the built-in one is protected', async () => {
     const domains = (await listDomains(a.boardCtx)).domains;
-    await expect(removeDomain(a.boardCtx, canonicalA)).rejects.toMatchObject({ code: 'domain.canonical_protected' });
+    await expect(removeDomain(a.boardCtx, canonicalA)).rejects.toMatchObject({
+      code: 'domain.canonical_protected',
+    });
 
     const primary = domains.find((d) => d.isPrimary)!;
     expect(primary.kind).toBe('CUSTOM');
@@ -292,15 +374,21 @@ describe.skipIf(!available)('custom domains', () => {
   });
 
   it('enforces the per-association limit', async () => {
-    const existing = (await listDomains(a.boardCtx)).domains.filter((d) => d.kind === 'CUSTOM').length;
+    const existing = (await listDomains(a.boardCtx)).domains.filter(
+      (d) => d.kind === 'CUSTOM',
+    ).length;
     for (let i = existing; i < MAX_CUSTOM_DOMAINS; i += 1) {
       await addDomain(a.boardCtx, { hostname: host(`fill${i}`) });
     }
-    await expect(addDomain(a.boardCtx, { hostname: host('overflow') })).rejects.toMatchObject({ code: 'domain.limit_reached' });
+    await expect(addDomain(a.boardCtx, { hostname: host('overflow') })).rejects.toMatchObject({
+      code: 'domain.limit_reached',
+    });
   });
 
   it('the sweep verifies when DNS arrives and gives up after a week', async () => {
-    const list = (await listDomains(a.boardCtx)).domains.filter((d) => d.hostname.startsWith('fill') && d.status === 'PENDING');
+    const list = (await listDomains(a.boardCtx)).domains.filter(
+      (d) => d.hostname.startsWith('fill') && d.status === 'PENDING',
+    );
     const [willVerify, stale] = [list[0]!, list[1]!];
     publish(willVerify);
     await systemClient().tenantDomain.update({
@@ -320,26 +408,41 @@ describe.skipIf(!available)('custom domains', () => {
   });
 
   it('the TLS hook ignores suspended associations and unknown names', async () => {
-    const hostname = (await listDomains(a.boardCtx)).domains.find((d) => d.kind === 'CUSTOM' && d.status === 'VERIFIED')!.hostname;
+    const hostname = (await listDomains(a.boardCtx)).domains.find(
+      (d) => d.kind === 'CUSTOM' && d.status === 'VERIFIED',
+    )!.hostname;
     expect(await isHostnameServed(hostname)).toBe(true);
     expect(await isHostnameServed(`${hostname.toUpperCase()}.`)).toBe(true);
     expect(await isHostnameServed('never-seen.club.nl')).toBe(false);
     expect(await isHostnameServed('')).toBe(false);
 
-    await systemClient().tenant.update({ where: { id: a.tenant.id }, data: { status: 'SUSPENDED' } });
+    await systemClient().tenant.update({
+      where: { id: a.tenant.id },
+      data: { status: 'SUSPENDED' },
+    });
     expect(await isHostnameServed(hostname)).toBe(false);
     await systemClient().tenant.update({ where: { id: a.tenant.id }, data: { status: 'ACTIVE' } });
   });
 
   it('demo tenants cannot change domains, and the TLS hook never serves their hosts', async () => {
-    const existing = (await listDomains(a.boardCtx)).domains.find((d) => d.kind === 'CUSTOM' && d.status === 'VERIFIED')!;
+    const existing = (await listDomains(a.boardCtx)).domains.find(
+      (d) => d.kind === 'CUSTOM' && d.status === 'VERIFIED',
+    )!;
     await systemClient().tenant.update({ where: { id: a.tenant.id }, data: { isDemo: true } });
     forgetDemoCache(a.tenant.id);
     try {
-      await expect(addDomain(a.boardCtx, { hostname: host('demo') })).rejects.toMatchObject({ code: 'demo_restricted' });
-      await expect(verifyDomain(a.boardCtx, existing.id)).rejects.toMatchObject({ code: 'demo_restricted' });
-      await expect(setPrimaryDomain(a.boardCtx, existing.id)).rejects.toMatchObject({ code: 'demo_restricted' });
-      await expect(removeDomain(a.boardCtx, existing.id)).rejects.toMatchObject({ code: 'demo_restricted' });
+      await expect(addDomain(a.boardCtx, { hostname: host('demo') })).rejects.toMatchObject({
+        code: 'demo_restricted',
+      });
+      await expect(verifyDomain(a.boardCtx, existing.id)).rejects.toMatchObject({
+        code: 'demo_restricted',
+      });
+      await expect(setPrimaryDomain(a.boardCtx, existing.id)).rejects.toMatchObject({
+        code: 'demo_restricted',
+      });
+      await expect(removeDomain(a.boardCtx, existing.id)).rejects.toMatchObject({
+        code: 'demo_restricted',
+      });
       expect(await isHostnameServed(existing.hostname)).toBe(false);
       // Reading stays possible.
       await expect(listDomains(a.boardCtx)).resolves.toBeTruthy();

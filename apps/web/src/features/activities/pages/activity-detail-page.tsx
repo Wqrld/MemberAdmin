@@ -40,10 +40,7 @@ import {
   signupState,
 } from "../api"
 import { CapacityMeter } from "../components/capacity-meter"
-import {
-  AddToCalendarMenu,
-  ShareButton,
-} from "../components/share-actions"
+import { AddToCalendarMenu, ShareButton } from "../components/share-actions"
 import { StateBadges } from "../components/activity-card"
 import { SignupActions } from "../components/signup-actions"
 import { TicketCheckoutCard } from "@/features/tickets/components/ticket-checkout-card"
@@ -89,9 +86,7 @@ function Availability({
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <Label>{t("availability.title")}</Label>
-      <p className="text-sm text-muted-foreground">
-        {t("availability.body")}
-      </p>
+      <p className="text-sm text-muted-foreground">{t("availability.body")}</p>
       <ToggleGroup
         variant="outline"
         spacing={0}
@@ -292,7 +287,7 @@ export function ActivityDetailPage() {
           ) : null}
         </div>
 
-        <Card className="h-fit md:order-2 md:sticky md:top-20">
+        <Card className="h-fit md:sticky md:top-20 md:order-2">
           <CardHeader>
             <CardTitle>
               {signedUp
@@ -327,7 +322,10 @@ export function ActivityDetailPage() {
                       value={guests}
                       onChange={(event) =>
                         setGuests(
-                          Math.min(10, Math.max(0, Number(event.target.value) || 0))
+                          Math.min(
+                            10,
+                            Math.max(0, Number(event.target.value) || 0)
+                          )
                         )
                       }
                     />
@@ -367,7 +365,8 @@ export function ActivityDetailPage() {
             {signedIn &&
             !cancelled &&
             !activity.teamId &&
-            (result?.status === "REGISTERED" || result?.status === "ATTENDED") &&
+            (result?.status === "REGISTERED" ||
+              result?.status === "ATTENDED") &&
             activity.endsAt.getTime() > now - 12 * 3_600_000 ? (
               <TicketButton
                 activityId={activity.id}
@@ -376,7 +375,10 @@ export function ActivityDetailPage() {
               />
             ) : null}
 
-            {signedIn && signedUp && !cancelled && activity.collectAvailability ? (
+            {signedIn &&
+            signedUp &&
+            !cancelled &&
+            activity.collectAvailability ? (
               <Availability
                 key={activity.myAvailability?.response ?? "none"}
                 activityId={activity.id}

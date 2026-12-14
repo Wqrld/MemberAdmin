@@ -15,7 +15,9 @@ export interface MembersSearch {
 }
 
 function strings(value: unknown): string[] | undefined {
-  const list = (Array.isArray(value) ? value : value === undefined ? [] : [value])
+  const list = (
+    Array.isArray(value) ? value : value === undefined ? [] : [value]
+  )
     .map(String)
     .filter(Boolean)
   return list.length > 0 ? list : undefined
@@ -24,18 +26,16 @@ function strings(value: unknown): string[] | undefined {
 export function validateMembersSearch(
   search: Record<string, unknown>
 ): MembersSearch {
-  const f = search.f
-    ? memberFilterSchema.safeParse(
-        search.f
-      )
-    : undefined
+  const f = search.f ? memberFilterSchema.safeParse(search.f) : undefined
   return {
-    q: search.q !== undefined && String(search.q) ? String(search.q) : undefined,
+    q:
+      search.q !== undefined && String(search.q) ? String(search.q) : undefined,
     status: strings(search.status),
     tier: strings(search.tier),
     group: strings(search.group),
     committee: strings(search.committee),
-    overdue: search.overdue === true || search.overdue === "true" ? true : undefined,
+    overdue:
+      search.overdue === true || search.overdue === "true" ? true : undefined,
     asOf:
       typeof search.asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.asOf)
         ? search.asOf

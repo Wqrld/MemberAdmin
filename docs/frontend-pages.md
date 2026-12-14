@@ -152,7 +152,7 @@ failure modes explicitly — expired, already used, wrong association — each w
 
 Where the session lands when the API answers `mfa_required`. Six-digit OTP input
 with auto-submit on the sixth character, plus a "use a recovery code" toggle. The
-router must treat a half-open session as *not* authenticated for every other
+router must treat a half-open session as _not_ authenticated for every other
 route while still allowing logout.
 
 ### `/forgot-password` — Request a reset
@@ -206,7 +206,7 @@ from the row; the detail page is for the full description.
 `PUT /api/activities/:id/availability`
 
 Same layout as the public detail plus the member's own state: registered,
-waitlisted at position *n*, or cancelled. Actions are sign up (with `guestCount`
+waitlisted at position _n_, or cancelled. Actions are sign up (with `guestCount`
 and a comment when the activity allows it), cancel — disabled with an explanation
 past `cancellationDeadline` — and the yes/no/maybe availability control when
 `collectAvailability` is set. Paid activities say plainly that signing up creates
@@ -806,7 +806,7 @@ date.
 Full export of everything (CSV or XLSX archive), where the data is hosted and
 backed up, and the processing agreement: read, sign, download the signed copy.
 
-### `/oauth/authorize` and `/admin/settings/connected-apps` — OIDC / OAuth2 *(Phase 2)*
+### `/oauth/authorize` and `/admin/settings/connected-apps` — OIDC / OAuth2 _(Phase 2)_
 
 **Gate:** authenticated / `settings:manage` · **⚠ BLOCKED** on #52, #53
 

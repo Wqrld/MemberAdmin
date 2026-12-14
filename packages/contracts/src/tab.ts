@@ -147,5 +147,8 @@ export const journalExportQuerySchema = z
     from: z.coerce.date(),
     to: z.coerce.date(),
   })
-  .refine((v) => v.to >= v.from, { message: 'The end date is before the start date', path: ['to'] });
+  .refine((v) => v.to >= v.from, {
+    message: 'The end date is before the start date',
+    path: ['to'],
+  });
 export type JournalExportQuery = z.infer<typeof journalExportQuerySchema>;

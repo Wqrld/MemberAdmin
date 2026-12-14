@@ -1,6 +1,11 @@
 import fs from "node:fs"
 import { test, expect } from "./fixtures"
-import { apiAs, loginWithMagicLink, storageState, type Api } from "./helpers/api"
+import {
+  apiAs,
+  loginWithMagicLink,
+  storageState,
+  type Api,
+} from "./helpers/api"
 import { eraseByEmail, makeIban, uniq } from "./helpers/data"
 import { TENANTS } from "./helpers/env"
 
@@ -42,10 +47,12 @@ test.describe.serial("Dues", () => {
   async function sweep() {
     const rules = await board.get("/billing/dues-rules")
     for (const r of (rules.items ?? rules) as any[])
-      if (String(r.tierName).startsWith("E2E dues")) await board.call("DELETE", `/billing/dues-rules/${r.id}`)
+      if (String(r.tierName).startsWith("E2E dues"))
+        await board.call("DELETE", `/billing/dues-rules/${r.id}`)
     const tiers = await board.get("/tiers")
     for (const t of (tiers.items ?? tiers) as any[])
-      if (String(t.name).startsWith("E2E dues")) await board.call("DELETE", `/tiers/${t.id}`)
+      if (String(t.name).startsWith("E2E dues"))
+        await board.call("DELETE", `/tiers/${t.id}`)
   }
 
   test.beforeAll(async () => {
@@ -75,7 +82,10 @@ test.describe.serial("Dues", () => {
       })
       m.id = created.id
       // Active at once, no first charge: this test is about the recurring dues.
-      await board.post(`/members/${m.id}/memberships`, { tierId, openCharge: false })
+      await board.post(`/members/${m.id}/memberships`, {
+        tierId,
+        openCharge: false,
+      })
       if (m.n <= 3)
         await board.post("/finance/mandates", {
           memberId: m.id,
@@ -88,7 +98,8 @@ test.describe.serial("Dues", () => {
   })
 
   test.afterAll(async () => {
-    if (batchId) await board.call("POST", `/finance/collections/${batchId}/cancel`, {})
+    if (batchId)
+      await board.call("POST", `/finance/collections/${batchId}/cancel`, {})
     for (const m of members) await eraseByEmail(board, m.email)
     await sweep()
   })
@@ -103,7 +114,9 @@ test.describe.serial("Dues", () => {
     await page.getByRole("dialog").locator("button[type=submit]").click()
     await expect(page.getByText("Rule saved")).toBeVisible()
     const rules = await board.get("/billing/dues-rules")
-    const rule = ((rules.items ?? rules) as any[]).find((r) => r.tierId === tierId)
+    const rule = ((rules.items ?? rules) as any[]).find(
+      (r) => r.tierId === tierId
+    )
     expect(rule.amountCents).toBe(2500)
     expect(errors).toEqual([])
   })
@@ -113,31 +126,47 @@ test.describe.serial("Dues", () => {
     await page.goto("/admin/finance/runs")
     const year = String(new Date().getFullYear())
     await page.locator("#run-period").selectOption(year)
-    await page.getByRole("checkbox", { name: tierName }).check({ force: true }).catch(async () => {
-      await page.getByText(tierName, { exact: true }).click()
-    })
+    await page
+      .getByRole("checkbox", { name: tierName })
+      .check({ force: true })
+      .catch(async () => {
+        await page.getByText(tierName, { exact: true }).click()
+      })
     await page.getByRole("button", { name: "Preview" }).click()
     await expect(page.getByText("Will be invoiced")).toBeVisible()
-    for (const m of members) await expect(page.getByText(`${m.first} ${m.last}`)).toBeVisible()
+    for (const m of members)
+      await expect(page.getByText(`${m.first} ${m.last}`)).toBeVisible()
     // Mail is not needed here (and keeps the run fast).
     await page.getByRole("button", { name: "Create 4 invoices" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: /Create/ }).click()
-    await expect(page.getByText(/Run for .* finished/)).toBeVisible({ timeout: 90_000 })
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: /Create/ })
+      .click()
+    await expect(page.getByText(/Run for .* finished/)).toBeVisible({
+      timeout: 90_000,
+    })
 
     const list = await board.get(`/billing/invoices?limit=100`)
-    const mine = (list.items as any[]).filter((i) => members.some((m) => m.id === i.memberId))
+    const mine = (list.items as any[]).filter((i) =>
+      members.some((m) => m.id === i.memberId)
+    )
     expect(mine).toHaveLength(4)
     for (const i of mine) {
       expect(i.totalCents ?? i.amountCents).toBe(2500)
       invoiceNumbers.push(i.number)
     }
     // Idempotent: a second preview bills nobody again.
-    const again = await board.post("/billing/runs/preview", { periodKey: year, tierIds: [tierId] })
+    const again = await board.post("/billing/runs/preview", {
+      periodKey: year,
+      tierIds: [tierId],
+    })
     expect(again.invoiceCount).toBe(0)
 
     // Invoice sheet + PDF download.
     await page.goto(`/admin/finance/invoices?id=${mine[0].id}`)
-    await expect(page.getByText(`Invoice ${mine[0].number}`).first()).toBeVisible()
+    await expect(
+      page.getByText(`Invoice ${mine[0].number}`).first()
+    ).toBeVisible()
     // The PDF link (opens in a new tab) serves a real PDF.
     const href = await page.locator('a[href$="/pdf"]').getAttribute("href")
     const pdf = await page.request.get(href!)
@@ -155,7 +184,10 @@ test.describe.serial("Dues", () => {
     await page.locator("#col-due").fill(collectionDate(30))
     // Three members have a mandate, so three invoices are collectable; the fourth is not.
     await page.getByRole("button", { name: "Create batch of 3" }).click()
-    await page.getByRole("alertdialog").getByRole("button", { name: "Create batch" }).click()
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Create batch" })
+      .click()
     await expect(page.getByText("Batch created")).toBeVisible()
 
     const batches = await board.get("/finance/collections")
@@ -170,7 +202,9 @@ test.describe.serial("Dues", () => {
     expect(res.status()).toBe(200)
     const xml = (await res.body()).toString("utf8")
     expect(xml).toContain("pain.008.001.02")
-    e2eIds = [...xml.matchAll(/<EndToEndId>([^<]+)<\/EndToEndId>/g)].map((m) => m[1]!)
+    e2eIds = [...xml.matchAll(/<EndToEndId>([^<]+)<\/EndToEndId>/g)].map(
+      (m) => m[1]!
+    )
     expect(e2eIds).toHaveLength(3)
     // End-to-end ids are the invoice numbers of the three mandate holders.
     for (const id of e2eIds) expect(invoiceNumbers).toContain(id)
@@ -178,12 +212,14 @@ test.describe.serial("Dues", () => {
     expect(errors).toEqual([])
   })
 
-  test("bank statement pays the collected invoices; one unmatched line is matched by hand", async ({ as }) => {
+  test("bank statement pays the collected invoices; one unmatched line is matched by hand", async ({
+    as,
+  }) => {
     const { page, errors } = await as("alfaBoard", { locale: "en-GB" })
     const fourth = members[3]!
-    const fourthInvoice = ((await board.get("/billing/invoices?limit=100")).items as any[]).find(
-      (i) => i.memberId === fourth.id,
-    )
+    const fourthInvoice = (
+      (await board.get("/billing/invoices?limit=100")).items as any[]
+    ).find((i) => i.memberId === fourth.id)
     expect(fourthInvoice.status).toBe("OPEN")
 
     // Debtors: the member without a mandate still owes.
@@ -192,7 +228,13 @@ test.describe.serial("Dues", () => {
 
     // Crafted CAMT.053: the bank collected the three debits (end-to-end ids from the pain.008 file)
     // and a fourth, unrelated credit of the same amount arrived by transfer.
-    const entry = (ref: string, e2e: string | null, name: string, iban: string, remittance: string) => `
+    const entry = (
+      ref: string,
+      e2e: string | null,
+      name: string,
+      iban: string,
+      remittance: string
+    ) => `
       <Ntry><Amt Ccy="EUR">25.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Sts>BOOK</Sts>
         <BookgDt><Dt>${new Date().toISOString().slice(0, 10)}</Dt></BookgDt><AcctSvcrRef>${ref}</AcctSvcrRef>
         <NtryDtls><TxDtls>${e2e ? `<Refs><EndToEndId>${e2e}</EndToEndId></Refs>` : ""}
@@ -212,36 +254,60 @@ test.describe.serial("Dues", () => {
 
     await page.goto("/admin/finance/bank")
     await page.locator('input[type="file"]').setInputFiles(file)
-    await expect(page.getByText("Statement processed", { exact: true }).first()).toBeVisible()
-    await expect(page.getByText(/3 matched to invoices, 1 need you/)).toBeVisible()
+    await expect(
+      page.getByText("Statement processed", { exact: true }).first()
+    ).toBeVisible()
+    await expect(
+      page.getByText(/3 matched to invoices, 1 need you/)
+    ).toBeVisible()
 
     for (const id of e2eIds) {
-      const inv = ((await board.get("/billing/invoices?limit=100")).items as any[]).find((i) => i.number === id)
+      const inv = (
+        (await board.get("/billing/invoices?limit=100")).items as any[]
+      ).find((i) => i.number === id)
       expect(inv.status).toBe("PAID")
     }
     expect(
-      ((await board.get("/billing/invoices?limit=100")).items as any[]).find((i) => i.id === fourthInvoice.id).status,
+      ((await board.get("/billing/invoices?limit=100")).items as any[]).find(
+        (i) => i.id === fourthInvoice.id
+      ).status
     ).toBe("OPEN")
 
     // Manual match of the leftover line.
     await page.getByRole("tab", { name: "Needs matching" }).click()
     await page.getByRole("button", { name: "Match" }).first().click()
     await page.locator("#mt-q").fill(fourthInvoice.number)
-    await page.getByRole("dialog").getByRole("button", { name: "Match" }).first().click()
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Match" })
+      .first()
+      .click()
     await expect(page.getByText("Payment matched")).toBeVisible()
     await expect
-      .poll(async () => ((await board.get("/billing/invoices?limit=100")).items as any[]).find((i) => i.id === fourthInvoice.id).status)
+      .poll(
+        async () =>
+          (
+            (await board.get("/billing/invoices?limit=100")).items as any[]
+          ).find((i) => i.id === fourthInvoice.id).status
+      )
       .toBe("PAID")
 
     // Debtors no longer lists the member.
     await page.goto("/admin/finance/debtors")
-    await expect(page.getByText(`${fourth.first} ${fourth.last}`)).toHaveCount(0)
+    await expect(page.getByText(`${fourth.first} ${fourth.last}`)).toHaveCount(
+      0
+    )
     expect(errors).toEqual([])
   })
 
-  test("member sees the paid invoice on /payments; public pay-link return page renders", async ({ browser, anon }) => {
+  test("member sees the paid invoice on /payments; public pay-link return page renders", async ({
+    browser,
+    anon,
+  }) => {
     const fourth = members[3]!
-    const inv = ((await board.get("/billing/invoices?limit=100")).items as any[]).find((i) => i.memberId === fourth.id)
+    const inv = (
+      (await board.get("/billing/invoices?limit=100")).items as any[]
+    ).find((i) => i.memberId === fourth.id)
     expect(inv.status).toBe("PAID")
 
     const cookie = await loginWithMagicLink("alfa", fourth.email)
@@ -261,10 +327,15 @@ test.describe.serial("Dues", () => {
 
     // The Mollie redirect target works without a session and without calling Mollie.
     expect(inv.payUrl).toBeTruthy()
-    const token = new URL(inv.payUrl, TENANTS.alfa.url).pathname.split("/").filter(Boolean).pop()!
+    const token = new URL(inv.payUrl, TENANTS.alfa.url).pathname
+      .split("/")
+      .filter(Boolean)
+      .pop()!
     const visitor = await anon("alfa", { locale: "en-GB" })
     await visitor.page.goto(`/pay/${token}/return`)
-    await expect(visitor.page.getByText(/Payment received|Already paid/).first()).toBeVisible()
+    await expect(
+      visitor.page.getByText(/Payment received|Already paid/).first()
+    ).toBeVisible()
     await visitor.page.goto(`/pay/${token}`)
     await expect(visitor.page.getByText("Already paid").first()).toBeVisible()
     expect(visitor.errors).toEqual([])

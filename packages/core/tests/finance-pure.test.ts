@@ -44,17 +44,30 @@ describe('dues periods and amounts', () => {
 
   it('applies the lowest matching age bracket on the reference date', () => {
     // 17 on 1 September 2026 -> youth rate; 18 -> student rate; 30 -> full.
-    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2009-09-01') }).amountCents).toBe(6_000);
-    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2008-09-02') }).amountCents).toBe(6_000);
-    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2008-09-01') }).amountCents).toBe(9_000);
-    expect(computeDuesAmount(rule, year, { dateOfBirth: day('1990-01-01') }).amountCents).toBe(12_000);
+    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2009-09-01') }).amountCents).toBe(
+      6_000,
+    );
+    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2008-09-02') }).amountCents).toBe(
+      6_000,
+    );
+    expect(computeDuesAmount(rule, year, { dateOfBirth: day('2008-09-01') }).amountCents).toBe(
+      9_000,
+    );
+    expect(computeDuesAmount(rule, year, { dateOfBirth: day('1990-01-01') }).amountCents).toBe(
+      12_000,
+    );
     expect(computeDuesAmount(rule, year, { dateOfBirth: null }).amountCents).toBe(12_000);
   });
 
   it('is not pro-rata unless asked, and counts the start month in full', () => {
     const start = day('2026-04-15');
-    expect(computeDuesAmount(rule, year, { dateOfBirth: null, membershipStartsAt: start }).amountCents).toBe(12_000);
-    const prorated = computeDuesAmount({ ...rule, proRata: true }, year, { dateOfBirth: null, membershipStartsAt: start });
+    expect(
+      computeDuesAmount(rule, year, { dateOfBirth: null, membershipStartsAt: start }).amountCents,
+    ).toBe(12_000);
+    const prorated = computeDuesAmount({ ...rule, proRata: true }, year, {
+      dateOfBirth: null,
+      membershipStartsAt: start,
+    });
     expect(prorated.amountCents).toBe(9_000); // April..December = 9 of 12 months
     expect(prorated.discount).toBe('pro_rata');
   });
@@ -77,23 +90,60 @@ describe('pain.008 builder', () => {
     createdAt: new Date('2026-11-02T10:00:00Z'),
     requestedCollectionDate: day('2026-11-09'),
     currency: 'EUR',
-    creditor: { name: 'Vereniging Één', creditorId: 'NL69ZZZ123456780000', iban: 'NL91ABNA0417164300', bic: 'ABNANL2A' },
+    creditor: {
+      name: 'Vereniging Één',
+      creditorId: 'NL69ZZZ123456780000',
+      iban: 'NL91ABNA0417164300',
+      bic: 'ABNANL2A',
+    },
     groups: [
       {
         sequence: 'FRST',
         items: [
-          { endToEndId: '2026-0001', amountCents: 12_500, mandateReference: 'M-1', mandateSignedAt: day('2026-10-01'), debtorName: 'A. Jansen', debtorIban: 'NL02ABNA0123456789', remittance: 'Contributie 2026' },
-          { endToEndId: '2026-0002', amountCents: 7_550, mandateReference: 'M-2', mandateSignedAt: day('2026-10-02'), debtorName: 'B. de Vries', debtorIban: 'NL39RABO0300065264', debtorBic: 'RABONL2U', remittance: 'Contributie 2026' },
+          {
+            endToEndId: '2026-0001',
+            amountCents: 12_500,
+            mandateReference: 'M-1',
+            mandateSignedAt: day('2026-10-01'),
+            debtorName: 'A. Jansen',
+            debtorIban: 'NL02ABNA0123456789',
+            remittance: 'Contributie 2026',
+          },
+          {
+            endToEndId: '2026-0002',
+            amountCents: 7_550,
+            mandateReference: 'M-2',
+            mandateSignedAt: day('2026-10-02'),
+            debtorName: 'B. de Vries',
+            debtorIban: 'NL39RABO0300065264',
+            debtorBic: 'RABONL2U',
+            remittance: 'Contributie 2026',
+          },
         ],
       },
       {
         sequence: 'RCUR',
-        items: [{ endToEndId: '2026-0003', amountCents: 100, mandateReference: 'M-3', mandateSignedAt: day('2025-01-01'), debtorName: 'C', debtorIban: 'NL91ABNA0417164300', remittance: 'x' }],
+        items: [
+          {
+            endToEndId: '2026-0003',
+            amountCents: 100,
+            mandateReference: 'M-3',
+            mandateSignedAt: day('2025-01-01'),
+            debtorName: 'C',
+            debtorIban: 'NL91ABNA0417164300',
+            remittance: 'x',
+          },
+        ],
       },
       { sequence: 'FRST', items: [] },
     ],
   });
-  const doc = new XMLParser({ removeNSPrefix: true, ignoreAttributes: false, parseTagValue: false, isArray: (n) => n === 'PmtInf' || n === 'DrctDbtTxInf' }).parse(xml);
+  const doc = new XMLParser({
+    removeNSPrefix: true,
+    ignoreAttributes: false,
+    parseTagValue: false,
+    isArray: (n) => n === 'PmtInf' || n === 'DrctDbtTxInf',
+  }).parse(xml);
   const init = doc.Document.CstmrDrctDbtInitn;
 
   it('uses the pain.008.001.02 namespace', () => {
@@ -134,7 +184,8 @@ describe('pain.008 builder', () => {
 });
 
 describe('camt.053 parser', () => {
-  const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+  const fixture = (name: string) =>
+    readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
   const sample = fixture('camt053-sample.xml')
     .replace('{{ACCOUNT_IBAN}}', 'NL91ABNA0417164300')
     .replace('{{E2E_DD1}}', '2026-0001')
@@ -151,11 +202,28 @@ describe('camt.053 parser', () => {
     expect(parsed.statementRef).toBe('20261110-001');
     expect(parsed.lines).toHaveLength(7);
     const [dd, , transfer, , , outgoing, batch] = parsed.lines;
-    expect(dd).toMatchObject({ direction: 'CREDIT', amountCents: 12_500, endToEndId: '2026-0001', counterpartyName: 'S. Jansen', counterpartyIban: 'NL91ABNA0417164300' });
+    expect(dd).toMatchObject({
+      direction: 'CREDIT',
+      amountCents: 12_500,
+      endToEndId: '2026-0001',
+      counterpartyName: 'S. Jansen',
+      counterpartyIban: 'NL91ABNA0417164300',
+    });
     expect(dd!.bookingDate).toEqual(day('2026-11-09'));
-    expect(transfer).toMatchObject({ endToEndId: null, remittance: 'Contributie 2026-0003 bedankt' });
-    expect(outgoing).toMatchObject({ direction: 'DEBIT', amountCents: 1_995, counterpartyName: 'Webhoster' });
-    expect(batch).toMatchObject({ batchRef: 'COL-2026-0001-FRST', amountCents: 20_000, endToEndId: null });
+    expect(transfer).toMatchObject({
+      endToEndId: null,
+      remittance: 'Contributie 2026-0003 bedankt',
+    });
+    expect(outgoing).toMatchObject({
+      direction: 'DEBIT',
+      amountCents: 1_995,
+      counterpartyName: 'Webhoster',
+    });
+    expect(batch).toMatchObject({
+      batchRef: 'COL-2026-0001-FRST',
+      amountCents: 20_000,
+      endToEndId: null,
+    });
   });
 
   it('gives identical, distinct keys per entry and stable keys across parses', () => {
@@ -167,9 +235,18 @@ describe('camt.053 parser', () => {
 
   it('flags returns (R-transactions) with their reason', () => {
     const parsed = parseCamt053(
-      fixture('camt053-return.xml').replace('{{ACCOUNT_IBAN}}', 'NL91ABNA0417164300').replace(/{{E2E}}/g, '2026-0001').replace('{{AMOUNT}}', '125.00'),
+      fixture('camt053-return.xml')
+        .replace('{{ACCOUNT_IBAN}}', 'NL91ABNA0417164300')
+        .replace(/{{E2E}}/g, '2026-0001')
+        .replace('{{AMOUNT}}', '125.00'),
     );
-    expect(parsed.lines[0]).toMatchObject({ isReturn: true, returnReason: 'MS03', endToEndId: '2026-0001', direction: 'DEBIT', amountCents: 12_500 });
+    expect(parsed.lines[0]).toMatchObject({
+      isReturn: true,
+      returnReason: 'MS03',
+      endToEndId: '2026-0001',
+      direction: 'DEBIT',
+      amountCents: 12_500,
+    });
   });
 
   it('rejects things that are not CAMT.053', () => {
@@ -196,13 +273,18 @@ describe('debtor ageing buckets', () => {
 
 describe('invoice numbers in remittance info', () => {
   it('extracts each distinct number', () => {
-    expect(extractInvoiceNumbers('Contributie 2026-0042 en 2026-0043, 2026-0042', null)).toEqual(['2026-0042', '2026-0043']);
+    expect(extractInvoiceNumbers('Contributie 2026-0042 en 2026-0043, 2026-0042', null)).toEqual([
+      '2026-0042',
+      '2026-0043',
+    ]);
     expect(extractInvoiceNumbers('Ref 12345', 'x')).toEqual([]);
   });
 });
 
 describe('camt.053 parser: Dutch bank structure', () => {
-  const parsed = parseCamt053(readFileSync(new URL('./fixtures/camt053-nl-banks.xml', import.meta.url), 'utf8'));
+  const parsed = parseCamt053(
+    readFileSync(new URL('./fixtures/camt053-nl-banks.xml', import.meta.url), 'utf8'),
+  );
 
   it('reads both statements, the account and the overall period', () => {
     expect(parsed.accountIban).toBe('NL91ABNA0417164300');
@@ -232,12 +314,27 @@ describe('camt.053 parser: Dutch bank structure', () => {
       remittance: 'RF18 5390 0754 7034',
       amountCents: 9_800,
     });
-    expect(parsed.lines[2]).toMatchObject({ endToEndId: null, remittance: 'Factuur 2026-0105 borrel 12 nov', valueDate: day('2026-11-10') });
+    expect(parsed.lines[2]).toMatchObject({
+      endToEndId: null,
+      remittance: 'Factuur 2026-0105 borrel 12 nov',
+      valueDate: day('2026-11-10'),
+    });
   });
 
   it('parses charges as debits and flags the reversed unpaid debit with its reason', () => {
-    expect(parsed.lines[3]).toMatchObject({ direction: 'DEBIT', amountCents: 9_900, isReturn: false, remittance: 'Kosten zakelijk pakket november' });
-    expect(parsed.lines[4]).toMatchObject({ isReturn: true, endToEndId: '2026-0003', returnReason: 'AM04', amountCents: 10_000, counterpartyIban: 'NL91ABNA0417164300' });
+    expect(parsed.lines[3]).toMatchObject({
+      direction: 'DEBIT',
+      amountCents: 9_900,
+      isReturn: false,
+      remittance: 'Kosten zakelijk pakket november',
+    });
+    expect(parsed.lines[4]).toMatchObject({
+      isReturn: true,
+      endToEndId: '2026-0003',
+      returnReason: 'AM04',
+      amountCents: 10_000,
+      counterpartyIban: 'NL91ABNA0417164300',
+    });
   });
 
   it('has unique stable keys', () => {

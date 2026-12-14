@@ -72,7 +72,10 @@ export function MembersPage() {
     (patch: Partial<MembersSearch>) =>
       void navigate({
         to: ROUTE,
-        search: ((previous: MembersSearch) => ({ ...previous, ...patch })) as never,
+        search: ((previous: MembersSearch) => ({
+          ...previous,
+          ...patch,
+        })) as never,
         replace: true,
       }),
     [navigate]
@@ -165,7 +168,8 @@ export function MembersPage() {
 
   React.useEffect(() => {
     const handle = setTimeout(() => {
-      if ((search.q ?? "") !== typed.trim()) setSearch({ q: typed.trim() || undefined })
+      if ((search.q ?? "") !== typed.trim())
+        setSearch({ q: typed.trim() || undefined })
     }, 300)
     return () => clearTimeout(handle)
   }, [typed, search.q, setSearch])
@@ -192,17 +196,22 @@ export function MembersPage() {
     all: boolean
   }>({ key: "", ids: [], all: false })
   const current =
-    selection.key === filterKey ? selection : { key: filterKey, ids: [], all: false }
+    selection.key === filterKey
+      ? selection
+      : { key: filterKey, ids: [], all: false }
   const selected = new Set(current.ids)
   const total = count.data ?? rows.length
   const selectedCount = current.all ? total : current.ids.length
-  const allLoadedSelected = rows.length > 0 && rows.every((row) => selected.has(row.id))
+  const allLoadedSelected =
+    rows.length > 0 && rows.every((row) => selected.has(row.id))
 
   const setIds = (ids: string[], all = false) =>
     setSelection({ key: filterKey, ids, all })
   const toggle = (id: string, on: boolean) =>
     setIds(
-      on ? [...current.ids, id] : current.ids.filter((existing) => existing !== id)
+      on
+        ? [...current.ids, id]
+        : current.ids.filter((existing) => existing !== id)
     )
 
   const [bulkKind, setBulkKind] = React.useState<BulkKind | null>(null)
@@ -244,9 +253,13 @@ export function MembersPage() {
             {mobile ? (
               <Checkbox
                 className="mt-1"
-                aria-label={t("list.select", { name: row.original.displayName })}
+                aria-label={t("list.select", {
+                  name: row.original.displayName,
+                })}
                 checked={selected.has(row.original.id)}
-                onCheckedChange={(checked) => toggle(row.original.id, !!checked)}
+                onCheckedChange={(checked) =>
+                  toggle(row.original.id, !!checked)
+                }
               />
             ) : null}
             <Link
@@ -337,7 +350,9 @@ export function MembersPage() {
               label: t(`status.${status}`),
             }))}
             value={quick.status}
-            onChange={(next) => setSearch({ status: next.length ? next : undefined })}
+            onChange={(next) =>
+              setSearch({ status: next.length ? next : undefined })
+            }
           />
           <MultiSelect
             label={t("filters.tier")}
@@ -346,7 +361,9 @@ export function MembersPage() {
               label: tier.name,
             }))}
             value={quick.tier}
-            onChange={(next) => setSearch({ tier: next.length ? next : undefined })}
+            onChange={(next) =>
+              setSearch({ tier: next.length ? next : undefined })
+            }
           />
           <MultiSelect
             label={t("filters.group")}
@@ -355,7 +372,9 @@ export function MembersPage() {
               label: group.name,
             }))}
             value={quick.group}
-            onChange={(next) => setSearch({ group: next.length ? next : undefined })}
+            onChange={(next) =>
+              setSearch({ group: next.length ? next : undefined })
+            }
           />
           {can(PERMISSIONS.COMMITTEES_READ) ? (
             <MultiSelect
@@ -408,7 +427,10 @@ export function MembersPage() {
             onSelect={applySaved}
           />
           <div className="flex items-center gap-2">
-            <CalendarClock aria-hidden className="size-4 text-muted-foreground" />
+            <CalendarClock
+              aria-hidden
+              className="size-4 text-muted-foreground"
+            />
             <Label htmlFor="as-of" className="text-sm text-muted-foreground">
               {t("filters.asOf")}
             </Label>
@@ -432,7 +454,10 @@ export function MembersPage() {
               </Button>
             ) : null}
           </div>
-          <p className="ml-auto text-sm text-muted-foreground" aria-live="polite">
+          <p
+            className="ml-auto text-sm text-muted-foreground"
+            aria-live="polite"
+          >
             {count.data !== undefined
               ? t("list.count", { count: count.data })
               : count.isError
@@ -486,7 +511,9 @@ export function MembersPage() {
           <EmptyState
             icon={filtered ? ListFilter : Users}
             title={t(filtered ? "list.emptyFilteredTitle" : "list.emptyTitle")}
-            description={t(filtered ? "list.emptyFilteredBody" : "list.emptyBody")}
+            description={t(
+              filtered ? "list.emptyFilteredBody" : "list.emptyBody"
+            )}
             filtered={filtered}
             onClearFilters={clearAll}
             action={

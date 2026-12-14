@@ -84,7 +84,9 @@ export async function getFieldPolicyView(ctx: ServiceContext): Promise<FieldPoli
   const [fields, totalMembers, counts] = await Promise.all([
     loadFieldPolicy(ctx.tenant.id),
     forTenant(ctx.tenant.id).member.count({ where: { deletedAt: null, anonymizedAt: null } }),
-    Promise.all(POLICY_FIELDS.map(async (f) => [f.key, await countFilled(ctx.tenant.id, f.key)] as const)),
+    Promise.all(
+      POLICY_FIELDS.map(async (f) => [f.key, await countFilled(ctx.tenant.id, f.key)] as const),
+    ),
   ]);
   return {
     fields,

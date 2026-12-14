@@ -500,7 +500,9 @@ function Blockers({ blockers }: { blockers: PayoutBlocker[] }) {
       </Alert>
     )
   }
-  const canFix = (can(PERMISSIONS.SETTINGS_MANAGE) || can(PERMISSIONS.PAYMENTS_MANAGE)) && invoicing
+  const canFix =
+    (can(PERMISSIONS.SETTINGS_MANAGE) || can(PERMISSIONS.PAYMENTS_MANAGE)) &&
+    invoicing
   return (
     <Alert variant="destructive">
       <TriangleAlert />
@@ -798,7 +800,9 @@ function StatusPanel({
     <a
       href={`/api/expenses/payouts/${batch.id}/xml`}
       download
-      className={buttonVariants({ variant: batch.status === "CREATED" ? "default" : "outline" })}
+      className={buttonVariants({
+        variant: batch.status === "CREATED" ? "default" : "outline",
+      })}
     >
       <Download data-icon="inline-start" />
       {t("payouts.download")}

@@ -136,7 +136,9 @@ export function checkInRoutes(): Router {
     validateBody(updateCheckInSchema),
     handler(async (req, res) => {
       const { id, orderId } = req.params as z.infer<typeof orderParamsSchema>;
-      res.json(await updateTicketOrderCheckIn(requireContext(req).ctx, id, orderId, req.body.arrivedCount));
+      res.json(
+        await updateTicketOrderCheckIn(requireContext(req).ctx, id, orderId, req.body.arrivedCount),
+      );
     }),
   );
 

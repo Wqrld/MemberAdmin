@@ -111,7 +111,8 @@ export function academicYear(date = new Date()): {
   startsOn: string
   endsOn: string
 } {
-  const start = date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1
+  const start =
+    date.getMonth() >= 8 ? date.getFullYear() : date.getFullYear() - 1
   return {
     name: `${start}-${String(start + 1).slice(2)}`,
     startsOn: `${start}-09-01`,

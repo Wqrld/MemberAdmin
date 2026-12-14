@@ -217,41 +217,49 @@ export function ActivityForm({
     weekdays: [],
     until: "",
   })
-  const resolver = React.useCallback<Resolver<FormValues>>(async (values) => {
-    const payload = toPayload(values, mode, recurrence)
-    const schema =
-      mode === "series" ? createActivitySeriesSchema : createActivitySchema
-    const parsed = schema.safeParse(payload)
-    const errors: Record<string, { type: string; message: string }> = {}
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        const head = String(issue.path[0] ?? "")
-        const key = FIELD_ALIAS[head] ?? head
-        errors[key] ??= {
-          type: issue.code,
-          message:
-            issue.code === "invalid_date"
-              ? i18n.t("common:validation.required")
-              : issue.message,
+  const resolver = React.useCallback<Resolver<FormValues>>(
+    async (values) => {
+      const payload = toPayload(values, mode, recurrence)
+      const schema =
+        mode === "series" ? createActivitySeriesSchema : createActivitySchema
+      const parsed = schema.safeParse(payload)
+      const errors: Record<string, { type: string; message: string }> = {}
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const head = String(issue.path[0] ?? "")
+          const key = FIELD_ALIAS[head] ?? head
+          errors[key] ??= {
+            type: issue.code,
+            message:
+              issue.code === "invalid_date"
+                ? i18n.t("common:validation.required")
+                : issue.message,
+          }
         }
       }
-    }
-    if (mode === "single" && Number.isNaN(inputToCents(values.price))) {
-      errors.price = { type: "invalid", message: "Enter an amount like 12.50" }
-    }
-    if (mode === "series") {
-      const duration = Number(values.durationMinutes)
-      if (!Number.isFinite(duration))
-        errors.durationMinutes = { type: "invalid", message: "Enter minutes" }
-    }
-    return Object.keys(errors).length > 0
-      ? { values: {}, errors: errors as never }
-      : { values: values as never, errors: {} }
-  }, [mode, recurrence])
+      if (mode === "single" && Number.isNaN(inputToCents(values.price))) {
+        errors.price = {
+          type: "invalid",
+          message: "Enter an amount like 12.50",
+        }
+      }
+      if (mode === "series") {
+        const duration = Number(values.durationMinutes)
+        if (!Number.isFinite(duration))
+          errors.durationMinutes = { type: "invalid", message: "Enter minutes" }
+      }
+      return Object.keys(errors).length > 0
+        ? { values: {}, errors: errors as never }
+        : { values: values as never, errors: {} }
+    },
+    [mode, recurrence]
+  )
 
   const form = useForm<FormValues>({
     resolver,
-    defaultValues: activity ? fromActivity(activity) : emptyValues(tenant.timezone),
+    defaultValues: activity
+      ? fromActivity(activity)
+      : emptyValues(tenant.timezone),
   })
   const { register, control, formState } = form
   const { errors } = formState
@@ -271,67 +279,77 @@ export function ActivityForm({
     createSeries.isPending ||
     publish.isPending
 
-  const submit = (intent: "save" | "publish") => form.handleSubmit((values) => {
-    const payload = toPayload(values, mode, recurrence)
-    const parsed = (
-      mode === "series" ? createActivitySeriesSchema : createActivitySchema
-    ).parse(payload) as Record<string, unknown>
+  const submit = (intent: "save" | "publish") =>
+    form.handleSubmit((values) => {
+      const payload = toPayload(values, mode, recurrence)
+      const parsed = (
+        mode === "series" ? createActivitySeriesSchema : createActivitySchema
+      ).parse(payload) as Record<string, unknown>
 
-    const onError = (error: unknown) => {
-      const server = fieldErrors(error)
-      const known = Object.entries(server).filter(([path]) => {
-        const key = FIELD_ALIAS[path] ?? path
-        return key in values
-      })
-      for (const [path, message] of known)
-        form.setError((FIELD_ALIAS[path] ?? path) as keyof FormValues, { message })
-      if (known.length === 0) toastError(error)
-    }
-
-    if (mode === "series") {
-      createSeries.mutate(parsed, {
-        onSuccess: (result) => {
-          toast.success(
-            t(parsed.status === "DRAFT" ? "series.createdDraft" : "series.created", {
-              count: result.created,
-            })
-          )
-          void navigate({ to: "/admin/activities" })
-        },
-        onError,
-      })
-    } else if (activity) {
-      update.mutate(parsed, {
-        onSuccess: () => {
-          toast.success(t("form.saved"))
-          void navigate({
-            to: "/admin/activities/$id",
-            params: { id: activity.id } as never,
+      const onError = (error: unknown) => {
+        const server = fieldErrors(error)
+        const known = Object.entries(server).filter(([path]) => {
+          const key = FIELD_ALIAS[path] ?? path
+          return key in values
+        })
+        for (const [path, message] of known)
+          form.setError((FIELD_ALIAS[path] ?? path) as keyof FormValues, {
+            message,
           })
-        },
-        onError,
-      })
-    } else {
-      create.mutate(parsed, {
-        onSuccess: (created) => {
-          const finish = (published: boolean) => {
-            toast.success(t(published ? "form.createdPublished" : "form.created"))
+        if (known.length === 0) toastError(error)
+      }
+
+      if (mode === "series") {
+        createSeries.mutate(parsed, {
+          onSuccess: (result) => {
+            toast.success(
+              t(
+                parsed.status === "DRAFT"
+                  ? "series.createdDraft"
+                  : "series.created",
+                {
+                  count: result.created,
+                }
+              )
+            )
+            void navigate({ to: "/admin/activities" })
+          },
+          onError,
+        })
+      } else if (activity) {
+        update.mutate(parsed, {
+          onSuccess: () => {
+            toast.success(t("form.saved"))
             void navigate({
               to: "/admin/activities/$id",
-              params: { id: created.id } as never,
+              params: { id: activity.id } as never,
             })
-          }
-          if (intent === "publish") {
-            publish.mutate(created.id, {
-              onSuccess: () => finish(true),
-              onError: () => finish(false),
-            })
-          } else finish(false)
-        },
-        onError,
-      })
-    }
-  })
+          },
+          onError,
+        })
+      } else {
+        create.mutate(parsed, {
+          onSuccess: (created) => {
+            const finish = (published: boolean) => {
+              toast.success(
+                t(published ? "form.createdPublished" : "form.created")
+              )
+              void navigate({
+                to: "/admin/activities/$id",
+                params: { id: created.id } as never,
+              })
+            }
+            if (intent === "publish") {
+              publish.mutate(created.id, {
+                onSuccess: () => finish(true),
+                onError: () => finish(false),
+              })
+            } else finish(false)
+          },
+          onError,
+        })
+      }
+    })
   const onSubmit = submit("save")
 
   const err = (name: keyof FormValues) => (
@@ -378,7 +396,9 @@ export function ActivityForm({
                 />
               </Field>
               <Field data-invalid={!!errors.category}>
-                <FieldLabel htmlFor="a-category">{t("form.category")}</FieldLabel>
+                <FieldLabel htmlFor="a-category">
+                  {t("form.category")}
+                </FieldLabel>
                 <Input
                   id="a-category"
                   maxLength={60}
@@ -402,7 +422,9 @@ export function ActivityForm({
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.startsAt}>
                 <FieldLabel htmlFor="a-starts">
-                  {mode === "series" ? t("series.firstStart") : t("form.starts")}
+                  {mode === "series"
+                    ? t("series.firstStart")
+                    : t("form.starts")}
                 </FieldLabel>
                 <Input
                   id="a-starts"
@@ -476,7 +498,9 @@ export function ActivityForm({
           <CardContent>
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.capacity}>
-                <FieldLabel htmlFor="a-capacity">{t("form.capacity")}</FieldLabel>
+                <FieldLabel htmlFor="a-capacity">
+                  {t("form.capacity")}
+                </FieldLabel>
                 <Input
                   id="a-capacity"
                   type="number"
@@ -527,7 +551,9 @@ export function ActivityForm({
                     {err("signupOpensAt")}
                   </Field>
                   <Field data-invalid={!!errors.signupClosesAt}>
-                    <FieldLabel htmlFor="a-closes">{t("form.closes")}</FieldLabel>
+                    <FieldLabel htmlFor="a-closes">
+                      {t("form.closes")}
+                    </FieldLabel>
                     <Input
                       id="a-closes"
                       type="datetime-local"
@@ -581,12 +607,18 @@ export function ActivityForm({
                     {t("series.offsetsNote")}
                   </p>
                   <Field className="sm:col-span-2">
-                    <FieldLabel htmlFor="a-status">{t("series.status")}</FieldLabel>
+                    <FieldLabel htmlFor="a-status">
+                      {t("series.status")}
+                    </FieldLabel>
                     <NativeSelect id="a-status" {...register("status")}>
-                      <option value="PUBLISHED">{t("series.statusPublished")}</option>
+                      <option value="PUBLISHED">
+                        {t("series.statusPublished")}
+                      </option>
                       <option value="DRAFT">{t("series.statusDraft")}</option>
                     </NativeSelect>
-                    <FieldDescription>{t("series.statusHint")}</FieldDescription>
+                    <FieldDescription>
+                      {t("series.statusHint")}
+                    </FieldDescription>
                   </Field>
                 </>
               ) : null}
@@ -604,7 +636,9 @@ export function ActivityForm({
           <CardContent>
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.price}>
-                <FieldLabel htmlFor="a-price">{t("form.priceAmount")}</FieldLabel>
+                <FieldLabel htmlFor="a-price">
+                  {t("form.priceAmount")}
+                </FieldLabel>
                 <Input
                   id="a-price"
                   inputMode="decimal"
@@ -627,7 +661,9 @@ export function ActivityForm({
                           onCheckedChange={field.onChange}
                         />
                         <div className="flex flex-col gap-0.5">
-                          <Label htmlFor="a-paid">{t("form.requiresPayment")}</Label>
+                          <Label htmlFor="a-paid">
+                            {t("form.requiresPayment")}
+                          </Label>
                           <p className="text-xs text-muted-foreground">
                             {requiresPayment
                               ? t("form.requiresPaymentOn")
@@ -656,7 +692,9 @@ export function ActivityForm({
                 <NativeSelect id="a-visibility" {...register("visibility")}>
                   <option value="PUBLIC">{t("visibility.PUBLIC")}</option>
                   <option value="MEMBERS">{t("visibility.MEMBERS")}</option>
-                  <option value="RESTRICTED">{t("visibility.RESTRICTED")}</option>
+                  <option value="RESTRICTED">
+                    {t("visibility.RESTRICTED")}
+                  </option>
                 </NativeSelect>
                 <FieldDescription>
                   {t(`visibility.${visibility}Hint`)}
@@ -718,14 +756,19 @@ export function ActivityForm({
           onClick={() =>
             void navigate(
               activity
-                ? { to: "/admin/activities/$id", params: { id: activity.id } as never }
+                ? {
+                    to: "/admin/activities/$id",
+                    params: { id: activity.id } as never,
+                  }
                 : { to: "/admin/activities" }
             )
           }
         >
           {t("form.cancel")}
         </Button>
-        {!editing && mode === "single" && can(PERMISSIONS.ACTIVITIES_PUBLISH) ? (
+        {!editing &&
+        mode === "single" &&
+        can(PERMISSIONS.ACTIVITIES_PUBLISH) ? (
           <Button
             type="button"
             variant="outline"
@@ -735,10 +778,7 @@ export function ActivityForm({
             {t("form.createPublish")}
           </Button>
         ) : null}
-        <Button
-          type="submit"
-          disabled={pending || locked}
-        >
+        <Button type="submit" disabled={pending || locked}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
           {mode === "series"
             ? t("series.create")

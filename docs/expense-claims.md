@@ -4,6 +4,7 @@ Status: built (2026-12-10). Backend, member and treasurer UI, receipt pre-fill,
 and the Playwright spec `apps/web/e2e/expenses.spec.ts` are in place.
 
 Changes from the plan below, made during the build:
+
 - Internal routes are not in OpenAPI, because it only covers the public `/v1` API.
 - Receipts are served via 1-hour signed URLs in the claim detail.
 - Reject is only allowed from SUBMITTED. A returned claim can only be withdrawn by the member.
@@ -20,17 +21,17 @@ Changes from the plan below, made during the build:
 
 Decisions made with the product owner on 2026-12-10:
 
-| Decision | Choice |
-| --- | --- |
-| Payout | pain.001 credit-transfer batch file **and** "mark paid manually" for single claims |
-| Approval | One approver with `expenses:manage`; a submitter can never approve their own claim |
-| Offsetting against open invoices or the tab | No. Claims are always paid out (may come later) |
-| Bookkeeping structure | Association-defined cost categories (optional ledger code); optional link to a committee or activity |
-| Out of scope for v1 | Committee budgets, mileage lines, multi-step / four-eyes approval, offsetting, public API and webhooks |
+| Decision                                    | Choice                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Payout                                      | pain.001 credit-transfer batch file **and** "mark paid manually" for single claims                     |
+| Approval                                    | One approver with `expenses:manage`; a submitter can never approve their own claim                     |
+| Offsetting against open invoices or the tab | No. Claims are always paid out (may come later)                                                        |
+| Bookkeeping structure                       | Association-defined cost categories (optional ledger code); optional link to a committee or activity   |
+| Out of scope for v1                         | Committee budgets, mileage lines, multi-step / four-eyes approval, offsetting, public API and webhooks |
 
 ## User flows
 
-**Member** (phone first): *Declaraties* → *Nieuwe declaratie*. Add one or more
+**Member** (phone first): _Declaraties_ → _Nieuwe declaratie_. Add one or more
 lines, each with a purchase date, description, amount, category and a receipt
 (photo or PDF). Optionally link the claim to a committee the member belongs to,
 or to an activity. Check the payout account: it defaults to the profile IBAN,
@@ -38,12 +39,13 @@ and if there is none, the member enters one and can save it to their profile.
 Submit. The member sees the status and can withdraw the claim while it waits.
 If the treasurer sends it back, they edit it and resubmit.
 
-**Treasurer**: *Financiën → Declaraties* shows a queue of submitted claims.
+**Treasurer**: _Financiën → Declaraties_ shows a queue of submitted claims.
 Each claim shows its receipts inline, and the treasurer can **approve**,
 **reject** (reason required, final) or **send back** (reason required, member
 can edit). Approved claims are paid by either:
+
 - **Payout batch**: select approved claims → choose an execution date →
-  download the pain.001 → upload it to the bank → *mark as sent*. A CAMT.053
+  download the pain.001 → upload it to the bank → _mark as sent_. A CAMT.053
   import later confirms each transfer, or the treasurer can mark the batch as
   processed.
 - **Mark paid** on a single claim, after paying it from the bank app (date required).
@@ -72,17 +74,17 @@ freezes the lines, total and payout IBAN.
   a few defaults (Boodschappen, Materiaal, Reiskosten, Overig).
 - **ExpenseClaim**: `tenantId, number` ("D2026-0012", gapless via `BillingCounter`
   key `expense:<year>`), `memberId, status, description, committeeId?, activityId?,
-  totalCents, currency, payoutIbanEncrypted, payoutIbanHash, payoutAccountHolder,
-  submittedAt, decidedAt?, decidedById?, decisionReason?, paidAt?, paidVia?
-  ('BATCH'|'MANUAL'), createdAt, updatedAt`. Indexes on `(tenantId, status)` and `(tenantId, memberId)`.
+totalCents, currency, payoutIbanEncrypted, payoutIbanHash, payoutAccountHolder,
+submittedAt, decidedAt?, decidedById?, decisionReason?, paidAt?, paidVia?
+('BATCH'|'MANUAL'), createdAt, updatedAt`. Indexes on `(tenantId, status)` and `(tenantId, memberId)`.
 - **ExpenseClaimLine**: `claimId, position, spentOn (date), description, categoryId,
-  amountCents (> 0), receiptFileId`.
+amountCents (> 0), receiptFileId`.
 - **PayoutBatch**: `messageId` (unique per tenant), `status, requestedExecutionDate,
-  itemCount, totalCents, debtor Json` (a snapshot of the association's account from
+itemCount, totalCents, debtor Json` (a snapshot of the association's account from
   `BillingSettings`, so re-downloads are byte-identical), `createdById, submittedAt,
-  processedAt`.
+processedAt`.
 - **PayoutItem**: `batchId, claimId, amountCents, endToEndId, creditorName,
-  creditorIbanEncrypted, remittance` ("Declaratie D2026-0012"), `status, returnReason?`.
+creditorIbanEncrypted, remittance` ("Declaratie D2026-0012"), `status, returnReason?`.
 
 All tables are tenant-scoped with composite `(tenantId, id)` keys and RLS, like
 the rest of the schema.
@@ -142,8 +144,8 @@ the rest of the schema.
 
 - `features/expenses` (member): list page, new/edit form (mobile camera capture
   for receipts, line repeater, totals, IBAN check), and a detail page with a status timeline.
-- `features/admin-finance`: *Declaraties* page (queue + filters, detail drawer
-  with receipt viewer, decision dialogs), *Uitbetalingen* page (batches, like
+- `features/admin-finance`: _Declaraties_ page (queue + filters, detail drawer
+  with receipt viewer, decision dialogs), _Uitbetalingen_ page (batches, like
   collections-page), and a categories section in billing settings.
 - **Receipt pre-fill (optional, after the basic form works).** When a receipt
   is added, read the amount and date in the browser and pre-fill empty fields,

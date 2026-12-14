@@ -33,7 +33,9 @@ test.describe("Intake", () => {
     // Required consents: submitting without ticking them must be blocked.
     await page.getByRole("button", { name: "Aanmelding versturen" }).click()
     await expect(page).not.toHaveURL(/submitted/)
-    await expect(page.getByText("Je moet akkoord gaan om lid te worden.")).toBeVisible()
+    await expect(
+      page.getByText("Je moet akkoord gaan om lid te worden.")
+    ).toBeVisible()
 
     await tick(page, "j-consent-DATA_SHARING")
     await tick(page, "j-terms")
@@ -52,7 +54,9 @@ test.describe("Intake", () => {
     await expect(board.page.getByText("E2E motivation")).toBeVisible()
     const approvedAt = Date.now()
     await board.page.getByRole("button", { name: "Goedkeuren" }).click()
-    await expect(board.page.getByRole("button", { name: lastName })).toHaveCount(0)
+    await expect(
+      board.page.getByRole("button", { name: lastName })
+    ).toHaveCount(0)
 
     // Applicant is told, then logs in with a magic link requested from the UI.
     const decision = await waitForMail(email, { since: approvedAt })
@@ -63,10 +67,14 @@ test.describe("Intake", () => {
     await page.fill("#email", email)
     await page.getByRole("button", { name: "Mail me een inloglink" }).click()
     await expect(page.getByText("Check je inbox")).toBeVisible()
-    const loginMail = await getMail((await waitForMail(email, { since: loginSince, subject: /Inloggen/ })).ID)
+    const loginMail = await getMail(
+      (await waitForMail(email, { since: loginSince, subject: /Inloggen/ })).ID
+    )
     await page.goto(linkMatching(loginMail, "/auth/callback"))
     await expect(page).toHaveURL(/\/dashboard|\/$/)
-    await expect(page.getByText(/Goede(morgen|middag|navond)|Nog wakker/).first()).toBeVisible()
+    await expect(
+      page.getByText(/Goede(morgen|middag|navond)|Nog wakker/).first()
+    ).toBeVisible()
 
     // The new member signs a SEPA mandate.
     await page.goto("/profile/mandate")
@@ -80,14 +88,23 @@ test.describe("Intake", () => {
     expect(errors).toEqual([])
   })
 
-  test("embedded sign-up form (?embed=1) submits and shows the confirmation", async ({ anon, api }) => {
+  test("embedded sign-up form (?embed=1) submits and shows the confirmation", async ({
+    anon,
+    api,
+  }) => {
     const email = newApplicant("embed")
     const { page, errors } = await anon()
     const board = await api("board")
     // Prefer a form with the mandate step (the e2e seed has one), so the embed also covers the SEPA part.
-    const forms = (await board.get("/signup-forms")).items as { slug: string; active: boolean; mandateOnSignup: boolean }[]
+    const forms = (await board.get("/signup-forms")).items as {
+      slug: string
+      active: boolean
+      mandateOnSignup: boolean
+    }[]
     const active = forms.filter((f) => f.active)
-    const slug: string | undefined = (active.find((f) => f.mandateOnSignup) ?? active[0])?.slug
+    const slug: string | undefined = (
+      active.find((f) => f.mandateOnSignup) ?? active[0]
+    )?.slug
     await page.goto(slug ? `/join/${slug}?embed=1` : "/join?embed=1")
     // Embedded: no site chrome (header with login link).
     await expect(page.getByRole("link", { name: "Inloggen" })).toHaveCount(0)
@@ -104,13 +121,22 @@ test.describe("Intake", () => {
     await page.getByRole("button", { name: "Aanmelding versturen" }).click()
     await expect(page).toHaveURL(/submitted/)
     await expect(page).toHaveURL(/embed=(1|true)/)
-    expect(await findMember(board, email)).toMatchObject({ status: "PENDING_APPROVAL" })
+    expect(await findMember(board, email)).toMatchObject({
+      status: "PENDING_APPROVAL",
+    })
     expect(errors).toEqual([])
   })
-  test("a form without a fixed membership type moves focus to the type picker when none is chosen (390px)", async ({ anon, api }) => {
+  test("a form without a fixed membership type moves focus to the type picker when none is chosen (390px)", async ({
+    anon,
+    api,
+  }) => {
     const board = await api("board")
     const slug = `e2e-pick-${uniq()}`.toLowerCase()
-    const form = await board.post("/signup-forms", { slug, title: `E2E pick ${slug}`, tierId: null })
+    const form = await board.post("/signup-forms", {
+      slug,
+      title: `E2E pick ${slug}`,
+      tierId: null,
+    })
     try {
       const { page, errors } = await anon("demo", { width: 390 })
       await page.goto(`/join/${slug}`)

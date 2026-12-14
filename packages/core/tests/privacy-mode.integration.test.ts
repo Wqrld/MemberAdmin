@@ -14,7 +14,11 @@ import {
   searchForCheckIn,
 } from '../src/services/checkin-service';
 import { signTicketToken } from '../src/services/checkin-token';
-import { addCommitteeMember, createCommittee, getCommittee } from '../src/services/committee-service';
+import {
+  addCommitteeMember,
+  createCommittee,
+  getCommittee,
+} from '../src/services/committee-service';
 import { listGroupMembers } from '../src/services/group-service';
 import { createInvite } from '../src/services/invite-service';
 import { queueEmail } from '../src/services/mailer';
@@ -31,7 +35,12 @@ import {
   searchCandidates,
 } from '../src/services/team-service';
 import { getTenantBootstrap } from '../src/services/tenant-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const DAY = 86_400_000;
@@ -89,8 +98,16 @@ describe.skipIf(!available)('privacy mode', () => {
     await addCommitteeMember(t.boardCtx, committeeId, { memberId: id.bobprv, role: 'MEMBER' });
 
     // Team: tina is the trainer by team role only, alice and bob play.
-    const season = await createSeason(t.boardCtx, { name: 'Seizoen', startsOn: '2026-09-01', endsOn: '2027-08-31' });
-    const team = await createTeam(t.boardCtx, { seasonId: season.id, name: 'Dames 1', trainerIds: [id.tinaprv] });
+    const season = await createSeason(t.boardCtx, {
+      name: 'Seizoen',
+      startsOn: '2026-09-01',
+      endsOn: '2027-08-31',
+    });
+    const team = await createTeam(t.boardCtx, {
+      seasonId: season.id,
+      name: 'Dames 1',
+      trainerIds: [id.tinaprv],
+    });
     teamId = team.id;
     groupId = team.groupId;
     await addPlayer(t.boardCtx, teamId, id.aliceprv);
@@ -138,15 +155,29 @@ describe.skipIf(!available)('privacy mode', () => {
   });
 
   it('is a setting the board changes with a confirmation, audited, in the bootstrap', async () => {
-    expect((await getTenantBootstrap(t.tenant)).privacy).toEqual({ mode: false, strictConsent: false });
-    await expect(updatePrivacyMode(t.boardCtx, { enabled: true })).rejects.toMatchObject({ status: 400 });
-    await expect(updatePrivacyMode(member(id.aliceprv), { enabled: true, confirm: true })).rejects.toMatchObject({
+    expect((await getTenantBootstrap(t.tenant)).privacy).toEqual({
+      mode: false,
+      strictConsent: false,
+    });
+    await expect(updatePrivacyMode(t.boardCtx, { enabled: true })).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(
+      updatePrivacyMode(member(id.aliceprv), { enabled: true, confirm: true }),
+    ).rejects.toMatchObject({
       code: 'missing_permission',
     });
 
     const on = await setMode(true);
-    expect(on).toMatchObject({ enabled: true, strictConsent: true, changedByName: expect.any(String) });
-    expect((await getTenantBootstrap(t.tenant)).privacy).toEqual({ mode: true, strictConsent: true });
+    expect(on).toMatchObject({
+      enabled: true,
+      strictConsent: true,
+      changedByName: expect.any(String),
+    });
+    expect((await getTenantBootstrap(t.tenant)).privacy).toEqual({
+      mode: true,
+      strictConsent: true,
+    });
     // Only the wording, no confirmation needed.
     await updatePrivacyMode(t.boardCtx, { enabled: true, strictConsent: false });
     expect((await getPrivacyModeView(t.boardCtx)).strictConsent).toBe(false);
@@ -161,8 +192,12 @@ describe.skipIf(!available)('privacy mode', () => {
 
   it('member directory and groups stay board-only', async () => {
     await bothWays(async () => {
-      await expect(getMember(member(id.aliceprv), id.bobprv)).rejects.toMatchObject({ status: 403 });
-      await expect(listGroupMembers(member(id.aliceprv), groupId, { limit: 25 } as never)).rejects.toMatchObject({
+      await expect(getMember(member(id.aliceprv), id.bobprv)).rejects.toMatchObject({
+        status: 403,
+      });
+      await expect(
+        listGroupMembers(member(id.aliceprv), groupId, { limit: 25 } as never),
+      ).rejects.toMatchObject({
         status: 403,
       });
       expect((await getMember(t.boardCtx, id.bobprv)).id).toBe(id.bobprv);
@@ -204,7 +239,9 @@ describe.skipIf(!available)('privacy mode', () => {
 
       const trainer = await getTeam(member(id.tinaprv), teamId);
       expect(trainer.roster.map((r) => r.memberId)).toContain(id.bobprv);
-      expect((await getTeam(t.boardCtx, teamId)).roster.map((r) => r.memberId)).toContain(id.bobprv);
+      expect((await getTeam(t.boardCtx, teamId)).roster.map((r) => r.memberId)).toContain(
+        id.bobprv,
+      );
     });
   });
 
@@ -225,7 +262,9 @@ describe.skipIf(!available)('privacy mode', () => {
       const json = JSON.stringify(detail);
       expect(json).not.toContain(id.bobprv);
       expect(json).not.toContain('bobprv');
-      await expect(listSignups(member(id.aliceprv), activityId)).rejects.toMatchObject({ status: 403 });
+      await expect(listSignups(member(id.aliceprv), activityId)).rejects.toMatchObject({
+        status: 403,
+      });
     });
     await cancelSignup(member(id.bobprv), activityId, id.bobprv);
   });
@@ -233,11 +272,20 @@ describe.skipIf(!available)('privacy mode', () => {
   it('check-in: delegated door staff cannot look people up; public ticket has no name', async () => {
     const carolSignup = (
       await db().activitySignup.create({
-        data: { tenantId: t.tenant.id, activityId: doorActivityId, memberId: id.carolprv, status: 'REGISTERED' },
+        data: {
+          tenantId: t.tenant.id,
+          activityId: doorActivityId,
+          memberId: id.carolprv,
+          status: 'REGISTERED',
+        },
         select: { id: true },
       })
     ).id;
-    const token = signTicketToken({ tenantId: t.tenant.id, activityId: doorActivityId, signupId: carolSignup });
+    const token = signTicketToken({
+      tenantId: t.tenant.id,
+      activityId: doorActivityId,
+      signupId: carolSignup,
+    });
     await scanCheckIn(t.boardCtx, doorActivityId, { code: token });
     const door = member(id.bobprv); // committee seat, no sign-up permission
 
@@ -261,7 +309,11 @@ describe.skipIf(!available)('privacy mode', () => {
   it('ICS feeds and share previews carry no member data; previews are noindex when on', async () => {
     await createSignup(member(id.aliceprv), activityId, { guestCount: 0 } as never);
     const links = await getOwnCalendarLinks(member(id.aliceprv));
-    const token = (url: string) => url.split('/').pop()!.replace(/\.ics$/, '');
+    const token = (url: string) =>
+      url
+        .split('/')
+        .pop()!
+        .replace(/\.ics$/, '');
     const shell = '<!doctype html><html><head><title>x</title></head><body></body></html>';
     await bothWays(async (on) => {
       for (const url of [links.mine.url, links.all.url]) {
@@ -349,18 +401,28 @@ describe.skipIf(!available)('privacy mode', () => {
       locationName: 'Zaal',
     } as never);
     expect(training.created).toBe(1);
-    const trainings = await db().activity.findMany({ where: { tenantId: t.tenant.id, teamId }, select: { id: true } });
+    const trainings = await db().activity.findMany({
+      where: { tenantId: t.tenant.id, teamId },
+      select: { id: true },
+    });
     await cancelTraining(member(id.tinaprv), teamId, trainings[0]!.id, { notify: true } as never);
     // Board invitation.
-    const role = await db().role.findFirstOrThrow({ where: { tenantId: t.tenant.id, key: 'treasurer' } });
-    await createInvite(t.boardCtx, { email: `new-${stamp}@privacy.test`, roleIds: [role.id], expiresInDays: 7 });
+    const role = await db().role.findFirstOrThrow({
+      where: { tenantId: t.tenant.id, key: 'treasurer' },
+    });
+    await createInvite(t.boardCtx, {
+      email: `new-${stamp}@privacy.test`,
+      roleIds: [role.id],
+      expiresInDays: 7,
+    });
 
     const mails = await db().emailMessage.findMany({
       where: { tenantId: t.tenant.id, createdAt: { gte: before }, campaignId: null },
       select: { template: true, memberId: true, payload: true },
     });
     const templates = new Set(mails.map((m) => m.template));
-    for (const tpl of ['signup.promoted', 'activity.cancelled', 'invite.created']) expect(templates).toContain(tpl);
+    for (const tpl of ['signup.promoted', 'activity.cancelled', 'invite.created'])
+      expect(templates).toContain(tpl);
     for (const mail of mails) {
       const body = JSON.stringify(mail.payload);
       for (const n of names) {
@@ -369,7 +431,9 @@ describe.skipIf(!available)('privacy mode', () => {
       }
     }
     const invite = mails.find((m) => m.template === 'invite.created')!;
-    expect((invite.payload as Record<string, unknown>).inviterName).toMatch(/^(het bestuur|the board)$/);
+    expect((invite.payload as Record<string, unknown>).inviterName).toMatch(
+      /^(het bestuur|the board)$/,
+    );
     await setMode(false);
   });
 });

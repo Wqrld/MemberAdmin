@@ -30,10 +30,7 @@ export function NotificationsPage() {
       />
 
       {prefs.isError ? (
-        <ErrorState
-          error={prefs.error}
-          onRetry={() => void prefs.refetch()}
-        />
+        <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />
       ) : prefs.isPending ? (
         <div className="flex flex-col gap-3" aria-busy>
           {SWITCHES.map((key) => (

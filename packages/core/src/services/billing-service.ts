@@ -227,11 +227,7 @@ export async function startCheckout(
     currency,
     description,
     reference: paymentId,
-    redirectUrl: tenantUrl(
-      env,
-      ctx.tenant,
-      input.returnPath ?? `/payments/${paymentId}/return`,
-    ),
+    redirectUrl: tenantUrl(env, ctx.tenant, input.returnPath ?? `/payments/${paymentId}/return`),
     webhookUrl: env.MOLLIE_WEBHOOK_URL,
     ...(input.saveMandate ? { sequenceType: 'first' as const } : {}),
   });
@@ -620,7 +616,10 @@ export async function listPayments(
       createdAt: true,
       member: { select: memberRefSelect },
       allocations: { select: { chargeId: true, amountCents: true } },
-      refunds: { select: { id: true, amountCents: true, status: true }, orderBy: { createdAt: 'asc' } },
+      refunds: {
+        select: { id: true, amountCents: true, status: true },
+        orderBy: { createdAt: 'asc' },
+      },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: query.limit + 1,
@@ -655,7 +654,10 @@ export async function getPayment(ctx: ServiceContext, paymentId: string): Promis
       createdAt: true,
       member: { select: memberRefSelect },
       allocations: { select: { chargeId: true, amountCents: true } },
-      refunds: { select: { id: true, amountCents: true, status: true }, orderBy: { createdAt: 'asc' } },
+      refunds: {
+        select: { id: true, amountCents: true, status: true },
+        orderBy: { createdAt: 'asc' },
+      },
     },
   });
   // Foreign payments look like missing ones to members without payments:read.

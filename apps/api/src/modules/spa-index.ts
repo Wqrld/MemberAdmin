@@ -17,7 +17,8 @@ export async function getSpaIndex(url: string | undefined): Promise<string | nul
     const response = await fetch(url, { signal: AbortSignal.timeout(2_000), redirect: 'error' });
     const html = await response.text();
     // A proxy error page must never become "the SPA": require the app's mount point.
-    if (!response.ok || !html.includes('id="root"')) throw new Error(`unexpected index.html (${response.status})`);
+    if (!response.ok || !html.includes('id="root"'))
+      throw new Error(`unexpected index.html (${response.status})`);
     cache = { url, html, fetchedAt: now };
     return html;
   } catch {

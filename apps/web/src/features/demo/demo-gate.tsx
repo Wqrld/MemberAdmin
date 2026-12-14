@@ -58,7 +58,9 @@ export default function DemoGate() {
             {t("gate.title")}
           </h1>
           <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
-            {t("gate.body", { hours: Math.round((tenant.demo?.ttlMinutes ?? 240) / 60) })}
+            {t("gate.body", {
+              hours: Math.round((tenant.demo?.ttlMinutes ?? 240) / 60),
+            })}
           </p>
         </div>
 

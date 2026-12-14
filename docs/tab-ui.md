@@ -6,14 +6,14 @@ contracts `tab.ts`, API `/api/billing/tab/*`, `GET /api/billing/journal`.
 
 ## Pages and where they live
 
-| Surface | Route | Feature folder | Gate |
-| --- | --- | --- | --- |
-| Tab settings card | `/admin/settings/billing` (existing page) | `admin-finance/pages/billing-settings-page.tsx` | `settings:manage` (route) |
-| Admin tab overview | `/admin/finance/tab` (new) | `admin-finance/pages/tab-page.tsx` | `payments:read` to see; `payments:manage` for preview, bill now, write-off |
-| Journal download | card on `/admin/finance` (overview) | `admin-finance/components/journal-download.tsx` | `payments:read` |
-| Member "Open tab" card | `/payments` and `/` (dashboard) | `billing/components/open-tab-card.tsx` (shared) | own data; hidden when `tabMode = OFF` and nothing is on the tab |
-| Signup wording | activity detail + signup toast | `activities` | uses `onTab` from `createSignup`, and the member's tab mode before signup |
-| Resign note | `/profile/resign` | `profile/pages/resign-page.tsx` | own data; only when the tab is on or not empty |
+| Surface                | Route                                     | Feature folder                                  | Gate                                                                       |
+| ---------------------- | ----------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| Tab settings card      | `/admin/settings/billing` (existing page) | `admin-finance/pages/billing-settings-page.tsx` | `settings:manage` (route)                                                  |
+| Admin tab overview     | `/admin/finance/tab` (new)                | `admin-finance/pages/tab-page.tsx`              | `payments:read` to see; `payments:manage` for preview, bill now, write-off |
+| Journal download       | card on `/admin/finance` (overview)       | `admin-finance/components/journal-download.tsx` | `payments:read`                                                            |
+| Member "Open tab" card | `/payments` and `/` (dashboard)           | `billing/components/open-tab-card.tsx` (shared) | own data; hidden when `tabMode = OFF` and nothing is on the tab            |
+| Signup wording         | activity detail + signup toast            | `activities`                                    | uses `onTab` from `createSignup`, and the member's tab mode before signup  |
+| Resign note            | `/profile/resign`                         | `profile/pages/resign-page.tsx`                 | own data; only when the tab is on or not empty                             |
 
 Visibility is decided by permissions (`<Can>`, nav `permission`), and the
 `invoicing` module (route prefix `/admin/finance` already maps to it).
@@ -60,4 +60,4 @@ Visibility is decided by permissions (`<Can>`, nav `permission`), and the
 4. Expiry edge (from mvp-progress): tab invoices have no `tierId`, so
    `membership-expiry-service` never warns or expires over them; but a
    partly-paid tab (or manual) invoice made the job skip the member's dues
-   entirely. Fixed to only count partly-paid *dues* invoices, with a test.
+   entirely. Fixed to only count partly-paid _dues_ invoices, with a test.

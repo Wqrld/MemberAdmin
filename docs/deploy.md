@@ -2,26 +2,37 @@
 
 Two images, both built from the repo root.
 
-| Image        | Dockerfile            | Runs                                                                        | Port |
-| ------------ | --------------------- | --------------------------------------------------------------------------- | ---- |
-| API + worker | `Dockerfile`          | `node apps/api/dist/index.js` (default) or `node apps/worker/dist/index.js` | 3000 |
+| Image        | Dockerfile   | Runs                                                                        | Port |
+| ------------ | ------------ | --------------------------------------------------------------------------- | ---- |
+| API + worker | `Dockerfile` | `node apps/api/dist/index.js` (default) or `node apps/worker/dist/index.js` | 3000 |
 
 The API and worker `dist/index.js` are single esbuild bundles (`scripts/bundle.mjs`; the workspace
 packages are TypeScript source and are compiled in, everything else is loaded from `node_modules`,
 plus the generated Prisma client). `tsc` only type-checks (`npx tsc --noEmit` in the build stage).
-| SPA          | `apps/web/Dockerfile` | unprivileged nginx (uid 101) serving `dist/`                                | 8080 |
+| SPA | `apps/web/Dockerfile` | unprivileged nginx (uid 101) serving `dist/` | 8080 |
 
-CI (`.gitlab-ci.yml`): `web` job (tsc, eslint, vite build, bundle budget) in `verify`;
-`build` and `build-web` (buildah) push `$CI_REGISTRY_IMAGE` and `$CI_REGISTRY_IMAGE/web`
-from the default branch or a tag.
+CI (GitHub Actions, `.github/workflows/`):
+
+- `ci.yml`, every push to master and every PR: ESLint + Prettier, `tsc`, the SPA build with its
+  bundle budget, and vitest against Postgres + Redis service containers (`npm run db:deploy` first).
+- `images.yml` pushes `ghcr.io/<owner>/memberadmin` (API/worker), `ghcr.io/<owner>/memberadmin-web`
+  and `ghcr.io/<owner>/memberadmin-backup` from master (tags `master`, `sha-<short>`) and from `v*`
+  tags (semver tags); pull requests only build and Trivy-scan them.
+- `e2e.yml`, PRs, nightly and on demand: the Playwright suite against API, worker, Vite, fake
+  Mollie, Postgres, Redis and Mailpit on the runner; screenshots, traces and service logs are
+  uploaded as the `e2e-results` artifact. Not blocking until the known failing specs are fixed.
+
+Locally, `npm install` / `npm ci` enables `.githooks/pre-commit` (Prettier + ESLint on staged
+files); skip it once with `git commit --no-verify`.
 
 ## Containers and env
 
 - API/worker: see `.env.example`. Containers must set `HOST=0.0.0.0` (the app defaults to
   loopback). Run `npm run db:deploy` (migrations + RLS) as a release step, not in the container.
-- SPA build arg `VITE_ROOT_DOMAIN` (required, the build fails without it): the tenant is the
-  first label of the hostname under this domain, e.g. `example.nl` for `club.example.nl`.
-  It is baked into the bundle, so one image per root domain. In CI set it as a project variable.
+- The SPA image has no build settings and works on any domain: `GET /api/tenant/bootstrap` tells
+  it whether the host is the platform (`ROOT_DOMAIN` or `www.` of it) or an association, and sends
+  the API's `ROOT_DOMAIN` for cross-host links. Deploy the API before the web image when upgrading
+  from a build that still baked the domain in.
 - SPA run-time env: `API_UPSTREAM` (default `http://api:3000`, no trailing slash) and `LISTEN`
   (default `8080`; use `127.0.0.1:58080` with `--network host` for a local run).
 - Local full stack: `docker compose --profile full up --build`, then
@@ -43,7 +54,7 @@ MAILPIT_UI_PORT=58125
 WEB_PORT=58180
 EOF
 C="docker compose -p maas-prodtest --env-file /tmp/prodtest.env"
-$C --profile full build                       # api + worker image, web image (VITE_ROOT_DOMAIN=localhost)
+$C --profile full build                       # api + worker image, web image
 $C up -d postgres redis mailpit               # fresh, empty volumes
 # release step, from a checkout (`npm ci` once): migrations + RLS + app role; owner URL on the published port
 DATABASE_MIGRATION_URL='postgresql://memberadmin:memberadmin@127.0.0.1:55532/memberadmin?schema=public' \
@@ -96,11 +107,11 @@ Associations can serve the app on their own domain (`/admin/settings/domains`). 
 
 **Environment (API and worker)**
 
-| Variable | Purpose |
-| -------- | ------- |
-| `CUSTOM_DOMAIN_TARGET` | Hostname custom domains CNAME to, e.g. `domains.<root domain>` (an `A/AAAA` record to the ingress). Shown to the board in step 2. |
-| `CUSTOM_DOMAIN_IPS` | Comma separated ingress IPv4/IPv6 addresses, for apex domains that cannot CNAME. Either variable (or both) is enough. |
-| `CADDY_ASK_SECRET` | >= 16 random characters. Enables `GET /internal/domain-allowed`; unset = endpoint answers 404 and no custom domain can get a certificate. |
+| Variable               | Purpose                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `CUSTOM_DOMAIN_TARGET` | Hostname custom domains CNAME to, e.g. `domains.<root domain>` (an `A/AAAA` record to the ingress). Shown to the board in step 2.         |
+| `CUSTOM_DOMAIN_IPS`    | Comma separated ingress IPv4/IPv6 addresses, for apex domains that cannot CNAME. Either variable (or both) is enough.                     |
+| `CADDY_ASK_SECRET`     | >= 16 random characters. Enables `GET /internal/domain-allowed`; unset = endpoint answers 404 and no custom domain can get a certificate. |
 
 With neither `CUSTOM_DOMAIN_TARGET` nor `CUSTOM_DOMAIN_IPS` set, only the TXT ownership proof is
 checked (local development). In production set at least one, otherwise a verified domain may not
@@ -207,7 +218,7 @@ so a run that never happens also alerts.
      with `pg_dump` >= server major version, `age`, `rclone` installed. Remotes are defined by env:
      `RCLONE_CONFIG_S3EU_TYPE=s3 RCLONE_CONFIG_S3EU_ENDPOINT=... RCLONE_CONFIG_S3EU_ACCESS_KEY_ID=...
 RCLONE_CONFIG_S3EU_SECRET_ACCESS_KEY=...` and `BACKUP_REMOTE=s3eu:bucket/prod`.
-     The CI job `build-backup` publishes the image as `$CI_REGISTRY_IMAGE/backup`.
+     CI publishes the image as `ghcr.io/<owner>/memberadmin-backup` (`images.yml`).
 5. Separately back up (offline, encrypted, **not** only in the bucket): `ENCRYPTION_KEY`,
    `SESSION_SECRET`, the `.env`/secrets file. They are not in the database dump.
 
@@ -245,13 +256,11 @@ means the backups are not restorable: treat as an incident.
 - Manual: `DRILL_AGE_IDENTITY=maas-backup.key BACKUP_REMOTE=s3eu:bucket/prod ops/backup/restore-drill.sh`
   (`DRILL_SOURCE=fresh` dumps the live database into a temp dir first, no upload; read-only on the
   live DB).
-- GitLab: create a monthly pipeline schedule with variable `RESTORE_DRILL=1`; the `restore-drill`
-  job (`.gitlab-ci.yml`) runs the backup image with a `postgres:17-alpine` service. Needs CI
-  variables `BACKUP_REMOTE`, `RCLONE_CONFIG_S3EU_*` (read-only key), `DRILL_AGE_IDENTITY` (File
-  variable). Trade-off: this places a decryption key in CI. Safer: add a second, drill-only age
-  recipient (`AGE_RECIPIENTS_FILE`) and keep the offline disaster key out of CI, accepting that a
-  CI compromise plus bucket access can read backups; or run the drill from a workstation/cron host.
-  Use a separate healthcheck URL for the drill.
+- Scheduled: run the manual command monthly from a workstation or the cron host (not from CI:
+  the drill needs a decryption key, and keeping it out of CI means a CI compromise plus bucket
+  access cannot read backups). If you do automate it elsewhere, add a second, drill-only age
+  recipient (`AGE_RECIPIENTS_FILE`) so the offline disaster key never leaves its storage, and use a
+  separate healthcheck URL for the drill.
 - Last verified 2026-11-03: dev database (70 tables, 68 RLS policies) dumped read-only, restored
   into a throwaway postgres:17 container, all 70 row counts matched, app role without tenant
   context saw 0 tenants, the API answered `GET /api/tenant/bootstrap` with `Host: demo.localhost`.
@@ -261,7 +270,7 @@ means the backups are not restorable: treat as an incident.
 - Hosting: all components (app host, Postgres, Redis, backup bucket, SMTP provider, error
   tracking) in the EU/NL; record the sub-processors for the DPA.
 - DNS/TLS: apex `A/AAAA` and wildcard `*.<root domain>` with a wildcard certificate (DNS-01) at the
-  ingress; `ROOT_DOMAIN` (API) and `VITE_ROOT_DOMAIN` (SPA build arg) identical; `APP_URL_TEMPLATE`
+  ingress; `ROOT_DOMAIN` set on the API (the SPA reads it from there); `APP_URL_TEMPLATE`
   `https://{tenant}.<root domain>`; ingress forwards `Host`, `X-Forwarded-For`/`-Proto`.
 - Custom domains: `CUSTOM_DOMAIN_TARGET` and/or `CUSTOM_DOMAIN_IPS` set, `CADDY_ASK_SECRET` set (API and Caddy
   identical), Caddy ingress per `ops/caddy/Caddyfile.example`, `/internal/*` not reachable from outside.
@@ -310,7 +319,6 @@ with the system roles, and the owner receives a magic-link email to sign in (so 
 first) at `https://<slug>.<root domain>`. The owner becomes the board admin and finishes setup
 (branding, tiers, payment settings, DPA) in the app. For the first, internal tenant do exactly
 this from the apex instead of seeding; do not run `npm run db:seed` in production (demo data).
-
 
 ## Public demo
 

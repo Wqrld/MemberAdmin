@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { extractTicketToken, signTicketToken, verifyTicketToken } from '../src/services/checkin-token';
+import {
+  extractTicketToken,
+  signTicketToken,
+  verifyTicketToken,
+} from '../src/services/checkin-token';
 
 const claims = () => ({ tenantId: randomUUID(), activityId: randomUUID(), signupId: randomUUID() });
 

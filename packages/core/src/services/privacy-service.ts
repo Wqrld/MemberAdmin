@@ -109,8 +109,7 @@ export async function updatePrivacyMode(
         { path: 'confirm', message: 'privacy_mode.confirmation_required' },
       ]);
     }
-    const strictConsent =
-      input.strictConsent ?? (toggled ? input.enabled : before.strictConsent);
+    const strictConsent = input.strictConsent ?? (toggled ? input.enabled : before.strictConsent);
     if (!toggled && strictConsent === before.strictConsent) return before;
 
     const after: PrivacyModeSetting = {

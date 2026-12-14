@@ -483,7 +483,10 @@ function Receipt({
       href={receipt.url}
       target="_blank"
       rel="noreferrer"
-      className={buttonVariants({ variant: "outline", className: "h-auto justify-start py-2" })}
+      className={buttonVariants({
+        variant: "outline",
+        className: "h-auto justify-start py-2",
+      })}
     >
       <FileText data-icon="inline-start" />
       <span className="flex min-w-0 flex-col items-start">

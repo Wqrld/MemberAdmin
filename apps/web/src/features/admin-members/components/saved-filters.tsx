@@ -84,7 +84,8 @@ function SaveDialog({
           className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault()
-            if (name.trim()) onSubmit({ name: name.trim(), description, shared })
+            if (name.trim())
+              onSubmit({ name: name.trim(), description, shared })
           }}
         >
           <DialogHeader>
@@ -165,7 +166,9 @@ export function SavedFilters({
 
   const items = list.data ?? []
   const active = items.find((item) => item.id === activeId)
-  const modified = active ? !sameFilter(active.definition, current ?? { and: [] }) : false
+  const modified = active
+    ? !sameFilter(active.definition, current ?? { and: [] })
+    : false
   const personal = items.filter((item) => !item.shared)
   const shared = items.filter((item) => item.shared)
 
@@ -186,9 +189,14 @@ export function SavedFilters({
           </span>
           <ChevronDown data-icon="inline-end" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="max-h-80 min-w-56 overflow-y-auto">
+        <DropdownMenuContent
+          align="start"
+          className="max-h-80 min-w-56 overflow-y-auto"
+        >
           {items.length === 0 ? (
-            <p className="p-2 text-sm text-muted-foreground">{t("saved.none")}</p>
+            <p className="p-2 text-sm text-muted-foreground">
+              {t("saved.none")}
+            </p>
           ) : null}
           {personal.length > 0 ? (
             <DropdownMenuGroup>
@@ -218,7 +226,9 @@ export function SavedFilters({
 
       {active ? (
         <>
-          {modified ? <Badge variant="outline">{t("saved.modified")}</Badge> : null}
+          {modified ? (
+            <Badge variant="outline">{t("saved.modified")}</Badge>
+          ) : null}
           {active.editable ? (
             <>
               {modified ? (
@@ -319,7 +329,9 @@ export function SavedFilters({
             onOpenChange={setDeleting}
             title={t("saved.deleteTitle", { name: active.name })}
             description={
-              active.shared ? t("saved.deleteSharedBody") : t("saved.deleteBody")
+              active.shared
+                ? t("saved.deleteSharedBody")
+                : t("saved.deleteBody")
             }
             confirmLabel={t("saved.delete")}
             pending={remove.isPending}

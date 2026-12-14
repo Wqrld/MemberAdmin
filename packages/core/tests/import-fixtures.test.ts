@@ -9,12 +9,22 @@ const dir = join(__dirname, 'fixtures/import');
 const load = (name: string) => readFileSync(join(dir, name));
 
 const lookups: ImportLookups = {
-  tiers: new Map([['volledig lidmaatschap', 't1'], ['donateur', 't2']]),
-  groups: new Map([['voetbal', 'g1'], ['feestcommissie', 'g2']]),
+  tiers: new Map([
+    ['volledig lidmaatschap', 't1'],
+    ['donateur', 't2'],
+  ]),
+  groups: new Map([
+    ['voetbal', 'g1'],
+    ['feestcommissie', 'g2'],
+  ]),
   customFields: new Map(),
   existing: new Map(),
 };
-const options = { onDuplicate: 'skip', defaultStatus: 'ACTIVE', createMissingGroups: false } as const;
+const options = {
+  onDuplicate: 'skip',
+  defaultStatus: 'ACTIVE',
+  createMissingGroups: false,
+} as const;
 
 async function run(file: string, preset: 'CONGRESSUS' | 'CONSCRIBO') {
   const sheet = await parseSpreadsheet(load(file), file);
@@ -26,20 +36,34 @@ describe('Congressus fixtures', () => {
   it('maps every column of the XLSX export and drops the empty row', async () => {
     const { sheet, mapping, prepared } = await run('congressus-export.xlsx', 'CONGRESSUS');
     expect(sheet.rows).toHaveLength(3);
-    const unmapped = Object.entries(mapping).filter(([, v]) => v === null).map(([k]) => k);
+    const unmapped = Object.entries(mapping)
+      .filter(([, v]) => v === null)
+      .map(([k]) => k);
     expect(unmapped).toEqual(['Lidnummer', 'Geslacht', 'Titel', 'Voorletters', 'Graad']);
     expect(prepared.report.errorRows).toBe(0);
     const [sanne, jos, rene] = prepared.rows;
     expect(sanne!.data).toMatchObject({
-      firstName: 'Sanne Marie', namePrefix: 'de', lastName: 'Vries', preferredName: 'Sanne',
-      addressLine1: 'Oudegracht 12 A', postalCode: '3511 AB', city: 'Utrecht', country: 'NL', phone: '+31612345678',
+      firstName: 'Sanne Marie',
+      namePrefix: 'de',
+      lastName: 'Vries',
+      preferredName: 'Sanne',
+      addressLine1: 'Oudegracht 12 A',
+      postalCode: '3511 AB',
+      city: 'Utrecht',
+      country: 'NL',
+      phone: '+31612345678',
     });
     expect(sanne!.iban).toBe('NL91ABNA0417164300');
     expect(sanne!.data.dateOfBirth).toEqual(new Date(Date.UTC(2001, 2, 14)));
     expect(sanne!.joinedAt).toEqual(new Date(Date.UTC(2020, 8, 1)));
     expect(sanne!.groupNames).toEqual(['Feestcommissie', 'Voetbal']);
     expect(jos!.data.phone).toBe('0201234567');
-    expect(rene!.data).toMatchObject({ firstName: 'René', namePrefix: 'van der', lastName: 'Pól-Müller', country: 'BE' });
+    expect(rene!.data).toMatchObject({
+      firstName: 'René',
+      namePrefix: 'van der',
+      lastName: 'Pól-Müller',
+      country: 'BE',
+    });
   });
 
   it('reads the BOM + semicolon template with English/Dutch headers and flags the duplicate email', async () => {
@@ -70,24 +94,43 @@ describe('Conscribo fixtures', () => {
     expect(mapping['Soort']).toBe('tier');
     const [sanne, jos, rene, eva] = prepared.rows;
     expect(sanne).toMatchObject({ action: 'create', status: 'ACTIVE', tierId: 't1' });
-    expect(sanne!.data).toMatchObject({ addressLine1: 'Oudegracht 12 A', accountHolder: 'S.M. de Vries', phone: '030-1234567' });
+    expect(sanne!.data).toMatchObject({
+      addressLine1: 'Oudegracht 12 A',
+      accountHolder: 'S.M. de Vries',
+      phone: '030-1234567',
+    });
     expect(sanne!.note).toBe('Kocht "extra" pas, ë test');
     expect(sanne!.joinedAt).toEqual(new Date(Date.UTC(2020, 8, 1)));
     expect(jos).toMatchObject({ status: 'ALUMNUS', tierId: null });
     expect(jos!.leftAt).toEqual(new Date(Date.UTC(2022, 7, 31)));
-    expect(rene!.data).toMatchObject({ firstName: 'René', addressLine1: 'Zuidlaan 8 bis', country: 'BE' });
+    expect(rene!.data).toMatchObject({
+      firstName: 'René',
+      addressLine1: 'Zuidlaan 8 bis',
+      country: 'BE',
+    });
     expect(rene!.tierId).toBe('t2');
     // Eva: unknown status, impossible date, invalid IBAN, invalid postcode, duplicate email (case-insensitive)
     expect(eva!.action).toBe('error');
     const codes = prepared.report.issues.filter((i) => i.row === 5).map((i) => i.code);
-    expect(codes).toEqual(expect.arrayContaining(['status_unknown', 'date_invalid', 'iban_invalid', 'duplicate_in_file']));
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        'status_unknown',
+        'date_invalid',
+        'iban_invalid',
+        'duplicate_in_file',
+      ]),
+    );
   });
 
   it('splits Selectienaam "Achternaam, Voornaam tussenvoegsel"', async () => {
     const { mapping, prepared } = await run('conscribo-selectienaam.csv', 'CONSCRIBO');
     expect(mapping['Selectienaam']).toBe('fullName');
     expect(mapping['E-mail']).toBe('email');
-    expect(prepared.rows[0]!.data).toMatchObject({ firstName: 'Sanne', namePrefix: 'de', lastName: 'Vries' });
+    expect(prepared.rows[0]!.data).toMatchObject({
+      firstName: 'Sanne',
+      namePrefix: 'de',
+      lastName: 'Vries',
+    });
     expect(prepared.rows[1]!.data).toMatchObject({ firstName: 'Jos', lastName: 'Visser' });
     expect(prepared.rows[0]!.joinedAt).toEqual(new Date(Date.UTC(2020, 8, 1)));
   });

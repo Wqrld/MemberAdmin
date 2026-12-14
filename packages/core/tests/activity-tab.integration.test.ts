@@ -14,7 +14,12 @@ import {
   startDueTabRuns,
   writeOffTab,
 } from '../src/services/tab-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const DAY = 86_400_000;
@@ -25,7 +30,11 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
   const db = () => systemClient();
   const mk = (n: string) => t.createMember(`${n}-${stamp}@tab.test`);
 
-  async function activity(title: string, priceCents: number | null, startsInDays = 7): Promise<string> {
+  async function activity(
+    title: string,
+    priceCents: number | null,
+    startsInDays = 7,
+  ): Promise<string> {
     const start = new Date(Date.now() + startsInDays * DAY);
     return (
       await db().activity.create({
@@ -46,10 +55,21 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
   }
   /** The activity has taken place: tab items for it become billable. */
   const happened = (activityId: string) =>
-    db().activity.update({ where: { id: activityId }, data: { startsAt: new Date(Date.now() - DAY), endsAt: new Date(Date.now() - DAY + 3_600_000) } });
+    db().activity.update({
+      where: { id: activityId },
+      data: {
+        startsAt: new Date(Date.now() - DAY),
+        endsAt: new Date(Date.now() - DAY + 3_600_000),
+      },
+    });
 
   const setTab = (extra: Record<string, unknown> = {}) =>
-    updateBillingSettings(t.boardCtx, { tabMode: 'MONTHLY', tabBillingDay: 1, tabMinimumCents: 0, ...extra } as never);
+    updateBillingSettings(t.boardCtx, {
+      tabMode: 'MONTHLY',
+      tabBillingDay: 1,
+      tabMinimumCents: 0,
+      ...extra,
+    } as never);
 
   async function runTab(params: Record<string, unknown> = {}) {
     const run = await db().billingRun.create({
@@ -67,7 +87,10 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
   const chargesOf = (memberId: string) =>
     forTenant(t.tenant.id).charge.findMany({ where: { memberId }, orderBy: { createdAt: 'asc' } });
   const invoicesOf = (memberId: string) =>
-    forTenant(t.tenant.id).invoice.findMany({ where: { memberId }, include: { lines: true, charges: true } });
+    forTenant(t.tenant.id).invoice.findMany({
+      where: { memberId },
+      include: { lines: true, charges: true },
+    });
 
   beforeAll(async () => {
     registerTestPorts();
@@ -101,8 +124,17 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       expect(charge).toMatchObject({ status: 'ON_TAB', amountCents: 7_500, dueAt: null });
 
       const tab = await getMemberTab(t.memberCtx(member), member);
-      expect(tab).toMatchObject({ mode: 'MONTHLY', totalCents: 7_500, billableCents: 0, collectionMethod: 'PAYMENT_LINK' });
-      expect(tab.items[0]).toMatchObject({ activityTitle: 'Skiweekend', guestCount: 2, billable: false });
+      expect(tab).toMatchObject({
+        mode: 'MONTHLY',
+        totalCents: 7_500,
+        billableCents: 0,
+        collectionMethod: 'PAYMENT_LINK',
+      });
+      expect(tab.items[0]).toMatchObject({
+        activityTitle: 'Skiweekend',
+        guestCount: 2,
+        billable: false,
+      });
       expect(tab.nextBillingDate).toMatch(/^\d{4}-\d{2}-\d{2}$/); // today: this month's billing day has passed and its run is still due
       // Not a debt: nothing to bill before the activity has taken place.
       const plan = await computeTabPlan(t.tenant, { includeBelowMinimum: false });
@@ -133,14 +165,22 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       expect(rest).toHaveLength(0);
       expect(invoice).toMatchObject({ totalCents: 3_500, status: 'OPEN' });
       expect(invoice!.lines.map((l) => l.amountCents).sort((x, y) => x - y)).toEqual([500, 3_000]);
-      expect(invoice!.lines.map((l) => l.description).join('|')).toMatch(/Pubquiz.*\|?.*Diner.*jij \+ 1 gast|Diner.*jij \+ 1 gast.*\|?.*Pubquiz/s);
+      expect(invoice!.lines.map((l) => l.description).join('|')).toMatch(
+        /Pubquiz.*\|?.*Diner.*jij \+ 1 gast|Diner.*jij \+ 1 gast.*\|?.*Pubquiz/s,
+      );
       expect(invoice!.charges).toHaveLength(1);
-      expect(invoice!.charges[0]).toMatchObject({ source: 'TAB', status: 'OPEN', amountCents: 3_500 });
+      expect(invoice!.charges[0]).toMatchObject({
+        source: 'TAB',
+        status: 'OPEN',
+        amountCents: 3_500,
+      });
 
       const charges = await chargesOf(member);
       const byStatus = (s: string) => charges.filter((c) => c.status === s);
       expect(byStatus('INVOICED')).toHaveLength(2);
-      expect(byStatus('INVOICED').every((c) => c.rolledUpIntoId === invoice!.charges[0]!.id)).toBe(true);
+      expect(byStatus('INVOICED').every((c) => c.rolledUpIntoId === invoice!.charges[0]!.id)).toBe(
+        true,
+      );
       expect(byStatus('ON_TAB')).toHaveLength(1); // the gala is still to come
 
       // Idempotent: a second run bills nobody twice.
@@ -172,14 +212,20 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       await db().member.update({ where: { id: leaves }, data: { status: 'ALUMNUS' } });
 
       const plan = await computeTabPlan(t.tenant, { includeBelowMinimum: false });
-      expect(plan.skipped.find((s) => s.memberId === stays)).toMatchObject({ reason: 'below_minimum', totalCents: 300 });
+      expect(plan.skipped.find((s) => s.memberId === stays)).toMatchObject({
+        reason: 'below_minimum',
+        totalCents: 300,
+      });
       expect(plan.members.map((m) => m.memberId)).toContain(leaves);
 
       const tab = await getMemberTab(t.memberCtx(stays), stays);
       expect(tab).toMatchObject({ billableCents: 300, belowMinimum: true });
 
       // The board can bill it anyway.
-      const forced = await computeTabPlan(t.tenant, { memberIds: [stays], includeBelowMinimum: true });
+      const forced = await computeTabPlan(t.tenant, {
+        memberIds: [stays],
+        includeBelowMinimum: true,
+      });
       expect(forced.members.map((m) => m.memberId)).toEqual([stays]);
       await setTab({ tabMinimumCents: 0 });
     });
@@ -218,7 +264,10 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       expect(tab.totalCents).toBe(-3_000);
 
       // A credit alone is not billed: it waits for the next real cost.
-      const alone = await computeTabPlan(t.tenant, { memberIds: [member], includeBelowMinimum: false });
+      const alone = await computeTabPlan(t.tenant, {
+        memberIds: [member],
+        includeBelowMinimum: false,
+      });
       expect(alone.skipped[0]).toMatchObject({ reason: 'credit_balance', totalCents: -3_000 });
 
       const c = await activity('Bowlen', 5_000);
@@ -309,7 +358,12 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
           signedVia: 'PAPER',
         } as never,
       });
-      const plan = (await computeTabPlan(t.tenant, { memberIds: [withMandate, without], includeBelowMinimum: false })).plan;
+      const plan = (
+        await computeTabPlan(t.tenant, {
+          memberIds: [withMandate, without],
+          includeBelowMinimum: false,
+        })
+      ).plan;
       const method = (id: string) => plan.items.find((i) => i.memberId === id)?.collectionMethod;
       expect(method(withMandate)).toBe('DIRECT_DEBIT');
       expect(method(without)).toBe('PAYMENT_LINK');
@@ -320,10 +374,18 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
       const a = await activity('Barbecue', 1_100);
       await createSignup(t.memberCtx(member), a, { guestCount: 1 });
       const overview = await getTabOverview(t.boardCtx);
-      expect(overview.members.find((m) => m.memberId === member)).toMatchObject({ totalCents: 2_200, itemCount: 1 });
-      expect(overview.activities.find((x) => x.activityId === a)).toMatchObject({ itemCount: 1, totalCents: 2_200 });
+      expect(overview.members.find((m) => m.memberId === member)).toMatchObject({
+        totalCents: 2_200,
+        itemCount: 1,
+      });
+      expect(overview.activities.find((x) => x.activityId === a)).toMatchObject({
+        itemCount: 1,
+        totalCents: 2_200,
+      });
       const detail = await getActivityTab(t.boardCtx, a);
-      expect(detail.debtors).toEqual([expect.objectContaining({ memberId: member, state: 'ON_TAB', guestCount: 1 })]);
+      expect(detail.debtors).toEqual([
+        expect.objectContaining({ memberId: member, state: 'ON_TAB', guestCount: 1 }),
+      ]);
       await expect(getTabOverview(t.memberCtx(member))).rejects.toThrow(/permission/i);
     });
   });
@@ -352,19 +414,33 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
 
     const started = await startDueTabRuns(new Date());
     expect(started).toBeGreaterThanOrEqual(1);
-    const runs = await forTenant(t.tenant.id).billingRun.findMany({ where: { periodKey: { startsWith: 'tab-2' } } });
+    const runs = await forTenant(t.tenant.id).billingRun.findMany({
+      where: { periodKey: { startsWith: 'tab-2' } },
+    });
     expect(runs).toHaveLength(1);
     expect(runs[0]!.params).toMatchObject({ kind: 'TAB', scheduled: true });
     // The same day again: the period already has its run.
     await startDueTabRuns(new Date());
-    expect(await forTenant(t.tenant.id).billingRun.count({ where: { periodKey: { startsWith: 'tab-2' } } })).toBe(1);
+    expect(
+      await forTenant(t.tenant.id).billingRun.count({
+        where: { periodKey: { startsWith: 'tab-2' } },
+      }),
+    ).toBe(1);
     // The started run is also queued for a worker. Finish it here and wait for it, so a worker
     // still busy with it cannot race the tenant purge in afterAll.
     await runTabRun(t.tenant.id, runs[0]!.id);
     await expect
-      .poll(async () => (await forTenant(t.tenant.id).billingRun.findUniqueOrThrow({ where: { id: runs[0]!.id } })).status, {
-        timeout: 10_000,
-      })
+      .poll(
+        async () =>
+          (
+            await forTenant(t.tenant.id).billingRun.findUniqueOrThrow({
+              where: { id: runs[0]!.id },
+            })
+          ).status,
+        {
+          timeout: 10_000,
+        },
+      )
       .toBe('COMPLETED');
   });
 
@@ -375,12 +451,23 @@ describe.skipIf(!available)('activity tab (paid afterwards)', () => {
     await happened(a);
     await runTab({ memberIds: [member] });
     const day = new Date();
-    const file = await exportJournalCsv(t.boardCtx, { from: new Date(day.getTime() - DAY), to: new Date(day.getTime() + DAY) });
-    expect(file.body.startsWith('﻿date;type;reference;invoice_number;member;description;amount;currency;method;status')).toBe(true);
-    expect(file.body).toMatch(/INVOICE;\d{4}-\d{4};\d{4}-\d{4};.*;Activiteiten t\/m .*;10,00;EUR;;OPEN/);
+    const file = await exportJournalCsv(t.boardCtx, {
+      from: new Date(day.getTime() - DAY),
+      to: new Date(day.getTime() + DAY),
+    });
+    expect(
+      file.body.startsWith(
+        '﻿date;type;reference;invoice_number;member;description;amount;currency;method;status',
+      ),
+    ).toBe(true);
+    expect(file.body).toMatch(
+      /INVOICE;\d{4}-\d{4};\d{4}-\d{4};.*;Activiteiten t\/m .*;10,00;EUR;;OPEN/,
+    );
     await expect(
       exportJournalCsv(t.boardCtx, { from: new Date('2020-01-01'), to: new Date('2022-01-01') }),
     ).rejects.toThrow(/year/i);
-    await expect(exportJournalCsv(t.memberCtx(member), { from: day, to: day })).rejects.toThrow(/permission/i);
+    await expect(exportJournalCsv(t.memberCtx(member), { from: day, to: day })).rejects.toThrow(
+      /permission/i,
+    );
   });
 });

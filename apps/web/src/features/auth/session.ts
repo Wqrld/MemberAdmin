@@ -6,7 +6,11 @@
  * `staleTime: Infinity` and replaced explicitly by login, logout and MFA.
  */
 import { queryOptions, type QueryClient } from "@tanstack/react-query"
-import type { CurrentUser, TenantBootstrap } from "@memberadmin/contracts"
+import type {
+  CurrentUser,
+  HostBootstrap,
+  TenantBootstrap,
+} from "@memberadmin/contracts"
 import { api, isApiError } from "@/lib/api-client"
 import { bindOfflineData, clearOfflineData } from "@/lib/pwa"
 import { queryKeys } from "@/lib/query-keys"
@@ -19,16 +23,44 @@ export type SessionState =
 
 export const ANONYMOUS: SessionState = { status: "anonymous" }
 
+function fetchHostBootstrap(signal: AbortSignal): Promise<HostBootstrap> {
+  return api.get<HostBootstrap>("/tenant/bootstrap", {
+    signal,
+    intercept: false,
+    offline: true,
+  })
+}
+
+/** The association this page belongs to. Only used below `<HostGate>`, on association hosts. */
 export const bootstrapQuery = queryOptions({
   queryKey: queryKeys.bootstrap,
-  queryFn: ({ signal }) =>
-    api.get<TenantBootstrap>("/tenant/bootstrap", {
-      signal,
-      intercept: false,
-      offline: true,
-    }),
+  queryFn: async ({ signal }): Promise<TenantBootstrap> => {
+    const host = await fetchHostBootstrap(signal)
+    if (host.kind === "platform")
+      throw new Error("This address is the platform, not an association")
+    return host
+  },
   staleTime: Infinity,
 })
+
+/**
+ * The first request on every page: is this host the platform or an
+ * association? The API decides (it owns the root domain and custom domains).
+ * On an association host the answer is also stored as the bootstrap, so the
+ * page still makes one request.
+ */
+export function hostQuery(queryClient: QueryClient) {
+  return queryOptions({
+    queryKey: queryKeys.host,
+    queryFn: async ({ signal }): Promise<HostBootstrap> => {
+      const host = await fetchHostBootstrap(signal)
+      if (host.kind !== "platform")
+        queryClient.setQueryData(bootstrapQuery.queryKey, host)
+      return host
+    },
+    staleTime: Infinity,
+  })
+}
 
 export function sessionQuery(tenantId: string) {
   return queryOptions({

@@ -26,7 +26,10 @@ export function CommitteePage() {
       {committee.isPending ? (
         <Skeleton className="h-48 w-full" />
       ) : committee.isError ? (
-        <ErrorState error={committee.error} onRetry={() => void committee.refetch()} />
+        <ErrorState
+          error={committee.error}
+          onRetry={() => void committee.refetch()}
+        />
       ) : (
         <>
           <PageHeader
@@ -45,35 +48,45 @@ export function CommitteePage() {
             }
           />
           <section className="flex flex-col gap-2">
-            <h2 className="font-heading text-base font-semibold">{t("members")}</h2>
+            <h2 className="font-heading text-base font-semibold">
+              {t("members")}
+            </h2>
             {committee.data.membersHidden ? (
-              <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground" data-testid="committee-members-hidden">
+              <p
+                className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground"
+                data-testid="committee-members-hidden"
+              >
                 {t("membersHidden", { count: committee.data.memberCount ?? 0 })}
               </p>
-            ) : (() => {
-              const seats = committee.data.members
-                .filter((seat) => !seat.endedAt)
-                .sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role))
-              return seats.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("noMembers")}</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {seats.map((seat) => (
-                    <li
-                      key={`${seat.memberId}-${seat.startedAt}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
-                    >
-                      <span className="font-medium">
-                        {seat.firstName} {seat.lastName}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {t(`roles.${seat.role}`)} · {t("since", { date: fmtDate(seat.startedAt) })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )
-            })()}
+            ) : (
+              (() => {
+                const seats = committee.data.members
+                  .filter((seat) => !seat.endedAt)
+                  .sort((a, b) => ORDER.indexOf(a.role) - ORDER.indexOf(b.role))
+                return seats.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("noMembers")}
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {seats.map((seat) => (
+                      <li
+                        key={`${seat.memberId}-${seat.startedAt}`}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+                      >
+                        <span className="font-medium">
+                          {seat.firstName} {seat.lastName}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          {t(`roles.${seat.role}`)} ·{" "}
+                          {t("since", { date: fmtDate(seat.startedAt) })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              })()
+            )}
           </section>
         </>
       )}

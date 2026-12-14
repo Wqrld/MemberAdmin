@@ -33,7 +33,10 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export const enrollTotpSchema = z.object({
   label: z.string().max(100).optional(),
   /** Required when two-step verification is already active: a TOTP code or a recovery code. */
-  code: z.string().regex(/^(\d{6}|[A-Z0-9-]{8,20})$/i).optional(),
+  code: z
+    .string()
+    .regex(/^(\d{6}|[A-Z0-9-]{8,20})$/i)
+    .optional(),
 });
 export type EnrollTotpInput = z.infer<typeof enrollTotpSchema>;
 

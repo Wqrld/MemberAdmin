@@ -138,7 +138,10 @@ export async function deliverWebhook(tenantId: string, deliveryId: string): Prom
   if (await isDemoTenant(tenantId)) {
     // Demo tenants never call external URLs, whatever is stored on the endpoint.
     await db.webhookDelivery
-      .update({ where: { id: deliveryId }, data: { status: 'EXHAUSTED', error: 'demo tenant: not delivered', nextAttemptAt: null } })
+      .update({
+        where: { id: deliveryId },
+        data: { status: 'EXHAUSTED', error: 'demo tenant: not delivered', nextAttemptAt: null },
+      })
       .catch(() => undefined);
     return;
   }

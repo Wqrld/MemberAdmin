@@ -21,10 +21,15 @@ test.describe.serial("Activities", () => {
     board = await api("board")
   })
   test.afterAll(async () => {
-    if (activityId) await board.call("POST", `/activities/${activityId}/cancel`, { reason: "e2e cleanup" })
+    if (activityId)
+      await board.call("POST", `/activities/${activityId}/cancel`, {
+        reason: "e2e cleanup",
+      })
   })
 
-  test("board creates and publishes an activity with capacity 1", async ({ as }) => {
+  test("board creates and publishes an activity with capacity 1", async ({
+    as,
+  }) => {
     const { page, errors } = await as("board")
     await page.goto("/admin/activities/new")
     await page.locator("#a-title").fill(title)
@@ -34,7 +39,8 @@ test.describe.serial("Activities", () => {
     await page.locator("#a-capacity").fill("1")
     // Waitlist on (default may already be on): make sure.
     const waitlist = page.getByRole("switch", { name: "Wachtlijst" })
-    if ((await waitlist.getAttribute("aria-checked")) !== "true") await waitlist.click()
+    if ((await waitlist.getAttribute("aria-checked")) !== "true")
+      await waitlist.click()
     await expect(waitlist).toHaveAttribute("aria-checked", "true")
     await page.getByRole("button", { name: "Aanmaken en publiceren" }).click()
     await expect(page.getByText("Aangemaakt en gepubliceerd.")).toBeVisible()
@@ -52,10 +58,14 @@ test.describe.serial("Activities", () => {
     expect(errors).toEqual([])
   })
 
-  test("two members sign up: the second lands on the waitlist with a position", async ({ as }) => {
+  test("two members sign up: the second lands on the waitlist with a position", async ({
+    as,
+  }) => {
     const first = await as("member")
     await first.page.goto(`/activities/${activityId}`)
-    await first.page.getByRole("button", { name: "Aanmelden", exact: true }).click()
+    await first.page
+      .getByRole("button", { name: "Aanmelden", exact: true })
+      .click()
     await expect(first.page.getByText("Je doet mee").first()).toBeVisible()
 
     const second = await as("member2")
@@ -74,16 +84,25 @@ test.describe.serial("Activities", () => {
     await expect(page.getByText(title).first()).toBeVisible()
     // The attendance mode lists the registered member; the waitlisted one is not on the list.
     await page.getByText("Aanwezigheid", { exact: true }).click()
-    await page.getByRole("button", { name: /aanwezig melden$/ }).first().click()
+    await page
+      .getByRole("button", { name: /aanwezig melden$/ })
+      .first()
+      .click()
     await page.getByRole("button", { name: /1 wijziging opslaan/ }).click()
     await expect(page.getByText("1 wijziging opgeslagen.")).toBeVisible()
     // No horizontal overflow on the phone viewport.
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    ).toBe(true)
 
     const signups = await board.get(`/activities/${activityId}/signups`)
     const rows = (signups.items ?? signups) as any[]
     expect(rows.filter((r) => r.status === "ATTENDED")).toHaveLength(1)
-    expect(rows.find((r) => r.status === "WAITLISTED")?.waitlistPosition).toBe(1)
+    expect(rows.find((r) => r.status === "WAITLISTED")?.waitlistPosition).toBe(
+      1
+    )
     expect(errors).toEqual([])
   })
 })

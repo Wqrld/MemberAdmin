@@ -19,7 +19,16 @@ import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { usePrivacyMode, useUpdatePrivacyMode } from "../api"
 
-const EFFECTS = ["directory", "committees", "teams", "activities", "mail", "notifications", "public", "consent"] as const
+const EFFECTS = [
+  "directory",
+  "committees",
+  "teams",
+  "activities",
+  "mail",
+  "notifications",
+  "public",
+  "consent",
+] as const
 
 /**
  * Privacy mode (docs/privacy-mode.md). Saved on its own, outside the settings
@@ -44,7 +53,10 @@ export function PrivacyModeCard() {
       </CardHeader>
       <CardContent>
         {privacy.isError ? (
-          <ErrorState error={privacy.error} onRetry={() => void privacy.refetch()} />
+          <ErrorState
+            error={privacy.error}
+            onRetry={() => void privacy.refetch()}
+          />
         ) : privacy.isPending ? (
           <Skeleton className="h-40 w-full" />
         ) : (
@@ -81,7 +93,9 @@ function PrivacyModeBody({ view }: { view: PrivacyModeView }) {
             <li key={key}>{t(`privacy.effects.${key}`)}</li>
           ))}
         </ul>
-        <p className="text-sm text-muted-foreground">{t("privacy.boardStill")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("privacy.boardStill")}
+        </p>
       </div>
 
       <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
@@ -89,7 +103,9 @@ function PrivacyModeBody({ view }: { view: PrivacyModeView }) {
           <label htmlFor="st-strict-consent" className="font-medium">
             {t("privacy.strictConsent")}
           </label>
-          <p className="text-sm text-muted-foreground">{t("privacy.strictConsentBody")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("privacy.strictConsentBody")}
+          </p>
         </div>
         <Switch
           id="st-strict-consent"
@@ -108,7 +124,9 @@ function PrivacyModeBody({ view }: { view: PrivacyModeView }) {
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {view.changedAt
             ? t("privacy.changed", {
-                date: new Date(view.changedAt).toLocaleDateString(i18n.language),
+                date: new Date(view.changedAt).toLocaleDateString(
+                  i18n.language
+                ),
                 name: view.changedByName ?? t("privacy.someone"),
               })
             : t("privacy.neverChanged")}
@@ -128,8 +146,12 @@ function PrivacyModeBody({ view }: { view: PrivacyModeView }) {
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={next ? t("privacy.confirmOnTitle") : t("privacy.confirmOffTitle")}
-        description={next ? t("privacy.confirmOnBody") : t("privacy.confirmOffBody")}
+        title={
+          next ? t("privacy.confirmOnTitle") : t("privacy.confirmOffTitle")
+        }
+        description={
+          next ? t("privacy.confirmOnBody") : t("privacy.confirmOffBody")
+        }
         confirmLabel={next ? t("privacy.turnOn") : t("privacy.turnOff")}
         destructive={!next}
         pending={update.isPending}
