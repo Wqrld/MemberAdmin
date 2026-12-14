@@ -73,16 +73,18 @@ entry. Everything is same-origin in dev exactly as in production: no CORS, no
 decision) inside this SPA. The bundle therefore boots in one of two modes:
 
 ```
-location.hostname === import.meta.env.VITE_ROOT_DOMAIN
-  → platform mode: marketing + /start, no tenant, no bootstrap, neutral theme
-  → otherwise: tenant mode: bootstrap gate, branding, the other 51 pages
+GET /api/tenant/bootstrap  (<HostGate>, app/tenant.tsx)
+  → { kind: "platform", rootDomain }: platform mode: marketing + /start, no tenant, neutral theme
+  → { kind: "association", rootDomain, … }: tenant mode: bootstrap gate, branding, the other pages
 ```
 
-`VITE_ROOT_DOMAIN` is build-time, which means one image per environment. If you
-would rather ship one image everywhere, have the nginx entrypoint write
-`/config.js` from a container env var and read it at runtime instead — same
-branch, later binding. Either way, a bootstrap `404 unknown_host` in tenant mode
-falls through to the "unknown association" page.
+The API decides, because it owns `ROOT_DOMAIN` and the custom domains: the root
+domain (and `www.`) is answered before tenant resolution, every other host gets
+the association bootstrap. The root domain comes with both answers and is kept
+in `lib/platform.ts` for cross-host links, so nothing is baked into the build and
+one image runs on every domain. On an association host the same response seeds
+the bootstrap query: still one request per page. A `404 unknown_host` falls
+through to the "unknown association" page.
 
 ---
 

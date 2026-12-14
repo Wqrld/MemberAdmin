@@ -10,6 +10,13 @@ import type { ModuleSet } from './modules';
  * so an unknown hostname fails fast with a clear message.
  */
 export interface TenantBootstrap {
+  kind: 'association';
+  /**
+   * The platform's root domain (the API's `ROOT_DOMAIN`): associations live on
+   * `<slug>.<rootDomain>`, the platform itself on the bare domain. Sent at
+   * runtime so one SPA build works on any domain.
+   */
+  rootDomain: string;
   tenantId: string;
   slug: string;
   name: string;
@@ -76,6 +83,18 @@ export interface TenantBootstrap {
   /** Privacy mode (docs/privacy-mode.md): the SPA adapts wording; the API enforces. */
   privacy: { mode: boolean; strictConsent: boolean };
 }
+
+/**
+ * Bootstrap on the root domain itself (or `www.` of it): the platform's landing
+ * and sign-up pages, which belong to no association.
+ */
+export interface PlatformBootstrap {
+  kind: 'platform';
+  rootDomain: string;
+}
+
+/** What `GET /api/tenant/bootstrap` answers: the host is the platform or an association. */
+export type HostBootstrap = TenantBootstrap | PlatformBootstrap;
 
 // --- Custom domains ---------------------------------------------------------
 

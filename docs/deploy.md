@@ -17,9 +17,7 @@ CI (GitHub Actions, `.github/workflows/`):
   bundle budget, and vitest against Postgres + Redis service containers (`npm run db:deploy` first).
 - `images.yml` pushes `ghcr.io/<owner>/memberadmin` (API/worker), `ghcr.io/<owner>/memberadmin-web`
   and `ghcr.io/<owner>/memberadmin-backup` from master (tags `master`, `sha-<short>`) and from `v*`
-  tags (semver tags); pull requests only build and Trivy-scan them. The SPA bakes in the root domain:
-  set the repository variable `VITE_ROOT_DOMAIN` (Settings > Secrets and variables > Actions >
-  Variables) or the master build fails.
+  tags (semver tags); pull requests only build and Trivy-scan them.
 - `e2e.yml`, PRs, nightly and on demand: the Playwright suite against API, worker, Vite, fake
   Mollie, Postgres, Redis and Mailpit on the runner; screenshots, traces and service logs are
   uploaded as the `e2e-results` artifact. Not blocking until the known failing specs are fixed.
@@ -31,9 +29,10 @@ files); skip it once with `git commit --no-verify`.
 
 - API/worker: see `.env.example`. Containers must set `HOST=0.0.0.0` (the app defaults to
   loopback). Run `npm run db:deploy` (migrations + RLS) as a release step, not in the container.
-- SPA build arg `VITE_ROOT_DOMAIN` (required, the build fails without it): the tenant is the
-  first label of the hostname under this domain, e.g. `example.nl` for `club.example.nl`.
-  It is baked into the bundle, so one image per root domain. In CI set it as a project variable.
+- The SPA image has no build settings and works on any domain: `GET /api/tenant/bootstrap` tells
+  it whether the host is the platform (`ROOT_DOMAIN` or `www.` of it) or an association, and sends
+  the API's `ROOT_DOMAIN` for cross-host links. Deploy the API before the web image when upgrading
+  from a build that still baked the domain in.
 - SPA run-time env: `API_UPSTREAM` (default `http://api:3000`, no trailing slash) and `LISTEN`
   (default `8080`; use `127.0.0.1:58080` with `--network host` for a local run).
 - Local full stack: `docker compose --profile full up --build`, then
@@ -55,7 +54,7 @@ MAILPIT_UI_PORT=58125
 WEB_PORT=58180
 EOF
 C="docker compose -p maas-prodtest --env-file /tmp/prodtest.env"
-$C --profile full build                       # api + worker image, web image (VITE_ROOT_DOMAIN=localhost)
+$C --profile full build                       # api + worker image, web image
 $C up -d postgres redis mailpit               # fresh, empty volumes
 # release step, from a checkout (`npm ci` once): migrations + RLS + app role; owner URL on the published port
 DATABASE_MIGRATION_URL='postgresql://memberadmin:memberadmin@127.0.0.1:55532/memberadmin?schema=public' \
@@ -271,7 +270,7 @@ means the backups are not restorable: treat as an incident.
 - Hosting: all components (app host, Postgres, Redis, backup bucket, SMTP provider, error
   tracking) in the EU/NL; record the sub-processors for the DPA.
 - DNS/TLS: apex `A/AAAA` and wildcard `*.<root domain>` with a wildcard certificate (DNS-01) at the
-  ingress; `ROOT_DOMAIN` (API) and `VITE_ROOT_DOMAIN` (SPA build arg) identical; `APP_URL_TEMPLATE`
+  ingress; `ROOT_DOMAIN` set on the API (the SPA reads it from there); `APP_URL_TEMPLATE`
   `https://{tenant}.<root domain>`; ingress forwards `Host`, `X-Forwarded-For`/`-Proto`.
 - Custom domains: `CUSTOM_DOMAIN_TARGET` and/or `CUSTOM_DOMAIN_IPS` set, `CADDY_ASK_SECRET` set (API and Caddy
   identical), Caddy ingress per `ops/caddy/Caddyfile.example`, `/internal/*` not reachable from outside.

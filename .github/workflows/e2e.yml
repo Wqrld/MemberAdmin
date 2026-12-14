@@ -40,7 +40,6 @@ env:
   MOLLIE_WEBHOOK_URL: 'http://127.0.0.1:3000/webhooks/mollie'
   STORAGE_ENDPOINT: 'http://127.0.0.1:9000'
   STORAGE_BUCKET: memberadmin
-  VITE_ROOT_DOMAIN: localhost
   VITE_API_PROXY: 'http://127.0.0.1:3000'
   VITE_MAILPIT_PROXY: 'http://127.0.0.1:58025'
 

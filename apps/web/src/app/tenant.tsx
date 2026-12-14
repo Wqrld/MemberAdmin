@@ -3,16 +3,16 @@
  * The association this page belongs to.
  *
  * The hostname decides the tenant, so bootstrap is fetched once, before
- * anything renders. An unknown host fails here with a clear page rather than
- * halfway through a login.
+ * anything renders (`<HostGate>` makes the request). An unknown host fails
+ * here with a clear page rather than halfway through a login.
  */
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { TenantBootstrap } from "@memberadmin/contracts"
 import { useTranslation } from "react-i18next"
 import { ErrorState } from "@/components/error-state"
 import { Spinner } from "@/components/ui/spinner"
-import { bootstrapQuery } from "@/features/auth/session"
+import { bootstrapQuery, hostQuery } from "@/features/auth/session"
 import { isApiError } from "@/lib/api-client"
 import {
   hasExplicitLanguage,
@@ -20,6 +20,7 @@ import {
   resolveLanguage,
   setLanguage,
 } from "@/lib/i18n"
+import { setRootDomain } from "@/lib/platform"
 import { applyBranding } from "@/lib/theme"
 
 /** Public demo (template picker + sandbox banner), loaded only when the tenant is a demo. */
@@ -96,42 +97,84 @@ function CenteredScreen({ children }: { children: React.ReactNode }) {
 }
 
 /** Unbranded: nothing is known about the association yet, so nothing is faked. */
-export function BootstrapGate({ children }: { children: React.ReactNode }) {
+function BootstrapPending() {
   const { t } = useTranslation()
+  return (
+    <CenteredScreen>
+      <Spinner
+        className="size-6 text-muted-foreground"
+        aria-label={t("loading")}
+      />
+    </CenteredScreen>
+  )
+}
+
+function BootstrapFailed({
+  error,
+  onRetry,
+}: {
+  error: unknown
+  onRetry: () => void
+}) {
+  const { t } = useTranslation()
+  const unknownHost = isApiError(error) && error.code === "unknown_host"
+  return (
+    <CenteredScreen>
+      {unknownHost ? (
+        <ErrorState
+          title={t("unknownHost.title")}
+          description={t("unknownHost.body", { host: window.location.host })}
+        />
+      ) : (
+        <ErrorState
+          title={t("bootstrapError.title")}
+          description={t("bootstrapError.body")}
+          error={error}
+          onRetry={onRetry}
+        />
+      )}
+    </CenteredScreen>
+  )
+}
+
+/**
+ * Platform or association? The API answers from the hostname (it owns the root
+ * domain and the custom domains), together with the root domain that
+ * cross-host links are built from. On an association host the same response
+ * is the bootstrap, so `<BootstrapGate>` below renders without a second request.
+ */
+export function HostGate({
+  platform,
+  children,
+}: {
+  platform: React.ReactNode
+  children: React.ReactNode
+}) {
+  const queryClient = useQueryClient()
+  const host = useQuery(hostQuery(queryClient))
+
+  if (host.isPending) return <BootstrapPending />
+  if (host.isError)
+    return (
+      <BootstrapFailed error={host.error} onRetry={() => void host.refetch()} />
+    )
+
+  // Idempotent, and must happen before any child builds a cross-host link.
+  setRootDomain(host.data.rootDomain)
+  return host.data.kind === "platform" ? platform : children
+}
+
+export function BootstrapGate({ children }: { children: React.ReactNode }) {
   const bootstrap = useQuery(bootstrapQuery)
 
-  if (bootstrap.isPending) {
+  if (bootstrap.isPending) return <BootstrapPending />
+  if (bootstrap.isError)
     return (
-      <CenteredScreen>
-        <Spinner
-          className="size-6 text-muted-foreground"
-          aria-label={t("loading")}
-        />
-      </CenteredScreen>
+      <BootstrapFailed
+        error={bootstrap.error}
+        onRetry={() => void bootstrap.refetch()}
+      />
     )
-  }
-
-  if (bootstrap.isError) {
-    const unknownHost =
-      isApiError(bootstrap.error) && bootstrap.error.code === "unknown_host"
-    return (
-      <CenteredScreen>
-        {unknownHost ? (
-          <ErrorState
-            title={t("unknownHost.title")}
-            description={t("unknownHost.body", { host: window.location.host })}
-          />
-        ) : (
-          <ErrorState
-            title={t("bootstrapError.title")}
-            description={t("bootstrapError.body")}
-            error={bootstrap.error}
-            onRetry={() => void bootstrap.refetch()}
-          />
-        )}
-      </CenteredScreen>
-    )
-  }
 
   return (
     <TenantContext.Provider value={bootstrap.data}>

@@ -106,6 +106,8 @@ export async function getTenantBootstrap(tenant: TenantContext): Promise<TenantB
   const url = (key: string | undefined) => (key ? storage.publicUrl(key) : null);
 
   return {
+    kind: 'association',
+    rootDomain: loadEnv().ROOT_DOMAIN,
     tenantId: tenant.id,
     slug: tenant.slug,
     name: tenant.name,

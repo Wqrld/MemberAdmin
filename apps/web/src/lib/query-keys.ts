@@ -10,6 +10,8 @@ export const queryKeys = {
    * the page, so there is only ever one bootstrap in the cache.
    */
   bootstrap: ["bootstrap"] as const,
+  /** Same page-lifetime reasoning: platform or association, decided by the hostname. */
+  host: ["host"] as const,
 
   me: (tenantId: string) => ["t", tenantId, "me"] as const,
 

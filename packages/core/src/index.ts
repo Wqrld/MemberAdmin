@@ -8,6 +8,7 @@ export * from './observability/logger';
 export * from './security/crypto';
 export * from './tenancy/tenant-resolver';
 export * from './tenancy/release';
+export * from './tenancy/platform-host';
 export * from './queue/queues';
 export * from './email/templates';
 export * from './email/defaults';

@@ -161,9 +161,10 @@ component; member pages get a bottom nav bar rather than a hamburger;
 
 ### 3. Association creation lives in this SPA ✅
 
-The bundle boots in one of two modes, branching on
-`location.hostname === VITE_ROOT_DOMAIN`: platform mode (marketing + `/start`,
-no tenant, no bootstrap, neutral theme) or tenant mode (everything else). Kept as
+The bundle boots in one of two modes: platform mode (marketing + `/start`,
+no tenant, neutral theme) or tenant mode (everything else). Since 2026-12-14 the
+API's bootstrap answer decides (it was `location.hostname === VITE_ROOT_DOMAIN`,
+baked in at build time). Kept as
 §10 of the page inventory. Detail in
 [architecture §1](./frontend-architecture.md#1-hosting-topology-and-why-it-decides-most-of-the-rest).
 

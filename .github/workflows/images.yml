@@ -3,8 +3,7 @@
 #   ghcr.io/<owner>/memberadmin      API + worker (root Dockerfile; the command picks the role)
 #   ghcr.io/<owner>/memberadmin-web  SPA on unprivileged nginx (apps/web/Dockerfile)
 #   ghcr.io/<owner>/memberadmin-backup  backup/restore tooling (ops/backup, docs/deploy.md)
-# The SPA image bakes the root domain into the bundle: set the repository variable
-# VITE_ROOT_DOMAIN (Settings > Secrets and variables > Actions > Variables), e.g. example.nl.
+# None of them needs build settings: the SPA learns its root domain from the API at run time.
 name: Images
 
 on:
@@ -52,21 +51,6 @@ jobs:
         id: image
         run: echo "ref=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.name }}" >> "$GITHUB_OUTPUT"
 
-      - name: Root domain for the SPA
-        id: web
-        if: matrix.name == 'memberadmin-web'
-        env:
-          ROOT_DOMAIN: ${{ vars.VITE_ROOT_DOMAIN }}
-        run: |
-          if [ -z "$ROOT_DOMAIN" ]; then
-            if [ "$SHOULD_PUSH" = true ]; then
-              echo "::error::Set the repository variable VITE_ROOT_DOMAIN before publishing the web image."
-              exit 1
-            fi
-            ROOT_DOMAIN=localhost
-          fi
-          echo "build_args=VITE_ROOT_DOMAIN=${ROOT_DOMAIN}" >> "$GITHUB_OUTPUT"
-
       - uses: docker/setup-buildx-action@v3
 
       - name: Docker meta
@@ -95,7 +79,6 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           platforms: linux/amd64
-          build-args: ${{ steps.web.outputs.build_args }}
           load: ${{ env.SHOULD_PUSH != 'true' }}
           push: ${{ env.SHOULD_PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}

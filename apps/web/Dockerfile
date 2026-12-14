@@ -1,6 +1,7 @@
 # SPA image: static bundle served by unprivileged nginx. Build from the repo
 # root (the web app imports packages/contracts as source):
-#   docker build -f apps/web/Dockerfile --build-arg VITE_ROOT_DOMAIN=example.nl .
+#   docker build -f apps/web/Dockerfile .
+# One image for every domain: the SPA learns the root domain from the API at run time.
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -15,10 +16,6 @@ RUN npm ci --workspace @memberadmin/web --include-workspace-root
 COPY packages/contracts packages/contracts
 COPY apps/web apps/web
 
-# Baked into the bundle: tenant slug is derived from <slug>.<VITE_ROOT_DOMAIN>.
-ARG VITE_ROOT_DOMAIN
-RUN test -n "$VITE_ROOT_DOMAIN" || (echo "VITE_ROOT_DOMAIN build arg is required" >&2; exit 1)
-ENV VITE_ROOT_DOMAIN=$VITE_ROOT_DOMAIN
 WORKDIR /app/apps/web
 RUN npx tsc -b && npx vite build
 

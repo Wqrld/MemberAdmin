@@ -2,7 +2,7 @@ import * as React from "react"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
 import { toast } from "sonner"
-import { BootstrapGate } from "@/app/tenant"
+import { BootstrapGate, HostGate } from "@/app/tenant"
 import { router } from "@/app/routes"
 // Dark mode is disabled for now — see theme-provider.tsx.
 // import { ThemeProvider } from "@/components/theme-provider"
@@ -15,10 +15,9 @@ import {
 } from "@/features/auth/session"
 import { setApiHandlers } from "@/lib/api-client"
 import { errorMessage } from "@/lib/errors"
-import { isPlatformHost } from "@/lib/platform"
 import { queryClient } from "@/lib/query-client"
 
-/** Root domain: the platform app, which has no association and no bootstrap. */
+/** Root domain: the platform app, which has no association. */
 const PlatformApp = React.lazy(() => import("@/features/platform/platform-app"))
 
 /** Auth pages must not bounce into themselves when a background call gets a 401. */
@@ -70,15 +69,17 @@ export function Providers() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {isPlatformHost() ? (
-          <React.Suspense fallback={null}>
-            <PlatformApp />
-          </React.Suspense>
-        ) : (
+        <HostGate
+          platform={
+            <React.Suspense fallback={null}>
+              <PlatformApp />
+            </React.Suspense>
+          }
+        >
           <BootstrapGate>
             <RouterProvider router={router} />
           </BootstrapGate>
-        )}
+        </HostGate>
       </TooltipProvider>
     </QueryClientProvider>
   )

@@ -114,7 +114,6 @@ services:
       VITE_DEV_HOST: 0.0.0.0
       VITE_API_PROXY: http://api:3000
       VITE_MAILPIT_PROXY: http://mailpit:8025
-      VITE_ROOT_DOMAIN: localhost
     depends_on:
       setup: { condition: service_completed_successfully }
     command: ['npx', 'vite', '--port', '5173', '--strictPort']

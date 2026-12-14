@@ -548,3 +548,12 @@ From a review of the money features (REQUIREMENTS.md "Study association finance 
 - **UI:** credit dialog with an amount, credit notes and "to refund" on the invoice sheet, ledger accounts card in billing settings, ignore dialog on the bank page that asks whether the line is already booked elsewhere.
 - **Tests:** vitest 68 files / 656 tests (new: `invoice-amounts.test.ts`; credit notes, refunds, chargeback and bank rows in `finance.integration.test.ts`; payout return rows in `payouts.integration.test.ts`). Playwright not re-run for these changes.
 - **Not changed:** `ChargeStatus` still mixes tab states (`ON_TAB`, `INVOICED`) with payment states; splitting it touches every finance query for little gain. Mollie chargebacks are still not detected (the webhook only sees payment status; chargebacks are a separate Mollie resource). There is no separate credit-note PDF yet; the credit notes appear on the invoice PDF.
+
+## Root domain at run time (2026-12-14)
+
+The SPA no longer bakes in `VITE_ROOT_DOMAIN`; one web image runs on any domain.
+
+- **API:** `GET /api/tenant/bootstrap` on the root domain (or `www.`) answers `{ kind: 'platform', rootDomain }`, mounted before tenant resolution (`platformBootstrap()` in `tenant.routes.ts`, `isPlatformHostname()` in core). The association bootstrap gained `kind: 'association'` and `rootDomain`. Contracts: `PlatformBootstrap`, `HostBootstrap`.
+- **SPA:** `<HostGate>` (`app/tenant.tsx`) makes the one bootstrap request, stores the root domain in `lib/platform.ts` and renders the platform app or, on an association host, seeds `bootstrapQuery` with the same response (still one request in a production build; the dev server shows two because of StrictMode, as before).
+- **Removed:** the `VITE_ROOT_DOMAIN` build arg (web Dockerfile, compose files, CI). Upgrade order: API before web.
+- **Tests:** `apps/api/tests/platform-bootstrap.integration.test.ts`; checked in Chromium against a dev API: root host shows the landing page and `/start` shows `<slug>.localhost`, `demo.localhost` the association, an unknown host the "can't find this association" page.

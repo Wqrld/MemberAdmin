@@ -52,8 +52,6 @@ jobs:
   # Needs no database or Prisma client; installs only the web workspace.
   web:
     runs-on: ubuntu-latest
-    env:
-      VITE_ROOT_DOMAIN: localhost
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
