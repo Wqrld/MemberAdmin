@@ -51,7 +51,11 @@ export async function reactivateAfterSettlement(
     where: { memberId, status: { in: ['OPEN', 'PARTIALLY_PAID'] }, tierId: { not: null } },
     select: { dueAt: true },
   });
-  if (unpaid.some((invoice) => localDaysOverdue(invoice.dueAt, now, tenant.timezone) >= expireUnpaidGraceDays)) {
+  if (
+    unpaid.some(
+      (invoice) => localDaysOverdue(invoice.dueAt, now, tenant.timezone) >= expireUnpaidGraceDays,
+    )
+  ) {
     return false;
   }
 

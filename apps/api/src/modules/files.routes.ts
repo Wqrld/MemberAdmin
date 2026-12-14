@@ -17,9 +17,21 @@ const uploadQuerySchema = uploadFileSchema.extend({
  * on the association's origin. Content type is uploader-supplied, so the
  * response also forbids sniffing and sandboxes whatever is rendered.
  */
-const INLINE_SAFE = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/x-icon', 'image/vnd.microsoft.icon']);
+const INLINE_SAFE = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+]);
 
-function setSafeHeaders(res: import('express').Response, contentType: string, filename?: string): void {
+function setSafeHeaders(
+  res: import('express').Response,
+  contentType: string,
+  filename?: string,
+): void {
   const inline = INLINE_SAFE.has(contentType.toLowerCase().split(';')[0]!.trim());
   // A download (filename given) keeps its type: it is never rendered.
   res.setHeader('Content-Type', inline || filename ? contentType : 'application/octet-stream');

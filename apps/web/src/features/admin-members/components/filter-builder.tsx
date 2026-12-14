@@ -9,11 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect } from "@/components/ui/native-select"
-import {
-  useCommitteeOptions,
-  useGroupOptions,
-  useTierOptions,
-} from "../api"
+import { useCommitteeOptions, useGroupOptions, useTierOptions } from "../api"
 import {
   BOOLEAN_FIELDS,
   CONSENT_PURPOSES,
@@ -130,7 +126,9 @@ function LeafEditor({
         </NativeSelect>
       )
     } else if (kind === "date" && leaf.op === "between") {
-      const pair = Array.isArray(leaf.value) ? (leaf.value as string[]) : ["", ""]
+      const pair = Array.isArray(leaf.value)
+        ? (leaf.value as string[])
+        : ["", ""]
       editor = (
         <div className="flex items-center gap-2">
           <Input
@@ -212,7 +210,9 @@ function LeafEditor({
         <Checkbox
           id={`neg-${leaf.id}`}
           checked={leaf.negate}
-          onCheckedChange={(checked) => onChange({ ...leaf, negate: !!checked })}
+          onCheckedChange={(checked) =>
+            onChange({ ...leaf, negate: !!checked })
+          }
         />
         <Label htmlFor={`neg-${leaf.id}`} className="text-xs uppercase">
           {t("builder.not")}

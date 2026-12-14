@@ -154,10 +154,13 @@ export function useInvitePreview(token: string | undefined) {
   return useQuery({
     queryKey: ["invite-preview", token] as const,
     queryFn: ({ signal }) =>
-      api.get<InvitePreviewDto>(`/invites/accept/${encodeURIComponent(token ?? "")}`, {
-        signal,
-        intercept: false,
-      }),
+      api.get<InvitePreviewDto>(
+        `/invites/accept/${encodeURIComponent(token ?? "")}`,
+        {
+          signal,
+          intercept: false,
+        }
+      ),
     enabled: !!token,
     retry: false,
   })
@@ -168,7 +171,11 @@ export function useAcceptInvite() {
   const { tenantId } = useTenant()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { token: string; firstName?: string; lastName?: string }) => {
+    mutationFn: async (input: {
+      token: string
+      firstName?: string
+      lastName?: string
+    }) => {
       await api.post("/invites/accept", input, SIGN_IN)
       return refreshSession(queryClient, tenantId)
     },
@@ -185,10 +192,13 @@ export function useUnsubscribeInfo(token: string) {
   return useQuery({
     queryKey: ["unsubscribe", token] as const,
     queryFn: ({ signal }) =>
-      api.get<UnsubscribeInfo>(`/email/unsubscribe/${encodeURIComponent(token)}`, {
-        signal,
-        intercept: false,
-      }),
+      api.get<UnsubscribeInfo>(
+        `/email/unsubscribe/${encodeURIComponent(token)}`,
+        {
+          signal,
+          intercept: false,
+        }
+      ),
     retry: false,
   })
 }
@@ -196,6 +206,10 @@ export function useUnsubscribeInfo(token: string) {
 export function useUnsubscribe(token: string) {
   return useMutation({
     mutationFn: () =>
-      api.post(`/email/unsubscribe/${encodeURIComponent(token)}`, undefined, SIGN_IN),
+      api.post(
+        `/email/unsubscribe/${encodeURIComponent(token)}`,
+        undefined,
+        SIGN_IN
+      ),
   })
 }

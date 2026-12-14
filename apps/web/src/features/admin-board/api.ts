@@ -50,7 +50,12 @@ export function useRoleList() {
   return useQuery({
     queryKey: queryKeys.structure.roles(tenantId),
     queryFn: async ({ signal }) =>
-      (await api.get<Page<RoleItem>>("/roles", { query: { limit: 100 }, signal })).items,
+      (
+        await api.get<Page<RoleItem>>("/roles", {
+          query: { limit: 100 },
+          signal,
+        })
+      ).items,
   })
 }
 
@@ -58,7 +63,9 @@ export function useRoleMutations() {
   const { tenantId } = useTenant()
   const queryClient = useQueryClient()
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.structure.roles(tenantId) })
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.structure.roles(tenantId),
+    })
     // Permissions of the signed-in member may have changed with their role.
     void queryClient.invalidateQueries({ queryKey: queryKeys.me(tenantId) })
   }
@@ -69,7 +76,10 @@ export function useRoleMutations() {
       onSuccess: refresh,
     }),
     update: useMutation({
-      mutationFn: ({ id, ...body }: { id: string } & (UpdateRoleInput | Record<string, unknown>)) =>
+      mutationFn: ({
+        id,
+        ...body
+      }: { id: string } & (UpdateRoleInput | Record<string, unknown>)) =>
         api.patch<RoleItem>(`/roles/${id}`, body),
       onSuccess: refresh,
     }),
@@ -95,14 +105,18 @@ export function useMemberRoleChange() {
       roleId: string
       grant: boolean
     }) => {
-      const detail = await api.get<{ roleIds: string[] }>(`/members/${memberId}`)
+      const detail = await api.get<{ roleIds: string[] }>(
+        `/members/${memberId}`
+      )
       const current = new Set(detail.roleIds)
       if (grant) current.add(roleId)
       else current.delete(roleId)
       return api.patch(`/members/${memberId}`, { roleIds: [...current] })
     },
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.members.all(tenantId) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.members.all(tenantId),
+      }),
     onError: toastError,
   })
 }
@@ -144,7 +158,8 @@ export function useHandovers() {
   return useQuery({
     queryKey: bk(tenantId, "handovers"),
     queryFn: async ({ signal }) =>
-      (await api.get<{ items: HandoverView[] }>("/handovers", { signal })).items,
+      (await api.get<{ items: HandoverView[] }>("/handovers", { signal }))
+        .items,
   })
 }
 
@@ -157,11 +172,13 @@ export function useHandoverMutations() {
       onSuccess: refresh,
     }),
     complete: useMutation({
-      mutationFn: (id: string) => api.post<HandoverView>(`/handovers/${id}/complete`),
+      mutationFn: (id: string) =>
+        api.post<HandoverView>(`/handovers/${id}/complete`),
       onSuccess: refresh,
     }),
     cancel: useMutation({
-      mutationFn: (id: string) => api.post<HandoverView>(`/handovers/${id}/cancel`),
+      mutationFn: (id: string) =>
+        api.post<HandoverView>(`/handovers/${id}/cancel`),
       onSuccess: refresh,
     }),
   }
@@ -208,7 +225,9 @@ export function useExports() {
     // Poll while anything is still being built.
     refetchInterval: (query) =>
       query.state.data?.pages.some((page) =>
-        page.items.some((job) => job.status === "PENDING" || job.status === "RUNNING")
+        page.items.some(
+          (job) => job.status === "PENDING" || job.status === "RUNNING"
+        )
       )
         ? 2500
         : false,
@@ -231,7 +250,8 @@ export function useDpa(locale: "en" | "nl") {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: bk(tenantId, "dpa", locale),
-    queryFn: ({ signal }) => api.get<DpaStatus>("/settings/dpa", { query: { locale }, signal }),
+    queryFn: ({ signal }) =>
+      api.get<DpaStatus>("/settings/dpa", { query: { locale }, signal }),
   })
 }
 

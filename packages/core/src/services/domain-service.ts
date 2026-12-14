@@ -178,7 +178,10 @@ export async function addDomain(
       select: { id: true },
     }),
     db.tenantDomain.count({
-      where: { tenantId: ctx.tenant.id, NOT: { hostname: `${ctx.tenant.slug}.${env.ROOT_DOMAIN}` } },
+      where: {
+        tenantId: ctx.tenant.id,
+        NOT: { hostname: `${ctx.tenant.slug}.${env.ROOT_DOMAIN}` },
+      },
     }),
     db.tenantDomain.findFirst({
       where: { hostname, verificationStatus: 'VERIFIED' },
@@ -186,7 +189,8 @@ export async function addDomain(
     }),
   ]);
   if (mine) throw new ConflictError('domain.already_added', 'You already added this domain');
-  if (owner) throw new ConflictError('domain.taken', 'This domain is in use by another association');
+  if (owner)
+    throw new ConflictError('domain.taken', 'This domain is in use by another association');
   if (custom >= MAX_CUSTOM_DOMAINS) {
     throw new ConflictError('domain.limit_reached', `At most ${MAX_CUSTOM_DOMAINS} custom domains`);
   }
@@ -241,7 +245,12 @@ async function checkAndRecord(ctx: ServiceContext, row: DomainRow): Promise<Doma
       const next = await uow.tx.tenantDomain.update({
         where: { id: row.id },
         data: result.ok
-          ? { verificationStatus: 'VERIFIED', verifiedAt: now, lastCheckedAt: now, failureReason: null }
+          ? {
+              verificationStatus: 'VERIFIED',
+              verifiedAt: now,
+              lastCheckedAt: now,
+              failureReason: null,
+            }
           : { lastCheckedAt: now, failureReason: result.reason },
         select: domainSelect,
       });
@@ -403,7 +412,11 @@ export async function isHostnameServed(hostname: string): Promise<boolean> {
     where: {
       hostname: host,
       verificationStatus: 'VERIFIED',
-      tenant: { deletedAt: null, status: { notIn: ['CANCELLED', 'SUSPENDED'] }, ...REAL_TENANT_WHERE },
+      tenant: {
+        deletedAt: null,
+        status: { notIn: ['CANCELLED', 'SUSPENDED'] },
+        ...REAL_TENANT_WHERE,
+      },
     },
     select: { id: true },
   });

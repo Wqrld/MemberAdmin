@@ -9,7 +9,9 @@ export function SignupStateBadge({ activity }: { activity: Activity }) {
     return (
       <Badge variant="outline">
         {activity.mySignup.waitlistPosition
-          ? t("signup.waitlistedAt", { position: activity.mySignup.waitlistPosition })
+          ? t("signup.waitlistedAt", {
+              position: activity.mySignup.waitlistPosition,
+            })
           : t("signup.waitlisted")}
       </Badge>
     )

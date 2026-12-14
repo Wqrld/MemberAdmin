@@ -6,7 +6,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { errorHandler } from '../src/middleware/error-handler';
 import { memberRoutes } from '../src/modules/members.routes';
 import { signupFormRoutes } from '../src/modules/signup-forms.routes';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from '../../../packages/core/tests/helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from '../../../packages/core/tests/helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -22,7 +27,11 @@ describe.skipIf(!available)('POST /members/signup protection (HTTP)', () => {
     app.use(express.json());
     app.use((req, _res, next) => {
       req.tenant = t.tenant;
-      req.ctx = { tenant: t.tenant, actor: { type: 'ANONYMOUS', label: 'anonymous' }, requestId: 'r' } as ServiceContext;
+      req.ctx = {
+        tenant: t.tenant,
+        actor: { type: 'ANONYMOUS', label: 'anonymous' },
+        requestId: 'r',
+      } as ServiceContext;
       next();
     });
     app.use('/members', memberRoutes());
@@ -39,12 +48,22 @@ describe.skipIf(!available)('POST /members/signup protection (HTTP)', () => {
   });
 
   const post = (path: string, body: unknown) =>
-    fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    fetch(`${base}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
   it('issues a challenge the browser can solve', async () => {
     const res = await post('/signup-forms/protection', {});
     expect(res.status).toBe(200);
-    const c = (await res.json()) as { token: string; salt: string; challenge: string; maxNumber: number; minFillMs: number };
+    const c = (await res.json()) as {
+      token: string;
+      salt: string;
+      challenge: string;
+      maxNumber: number;
+      minFillMs: number;
+    };
     expect(c.maxNumber).toBeGreaterThan(1000);
     expect(c.minFillMs).toBeGreaterThanOrEqual(3000);
     expect(issueSignupChallenge(t.boardCtx, '-').token).not.toBe(c.token);

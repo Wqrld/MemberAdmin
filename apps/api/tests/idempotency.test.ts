@@ -31,28 +31,47 @@ describe.skipIf(!available)('Idempotency-Key middleware', () => {
     app.use(express.json());
     app.use((req, _res, next) => {
       req.ctx = {
-        tenant: { id: tenantId, slug: 't', name: 't', timezone: 'UTC', locale: 'en', currency: 'EUR', requiresApproval: false },
+        tenant: {
+          id: tenantId,
+          slug: 't',
+          name: 't',
+          timezone: 'UTC',
+          locale: 'en',
+          currency: 'EUR',
+          requiresApproval: false,
+        },
         actor:
           actor === 'MEMBER'
-            ? { type: 'MEMBER', memberId: actorId, label: 'x', roles: [], permissions: [], sessionId: 's' }
+            ? {
+                type: 'MEMBER',
+                memberId: actorId,
+                label: 'x',
+                roles: [],
+                permissions: [],
+                sessionId: 's',
+              }
             : { type: 'API_KEY', apiKeyId: actorId, label: 'key', permissions: [] },
         requestId: 'r',
       };
       next();
     });
-    app.post('/pay', idempotent({ requireForApiKey: true }), handler(async (req, res) => {
-      executions += 1;
-      if (req.body.fail) {
-        res.status(500).json({ error: 'boom' });
-        return;
-      }
-      if (req.body.reject) {
-        res.status(409).json({ error: 'nope' });
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, req.body.slow ? 300 : 0));
-      res.status(201).json({ n: executions, echo: req.body.v ?? null });
-    }));
+    app.post(
+      '/pay',
+      idempotent({ requireForApiKey: true }),
+      handler(async (req, res) => {
+        executions += 1;
+        if (req.body.fail) {
+          res.status(500).json({ error: 'boom' });
+          return;
+        }
+        if (req.body.reject) {
+          res.status(409).json({ error: 'nope' });
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, req.body.slow ? 300 : 0));
+        res.status(201).json({ n: executions, echo: req.body.v ?? null });
+      }),
+    );
     app.use(errorHandler);
     server = app.listen(0, '127.0.0.1');
     await new Promise((resolve) => server.once('listening', resolve));
@@ -61,7 +80,8 @@ describe.skipIf(!available)('Idempotency-Key middleware', () => {
 
   afterAll(async () => {
     server?.close();
-    await getBaseClient().$executeRaw`DELETE FROM idempotency_keys WHERE tenant_id = ${tenantId}::uuid`;
+    await getBaseClient()
+      .$executeRaw`DELETE FROM idempotency_keys WHERE tenant_id = ${tenantId}::uuid`;
   });
 
   const post = (body: unknown, key?: string) =>
@@ -95,7 +115,9 @@ describe.skipIf(!available)('Idempotency-Key middleware', () => {
     await post({ v: 1 }, key);
     const res = await post({ v: 2 }, key);
     expect(res.status).toBe(422);
-    expect(((await res.json()) as { error: { code: string } }).error.code).toBe('idempotency_key_reuse');
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      'idempotency_key_reuse',
+    );
   });
 
   it('answers 409 while the first request is still running, and executes once', async () => {
@@ -137,7 +159,9 @@ describe.skipIf(!available)('Idempotency-Key middleware', () => {
     actorId = 'key-1';
     const missing = await post({ v: 1 });
     expect(missing.status).toBe(400);
-    expect(((await missing.json()) as { error: { code: string } }).error.code).toBe('idempotency_key_required');
+    expect(((await missing.json()) as { error: { code: string } }).error.code).toBe(
+      'idempotency_key_required',
+    );
     expect((await post({ v: 1 }, 'x')).status).toBe(400);
     expect((await post({ v: 1 }, `key-${randomUUID()}`)).status).toBe(201);
     actor = 'MEMBER';

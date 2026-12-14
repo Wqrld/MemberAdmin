@@ -6,9 +6,21 @@ import express from 'express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { errorHandler } from '../src/middleware/error-handler';
 import { internalRoutes } from '../src/modules/internal.routes';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from '../../../packages/core/tests/helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from '../../../packages/core/tests/helpers/tenant';
 
-const available = (await databaseReachable()) && (await getRedis().ping().then(() => true, () => false));
+const available =
+  (await databaseReachable()) &&
+  (await getRedis()
+    .ping()
+    .then(
+      () => true,
+      () => false,
+    ));
 const SECRET = 'test-secret-for-the-tls-hook-0123456789';
 
 describe.skipIf(!available)('GET /internal/domain-allowed (on-demand TLS hook)', () => {
@@ -19,7 +31,9 @@ describe.skipIf(!available)('GET /internal/domain-allowed (on-demand TLS hook)',
   const previous = process.env.CADDY_ASK_SECRET;
 
   const ask = (domain: string, key: string | null = SECRET) =>
-    fetch(`${base}/internal/domain-allowed?domain=${encodeURIComponent(domain)}${key === null ? '' : `&key=${key}`}`);
+    fetch(
+      `${base}/internal/domain-allowed?domain=${encodeURIComponent(domain)}${key === null ? '' : `&key=${key}`}`,
+    );
 
   beforeAll(async () => {
     registerTestPorts();

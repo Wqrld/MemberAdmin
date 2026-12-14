@@ -107,7 +107,7 @@ test:
     - npm run db:generate
     # `apply-rls.ts` creates the app role and needs Postgres to actually be
     # accepting connections, not just the port open.
-    - apk add --no-cache postgresql-client libxml2-utils   # libxml2-utils: xmllint for the pain.008 XSD test
+    - apk add --no-cache postgresql-client libxml2-utils # libxml2-utils: xmllint for the pain.008 XSD test
     - until pg_isready -h postgres -U memberadmin; do sleep 1; done
   script:
     - npm run db:deploy

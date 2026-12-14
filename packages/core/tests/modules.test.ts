@@ -33,7 +33,9 @@ describe('module set resolution', () => {
   });
 
   it('ignores junk in the stored value', () => {
-    expect(resolveModules({ activities: 'yes', bogus: true }, DEV_RELEASE)).toEqual(DEFAULT_MODULES);
+    expect(resolveModules({ activities: 'yes', bogus: true }, DEV_RELEASE)).toEqual(
+      DEFAULT_MODULES,
+    );
     expect(resolveModules([1, 2], DEV_RELEASE)).toEqual(ALL_MODULES_ON);
   });
 
@@ -61,7 +63,16 @@ describe('module set resolution', () => {
   it('finds dependents transitively', () => {
     expect(dependentsOf('onlinePayments')).toEqual(['ticketing', 'signupPayment']);
     expect(dependentsOf('invoicing').sort()).toEqual(
-      ['bank', 'dues', 'expenses', 'onlinePayments', 'sepa', 'signupPayment', 'tab', 'ticketing'].sort(),
+      [
+        'bank',
+        'dues',
+        'expenses',
+        'onlinePayments',
+        'sepa',
+        'signupPayment',
+        'tab',
+        'ticketing',
+      ].sort(),
     );
   });
 });

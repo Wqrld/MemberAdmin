@@ -80,5 +80,7 @@ export async function renderIcon(input: RenderIconInput): Promise<Buffer> {
       // A logo sharp cannot decode must not take the install prompt down with it.
     }
   }
-  return sharp(tileSvg(size, shape, brand, true)).png().toBuffer();
+  return sharp(tileSvg(size, shape, brand, true))
+    .png()
+    .toBuffer();
 }

@@ -29,7 +29,11 @@ export function idempotent(options: { requireForApiKey?: boolean } = {}): Reques
 
     if (!key) {
       if (options.requireForApiKey && ctx?.actor.type === 'API_KEY') {
-        throw new AppError(400, 'idempotency_key_required', `The ${HEADER} header is required for this endpoint`);
+        throw new AppError(
+          400,
+          'idempotency_key_required',
+          `The ${HEADER} header is required for this endpoint`,
+        );
       }
       next();
       return;
@@ -39,7 +43,11 @@ export function idempotent(options: { requireForApiKey?: boolean } = {}): Reques
       return;
     }
     if (!KEY_PATTERN.test(key)) {
-      throw new AppError(400, 'idempotency_key_invalid', `${HEADER} must be 8-120 characters of [A-Za-z0-9._~:-]`);
+      throw new AppError(
+        400,
+        'idempotency_key_invalid',
+        `${HEADER} must be 8-120 characters of [A-Za-z0-9._~:-]`,
+      );
     }
 
     const actor =
@@ -55,9 +63,16 @@ export function idempotent(options: { requireForApiKey?: boolean } = {}): Reques
     const begin = await beginIdempotent(tenantId, scopedKey, requestHash);
     switch (begin.state) {
       case 'mismatch':
-        throw new AppError(422, 'idempotency_key_reuse', `${HEADER} was already used with a different request`);
+        throw new AppError(
+          422,
+          'idempotency_key_reuse',
+          `${HEADER} was already used with a different request`,
+        );
       case 'in_flight':
-        throw new ConflictError('idempotency_in_flight', 'A request with this key is still being processed');
+        throw new ConflictError(
+          'idempotency_in_flight',
+          'A request with this key is still being processed',
+        );
       case 'replay':
         res.setHeader('Idempotent-Replayed', 'true');
         res.status(begin.status);

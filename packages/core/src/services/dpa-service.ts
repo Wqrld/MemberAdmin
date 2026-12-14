@@ -15,7 +15,8 @@ import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { ports } from '../ports';
 import { recordAudit } from './audit-service';
 
-const hashText = (locale: 'en' | 'nl') => createHash('sha256').update(JSON.stringify(DPA_TEXTS[locale])).digest('hex');
+const hashText = (locale: 'en' | 'nl') =>
+  createHash('sha256').update(JSON.stringify(DPA_TEXTS[locale])).digest('hex');
 
 const localeOf = (ctx: ServiceContext, requested?: 'en' | 'nl'): 'en' | 'nl' =>
   requested ?? (ctx.tenant.locale.toLowerCase().startsWith('nl') ? 'nl' : 'en');
@@ -41,7 +42,9 @@ const toView = (row: SignatureRow): DpaSignatureView => ({
 
 export async function getDpaStatus(ctx: ServiceContext, locale?: 'en' | 'nl'): Promise<DpaStatus> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  const rows = await forTenant(ctx.tenant.id).dpaSignature.findMany({ orderBy: { signedAt: 'desc' } });
+  const rows = await forTenant(ctx.tenant.id).dpaSignature.findMany({
+    orderBy: { signedAt: 'desc' },
+  });
   const current = rows.find((r) => r.version === DPA_VERSION);
   return {
     currentVersion: DPA_VERSION,
@@ -63,25 +66,49 @@ export async function renderDpaPdf(input: {
 }): Promise<Buffer> {
   const text = DPA_TEXTS[input.locale];
   const nl = input.locale === 'nl';
-  const doc = new PDFDocument({ size: 'A4', margin: 56, info: { Title: `${text.title} ${text.version}` } });
+  const doc = new PDFDocument({
+    size: 'A4',
+    margin: 56,
+    info: { Title: `${text.title} ${text.version}` },
+  });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
-  const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
+  const done = new Promise<Buffer>((resolve) =>
+    doc.on('end', () => resolve(Buffer.concat(chunks))),
+  );
 
   doc.font('Helvetica-Bold').fontSize(20).text(text.title);
-  doc.font('Helvetica').fontSize(10).fillColor('#555').text(`${nl ? 'Versie' : 'Version'} ${text.version} - ${nl ? 'geldig vanaf' : 'effective'} ${text.effectiveFrom}`).fillColor('#000').moveDown();
-  doc.fontSize(11).text(`${nl ? 'Verwerkingsverantwoordelijke' : 'Controller'}: ${input.associationName}`).moveDown();
+  doc
+    .font('Helvetica')
+    .fontSize(10)
+    .fillColor('#555')
+    .text(
+      `${nl ? 'Versie' : 'Version'} ${text.version} - ${nl ? 'geldig vanaf' : 'effective'} ${text.effectiveFrom}`,
+    )
+    .fillColor('#000')
+    .moveDown();
+  doc
+    .fontSize(11)
+    .text(`${nl ? 'Verwerkingsverantwoordelijke' : 'Controller'}: ${input.associationName}`)
+    .moveDown();
   for (const section of text.sections) {
     doc.font('Helvetica-Bold').fontSize(12).text(section.heading);
     doc.font('Helvetica').fontSize(10.5).text(section.body, { align: 'left' }).moveDown(0.8);
   }
-  doc.moveDown().font('Helvetica-Bold').fontSize(12).text(nl ? 'Ondertekening' : 'Signature');
+  doc
+    .moveDown()
+    .font('Helvetica-Bold')
+    .fontSize(12)
+    .text(nl ? 'Ondertekening' : 'Signature');
   doc.font('Helvetica').fontSize(10.5);
   doc.text(`${nl ? 'Naam' : 'Name'}: ${input.signerName}`);
   if (input.signerTitle) doc.text(`${nl ? 'Functie' : 'Title'}: ${input.signerTitle}`);
   doc.text(`${nl ? 'Datum en tijd' : 'Date and time'}: ${input.signedAt.toISOString()}`);
   if (input.ipAddress) doc.text(`IP: ${input.ipAddress}`);
-  doc.fontSize(8).fillColor('#777').text(`SHA-256 ${nl ? 'van de tekst' : 'of the text'}: ${input.textHash}`);
+  doc
+    .fontSize(8)
+    .fillColor('#777')
+    .text(`SHA-256 ${nl ? 'van de tekst' : 'of the text'}: ${input.textHash}`);
   doc.end();
   return done;
 }
@@ -102,7 +129,8 @@ export async function signDpa(ctx: ServiceContext, input: SignDpaInput): Promise
     where: { tenantId_version: { tenantId: ctx.tenant.id, version: DPA_VERSION } },
     select: { id: true },
   });
-  if (existing) throw new ConflictError('dpa.already_signed', 'This version has already been signed');
+  if (existing)
+    throw new ConflictError('dpa.already_signed', 'This version has already been signed');
 
   const association = await forTenant(ctx.tenant.id).tenant.findUnique({
     where: { id: ctx.tenant.id },
@@ -119,7 +147,9 @@ export async function signDpa(ctx: ServiceContext, input: SignDpaInput): Promise
   });
 
   const storageKey = `dpa/${ctx.tenant.id}/${DPA_VERSION}.pdf`;
-  await ports.storage().put({ key: storageKey, body: pdf, contentType: 'application/pdf', isPublic: false });
+  await ports
+    .storage()
+    .put({ key: storageKey, body: pdf, contentType: 'application/pdf', isPublic: false });
 
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const file = await uow.tx.fileObject.create({
@@ -160,11 +190,18 @@ export async function signDpa(ctx: ServiceContext, input: SignDpaInput): Promise
   return getDpaStatus(ctx);
 }
 
-export async function getDpaPdf(ctx: ServiceContext, signatureId: string): Promise<{ body: Buffer; filename: string }> {
+export async function getDpaPdf(
+  ctx: ServiceContext,
+  signatureId: string,
+): Promise<{ body: Buffer; filename: string }> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
-  const row = await forTenant(ctx.tenant.id).dpaSignature.findUnique({ where: { id: signatureId } });
+  const row = await forTenant(ctx.tenant.id).dpaSignature.findUnique({
+    where: { id: signatureId },
+  });
   if (!row?.pdfFileId) throw new NotFoundError('Signed agreement');
-  const file = await forTenant(ctx.tenant.id).fileObject.findUnique({ where: { id: row.pdfFileId } });
+  const file = await forTenant(ctx.tenant.id).fileObject.findUnique({
+    where: { id: row.pdfFileId },
+  });
   if (!file) throw new NotFoundError('Signed agreement');
   return { body: await ports.storage().get(file.storageKey), filename: file.filename };
 }

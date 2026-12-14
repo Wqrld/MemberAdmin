@@ -36,7 +36,9 @@ export function shortName(name: string): string {
   const trimmed = name.trim();
   if (trimmed.length <= 12) return trimmed;
   const firstWord = trimmed.split(/\s+/)[0] ?? trimmed;
-  return (firstWord.length >= 3 && firstWord.length <= 12 ? firstWord : trimmed.slice(0, 12)).trim();
+  return (
+    firstWord.length >= 3 && firstWord.length <= 12 ? firstWord : trimmed.slice(0, 12)
+  ).trim();
 }
 
 /** `#rgb`/`#rrggbb`/`#rrggbbaa` to `#rrggbb`; anything else to the platform default. */
@@ -51,7 +53,10 @@ export function normaliseColor(value: string | null | undefined, fallback = '#1d
 }
 
 const COPY = {
-  nl: { description: (name: string) => `Activiteiten en lidmaatschap van ${name}.`, agenda: 'Agenda' },
+  nl: {
+    description: (name: string) => `Activiteiten en lidmaatschap van ${name}.`,
+    agenda: 'Agenda',
+  },
   en: { description: (name: string) => `Activities and membership of ${name}.`, agenda: 'Agenda' },
 } as const;
 

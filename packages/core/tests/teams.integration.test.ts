@@ -23,7 +23,12 @@ import {
   updateTraining,
 } from '../src/services/team-service';
 import { deleteGroup } from '../src/services/group-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const DAY = 86_400_000;
@@ -44,20 +49,27 @@ describe.skipIf(!available)('teams', () => {
   beforeAll(async () => {
     registerTestPorts();
     t = await createTestTenant('teams');
-    [trainer, captain, anna, bram, carl, outsider] = await Promise.all(
+    [trainer, captain, anna, bram, carl, outsider] = (await Promise.all(
       ['trainer', 'captain', 'anna', 'bram', 'carl', 'outsider'].map((n) =>
         t.createMember(`${n}-${stamp}@teams.test`),
       ),
-    ) as [string, string, string, string, string, string];
+    )) as [string, string, string, string, string, string];
 
-    const season = await createSeason(t.boardCtx, { name: '2026-27', startsOn: '2026-09-01', endsOn: '2027-08-31' });
+    const season = await createSeason(t.boardCtx, {
+      name: '2026-27',
+      startsOn: '2026-09-01',
+      endsOn: '2027-08-31',
+    });
     seasonId = season.id;
     const team = await createTeam(t.boardCtx, { seasonId, name: 'Heren 1', trainerIds: [trainer] });
     teamId = team.id;
     await setTeamStaff(t.boardCtx, teamId, captain, 'CAPTAIN');
     for (const id of [anna, bram, carl, captain]) await addPlayer(t.memberCtx(trainer), teamId, id);
     // They joined at the start of the season, before the (past) trainings below.
-    const group = await systemClient().team.findUniqueOrThrow({ where: { id: teamId }, select: { groupId: true } });
+    const group = await systemClient().team.findUniqueOrThrow({
+      where: { id: teamId },
+      select: { groupId: true },
+    });
     await systemClient().memberGroupMembership.updateMany({
       where: { groupId: group.groupId },
       data: { startedAt: ago(60) },
@@ -71,7 +83,9 @@ describe.skipIf(!available)('teams', () => {
     const team = await getTeam(t.boardCtx, teamId);
     expect(team.warnings).toEqual([]);
     expect(team.rosterCount).toBe(4);
-    await expect(deleteGroup(t.boardCtx, team.groupId)).rejects.toMatchObject({ code: 'group.is_team' });
+    await expect(deleteGroup(t.boardCtx, team.groupId)).rejects.toMatchObject({
+      code: 'group.is_team',
+    });
   });
 
   it('lets only the team and the board see a team, and hides contact details from players', async () => {
@@ -81,7 +95,11 @@ describe.skipIf(!available)('teams', () => {
     const asPlayer = await getTeam(t.memberCtx(anna), teamId);
     expect(asPlayer.myRole).toBe('PLAYER');
     expect(asPlayer.roster.every((p) => p.email === null && p.phone === null)).toBe(true);
-    expect(asPlayer.access).toEqual({ canManage: false, canTakeAttendance: false, canAdminister: false });
+    expect(asPlayer.access).toEqual({
+      canManage: false,
+      canTakeAttendance: false,
+      canAdminister: false,
+    });
     // The trainer's contact details are shown to the whole team.
     expect(asPlayer.contacts.map((c) => c.memberId)).toContain(trainer);
 
@@ -95,15 +113,25 @@ describe.skipIf(!available)('teams', () => {
 
   it('lets a trainer manage the roster by name, but not assign trainers', async () => {
     const found = await searchCandidates(t.memberCtx(trainer), teamId, 'outsider');
-    expect(found).toEqual([{ memberId: outsider, displayName: expect.stringContaining('outsider') }]);
+    expect(found).toEqual([
+      { memberId: outsider, displayName: expect.stringContaining('outsider') },
+    ]);
     expect(JSON.stringify(found)).not.toContain('@');
 
-    await expect(searchCandidates(t.memberCtx(anna), teamId, 'outsider')).rejects.toMatchObject({ status: 403 });
-    await expect(setTeamStaff(t.memberCtx(trainer), teamId, outsider, 'TRAINER')).rejects.toMatchObject({ status: 403 });
-    await expect(addPlayer(t.memberCtx(anna), teamId, outsider)).rejects.toMatchObject({ status: 403 });
+    await expect(searchCandidates(t.memberCtx(anna), teamId, 'outsider')).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(
+      setTeamStaff(t.memberCtx(trainer), teamId, outsider, 'TRAINER'),
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(addPlayer(t.memberCtx(anna), teamId, outsider)).rejects.toMatchObject({
+      status: 403,
+    });
 
     await addPlayer(t.memberCtx(trainer), teamId, outsider);
-    await expect(addPlayer(t.memberCtx(trainer), teamId, outsider)).rejects.toMatchObject({ code: 'team.already_member' });
+    await expect(addPlayer(t.memberCtx(trainer), teamId, outsider)).rejects.toMatchObject({
+      code: 'team.already_member',
+    });
     await removePlayer(t.memberCtx(trainer), teamId, outsider);
     expect((await getTeam(t.boardCtx, teamId)).rosterCount).toBe(4);
   });
@@ -121,27 +149,42 @@ describe.skipIf(!available)('teams', () => {
     });
     expect(result.created).toBeGreaterThanOrEqual(3);
 
-    const upcoming = await listTrainings(t.memberCtx(anna), teamId, { scope: 'upcoming', limit: 30 });
+    const upcoming = await listTrainings(t.memberCtx(anna), teamId, {
+      scope: 'upcoming',
+      limit: 30,
+    });
     expect(upcoming).toHaveLength(result.created);
     expect(upcoming[0]).toMatchObject({ kind: 'TRAINING', status: 'PUBLISHED', expected: 4 });
 
     const first = upcoming[0]!;
     await answerTraining(t.memberCtx(anna), teamId, first.id, { response: 'YES' });
-    await answerTraining(t.memberCtx(bram), teamId, first.id, { response: 'NO', comment: 'Tentamen' });
-    const after = (await listTrainings(t.memberCtx(anna), teamId, { scope: 'upcoming', limit: 1 }))[0]!;
+    await answerTraining(t.memberCtx(bram), teamId, first.id, {
+      response: 'NO',
+      comment: 'Tentamen',
+    });
+    const after = (
+      await listTrainings(t.memberCtx(anna), teamId, { scope: 'upcoming', limit: 1 })
+    )[0]!;
     expect(after.myAvailability).toBe('YES');
     expect(after.availability).toEqual({ yes: 1, no: 1, maybe: 0, unanswered: 2 });
 
-    await expect(answerTraining(t.memberCtx(outsider), teamId, first.id, { response: 'YES' })).rejects.toMatchObject({ status: 404 });
+    await expect(
+      answerTraining(t.memberCtx(outsider), teamId, first.id, { response: 'YES' }),
+    ).rejects.toMatchObject({ status: 404 });
     // A team training is not an activity you sign up for.
-    await expect(createSignup(t.memberCtx(anna), first.id, { guestCount: 0 })).rejects.toMatchObject({ code: 'activity.team_event' });
+    await expect(
+      createSignup(t.memberCtx(anna), first.id, { guestCount: 0 }),
+    ).rejects.toMatchObject({ code: 'activity.team_event' });
 
     const summary = (await listTeams(t.memberCtx(anna), {}))[0]!;
     expect(summary.nextSession).toMatchObject({ id: first.id, myAvailability: 'YES' });
   });
 
   it('tells the team when a training is moved or cancelled, and nobody else', async () => {
-    const [next] = await listTrainings(t.memberCtx(trainer), teamId, { scope: 'upcoming', limit: 2 }).then((l) => l.slice(1));
+    const [next] = await listTrainings(t.memberCtx(trainer), teamId, {
+      scope: 'upcoming',
+      limit: 2,
+    }).then((l) => l.slice(1));
     const queued = (template: string) =>
       systemClient().emailMessage.findMany({ where: { tenantId: t.tenant.id, template } });
 
@@ -155,11 +198,18 @@ describe.skipIf(!available)('teams', () => {
     expect(moved.map((m) => m.toEmail)).not.toContain(`trainer-${stamp}@teams.test`);
     expect(moved.map((m) => m.toEmail)).not.toContain(`outsider-${stamp}@teams.test`);
 
-    await cancelTraining(t.memberCtx(trainer), teamId, next!.id, { reason: 'Zaal dicht', notify: true });
+    await cancelTraining(t.memberCtx(trainer), teamId, next!.id, {
+      reason: 'Zaal dicht',
+      notify: true,
+    });
     expect(await queued('activity.cancelled')).toHaveLength(4);
-    const view = (await listTrainings(t.memberCtx(anna), teamId, { scope: 'upcoming', limit: 5 })).find((x) => x.id === next!.id)!;
+    const view = (
+      await listTrainings(t.memberCtx(anna), teamId, { scope: 'upcoming', limit: 5 })
+    ).find((x) => x.id === next!.id)!;
     expect(view).toMatchObject({ status: 'CANCELLED', cancellationReason: 'Zaal dicht' });
-    await expect(answerTraining(t.memberCtx(anna), teamId, next!.id, { response: 'YES' })).rejects.toMatchObject({ code: 'activity.cancelled' });
+    await expect(
+      answerTraining(t.memberCtx(anna), teamId, next!.id, { response: 'YES' }),
+    ).rejects.toMatchObject({ code: 'activity.cancelled' });
   });
 
   describe('attendance', () => {
@@ -180,8 +230,14 @@ describe.skipIf(!available)('teams', () => {
     });
 
     it('only staff take attendance', async () => {
-      await expect(getAttendanceSheet(t.memberCtx(anna), teamId, past[0]!)).rejects.toMatchObject({ status: 403 });
-      await expect(saveAttendance(t.memberCtx(anna), teamId, past[0]!, { entries: [{ memberId: anna, status: 'PRESENT' }] })).rejects.toMatchObject({ status: 403 });
+      await expect(getAttendanceSheet(t.memberCtx(anna), teamId, past[0]!)).rejects.toMatchObject({
+        status: 403,
+      });
+      await expect(
+        saveAttendance(t.memberCtx(anna), teamId, past[0]!, {
+          entries: [{ memberId: anna, status: 'PRESENT' }],
+        }),
+      ).rejects.toMatchObject({ status: 403 });
       // A captain may.
       await saveAttendance(t.memberCtx(captain), teamId, past[0]!, {
         entries: [
@@ -192,7 +248,11 @@ describe.skipIf(!available)('teams', () => {
       });
       // Somebody who was never on the roster cannot be marked.
       const stranger = await t.createMember(`stranger-${stamp}@teams.test`);
-      await expect(saveAttendance(t.memberCtx(trainer), teamId, past[0]!, { entries: [{ memberId: stranger, status: 'PRESENT' }] })).rejects.toMatchObject({ status: 404 });
+      await expect(
+        saveAttendance(t.memberCtx(trainer), teamId, past[0]!, {
+          entries: [{ memberId: stranger, status: 'PRESENT' }],
+        }),
+      ).rejects.toMatchObject({ status: 404 });
     });
 
     it('builds the sheet with availability, marks and the absence streak', async () => {
@@ -239,10 +299,20 @@ describe.skipIf(!available)('teams', () => {
 
   it('rolls a team over: active players and staff move, others are counted as skipped', async () => {
     await systemClient().member.update({ where: { id: carl }, data: { status: 'ALUMNUS' } });
-    const next = await createSeason(t.boardCtx, { name: '2027-28', startsOn: '2027-09-01', endsOn: '2028-08-31' });
-    const result = await rolloverTeam(t.boardCtx, teamId, { seasonId: next.id, keepRoster: true, keepStaff: true });
+    const next = await createSeason(t.boardCtx, {
+      name: '2027-28',
+      startsOn: '2027-09-01',
+      endsOn: '2028-08-31',
+    });
+    const result = await rolloverTeam(t.boardCtx, teamId, {
+      seasonId: next.id,
+      keepRoster: true,
+      keepStaff: true,
+    });
     expect(result).toMatchObject({ copied: 3, skipped: 1 });
-    await expect(rolloverTeam(t.boardCtx, teamId, { seasonId: next.id, keepRoster: true, keepStaff: true })).rejects.toMatchObject({ code: 'team.already_rolled_over' });
+    await expect(
+      rolloverTeam(t.boardCtx, teamId, { seasonId: next.id, keepRoster: true, keepStaff: true }),
+    ).rejects.toMatchObject({ code: 'team.already_rolled_over' });
 
     const rolled = await getTeam(t.boardCtx, result.teamId);
     expect(rolled).toMatchObject({ name: 'Heren 1', previousTeamId: teamId, rosterCount: 3 });
@@ -257,7 +327,17 @@ describe.skipIf(!available)('teams', () => {
     await archiveTeam(t.boardCtx, empty.id);
     const visible = await listTeams(t.boardCtx, { seasonId });
     expect(visible.map((x) => x.name)).not.toContain('Dames 2');
-    expect((await listTeams(t.boardCtx, { seasonId, includeArchived: true })).map((x) => x.name)).toContain('Dames 2');
-    await expect(createTraining(t.memberCtx(trainer), empty.id, { kind: 'TRAINING', startsAt: new Date(), durationMinutes: 60, timezone: 'Europe/Amsterdam', repeatWeekly: false })).rejects.toMatchObject({ status: 404 });
+    expect(
+      (await listTeams(t.boardCtx, { seasonId, includeArchived: true })).map((x) => x.name),
+    ).toContain('Dames 2');
+    await expect(
+      createTraining(t.memberCtx(trainer), empty.id, {
+        kind: 'TRAINING',
+        startsAt: new Date(),
+        durationMinutes: 60,
+        timezone: 'Europe/Amsterdam',
+        repeatWeekly: false,
+      }),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

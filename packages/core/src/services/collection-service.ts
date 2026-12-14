@@ -18,7 +18,11 @@ import {
   type UnitOfWork,
 } from '@memberadmin/database';
 import { assertPermission } from '../authz';
-import { coveredByInvoiceNotice, earliestNotifiedCollection, utcDay } from '../finance/pre-notification';
+import {
+  coveredByInvoiceNotice,
+  earliestNotifiedCollection,
+  utcDay,
+} from '../finance/pre-notification';
 import { actorId, type ServiceContext } from '../context';
 import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { decryptIban } from '../finance/iban-store';
@@ -28,13 +32,18 @@ import { recordAudit } from './audit-service';
 import { displayName } from './auth-service';
 import { formatMoney } from './billing-service';
 import { queueEmail } from './mailer';
-import { isDirectDebitReady, loadBillingSettings, type LoadedBillingSettings } from './billing-settings-service';
+import {
+  isDirectDebitReady,
+  loadBillingSettings,
+  type LoadedBillingSettings,
+} from './billing-settings-service';
 import { nextCounter } from './invoice-service';
 import { reversePaymentInTx } from './payment-ledger';
 import { openCents as invoiceOpenCents } from '../finance/invoice-amounts';
 
 const DAY = 86_400_000;
-const utcDate = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+const utcDate = (d: Date) =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
 const memberRefSelect = {
   id: true,
@@ -95,12 +104,17 @@ async function selectCandidates(
     where: {
       status: 'PENDING',
       batch: { status: { in: ['CREATED', 'SUBMITTED'] } },
-      OR: [{ invoiceId: { in: invoices.map((i) => i.id) } }, { mandateId: { in: mandates.map((m) => m.id) } }],
+      OR: [
+        { invoiceId: { in: invoices.map((i) => i.id) } },
+        { mandateId: { in: mandates.map((m) => m.id) } },
+      ],
     },
     select: { invoiceId: true, mandateId: true, sequence: true },
   });
   const invoicesInFlight = new Set(inFlight.map((item) => item.invoiceId));
-  const frstInFlight = new Set(inFlight.filter((item) => item.sequence === 'FRST').map((item) => item.mandateId));
+  const frstInFlight = new Set(
+    inFlight.filter((item) => item.sequence === 'FRST').map((item) => item.mandateId),
+  );
 
   const candidates: Candidate[] = [];
   const skipped: CollectionSkip[] = [];
@@ -120,7 +134,10 @@ async function selectCandidates(
       skipped.push({ ...base, reason: 'no_active_mandate' });
     } else if (invoicesInFlight.has(invoice.id)) {
       skipped.push({ ...base, reason: 'already_in_batch' });
-    } else if (mandate.sequence === 'FRST' && (frstInFlight.has(mandate.id) || frstTaken.has(mandate.id))) {
+    } else if (
+      mandate.sequence === 'FRST' &&
+      (frstInFlight.has(mandate.id) || frstTaken.has(mandate.id))
+    ) {
       // A first collection must be accepted by the bank before the next one is RCUR.
       skipped.push({ ...base, reason: 'first_collection_pending' });
     } else {
@@ -184,17 +201,27 @@ export async function previewCollection(
   try {
     assertCollectionDate(input.requestedCollectionDate, settings.collectionLeadDays);
   } catch (error) {
-    blockers.push(error instanceof ValidationError ? (error.details?.[0]?.message ?? 'invalid_date') : 'invalid_date');
+    blockers.push(
+      error instanceof ValidationError
+        ? (error.details?.[0]?.message ?? 'invalid_date')
+        : 'invalid_date',
+    );
   }
   try {
-    assertPreNotificationPeriod(candidates, input.requestedCollectionDate, settings.preNotificationDays);
+    assertPreNotificationPeriod(
+      candidates,
+      input.requestedCollectionDate,
+      settings.preNotificationDays,
+    );
   } catch {
     blockers.push('pre_notification_too_soon');
   }
   if (candidates.length === 0) blockers.push('nothing_to_collect');
 
   return {
-    earliestDate: earliestNotifiedCollection(new Date(), settings.preNotificationDays).toISOString().slice(0, 10),
+    earliestDate: earliestNotifiedCollection(new Date(), settings.preNotificationDays)
+      .toISOString()
+      .slice(0, 10),
     preNotificationDays: settings.preNotificationDays,
     toNotifyCount: candidates.filter((c) => !c.preNotified).length,
     requestedCollectionDate: utcDate(input.requestedCollectionDate).toISOString().slice(0, 10),
@@ -223,17 +250,31 @@ export async function createCollection(
   }
   assertCollectionDate(input.requestedCollectionDate, settings.collectionLeadDays);
   const contactEmail =
-    (await systemClient().tenant.findUnique({ where: { id: ctx.tenant.id }, select: { contactEmail: true } }))
-      ?.contactEmail ?? '';
+    (
+      await systemClient().tenant.findUnique({
+        where: { id: ctx.tenant.id },
+        select: { contactEmail: true },
+      })
+    )?.contactEmail ?? '';
 
   const batchId = await withTenantTransaction(ctx.tenant.id, async (uow) => {
     // Serialise batch creation per association so two treasurers cannot pick the same invoices.
-    await uow.tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'collection:' + ctx.tenant.id}))`;
-    const { candidates } = await selectCandidates(ctx.tenant.id, input, ctx.tenant.currency, uow.tx);
+    await uow.tx
+      .$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'collection:' + ctx.tenant.id}))`;
+    const { candidates } = await selectCandidates(
+      ctx.tenant.id,
+      input,
+      ctx.tenant.currency,
+      uow.tx,
+    );
     if (candidates.length === 0) {
       throw new ConflictError('collection.nothing_to_collect', 'No open invoices can be collected');
     }
-    assertPreNotificationPeriod(candidates, input.requestedCollectionDate, settings.preNotificationDays);
+    assertPreNotificationPeriod(
+      candidates,
+      input.requestedCollectionDate,
+      settings.preNotificationDays,
+    );
     const n = await nextCounter(uow, `batch:${new Date().getUTCFullYear()}`);
     const messageId = sepaId(`COL-${new Date().getUTCFullYear()}-${String(n).padStart(4, '0')}`);
     const totalCents = candidates.reduce((sum, c) => sum + c.amountCents, 0);
@@ -268,7 +309,14 @@ export async function createCollection(
       },
       select: { id: true },
     });
-    await queuePreNotifications(uow, ctx, candidates, input.requestedCollectionDate, settings, contactEmail);
+    await queuePreNotifications(
+      uow,
+      ctx,
+      candidates,
+      input.requestedCollectionDate,
+      settings,
+      contactEmail,
+    );
     uow.publish({
       type: 'collection.created',
       payload: { batchId: batch.id, messageId, itemCount: candidates.length, totalCents },
@@ -303,8 +351,14 @@ async function queuePreNotifications(
   for (const [mandateId, items] of byMandate) {
     const first = items[0]!;
     const [member, mandate] = await Promise.all([
-      uow.tx.member.findUniqueOrThrow({ where: { id: first.memberId }, select: { email: true, firstName: true } }),
-      uow.tx.sepaMandate.findUniqueOrThrow({ where: { id: mandateId }, select: { ibanEncrypted: true } }),
+      uow.tx.member.findUniqueOrThrow({
+        where: { id: first.memberId },
+        select: { email: true, firstName: true },
+      }),
+      uow.tx.sepaMandate.findUniqueOrThrow({
+        where: { id: mandateId },
+        select: { ibanEncrypted: true },
+      }),
     ]);
     await queueEmail(uow, ctx, {
       template: 'collection.prenotification',
@@ -312,9 +366,16 @@ async function queuePreNotifications(
       memberId: first.memberId,
       vars: {
         firstName: member.firstName,
-        amount: formatMoney(items.reduce((sum, c) => sum + c.amountCents, 0), ctx.tenant.currency, locale),
+        amount: formatMoney(
+          items.reduce((sum, c) => sum + c.amountCents, 0),
+          ctx.tenant.currency,
+          locale,
+        ),
         invoiceNumbers: items.map((c) => c.invoiceNumber).join(', '),
-        collectionDate: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(utcDate(collectionDate)),
+        collectionDate: new Intl.DateTimeFormat(locale, {
+          dateStyle: 'long',
+          timeZone: 'UTC',
+        }).format(utcDate(collectionDate)),
         mandateReference: first.mandateReference,
         creditorName: settings.creditorName ?? '',
         creditorId: settings.creditorId ?? '',
@@ -344,7 +405,8 @@ function toBatchView(row: BatchRow): CollectionBatchView {
     frstCount: row.items.filter((i) => i.sequence === 'FRST').length,
     rcurCount: row.items.filter((i) => i.sequence === 'RCUR').length,
     collectedCount: row.items.filter((i) => i.status === 'COLLECTED').length,
-    reversedCount: row.items.filter((i) => i.status === 'REVERSED' || i.status === 'REJECTED').length,
+    reversedCount: row.items.filter((i) => i.status === 'REVERSED' || i.status === 'REJECTED')
+      .length,
     submittedAt: row.submittedAt,
     processedAt: row.processedAt,
     createdAt: row.createdAt,
@@ -353,7 +415,11 @@ function toBatchView(row: BatchRow): CollectionBatchView {
 
 export async function listCollections(
   ctx: ServiceContext,
-  query: { limit: number; cursor?: string | undefined; status?: CollectionBatchView['status'] | undefined },
+  query: {
+    limit: number;
+    cursor?: string | undefined;
+    status?: CollectionBatchView['status'] | undefined;
+  },
 ): Promise<Page<CollectionBatchView>> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_READ);
   const rows = await forTenant(ctx.tenant.id).collectionBatch.findMany({
@@ -420,7 +486,12 @@ export async function renderCollectionXml(
     },
   });
   if (!batch) throw new NotFoundError('Collection batch');
-  const creditor = batch.creditor as { name: string; creditorId: string; iban: string; bic?: string | null };
+  const creditor = batch.creditor as {
+    name: string;
+    creditorId: string;
+    iban: string;
+    bic?: string | null;
+  };
 
   const groups: Pain008Group[] = (['FRST', 'RCUR'] as const).map((sequence) => ({
     sequence,
@@ -445,7 +516,12 @@ export async function renderCollectionXml(
       createdAt: batch.createdAt,
       requestedCollectionDate: batch.requestedCollectionDate,
       currency: batch.currency,
-      creditor: { name: creditor.name, creditorId: creditor.creditorId, iban: creditor.iban, bic: creditor.bic ?? null },
+      creditor: {
+        name: creditor.name,
+        creditorId: creditor.creditorId,
+        iban: creditor.iban,
+        bic: creditor.bic ?? null,
+      },
       groups,
     }),
   };
@@ -455,14 +531,21 @@ export async function downloadCollection(ctx: ServiceContext, id: string) {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   const file = await renderCollectionXml(ctx.tenant.id, id);
   await withTenantTransaction(ctx.tenant.id, (uow) =>
-    recordAudit(uow, ctx, { action: 'collection.downloaded', entityType: 'CollectionBatch', entityId: id }),
+    recordAudit(uow, ctx, {
+      action: 'collection.downloaded',
+      entityType: 'CollectionBatch',
+      entityId: id,
+    }),
   );
   return file;
 }
 
 // --- Lifecycle ----------------------------------------------------------------------------------
 
-export async function submitCollection(ctx: ServiceContext, id: string): Promise<CollectionBatchView> {
+export async function submitCollection(
+  ctx: ServiceContext,
+  id: string,
+): Promise<CollectionBatchView> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const batch = await uow.tx.collectionBatch.findUnique({
@@ -473,22 +556,37 @@ export async function submitCollection(ctx: ServiceContext, id: string): Promise
     if (batch.status !== 'CREATED') {
       throw new ConflictError('collection.not_submittable', `Batch is ${batch.status}`);
     }
-    const revoked = batch.items.filter((i) => i.status === 'PENDING' && i.mandate.status !== 'ACTIVE');
+    const revoked = batch.items.filter(
+      (i) => i.status === 'PENDING' && i.mandate.status !== 'ACTIVE',
+    );
     if (revoked.length > 0) {
       throw new ConflictError(
         'collection.mandate_revoked',
         `Mandates revoked since creation: ${revoked.map((i) => i.mandate.reference).join(', ')}`,
       );
     }
-    await uow.tx.collectionBatch.update({ where: { id }, data: { status: 'SUBMITTED', submittedAt: new Date() } });
-    uow.publish({ type: 'collection.submitted', payload: { batchId: id, messageId: batch.messageId } });
-    await recordAudit(uow, ctx, { action: 'collection.submitted', entityType: 'CollectionBatch', entityId: id });
+    await uow.tx.collectionBatch.update({
+      where: { id },
+      data: { status: 'SUBMITTED', submittedAt: new Date() },
+    });
+    uow.publish({
+      type: 'collection.submitted',
+      payload: { batchId: id, messageId: batch.messageId },
+    });
+    await recordAudit(uow, ctx, {
+      action: 'collection.submitted',
+      entityType: 'CollectionBatch',
+      entityId: id,
+    });
   });
   return getCollection(ctx, id);
 }
 
 /** The bank accepted the file: first collections turn the mandate into RCUR. */
-export async function markCollectionProcessed(ctx: ServiceContext, id: string): Promise<CollectionBatchView> {
+export async function markCollectionProcessed(
+  ctx: ServiceContext,
+  id: string,
+): Promise<CollectionBatchView> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const batch = await uow.tx.collectionBatch.findUnique({
@@ -497,10 +595,16 @@ export async function markCollectionProcessed(ctx: ServiceContext, id: string): 
     });
     if (!batch) throw new NotFoundError('Collection batch');
     if (batch.status !== 'SUBMITTED') {
-      throw new ConflictError('collection.not_processable', `Batch is ${batch.status}; submit it first`);
+      throw new ConflictError(
+        'collection.not_processable',
+        `Batch is ${batch.status}; submit it first`,
+      );
     }
     const frst = batch.items
-      .filter((item) => item.sequence === 'FRST' && (item.status === 'PENDING' || item.status === 'COLLECTED'))
+      .filter(
+        (item) =>
+          item.sequence === 'FRST' && (item.status === 'PENDING' || item.status === 'COLLECTED'),
+      )
       .map((item) => item.mandateId);
     if (frst.length > 0) {
       await uow.tx.sepaMandate.updateMany({
@@ -508,7 +612,10 @@ export async function markCollectionProcessed(ctx: ServiceContext, id: string): 
         data: { sequence: 'RCUR', lastCollectedAt: new Date() },
       });
     }
-    await uow.tx.collectionBatch.update({ where: { id }, data: { status: 'PROCESSED', processedAt: new Date() } });
+    await uow.tx.collectionBatch.update({
+      where: { id },
+      data: { status: 'PROCESSED', processedAt: new Date() },
+    });
     await recordAudit(uow, ctx, {
       action: 'collection.processed',
       entityType: 'CollectionBatch',
@@ -522,7 +629,10 @@ export async function markCollectionProcessed(ctx: ServiceContext, id: string): 
 export async function cancelCollection(ctx: ServiceContext, id: string): Promise<void> {
   assertPermission(ctx, PERMISSIONS.PAYMENTS_MANAGE);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const batch = await uow.tx.collectionBatch.findUnique({ where: { id }, select: { status: true } });
+    const batch = await uow.tx.collectionBatch.findUnique({
+      where: { id },
+      select: { status: true },
+    });
     if (!batch) throw new NotFoundError('Collection batch');
     if (batch.status !== 'CREATED' && batch.status !== 'SUBMITTED') {
       throw new ConflictError('collection.not_cancellable', `Batch is ${batch.status}`);
@@ -532,7 +642,11 @@ export async function cancelCollection(ctx: ServiceContext, id: string): Promise
       data: { status: 'REJECTED', returnReason: 'batch_cancelled' },
     });
     await uow.tx.collectionBatch.update({ where: { id }, data: { status: 'CANCELLED' } });
-    await recordAudit(uow, ctx, { action: 'collection.cancelled', entityType: 'CollectionBatch', entityId: id });
+    await recordAudit(uow, ctx, {
+      action: 'collection.cancelled',
+      entityType: 'CollectionBatch',
+      entityId: id,
+    });
   });
 }
 
@@ -568,7 +682,14 @@ export async function reverseCollectionItemInTx(
 ): Promise<{ invoiceId: string; outcome: 'reversed' | 'rejected' | 'unchanged' }> {
   const item = await uow.tx.collectionItem.findUnique({
     where: { id: itemId },
-    select: { id: true, invoiceId: true, status: true, paymentId: true, mandateId: true, sequence: true },
+    select: {
+      id: true,
+      invoiceId: true,
+      status: true,
+      paymentId: true,
+      mandateId: true,
+      sequence: true,
+    },
   });
   if (!item) throw new NotFoundError('Collection item');
   if (item.status === 'REVERSED' || item.status === 'REJECTED') {
@@ -605,10 +726,7 @@ async function revertMandateToFirst(
     where: {
       mandateId: item.mandateId,
       id: { not: item.id },
-      OR: [
-        { status: 'COLLECTED' },
-        { status: 'PENDING', batch: { status: 'PROCESSED' } },
-      ],
+      OR: [{ status: 'COLLECTED' }, { status: 'PENDING', batch: { status: 'PROCESSED' } }],
     },
   });
   if (stillGood > 0) return;

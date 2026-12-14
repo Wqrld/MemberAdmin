@@ -70,10 +70,7 @@ export function centsToInput(cents: number): string {
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline"
 
-export function invoiceBadge(
-  status: string,
-  overdue: boolean
-): BadgeVariant {
+export function invoiceBadge(status: string, overdue: boolean): BadgeVariant {
   if (overdue && (status === "OPEN" || status === "PARTIALLY_PAID"))
     return "destructive"
   switch (status) {
@@ -115,10 +112,12 @@ export function periodOptions(kind: string, now = new Date()): string[] {
     case "QUARTERLY":
       return years.flatMap((y) => [1, 2, 3, 4].map((q) => `${y}-Q${q}`))
     case "MONTHLY":
-      return [year]
-        .flatMap((y) =>
-          Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`)
+      return [year].flatMap((y) =>
+        Array.from(
+          { length: 12 },
+          (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`
         )
+      )
     default:
       return ["once"]
   }

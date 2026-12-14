@@ -21,7 +21,11 @@ export function CommitteesPage() {
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : list.data.length === 0 ? (
-        <EmptyState icon={Users} title={t("emptyTitle")} description={t("emptyBody")} />
+        <EmptyState
+          icon={Users}
+          title={t("emptyTitle")}
+          description={t("emptyBody")}
+        />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {list.data.map((committee) => (
@@ -29,9 +33,11 @@ export function CommitteesPage() {
               <Link
                 to="/committees/$id"
                 params={{ id: committee.id } as never}
-                className="flex h-full flex-col gap-1.5 rounded-xl border p-4 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex h-full flex-col gap-1.5 rounded-xl border p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="font-heading text-lg font-semibold">{committee.name}</span>
+                <span className="font-heading text-lg font-semibold">
+                  {committee.name}
+                </span>
                 {committee.description ? (
                   <span className="line-clamp-3 text-sm text-muted-foreground">
                     {committee.description}

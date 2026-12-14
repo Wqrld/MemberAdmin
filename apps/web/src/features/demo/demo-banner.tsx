@@ -20,12 +20,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { useTenant } from "@/app/tenant"
 import { platformUrl } from "@/lib/platform"
-import {
-  fetchMail,
-  fetchMailbox,
-  resetDemo,
-  type DemoRole,
-} from "./api"
+import { fetchMail, fetchMailbox, resetDemo, type DemoRole } from "./api"
 
 function useMinutesLeft(expiresAt: string | null | undefined): number | null {
   const [now, setNow] = React.useState(() => Date.now())
@@ -115,7 +110,11 @@ function Mailbox({
             </>
           ) : items.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {list.isPending ? <Spinner className="mx-auto size-5" /> : t("mailbox.empty")}
+              {list.isPending ? (
+                <Spinner className="mx-auto size-5" />
+              ) : (
+                t("mailbox.empty")
+              )}
             </p>
           ) : (
             <ul className="flex flex-col divide-y overflow-y-auto rounded-lg border">
@@ -176,7 +175,8 @@ export default function DemoBanner() {
     const el = bannerRef.current
     if (!el) return
     const root = document.documentElement
-    const publish = () => root.style.setProperty("--app-top-offset", `${el.offsetHeight}px`)
+    const publish = () =>
+      root.style.setProperty("--app-top-offset", `${el.offsetHeight}px`)
     publish()
     const observer = new ResizeObserver(publish)
     observer.observe(el)
@@ -196,9 +196,13 @@ export default function DemoBanner() {
       <p className="min-w-0 flex-1 basis-60 font-medium">
         {expired
           ? t("banner.expired")
-          : t("banner.text", { hours: Math.round((tenant.demo?.ttlMinutes ?? 240) / 60) })}
+          : t("banner.text", {
+              hours: Math.round((tenant.demo?.ttlMinutes ?? 240) / 60),
+            })}
         {left !== null && !expired ? (
-          <span className="ml-2 font-normal">{t("banner.left", { time: formatTime(left) })}</span>
+          <span className="ml-2 font-normal">
+            {t("banner.left", { time: formatTime(left) })}
+          </span>
         ) : null}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">

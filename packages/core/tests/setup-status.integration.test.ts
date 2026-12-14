@@ -3,8 +3,18 @@ import { systemClient } from '@memberadmin/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ServiceContext } from '../src/context';
 import { DPA_VERSION } from '../src/dpa/text';
-import { getSetupStatus, sendSetupTestEmail, setSetupHidden, setStepDismissed } from '../src/services/setup-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  getSetupStatus,
+  sendSetupTestEmail,
+  setSetupHidden,
+  setStepDismissed,
+} from '../src/services/setup-service';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -39,23 +49,47 @@ describe.skipIf(!available)('setup checklist status', () => {
     const db = systemClient();
     const id = t.tenant.id;
 
-    await db.tenantBranding.upsert({ where: { tenantId: id }, create: { tenantId: id }, update: {} });
+    await db.tenantBranding.upsert({
+      where: { tenantId: id },
+      create: { tenantId: id },
+      update: {},
+    });
     expect(await state('branding')).toBe('todo'); // defaults do not count
     await db.tenantBranding.update({ where: { tenantId: id }, data: { primaryColor: '#16a34a' } });
     expect(await state('branding')).toBe('done');
 
-    const tier = await db.membershipTier.create({ data: { tenantId: id, name: 'Member', priceCents: 2500 } });
+    const tier = await db.membershipTier.create({
+      data: { tenantId: id, name: 'Member', priceCents: 2500 },
+    });
     expect(await state('tiers')).toBe('done');
     expect(await state('dues')).toBe('todo');
-    await db.duesRule.create({ data: { tenantId: id, tierId: tier.id, name: 'Yearly', amountCents: 2500 } });
+    await db.duesRule.create({
+      data: { tenantId: id, tierId: tier.id, name: 'Yearly', amountCents: 2500 },
+    });
     expect(await state('dues')).toBe('done');
 
-    await db.billingSettings.upsert({ where: { tenantId: id }, create: { tenantId: id, creditorId: 'NL02ZZZ123456780000' }, update: {} });
+    await db.billingSettings.upsert({
+      where: { tenantId: id },
+      create: { tenantId: id, creditorId: 'NL02ZZZ123456780000' },
+      update: {},
+    });
     expect(await state('billing')).toBe('todo'); // needs the IBAN as well
-    await db.billingSettings.update({ where: { tenantId: id }, data: { creditorIbanEncrypted: Buffer.from('x') } });
+    await db.billingSettings.update({
+      where: { tenantId: id },
+      data: { creditorIbanEncrypted: Buffer.from('x') },
+    });
     expect(await state('billing')).toBe('done');
 
-    await db.signupForm.create({ data: { tenantId: id, slug: 'join', title: 'Join', tierId: tier.id, active: false, embedAllowedOrigins: [] } });
+    await db.signupForm.create({
+      data: {
+        tenantId: id,
+        slug: 'join',
+        title: 'Join',
+        tierId: tier.id,
+        active: false,
+        embedAllowedOrigins: [],
+      },
+    });
     expect(await state('signupForm')).toBe('todo');
     await db.signupForm.updateMany({ where: { tenantId: id }, data: { active: true } });
     const s = await getSetupStatus(t.boardCtx);
@@ -64,7 +98,13 @@ describe.skipIf(!available)('setup checklist status', () => {
     expect(s.brandNew).toBe(false);
 
     await db.dpaSignature.create({
-      data: { tenantId: id, version: DPA_VERSION, locale: 'nl', textHash: 'x', signerName: 'Board' },
+      data: {
+        tenantId: id,
+        version: DPA_VERSION,
+        locale: 'nl',
+        textHash: 'x',
+        signerName: 'Board',
+      },
     });
     expect(await state('dpa')).toBe('done');
 
@@ -72,7 +112,10 @@ describe.skipIf(!available)('setup checklist status', () => {
     expect(await state('board')).toBe('todo');
     await db.invite.create({
       data: {
-        tenantId: id, email: 'x@setup.test', roleIds: [], tokenHash: `h-${Date.now()}`,
+        tenantId: id,
+        email: 'x@setup.test',
+        roleIds: [],
+        tokenHash: `h-${Date.now()}`,
         expiresAt: new Date(Date.now() + 86_400_000),
       },
     });

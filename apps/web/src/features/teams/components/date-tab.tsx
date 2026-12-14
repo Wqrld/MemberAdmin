@@ -29,7 +29,7 @@ export function DateTab({
         className
       )}
     >
-      <span className="text-xl font-semibold tabular-nums text-[var(--brand-ink)]">
+      <span className="text-xl font-semibold text-[var(--brand-ink)] tabular-nums">
         {day}
       </span>
       <span className="mt-1 text-[11px] font-medium text-muted-foreground uppercase">

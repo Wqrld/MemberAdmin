@@ -15,7 +15,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonLink } from "@/components/button-link"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -81,7 +87,9 @@ export function RunsPage() {
         id: "when",
         header: t("runs.when"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{fmtDateTime(row.original.createdAt)}</span>
+          <span className="whitespace-nowrap">
+            {fmtDateTime(row.original.createdAt)}
+          </span>
         ),
       },
       {
@@ -141,10 +149,7 @@ export function RunsPage() {
           }
         />
       ) : (
-        <Can
-          permission={PERMISSIONS.PAYMENTS_MANAGE}
-          fallback={null}
-        >
+        <Can permission={PERMISSIONS.PAYMENTS_MANAGE} fallback={null}>
           <Wizard
             kinds={[...new Set(rules.data.map((rule) => rule.period))]}
             rules={rules.data.map((rule) => ({
@@ -157,7 +162,9 @@ export function RunsPage() {
         </Can>
       )}
 
-      {watching ? <RunProgress id={watching} onDismiss={() => setWatching(null)} /> : null}
+      {watching ? (
+        <RunProgress id={watching} onDismiss={() => setWatching(null)} />
+      ) : null}
 
       <section className="flex flex-col gap-2" aria-labelledby="runs-history">
         <h2 id="runs-history" className="font-heading text-lg font-semibold">
@@ -177,7 +184,10 @@ export function RunsPage() {
             })
           }
           empty={
-            <EmptyState title={t("runs.noRuns")} description={t("runs.noRunsBody")} />
+            <EmptyState
+              title={t("runs.noRuns")}
+              description={t("runs.noRunsBody")}
+            />
           }
         />
       </section>
@@ -231,10 +241,14 @@ function Wizard({
           : /-Q[1-4]$/.test(key)
             ? "QUARTERLY"
             : "MONTHLY"
-  const eligibleTiers = rules.filter((rule) => rule.period === kindOf(periodKey))
+  const eligibleTiers = rules.filter(
+    (rule) => rule.period === kindOf(periodKey)
+  )
 
   const toggleTier = (id: string, on: boolean) =>
-    setTierIds(on ? [...tierIds, id] : tierIds.filter((existing) => existing !== id))
+    setTierIds(
+      on ? [...tierIds, id] : tierIds.filter((existing) => existing !== id)
+    )
 
   return (
     <Card>
@@ -286,9 +300,15 @@ function Wizard({
             <FieldDescription>{t("runs.dueHint")}</FieldDescription>
           </Field>
           <Field orientation="horizontal" className="self-start sm:pt-6">
-            <Switch id="run-email" checked={sendEmails} onCheckedChange={setSendEmails} />
+            <Switch
+              id="run-email"
+              checked={sendEmails}
+              onCheckedChange={setSendEmails}
+            />
             <div className="flex flex-col gap-0.5">
-              <FieldLabel htmlFor="run-email">{t("runs.sendEmails")}</FieldLabel>
+              <FieldLabel htmlFor="run-email">
+                {t("runs.sendEmails")}
+              </FieldLabel>
               <FieldDescription>{t("runs.sendEmailsHint")}</FieldDescription>
             </div>
           </Field>
@@ -298,7 +318,9 @@ function Wizard({
           <legend className="text-sm font-medium">{t("runs.tiers")}</legend>
           <p className="text-sm text-muted-foreground">{t("runs.tiersHint")}</p>
           {eligibleTiers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("runs.noTiersForPeriod")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("runs.noTiersForPeriod")}
+            </p>
           ) : (
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {eligibleTiers.map((tier) => (
@@ -306,9 +328,13 @@ function Wizard({
                   <Checkbox
                     id={`run-tier-${tier.tierId}`}
                     checked={tierIds.includes(tier.tierId)}
-                    onCheckedChange={(checked) => toggleTier(tier.tierId, !!checked)}
+                    onCheckedChange={(checked) =>
+                      toggleTier(tier.tierId, !!checked)
+                    }
                   />
-                  <Label htmlFor={`run-tier-${tier.tierId}`}>{tier.tierName}</Label>
+                  <Label htmlFor={`run-tier-${tier.tierId}`}>
+                    {tier.tierName}
+                  </Label>
                 </div>
               ))}
             </div>
@@ -349,7 +375,9 @@ function Wizard({
           count: plan?.invoiceCount ?? 0,
           total: formatMoney(plan?.totalCents ?? 0, plan?.currency ?? "EUR"),
           period: periodKey,
-          emails: sendEmails ? t("runs.confirmEmails") : t("runs.confirmNoEmails"),
+          emails: sendEmails
+            ? t("runs.confirmEmails")
+            : t("runs.confirmNoEmails"),
         })}
         confirmLabel={t("runs.execute", { count: plan?.invoiceCount ?? 0 })}
         destructive={false}
@@ -398,7 +426,11 @@ function PlanView({
         <Stat label={t("runs.skipped")} value={plan.skippedCount} />
         <Stat
           label={t("runs.periodRange")}
-          value={<span className="text-base">{plan.periodStart} → {plan.periodEnd}</span>}
+          value={
+            <span className="text-base">
+              {plan.periodStart} → {plan.periodEnd}
+            </span>
+          }
         />
       </div>
 
@@ -425,12 +457,17 @@ function PlanView({
                 <tr>
                   <th className="p-2 font-medium">{t("runs.member")}</th>
                   <th className="p-2 font-medium">{t("runs.tier")}</th>
-                  <th className="p-2 text-right font-medium">{t("runs.amount")}</th>
+                  <th className="p-2 text-right font-medium">
+                    {t("runs.amount")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {plan.items.map((item) => (
-                  <tr key={`${item.memberId}-${item.tierId}`} className="border-t">
+                  <tr
+                    key={`${item.memberId}-${item.tierId}`}
+                    className="border-t"
+                  >
                     <td className="p-2">
                       <MemberLink id={item.memberId} name={item.displayName} />
                     </td>
@@ -450,7 +487,10 @@ function PlanView({
           </div>
           {plan.items.length < plan.invoiceCount ? (
             <p className="text-xs text-muted-foreground">
-              {t("runs.truncated", { shown: plan.items.length, count: plan.invoiceCount })}
+              {t("runs.truncated", {
+                shown: plan.items.length,
+                count: plan.invoiceCount,
+              })}
             </p>
           ) : null}
         </>
@@ -462,7 +502,10 @@ function PlanView({
             {t("runs.skippedSummary", { count: plan.skippedCount })}
             <span className="ml-2 font-normal text-muted-foreground">
               {Object.entries(plan.skippedByReason)
-                .map(([reason, count]) => `${t(`runs.reasons.${reason}`, { defaultValue: reason })}: ${count}`)
+                .map(
+                  ([reason, count]) =>
+                    `${t(`runs.reasons.${reason}`, { defaultValue: reason })}: ${count}`
+                )
                 .join(" · ")}
             </span>
           </summary>
@@ -474,7 +517,9 @@ function PlanView({
               >
                 <MemberLink id={skip.memberId} name={skip.displayName} />
                 <span className="text-muted-foreground">
-                  {t(`runs.reasons.${skip.reason}`, { defaultValue: skip.reason })}
+                  {t(`runs.reasons.${skip.reason}`, {
+                    defaultValue: skip.reason,
+                  })}
                 </span>
               </li>
             ))}
@@ -483,7 +528,10 @@ function PlanView({
       ) : null}
 
       <div>
-        <Button disabled={plan.invoiceCount === 0 || pending} onClick={onExecute}>
+        <Button
+          disabled={plan.invoiceCount === 0 || pending}
+          onClick={onExecute}
+        >
           {t("runs.execute", { count: plan.invoiceCount })}
         </Button>
       </div>
@@ -495,17 +543,27 @@ function RunProgress({ id, onDismiss }: { id: string; onDismiss: () => void }) {
   const { t } = useTranslation("admin-finance")
   const run = useRun(id)
   const data = run.data
-  if (run.isError) return <ErrorState error={run.error} onRetry={() => void run.refetch()} />
+  if (run.isError)
+    return <ErrorState error={run.error} onRetry={() => void run.refetch()} />
   if (!data) return <Skeleton className="h-28 w-full rounded-xl" aria-busy />
   const working = data.status === "PENDING" || data.status === "RUNNING"
   const done = data.invoicedCount + data.skippedCount
-  const percent = data.candidates > 0 ? Math.min(100, Math.round((done / data.candidates) * 100)) : 0
+  const percent =
+    data.candidates > 0
+      ? Math.min(100, Math.round((done / data.candidates) * 100))
+      : 0
 
   return (
     <Card aria-live="polite">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {working ? <Spinner /> : data.status === "COMPLETED" ? <CircleCheck className="size-5" /> : <TriangleAlert className="size-5 text-destructive" />}
+          {working ? (
+            <Spinner />
+          ) : data.status === "COMPLETED" ? (
+            <CircleCheck className="size-5" />
+          ) : (
+            <TriangleAlert className="size-5 text-destructive" />
+          )}
           {t(`runs.progress.${data.status}`, { period: data.periodKey })}
         </CardTitle>
         <CardDescription>
@@ -519,11 +577,15 @@ function RunProgress({ id, onDismiss }: { id: string; onDismiss: () => void }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {working ? <Progress value={percent} aria-label={t("runs.progress.label")} /> : null}
+        {working ? (
+          <Progress value={percent} aria-label={t("runs.progress.label")} />
+        ) : null}
         {data.status === "FAILED" ? (
           <Alert variant="destructive">
             <TriangleAlert />
-            <AlertDescription>{data.error ?? t("runs.progress.failedBody")}</AlertDescription>
+            <AlertDescription>
+              {data.error ?? t("runs.progress.failedBody")}
+            </AlertDescription>
           </Alert>
         ) : null}
         {data.status === "COMPLETED" ? (

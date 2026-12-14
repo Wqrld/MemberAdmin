@@ -20,7 +20,10 @@ describe('sanitizeCampaignHtml', () => {
       '<img src="/api/files/public/email_attachment%2Fabc%2Fa.png" alt="Team" width="300">';
     const out = sanitizeCampaignHtml(html);
     // Same content; sanitize-html only normalises void tags and attribute order.
-    const norm = (v: string) => v.replace(/ \/>/g, '>').replace(/<a href="([^"]*)" data-type="button">/g, '<a data-type="button" href="$1">');
+    const norm = (v: string) =>
+      v
+        .replace(/ \/>/g, '>')
+        .replace(/<a href="([^"]*)" data-type="button">/g, '<a data-type="button" href="$1">');
     expect(norm(out)).toBe(html);
   });
 
@@ -40,7 +43,9 @@ describe('sanitizeCampaignHtml', () => {
 
   it('demotes h1 and caps image width', () => {
     expect(sanitizeCampaignHtml('<h1>T</h1>')).toBe('<h2>T</h2>');
-    expect(sanitizeCampaignHtml('<img src="https://x.test/a.png" alt="" width="2000">')).toContain('width="504"');
+    expect(sanitizeCampaignHtml('<img src="https://x.test/a.png" alt="" width="2000">')).toContain(
+      'width="504"',
+    );
   });
 
   it('is idempotent', () => {
@@ -64,7 +69,9 @@ describe('emailizeCampaignHtml', () => {
     );
     expect(out).toMatch(/<p style="[^"]*font-size:16px/);
     expect(out).toContain('src="https://club.example.org/api/files/public/k.png"');
-    expect(out).toMatch(/<table role="presentation"[^>]*>.*bgcolor="#123456".*href="https:\/\/club.example.org\/pay".*Pay now/s);
+    expect(out).toMatch(
+      /<table role="presentation"[^>]*>.*bgcolor="#123456".*href="https:\/\/club.example.org\/pay".*Pay now/s,
+    );
     expect(out).toContain('color:#123456');
   });
 

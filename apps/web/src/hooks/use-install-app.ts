@@ -11,7 +11,10 @@ import {
  * `prompt` (browser dialog available), `ios` (show Add-to-Home-Screen steps),
  * `installed` or `unavailable` (show nothing).
  */
-export function useInstallApp(): { state: InstallState; install: () => Promise<boolean> } {
+export function useInstallApp(): {
+  state: InstallState
+  install: () => Promise<boolean>
+} {
   const state = React.useSyncExternalStore(
     subscribeInstall,
     getInstallState,

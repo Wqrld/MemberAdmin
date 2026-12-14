@@ -23,7 +23,10 @@ export function signupAvailability(
     return { kind: "notOpen", opensAt: activity.signupOpensAt }
   if (activity.signupClosesAt && activity.signupClosesAt < now)
     return { kind: "closed" }
-  if (activity.capacity !== null && activity.registeredCount >= activity.capacity)
+  if (
+    activity.capacity !== null &&
+    activity.registeredCount >= activity.capacity
+  )
     return activity.waitlistEnabled ? { kind: "waitlist" } : { kind: "full" }
   return {
     kind: "open",

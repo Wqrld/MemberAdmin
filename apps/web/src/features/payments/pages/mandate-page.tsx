@@ -12,7 +12,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -39,9 +44,15 @@ export function MandatePage() {
   const own = useOwnDetail()
   return (
     <div className="flex w-full max-w-2xl min-w-0 flex-col gap-5">
-      <PageHeader title={t("mandate.title")} description={t("mandate.description")} />
+      <PageHeader
+        title={t("mandate.title")}
+        description={t("mandate.description")}
+      />
       {mandate.isError ? (
-        <ErrorState error={mandate.error} onRetry={() => void mandate.refetch()} />
+        <ErrorState
+          error={mandate.error}
+          onRetry={() => void mandate.refetch()}
+        />
       ) : !mandate.data || own.isPending ? (
         <Skeleton className="h-80 w-full rounded-xl" aria-busy />
       ) : mandate.data.mandate?.status === "ACTIVE" ? (
@@ -78,7 +89,12 @@ function ActiveMandate({ data }: { data: MyMandate }) {
       <Alert>
         <CircleCheck />
         <AlertTitle className="flex items-center gap-2">
-          {t("mandate.active")} <Badge>{m.sequence === "FRST" ? t("mandate.first") : t("mandate.recurring")}</Badge>
+          {t("mandate.active")}{" "}
+          <Badge>
+            {m.sequence === "FRST"
+              ? t("mandate.first")
+              : t("mandate.recurring")}
+          </Badge>
         </AlertTitle>
         <AlertDescription>{t("mandate.activeBody")}</AlertDescription>
       </Alert>
@@ -86,7 +102,9 @@ function ActiveMandate({ data }: { data: MyMandate }) {
         {rows.map(([label, value]) => (
           <React.Fragment key={label}>
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 break-words text-right font-medium">{value}</dd>
+            <dd className="min-w-0 text-right font-medium break-words">
+              {value}
+            </dd>
           </React.Fragment>
         ))}
       </dl>
@@ -142,19 +160,16 @@ function SignForm({ data, own }: { data: MyMandate; own: OwnDetail | null }) {
   const { errors } = formState
 
   const onSubmit = form.handleSubmit((values) => {
-    sign.mutate(
-      { ...values, bic: values.bic || null } as never,
-      {
-        onSuccess: () => toast.success(t("mandate.signed")),
-        onError: (error) => {
-          const server = fieldErrors(error)
-          const known = Object.keys(server).filter((path) => path in values)
-          for (const path of known)
-            form.setError(path as keyof Values, { message: server[path] })
-          if (known.length === 0) toast.error(errorMessage(error))
-        },
-      }
-    )
+    sign.mutate({ ...values, bic: values.bic || null } as never, {
+      onSuccess: () => toast.success(t("mandate.signed")),
+      onError: (error) => {
+        const server = fieldErrors(error)
+        const known = Object.keys(server).filter((path) => path in values)
+        for (const path of known)
+          form.setError(path as keyof Values, { message: server[path] })
+        if (known.length === 0) toast.error(errorMessage(error))
+      },
+    })
   })
 
   return (
@@ -193,14 +208,18 @@ function SignForm({ data, own }: { data: MyMandate; own: OwnDetail | null }) {
         aria-label={t("mandate.authorisation")}
         className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4 text-sm"
       >
-        <h2 className="font-heading font-semibold">{t("mandate.authorisation")}</h2>
+        <h2 className="font-heading font-semibold">
+          {t("mandate.authorisation")}
+        </h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="text-muted-foreground">{t("mandate.creditor")}</dt>
           <dd className="font-medium">{data.creditor.name}</dd>
           <dt className="text-muted-foreground">{t("mandate.creditorId")}</dt>
           <dd className="font-mono">{data.creditor.creditorId}</dd>
           <dt className="text-muted-foreground">{t("mandate.reference")}</dt>
-          <dd className="text-muted-foreground">{t("mandate.referenceAfter")}</dd>
+          <dd className="text-muted-foreground">
+            {t("mandate.referenceAfter")}
+          </dd>
         </dl>
         <p>{data.consentText}</p>
         <Field orientation="horizontal" data-invalid={!!errors.consent}>

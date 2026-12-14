@@ -3,7 +3,13 @@ import { Download } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -35,9 +41,11 @@ export function JournalDownload() {
     event.preventDefault()
     const from = Date.parse(`${range.from}T00:00:00Z`)
     const to = Date.parse(`${range.to}T00:00:00Z`)
-    if (Number.isNaN(from) || Number.isNaN(to)) return setError(t("journal.required"))
+    if (Number.isNaN(from) || Number.isNaN(to))
+      return setError(t("journal.required"))
     if (to < from) return setError(t("journal.order"))
-    if ((to - from) / 86_400_000 > MAX_DAYS) return setError(t("journal.tooLong"))
+    if ((to - from) / 86_400_000 > MAX_DAYS)
+      return setError(t("journal.tooLong"))
     setError(null)
     download.mutate(range, {
       onSuccess: (filename) => toast.success(t("journal.done", { filename })),
@@ -56,14 +64,20 @@ export function JournalDownload() {
         <CardDescription>{t("journal.body")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form noValidate onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form
+          noValidate
+          onSubmit={submit}
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        >
           <Field className="sm:max-w-44">
             <FieldLabel htmlFor="journal-from">{t("journal.from")}</FieldLabel>
             <Input
               id="journal-from"
               type="date"
               value={range.from}
-              onChange={(event) => setRange({ ...range, from: event.target.value })}
+              onChange={(event) =>
+                setRange({ ...range, from: event.target.value })
+              }
             />
           </Field>
           <Field className="sm:max-w-44" data-invalid={!!error}>
@@ -73,11 +87,17 @@ export function JournalDownload() {
               type="date"
               aria-invalid={!!error}
               value={range.to}
-              onChange={(event) => setRange({ ...range, to: event.target.value })}
+              onChange={(event) =>
+                setRange({ ...range, to: event.target.value })
+              }
             />
           </Field>
           <Button type="submit" variant="outline" disabled={download.isPending}>
-            {download.isPending ? <Spinner data-icon="inline-start" /> : <Download data-icon="inline-start" />}
+            {download.isPending ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Download data-icon="inline-start" />
+            )}
             {t("journal.download")}
           </Button>
         </form>

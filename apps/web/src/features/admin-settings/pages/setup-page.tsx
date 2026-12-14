@@ -30,7 +30,10 @@ export function SetupPage() {
         }
       />
       {status.isError ? (
-        <ErrorState error={status.error} onRetry={() => void status.refetch()} />
+        <ErrorState
+          error={status.error}
+          onRetry={() => void status.refetch()}
+        />
       ) : status.isPending ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : status.data.total === 0 ? (

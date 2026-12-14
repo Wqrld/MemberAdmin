@@ -59,7 +59,13 @@ export async function loadTemplateOverrides(
 
 function toView(
   key: SystemTemplateKey,
-  rows: Array<{ locale: string; subject: string; heading: string | null; bodyHtml: string; updatedAt: Date }>,
+  rows: Array<{
+    locale: string;
+    subject: string;
+    heading: string | null;
+    bodyHtml: string;
+    updatedAt: Date;
+  }>,
 ): EmailTemplateView {
   const def = TEMPLATE_DEFINITIONS[key];
   const locales = {} as EmailTemplateView['locales'];
@@ -68,7 +74,12 @@ function toView(
     locales[locale] = {
       default: def[locale],
       override: row
-        ? { subject: row.subject, heading: row.heading ?? '', bodyHtml: row.bodyHtml, updatedAt: row.updatedAt.toISOString() }
+        ? {
+            subject: row.subject,
+            heading: row.heading ?? '',
+            bodyHtml: row.bodyHtml,
+            updatedAt: row.updatedAt.toISOString(),
+          }
         : null,
     };
   }
@@ -81,32 +92,48 @@ function toView(
   };
 }
 
-export async function listEmailTemplates(ctx: ServiceContext): Promise<{ items: EmailTemplateView[] }> {
+export async function listEmailTemplates(
+  ctx: ServiceContext,
+): Promise<{ items: EmailTemplateView[] }> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   const rows = await forTenant(ctx.tenant.id).emailTemplateOverride.findMany();
   const release = await releaseOf(ctx.tenant);
   return {
     items: (Object.keys(TEMPLATE_DEFINITIONS) as SystemTemplateKey[])
       .filter((key) => isTemplateAvailable(key, release))
-      .map((key) => toView(key, rows.filter((r) => r.key === key))),
+      .map((key) =>
+        toView(
+          key,
+          rows.filter((r) => r.key === key),
+        ),
+      ),
   };
 }
 
-export async function getEmailTemplate(ctx: ServiceContext, key: string): Promise<EmailTemplateView> {
+export async function getEmailTemplate(
+  ctx: ServiceContext,
+  key: string,
+): Promise<EmailTemplateView> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   const d = await definition(ctx, key);
   const rows = await forTenant(ctx.tenant.id).emailTemplateOverride.findMany({ where: { key } });
   return toView(d.key, rows);
 }
 
-function assertKnownVariables(key: SystemTemplateKey, texts: Array<string | null | undefined>): void {
+function assertKnownVariables(
+  key: SystemTemplateKey,
+  texts: Array<string | null | undefined>,
+): void {
   const allowed = new Set([
     ...TEMPLATE_DEFINITIONS[key].variables.map((v) => v.name),
     ...GLOBAL_TEMPLATE_VARIABLES.map((v) => v.name),
   ]);
   const unknown = findPlaceholders(texts.filter(Boolean).join('\n')).filter((n) => !allowed.has(n));
   if (unknown.length > 0) {
-    throw new ValidationError('Unknown placeholders in the template', unknown.map((name) => ({ path: name, message: 'unknown_variable' })));
+    throw new ValidationError(
+      'Unknown placeholders in the template',
+      unknown.map((name) => ({ path: name, message: 'unknown_variable' })),
+    );
   }
 }
 
@@ -161,7 +188,9 @@ export async function deleteEmailTemplate(
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   await definition(ctx, key);
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    await uow.tx.emailTemplateOverride.deleteMany({ where: { key, ...(locale ? { locale } : {}) } });
+    await uow.tx.emailTemplateOverride.deleteMany({
+      where: { key, ...(locale ? { locale } : {}) },
+    });
     await recordAudit(uow, ctx, {
       action: 'email_template.reset',
       entityType: 'EmailTemplate',
@@ -173,22 +202,46 @@ export async function deleteEmailTemplate(
 /** Sample values so an editor can see the result without sending anything. */
 function sampleVars(key: SystemTemplateKey, ctx: ServiceContext): Record<string, unknown> {
   const samples: Record<string, unknown> = {
-    first_name: 'Anna', title: 'Thursday training', when_text: 'Thursday 12 November, 19:30',
-    location: 'Sports hall', url: tenantUrl(loadEnv(), ctx.tenant, '/example'),
+    first_name: 'Anna',
+    title: 'Thursday training',
+    when_text: 'Thursday 12 November, 19:30',
+    location: 'Sports hall',
+    url: tenantUrl(loadEnv(), ctx.tenant, '/example'),
     pay_url: tenantUrl(loadEnv(), ctx.tenant, '/example'),
-    expires_in_minutes: 15, expires_in_days: 14, amount: '€ 45,00', amount_due: '€ 45,00',
-    description: 'Membership 2026', due_text: '1 December 2026', due_date: '1 December 2026',
-    end_date: '31 December 2026', approved: true, note: '', reason: '', number: '2026-0001',
-    direct_debit: false, creditor_name: ctx.tenant.name, creditor_id: 'NL00ZZZ000000000000',
-    iban: 'NL12 **** 0123', reference: 'M-0001', inviter_name: 'The board', role_names: 'Board member',
+    expires_in_minutes: 15,
+    expires_in_days: 14,
+    amount: '€ 45,00',
+    amount_due: '€ 45,00',
+    description: 'Membership 2026',
+    due_text: '1 December 2026',
+    due_date: '1 December 2026',
+    end_date: '31 December 2026',
+    approved: true,
+    note: '',
+    reason: '',
+    number: '2026-0001',
+    direct_debit: false,
+    creditor_name: ctx.tenant.name,
+    creditor_id: 'NL00ZZZ000000000000',
+    iban: 'NL12 **** 0123',
+    reference: 'M-0001',
+    inviter_name: 'The board',
+    role_names: 'Board member',
   };
-  return Object.fromEntries(TEMPLATE_DEFINITIONS[key].variables.map((v) => [v.name, samples[v.name] ?? `[${v.name}]`]));
+  return Object.fromEntries(
+    TEMPLATE_DEFINITIONS[key].variables.map((v) => [v.name, samples[v.name] ?? `[${v.name}]`]),
+  );
 }
 
 export async function previewEmailTemplate(
   ctx: ServiceContext,
   key: string,
-  input: { locale: TemplateLocale; subject?: string | undefined; heading?: string | null | undefined; bodyHtml?: string | undefined },
+  input: {
+    locale: TemplateLocale;
+    subject?: string | undefined;
+    heading?: string | null | undefined;
+    bodyHtml?: string | undefined;
+  },
 ): Promise<EmailTemplatePreview> {
   assertPermission(ctx, PERMISSIONS.SETTINGS_MANAGE);
   const d = await definition(ctx, key);
@@ -203,7 +256,10 @@ export async function previewEmailTemplate(
     heading: input.heading ?? current.heading,
     bodyHtml: input.bodyHtml ?? current.bodyHtml,
   };
-  const branding = await forTenant(ctx.tenant.id).tenantBranding.findUnique({ where: { tenantId: ctx.tenant.id }, select: { primaryColor: true } });
+  const branding = await forTenant(ctx.tenant.id).tenantBranding.findUnique({
+    where: { tenantId: ctx.tenant.id },
+    select: { primaryColor: true },
+  });
   const tctx = {
     tenantName: ctx.tenant.name,
     primaryColor: branding?.primaryColor ?? '#1d4ed8',

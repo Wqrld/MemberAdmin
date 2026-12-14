@@ -37,7 +37,11 @@ export function RecurrenceFields({
   startLocal: string
 }) {
   const { t } = useTranslation("admin-activities")
-  const occurrences = previewOccurrences(startLocal, value, value.until || undefined)
+  const occurrences = previewOccurrences(
+    startLocal,
+    value,
+    value.until || undefined
+  )
   const dayFormat = new Intl.DateTimeFormat(intlLocale(), {
     weekday: "short",
     day: "numeric",
@@ -66,7 +70,10 @@ export function RecurrenceFields({
               id="r-freq"
               value={value.frequency}
               onChange={(event) =>
-                onChange({ ...value, frequency: event.target.value as Frequency })
+                onChange({
+                  ...value,
+                  frequency: event.target.value as Frequency,
+                })
               }
             >
               {(["DAILY", "WEEKLY", "MONTHLY", "YEARLY"] as const).map((f) => (
@@ -129,9 +136,13 @@ export function RecurrenceFields({
             id="r-until"
             type="date"
             value={value.until}
-            onChange={(event) => onChange({ ...value, until: event.target.value })}
+            onChange={(event) =>
+              onChange({ ...value, until: event.target.value })
+            }
           />
-          <p className="text-xs text-muted-foreground">{t("series.untilHint")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("series.untilHint")}
+          </p>
         </div>
 
         <div className="rounded-lg border bg-muted/40 p-3" aria-live="polite">
@@ -147,7 +158,9 @@ export function RecurrenceFields({
             <ol className="mt-2 grid gap-x-4 gap-y-0.5 text-sm sm:grid-cols-2">
               {occurrences.slice(0, 10).map((occurrence) => (
                 <li key={occurrence.local} className="tabular-nums">
-                  {dayFormat.format(new Date(`${occurrence.local.slice(0, 10)}T00:00:00Z`))}{" "}
+                  {dayFormat.format(
+                    new Date(`${occurrence.local.slice(0, 10)}T00:00:00Z`)
+                  )}{" "}
                   <span className="text-muted-foreground">
                     {occurrence.local.slice(11)}
                   </span>

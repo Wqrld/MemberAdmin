@@ -8,7 +8,13 @@ import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -93,7 +99,9 @@ export function DataPage() {
                 {dpa.data.text.sections.map((section, index) => (
                   <section key={index} className="mb-4 last:mb-0">
                     <h3 className="mb-1 font-medium">{section.heading}</h3>
-                    <p className="text-sm whitespace-pre-line text-muted-foreground">{section.body}</p>
+                    <p className="text-sm whitespace-pre-line text-muted-foreground">
+                      {section.body}
+                    </p>
                   </section>
                 ))}
               </div>
@@ -118,19 +126,41 @@ export function DataPage() {
                 <CardDescription>{t("data.signBody")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+                <form
+                  noValidate
+                  onSubmit={submit}
+                  className="flex flex-col gap-4"
+                >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field>
-                      <FieldLabel htmlFor="dpa-name">{t("data.signerName")}</FieldLabel>
-                      <Input id="dpa-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+                      <FieldLabel htmlFor="dpa-name">
+                        {t("data.signerName")}
+                      </FieldLabel>
+                      <Input
+                        id="dpa-name"
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
                     </Field>
                     <Field>
-                      <FieldLabel htmlFor="dpa-title">{t("data.signerTitle")}</FieldLabel>
-                      <Input id="dpa-title" placeholder={t("data.signerTitlePlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
+                      <FieldLabel htmlFor="dpa-title">
+                        {t("data.signerTitle")}
+                      </FieldLabel>
+                      <Input
+                        id="dpa-title"
+                        placeholder={t("data.signerTitlePlaceholder")}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                      />
                     </Field>
                   </div>
                   <Field orientation="horizontal">
-                    <Checkbox id="dpa-accept" checked={accept} onCheckedChange={(c) => setAccept(c === true)} />
+                    <Checkbox
+                      id="dpa-accept"
+                      checked={accept}
+                      onCheckedChange={(c) => setAccept(c === true)}
+                    />
                     <FieldLabel htmlFor="dpa-accept" className="font-normal">
                       {t("data.accept", { version: dpa.data.currentVersion })}
                     </FieldLabel>
@@ -138,7 +168,11 @@ export function DataPage() {
                   {error ? <FieldError>{error}</FieldError> : null}
                   <div>
                     <Button type="submit" disabled={sign.isPending}>
-                      {sign.isPending ? <Spinner data-icon="inline-start" /> : <FileSignature data-icon="inline-start" />}
+                      {sign.isPending ? (
+                        <Spinner data-icon="inline-start" />
+                      ) : (
+                        <FileSignature data-icon="inline-start" />
+                      )}
                       {t("data.sign")}
                     </Button>
                   </div>
@@ -162,16 +196,22 @@ export function DataPage() {
                       <div className="min-w-0 text-sm">
                         <div className="font-medium">
                           {signature.signerName}
-                          {signature.signerTitle ? `, ${signature.signerTitle}` : ""}
+                          {signature.signerTitle
+                            ? `, ${signature.signerTitle}`
+                            : ""}
                         </div>
                         <div className="text-muted-foreground">
-                          {t("data.version", { version: signature.version })} · {fmtDateTime(signature.signedAt)}
+                          {t("data.version", { version: signature.version })} ·{" "}
+                          {fmtDateTime(signature.signedAt)}
                         </div>
                       </div>
                       <a
                         href={signature.pdfUrl}
                         download
-                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                        className={buttonVariants({
+                          variant: "outline",
+                          size: "sm",
+                        })}
                       >
                         <Download data-icon="inline-start" />
                         {t("data.pdf")}

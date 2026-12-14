@@ -21,8 +21,20 @@ export const profileRoutes = [
     () => import("./pages/notifications-page"),
     "NotificationsPage"
   ),
-  route("/profile/calendar", () => import("./pages/calendar-page"), "CalendarPage"),
-  route("/profile/security", () => import("./pages/security-page"), "SecurityPage"),
-  route("/profile/consent", () => import("./pages/consent-page"), "ConsentPage"),
+  route(
+    "/profile/calendar",
+    () => import("./pages/calendar-page"),
+    "CalendarPage"
+  ),
+  route(
+    "/profile/security",
+    () => import("./pages/security-page"),
+    "SecurityPage"
+  ),
+  route(
+    "/profile/consent",
+    () => import("./pages/consent-page"),
+    "ConsentPage"
+  ),
   route("/profile/resign", () => import("./pages/resign-page"), "ResignPage"),
 ]

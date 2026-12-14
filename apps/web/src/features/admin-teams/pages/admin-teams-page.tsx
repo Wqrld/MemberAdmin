@@ -117,7 +117,9 @@ function SeasonDialog({
               aria-invalid={!!errors.name}
               onChange={(event) => setName(event.target.value)}
             />
-            {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+            {errors.name ? (
+              <p className="text-sm text-destructive">{errors.name}</p>
+            ) : null}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
@@ -145,12 +147,23 @@ function SeasonDialog({
               />
             </div>
           </div>
-          {errors.endsOn ? <p className="-mt-2 text-sm text-destructive">{errors.endsOn}</p> : null}
+          {errors.endsOn ? (
+            <p className="-mt-2 text-sm text-destructive">{errors.endsOn}</p>
+          ) : null}
           <DialogFooter className="gap-2 sm:gap-2">
-            <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 sm:h-8"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" className="h-11 sm:h-8" disabled={createSeason.isPending}>
+            <Button
+              type="submit"
+              className="h-11 sm:h-8"
+              disabled={createSeason.isPending}
+            >
               {t("season.create")}
             </Button>
           </DialogFooter>
@@ -176,7 +189,9 @@ function NewTeamDialog({
   const { createTeam } = useTeamAdminMutations()
   const [name, setName] = React.useState("")
   const [season, setSeason] = React.useState(seasonId)
-  const [trainers, setTrainers] = React.useState<Array<{ id: string; name: string }>>([])
+  const [trainers, setTrainers] = React.useState<
+    Array<{ id: string; name: string }>
+  >([])
   const [picking, setPicking] = React.useState(false)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
 
@@ -189,7 +204,11 @@ function NewTeamDialog({
             onSubmit={(event) => {
               event.preventDefault()
               createTeam.mutate(
-                { seasonId: season, name: name.trim(), trainerIds: trainers.map((x) => x.id) },
+                {
+                  seasonId: season,
+                  name: name.trim(),
+                  trainerIds: trainers.map((x) => x.id),
+                },
                 {
                   onSuccess: (team) => {
                     toast.success(t("new.created", { name: team.name }))
@@ -222,7 +241,9 @@ function NewTeamDialog({
                 aria-invalid={!!errors.name}
                 onChange={(event) => setName(event.target.value)}
               />
-              {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+              {errors.name ? (
+                <p className="text-sm text-destructive">{errors.name}</p>
+              ) : null}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="team-new-season">{t("new.season")}</Label>
@@ -245,13 +266,22 @@ function NewTeamDialog({
                 <ul className="flex flex-wrap gap-2">
                   {trainers.map((trainer) => (
                     <li key={trainer.id}>
-                      <Badge variant="secondary" className="h-8 gap-1 pr-1 pl-2.5 text-sm">
+                      <Badge
+                        variant="secondary"
+                        className="h-8 gap-1 pr-1 pl-2.5 text-sm"
+                      >
                         {trainer.name}
                         <button
                           type="button"
-                          aria-label={t("new.removeTrainer", { name: trainer.name })}
+                          aria-label={t("new.removeTrainer", {
+                            name: trainer.name,
+                          })}
                           className="flex size-6 items-center justify-center rounded-full hover:bg-foreground/10"
-                          onClick={() => setTrainers((list) => list.filter((x) => x.id !== trainer.id))}
+                          onClick={() =>
+                            setTrainers((list) =>
+                              list.filter((x) => x.id !== trainer.id)
+                            )
+                          }
                         >
                           <X aria-hidden className="size-3.5" />
                         </button>
@@ -260,16 +290,32 @@ function NewTeamDialog({
                   ))}
                 </ul>
               ) : null}
-              <Button type="button" variant="outline" className="h-11 w-fit" onClick={() => setPicking(true)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-fit"
+                onClick={() => setPicking(true)}
+              >
                 <UserPlus aria-hidden /> {t("new.addTrainer")}
               </Button>
-              <p className="text-sm text-muted-foreground">{t("new.trainersHelp")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("new.trainersHelp")}
+              </p>
             </div>
             <DialogFooter className="gap-2 sm:gap-2">
-              <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => onOpenChange(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 sm:h-8"
+                onClick={() => onOpenChange(false)}
+              >
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" className="h-11 sm:h-8" disabled={createTeam.isPending || !name.trim()}>
+              <Button
+                type="submit"
+                className="h-11 sm:h-8"
+                disabled={createTeam.isPending || !name.trim()}
+              >
                 {t("new.create")}
               </Button>
             </DialogFooter>
@@ -323,7 +369,10 @@ function RolloverDialog({
               {
                 onSuccess: (result) => {
                   toast.success(
-                    t("rollover.done", { copied: result.copied, skipped: result.skipped })
+                    t("rollover.done", {
+                      copied: result.copied,
+                      skipped: result.skipped,
+                    })
                   )
                   onOpenChange(false)
                 },
@@ -332,7 +381,9 @@ function RolloverDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>{t("rollover.title", { name: team.name })}</DialogTitle>
+            <DialogTitle>
+              {t("rollover.title", { name: team.name })}
+            </DialogTitle>
             <DialogDescription>{t("rollover.help")}</DialogDescription>
           </DialogHeader>
           {targets.length === 0 ? (
@@ -357,22 +408,43 @@ function RolloverDialog({
                 </NativeSelect>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <Label htmlFor="roll-roster" className="flex flex-col items-start gap-0.5">
+                <Label
+                  htmlFor="roll-roster"
+                  className="flex flex-col items-start gap-0.5"
+                >
                   {t("rollover.roster", { count: team.rosterCount })}
-                  <span className="text-sm font-normal text-muted-foreground">{t("rollover.rosterHelp")}</span>
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {t("rollover.rosterHelp")}
+                  </span>
                 </Label>
-                <Switch id="roll-roster" checked={keepRoster} onCheckedChange={setKeepRoster} />
+                <Switch
+                  id="roll-roster"
+                  checked={keepRoster}
+                  onCheckedChange={setKeepRoster}
+                />
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <Label htmlFor="roll-staff" className="flex flex-col items-start gap-0.5">
+                <Label
+                  htmlFor="roll-staff"
+                  className="flex flex-col items-start gap-0.5"
+                >
                   {t("rollover.staff", { count: team.staff.length })}
                 </Label>
-                <Switch id="roll-staff" checked={keepStaff} onCheckedChange={setKeepStaff} />
+                <Switch
+                  id="roll-staff"
+                  checked={keepStaff}
+                  onCheckedChange={setKeepStaff}
+                />
               </div>
             </>
           )}
           <DialogFooter className="gap-2 sm:gap-2">
-            <Button type="button" variant="outline" className="h-11 sm:h-8" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 sm:h-8"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
             <Button
@@ -418,20 +490,30 @@ function TeamRow({
           >
             {team.name}
           </Link>
-          {team.archived ? <Badge variant="outline">{t("row.archived")}</Badge> : null}
+          {team.archived ? (
+            <Badge variant="outline">{t("row.archived")}</Badge>
+          ) : null}
           {team.warnings.includes("NO_TRAINER") ? (
-            <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+            <Badge
+              variant="outline"
+              className="border-amber-500/50 text-amber-700 dark:text-amber-300"
+            >
               <TriangleAlert aria-hidden /> {t("row.noTrainer")}
             </Badge>
           ) : null}
           {team.warnings.includes("EMPTY_ROSTER") ? (
-            <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+            <Badge
+              variant="outline"
+              className="border-amber-500/50 text-amber-700 dark:text-amber-300"
+            >
               <TriangleAlert aria-hidden /> {t("row.emptyRoster")}
             </Badge>
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">
-          {trainers.length > 0 ? trainers.map((x) => x.displayName).join(", ") : t("row.noTrainerName")}
+          {trainers.length > 0
+            ? trainers.map((x) => x.displayName).join(", ")
+            : t("row.noTrainerName")}
           {" · "}
           {t("row.players", { count: team.rosterCount })}
         </p>
@@ -446,7 +528,12 @@ function TeamRow({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon" className="size-10" aria-label={t("row.menu", { name: team.name })} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10"
+              aria-label={t("row.menu", { name: team.name })}
+            />
           }
         >
           <MoreHorizontal />
@@ -458,13 +545,18 @@ function TeamRow({
           {team.archived ? (
             <DropdownMenuItem
               onClick={() =>
-                mutations.restore.mutate(undefined, { onSuccess: () => toast.success(t("row.restored")) })
+                mutations.restore.mutate(undefined, {
+                  onSuccess: () => toast.success(t("row.restored")),
+                })
               }
             >
               <ArchiveRestore /> {t("row.restore")}
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem variant="destructive" onClick={() => setArchiving(true)}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setArchiving(true)}
+            >
               <Archive /> {t("row.archive")}
             </DropdownMenuItem>
           )}
@@ -501,9 +593,14 @@ export function AdminTeamsPage() {
   const { timezone } = useTenant()
 
   const list = seasons.data ?? []
-  const current = list.find((s) => s.id === chosen) ?? list.find((s) => s.isCurrent) ?? list[0]
+  const current =
+    list.find((s) => s.id === chosen) ??
+    list.find((s) => s.isCurrent) ??
+    list[0]
   const teams = useTeamList(current?.id, !!current)
-  const attention = (teams.data ?? []).filter((x) => !x.archived && x.warnings.length > 0)
+  const attention = (teams.data ?? []).filter(
+    (x) => !x.archived && x.warnings.length > 0
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 md:p-6">
@@ -513,7 +610,11 @@ export function AdminTeamsPage() {
         actions={
           current ? (
             <>
-              <Button variant="outline" className="h-11 sm:h-8" onClick={() => setNewSeason(true)}>
+              <Button
+                variant="outline"
+                className="h-11 sm:h-8"
+                onClick={() => setNewSeason(true)}
+              >
                 <CalendarRange aria-hidden /> {t("season.new")}
               </Button>
               <Button className="h-11 sm:h-8" onClick={() => setNewTeam(true)}>
@@ -527,7 +628,10 @@ export function AdminTeamsPage() {
       {seasons.isPending ? (
         <Skeleton className="h-48 w-full" />
       ) : seasons.isError ? (
-        <ErrorState error={seasons.error} onRetry={() => void seasons.refetch()} />
+        <ErrorState
+          error={seasons.error}
+          onRetry={() => void seasons.refetch()}
+        />
       ) : !current ? (
         <EmptyState
           icon={CalendarRange}
@@ -541,13 +645,18 @@ export function AdminTeamsPage() {
                 onClick={() => {
                   const year = academicYear()
                   createSeason.mutate(year, {
-                    onSuccess: () => toast.success(t("season.created", { name: year.name })),
+                    onSuccess: () =>
+                      toast.success(t("season.created", { name: year.name })),
                   })
                 }}
               >
                 {t("start.create", { name: academicYear().name })}
               </Button>
-              <Button variant="outline" className="h-11" onClick={() => setNewSeason(true)}>
+              <Button
+                variant="outline"
+                className="h-11"
+                onClick={() => setNewSeason(true)}
+              >
                 {t("start.custom")}
               </Button>
             </div>
@@ -570,8 +679,8 @@ export function AdminTeamsPage() {
               ))}
             </NativeSelect>
             <p className="text-sm text-muted-foreground">
-              {formatDate(new Date(`${current.startsOn}T12:00:00Z`), timezone)} –{" "}
-              {formatDate(new Date(`${current.endsOn}T12:00:00Z`), timezone)}
+              {formatDate(new Date(`${current.startsOn}T12:00:00Z`), timezone)}{" "}
+              – {formatDate(new Date(`${current.endsOn}T12:00:00Z`), timezone)}
             </p>
           </div>
 
@@ -580,7 +689,10 @@ export function AdminTeamsPage() {
               role="status"
               className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm"
             >
-              <TriangleAlert aria-hidden className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <TriangleAlert
+                aria-hidden
+                className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
+              />
               {t("attention", { count: attention.length })}
             </p>
           ) : null}
@@ -588,7 +700,10 @@ export function AdminTeamsPage() {
           {teams.isPending ? (
             <Skeleton className="h-48 w-full" />
           ) : teams.isError ? (
-            <ErrorState error={teams.error} onRetry={() => void teams.refetch()} />
+            <ErrorState
+              error={teams.error}
+              onRetry={() => void teams.refetch()}
+            />
           ) : teams.data.length === 0 ? (
             <EmptyState
               icon={Users}
@@ -603,7 +718,11 @@ export function AdminTeamsPage() {
           ) : (
             <ul className="flex flex-col gap-2">
               {teams.data.map((team) => (
-                <TeamRow key={team.id} team={team} onRollover={() => setRolling(team)} />
+                <TeamRow
+                  key={team.id}
+                  team={team}
+                  onRollover={() => setRolling(team)}
+                />
               ))}
             </ul>
           )}
@@ -611,7 +730,11 @@ export function AdminTeamsPage() {
       )}
 
       {newSeason ? (
-        <SeasonDialog seasons={list} open onOpenChange={(open) => !open && setNewSeason(false)} />
+        <SeasonDialog
+          seasons={list}
+          open
+          onOpenChange={(open) => !open && setNewSeason(false)}
+        />
       ) : null}
       {newTeam && current ? (
         <NewTeamDialog

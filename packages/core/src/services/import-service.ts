@@ -127,7 +127,8 @@ export async function createImport(
   const presetFeature = IMPORT_PRESET_FEATURES[input.preset];
   if (presetFeature) await assertFeature(ctx.tenant, presetFeature);
   if (input.body.length === 0) throw new ValidationError('The file is empty');
-  if (input.body.length > MAX_IMPORT_BYTES) throw new ValidationError('The file is too large (10 MB max)');
+  if (input.body.length > MAX_IMPORT_BYTES)
+    throw new ValidationError('The file is too large (10 MB max)');
 
   const sheet = await parseSpreadsheet(input.body, input.filename, input.sheet);
   const mapping = suggestMapping(sheet.headers, input.preset);
@@ -207,7 +208,10 @@ export async function saveImportMapping(
 ): Promise<ImportJobView> {
   assertPermission(ctx, PERMISSIONS.MEMBERS_WRITE);
   return withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const job = await uow.tx.importJob.findFirst({ where: { id }, select: { status: true, headers: true } });
+    const job = await uow.tx.importJob.findFirst({
+      where: { id },
+      select: { status: true, headers: true },
+    });
     if (!job) throw new NotFoundError('Import');
     if (!['UPLOADED', 'VALIDATED'].includes(job.status)) {
       throw new ConflictError('import.locked', 'This import has already been committed');
@@ -215,7 +219,9 @@ export async function saveImportMapping(
     const headers = new Set(job.headers as string[]);
     for (const column of Object.keys(input.mapping)) {
       if (!headers.has(column)) {
-        throw new ValidationError('Unknown column', [{ path: `mapping.${column}`, message: 'Not a column in the file' }]);
+        throw new ValidationError('Unknown column', [
+          { path: `mapping.${column}`, message: 'Not a column in the file' },
+        ]);
       }
     }
     // Changing the mapping invalidates the dry run.
@@ -233,22 +239,37 @@ export async function saveImportMapping(
   });
 }
 
-async function loadSheet(ctx: { tenantId: string }, job: { fileId: string; filename: string; sheet: string | null }) {
+async function loadSheet(
+  ctx: { tenantId: string },
+  job: { fileId: string; filename: string; sheet: string | null },
+) {
   const file = await forTenant(ctx.tenantId).fileObject.findFirst({
     where: { id: job.fileId },
     select: { storageKey: true, deletedAt: true },
   });
-  if (!file || file.deletedAt) throw new ConflictError('import.file_gone', 'The uploaded file is no longer stored; upload it again');
+  if (!file || file.deletedAt)
+    throw new ConflictError(
+      'import.file_gone',
+      'The uploaded file is no longer stored; upload it again',
+    );
   const body = await ports.storage().get(file.storageKey);
   return parseSpreadsheet(body, job.filename, job.sheet ?? undefined);
 }
 
-function assertImportAllowed(ctx: ServiceContext, mapping: ImportMapping, options: ImportOptions): void {
+function assertImportAllowed(
+  ctx: ServiceContext,
+  mapping: ImportMapping,
+  options: ImportOptions,
+): void {
   assertPermission(ctx, PERMISSIONS.MEMBERS_WRITE);
   if (Object.values(mapping).includes('tier') || options.defaultTierId) {
     assertPermission(ctx, PERMISSIONS.MEMBERSHIPS_MANAGE);
   }
-  if (options.defaultGroupId || options.createMissingGroups || Object.values(mapping).includes('groups')) {
+  if (
+    options.defaultGroupId ||
+    options.createMissingGroups ||
+    Object.values(mapping).includes('groups')
+  ) {
     assertPermission(ctx, PERMISSIONS.GROUPS_WRITE);
   }
 }
@@ -259,7 +280,15 @@ export async function dryRunImport(ctx: ServiceContext, id: string): Promise<Imp
   const db = forTenant(ctx.tenant.id);
   const job = await db.importJob.findFirst({
     where: { id },
-    select: { id: true, fileId: true, filename: true, sheet: true, status: true, mapping: true, options: true },
+    select: {
+      id: true,
+      fileId: true,
+      filename: true,
+      sheet: true,
+      status: true,
+      mapping: true,
+      options: true,
+    },
   });
   if (!job) throw new NotFoundError('Import');
   if (!['UPLOADED', 'VALIDATED'].includes(job.status)) {
@@ -276,7 +305,11 @@ export async function dryRunImport(ctx: ServiceContext, id: string): Promise<Imp
 
   const row = await db.importJob.update({
     where: { id },
-    data: { status: 'VALIDATED', report: report as unknown as Prisma.InputJsonValue, totalRows: sheet.rows.length },
+    data: {
+      status: 'VALIDATED',
+      report: report as unknown as Prisma.InputJsonValue,
+      totalRows: sheet.rows.length,
+    },
     select,
   });
   return toView(row);
@@ -285,12 +318,24 @@ export async function dryRunImport(ctx: ServiceContext, id: string): Promise<Imp
 async function assertOptionTargets(tenantId: string, options: ImportOptions): Promise<void> {
   const db = forTenant(tenantId);
   if (options.defaultTierId) {
-    const tier = await db.membershipTier.findFirst({ where: { id: options.defaultTierId, archivedAt: null }, select: { id: true } });
-    if (!tier) throw new ValidationError('Unknown default membership type', [{ path: 'options.defaultTierId', message: 'Not found' }]);
+    const tier = await db.membershipTier.findFirst({
+      where: { id: options.defaultTierId, archivedAt: null },
+      select: { id: true },
+    });
+    if (!tier)
+      throw new ValidationError('Unknown default membership type', [
+        { path: 'options.defaultTierId', message: 'Not found' },
+      ]);
   }
   if (options.defaultGroupId) {
-    const group = await db.memberGroup.findFirst({ where: { id: options.defaultGroupId }, select: { id: true } });
-    if (!group) throw new ValidationError('Unknown default group', [{ path: 'options.defaultGroupId', message: 'Not found' }]);
+    const group = await db.memberGroup.findFirst({
+      where: { id: options.defaultGroupId },
+      select: { id: true },
+    });
+    if (!group)
+      throw new ValidationError('Unknown default group', [
+        { path: 'options.defaultGroupId', message: 'Not found' },
+      ]);
   }
 }
 
@@ -302,22 +347,40 @@ export async function commitImport(
 ): Promise<ImportJobView> {
   assertPermission(ctx, PERMISSIONS.MEMBERS_WRITE);
   return withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const job = await uow.tx.importJob.findFirst({ where: { id }, select: { status: true, mapping: true, options: true, report: true } });
+    const job = await uow.tx.importJob.findFirst({
+      where: { id },
+      select: { status: true, mapping: true, options: true, report: true },
+    });
     if (!job) throw new NotFoundError('Import');
     if (job.status !== 'VALIDATED' || !job.report) {
-      throw new ConflictError('import.not_validated', 'Run a dry run of the current mapping before committing');
+      throw new ConflictError(
+        'import.not_validated',
+        'Run a dry run of the current mapping before committing',
+      );
     }
     assertImportAllowed(ctx, job.mapping as ImportMapping, importOptionsSchema.parse(job.options));
     const report = job.report as unknown as ImportReport;
     if (report.errorRows > 0 && !input.skipInvalidRows) {
-      throw new ConflictError('import.has_errors', `${report.errorRows} rows have errors; fix the file or commit with skipInvalidRows`);
+      throw new ConflictError(
+        'import.has_errors',
+        `${report.errorRows} rows have errors; fix the file or commit with skipInvalidRows`,
+      );
     }
-    const row = await uow.tx.importJob.update({ where: { id }, data: { status: 'QUEUED', processedRows: 0, result: Prisma.DbNull }, select });
+    const row = await uow.tx.importJob.update({
+      where: { id },
+      data: { status: 'QUEUED', processedRows: 0, result: Prisma.DbNull },
+      select,
+    });
     await recordAudit(uow, ctx, {
       action: 'import.committed',
       entityType: 'ImportJob',
       entityId: id,
-      after: { create: report.create, update: report.update, skip: report.skip, errorRows: report.errorRows },
+      after: {
+        create: report.create,
+        update: report.update,
+        skip: report.skip,
+        errorRows: report.errorRows,
+      },
     });
     uow.afterCommit(() => enqueue('imports', { tenantId: ctx.tenant.id, importJobId: id }));
     return toView(row);
@@ -326,7 +389,13 @@ export async function commitImport(
 
 // --- Commit (runs in the worker) ----------------------------------------------
 
-const emptyResult = (): ImportCommitResult => ({ created: 0, updated: 0, skipped: 0, failed: 0, failures: [] });
+const emptyResult = (): ImportCommitResult => ({
+  created: 0,
+  updated: 0,
+  skipped: 0,
+  failed: 0,
+  failures: [],
+});
 
 /**
  * Applies a queued import. Safe to retry: it resumes from `processedRows`
@@ -338,7 +407,18 @@ export async function runImportCommit(tenantId: string, importJobId: string): Pr
   const db = forTenant(tenantId);
   const job = await db.importJob.findFirst({
     where: { id: importJobId },
-    select: { id: true, fileId: true, filename: true, sheet: true, status: true, mapping: true, options: true, processedRows: true, result: true, requestedById: true },
+    select: {
+      id: true,
+      fileId: true,
+      filename: true,
+      sheet: true,
+      status: true,
+      mapping: true,
+      options: true,
+      processedRows: true,
+      result: true,
+      requestedById: true,
+    },
   });
   if (!job) {
     logger.warn({ tenantId, importJobId }, 'import job vanished before running');
@@ -347,12 +427,23 @@ export async function runImportCommit(tenantId: string, importJobId: string): Pr
   if (job.status === 'COMPLETED' || job.status === 'FAILED') return;
   if (job.status !== 'QUEUED' && job.status !== 'RUNNING') return;
 
-  await db.importJob.update({ where: { id: job.id }, data: { status: 'RUNNING', startedAt: new Date() } });
+  await db.importJob.update({
+    where: { id: job.id },
+    data: { status: 'RUNNING', startedAt: new Date() },
+  });
 
   try {
     const tenant = await systemClient().tenant.findUniqueOrThrow({
       where: { id: tenantId },
-      select: { id: true, slug: true, name: true, timezone: true, locale: true, currency: true, requiresApproval: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        timezone: true,
+        locale: true,
+        currency: true,
+        requiresApproval: true,
+      },
     });
     const ctx: ServiceContext = {
       ...systemContext(tenant, `import:${job.id}`),
@@ -378,19 +469,30 @@ export async function runImportCommit(tenantId: string, importJobId: string): Pr
         } catch (error) {
           result.failed++;
           if (result.failures.length < 200) {
-            result.failures.push({ row: row.row, message: error instanceof Error ? error.message : 'unknown error' });
+            result.failures.push({
+              row: row.row,
+              message: error instanceof Error ? error.message : 'unknown error',
+            });
           }
         }
       }
       await db.importJob.update({
         where: { id: job.id },
-        data: { processedRows: Math.min(start + CHUNK, rows.length), result: result as unknown as Prisma.InputJsonValue },
+        data: {
+          processedRows: Math.min(start + CHUNK, rows.length),
+          result: result as unknown as Prisma.InputJsonValue,
+        },
       });
     }
 
     await db.importJob.update({
       where: { id: job.id },
-      data: { status: 'COMPLETED', completedAt: new Date(), processedRows: rows.length, result: result as unknown as Prisma.InputJsonValue },
+      data: {
+        status: 'COMPLETED',
+        completedAt: new Date(),
+        processedRows: rows.length,
+        result: result as unknown as Prisma.InputJsonValue,
+      },
     });
     await withTenantTransaction(tenantId, (uow) =>
       recordAudit(uow, ctx, {
@@ -413,9 +515,15 @@ export async function runImportCommit(tenantId: string, importJobId: string): Pr
 
 async function discardImportFile(tenantId: string, fileId: string): Promise<void> {
   const db = forTenant(tenantId);
-  const file = await db.fileObject.findFirst({ where: { id: fileId }, select: { storageKey: true } });
+  const file = await db.fileObject.findFirst({
+    where: { id: fileId },
+    select: { storageKey: true },
+  });
   if (!file) return;
-  await ports.storage().delete(file.storageKey).catch((error: unknown) => logger.warn({ err: error }, 'could not delete import file'));
+  await ports
+    .storage()
+    .delete(file.storageKey)
+    .catch((error: unknown) => logger.warn({ err: error }, 'could not delete import file'));
   await db.fileObject.update({ where: { id: fileId }, data: { deletedAt: new Date() } });
 }
 
@@ -427,7 +535,11 @@ async function ensureGroups(
 ): Promise<void> {
   for (const name of names) {
     if (lookups.groups.has(foldName(name))) continue;
-    const base = foldName(name).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'group';
+    const base =
+      foldName(name)
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 70) || 'group';
     let slug = base;
     for (let n = 2; lookups.groups.has(slug); n++) slug = `${base}-${n}`;
     const group = await withTenantTransaction(ctx.tenant.id, async (uow) => {
@@ -493,10 +605,28 @@ async function commitRow(
       await uow.tx.notificationPreference.create({ data: { memberId, tenantId: ctx.tenant.id } });
       // History with real dates, so `as_of` queries on migrated data make sense.
       if (joinedAt && current && status !== 'ACTIVE') {
-        await recordStatusChange(uow, ctx, { memberId, from: null, to: 'ACTIVE', reason, effectiveAt: joinedAt });
-        await recordStatusChange(uow, ctx, { memberId, from: 'ACTIVE', to: status, reason, effectiveAt: row.leftAt ?? new Date() });
+        await recordStatusChange(uow, ctx, {
+          memberId,
+          from: null,
+          to: 'ACTIVE',
+          reason,
+          effectiveAt: joinedAt,
+        });
+        await recordStatusChange(uow, ctx, {
+          memberId,
+          from: 'ACTIVE',
+          to: status,
+          reason,
+          effectiveAt: row.leftAt ?? new Date(),
+        });
       } else {
-        await recordStatusChange(uow, ctx, { memberId, from: null, to: status, reason, effectiveAt: joinedAt ?? undefined });
+        await recordStatusChange(uow, ctx, {
+          memberId,
+          from: null,
+          to: status,
+          reason,
+          effectiveAt: joinedAt ?? undefined,
+        });
       }
       await assignDefaultRole(uow, ctx, memberId);
       uow.publish({ type: 'member.created', payload: { memberId, email: row.email, status } });
@@ -524,18 +654,30 @@ async function commitRow(
         action: 'member.updated_by_import',
         entityType: 'Member',
         entityId: memberId,
-        after: { fields: Object.keys(patch).map((k) => (k === 'ibanEncrypted' || k === 'ibanHash' ? 'iban' : k)) },
+        after: {
+          fields: Object.keys(patch).map((k) =>
+            k === 'ibanEncrypted' || k === 'ibanHash' ? 'iban' : k,
+          ),
+        },
       });
     }
 
-    if (Object.keys(row.customFields).length > 0) await applyCustomFields(uow, ctx, memberId, row.customFields);
+    if (Object.keys(row.customFields).length > 0)
+      await applyCustomFields(uow, ctx, memberId, row.customFields);
 
     const names = [...row.groupNames];
     for (const name of names) {
       const id = lookups.groups.get(foldName(name));
       if (id) await addMemberToGroup(uow, ctx, memberId, id, row.joinedAt ?? new Date());
     }
-    if (options.defaultGroupId) await addMemberToGroup(uow, ctx, memberId, options.defaultGroupId, row.joinedAt ?? new Date());
+    if (options.defaultGroupId)
+      await addMemberToGroup(
+        uow,
+        ctx,
+        memberId,
+        options.defaultGroupId,
+        row.joinedAt ?? new Date(),
+      );
 
     if (row.tierId) {
       const live = await uow.tx.membership.findFirst({
@@ -544,19 +686,33 @@ async function commitRow(
       });
       if (!live) {
         // Migrated members are already paid up: start the membership without raising a charge.
-        const membership = await startMembership(uow, ctx, memberId, row.tierId, row.joinedAt ?? new Date());
-        await uow.tx.membership.update({ where: { id: membership.id }, data: { status: 'ACTIVE' } });
+        const membership = await startMembership(
+          uow,
+          ctx,
+          memberId,
+          row.tierId,
+          row.joinedAt ?? new Date(),
+        );
+        await uow.tx.membership.update({
+          where: { id: membership.id },
+          data: { status: 'ACTIVE' },
+        });
       }
     }
 
     if (row.note) {
       await uow.tx.memberNote.create({
-        data: { tenantId: ctx.tenant.id, memberId, authorId: null, authorLabel: 'Import', body: row.note.slice(0, 5000) },
+        data: {
+          tenantId: ctx.tenant.id,
+          memberId,
+          authorId: null,
+          authorLabel: 'Import',
+          body: row.note.slice(0, 5000),
+        },
       });
     }
     return outcome;
   });
 }
 
-const foldName = (v: string) =>
-  v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const foldName = (v: string) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

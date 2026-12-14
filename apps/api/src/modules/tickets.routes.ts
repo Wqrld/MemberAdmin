@@ -107,7 +107,9 @@ export function ticketRoutes(): Router {
     validateParams(idParamSchema),
     validateBody(createTicketTypeSchema),
     handler(async (req, res) => {
-      res.status(201).json(await createTicketType(requireContext(req).ctx, req.params.id!, req.body));
+      res
+        .status(201)
+        .json(await createTicketType(requireContext(req).ctx, req.params.id!, req.body));
     }),
   );
 

@@ -29,10 +29,10 @@ from the client.** Three consequences run through the whole frontend:
 
 One ingress per tenant hostname, routing **by path**:
 
-| Path                                              | Upstream          |
-| ------------------------------------------------- | ----------------- |
-| `/api/*`, `/provisioning/*`, `/webhooks/*`, `/healthz`, `/readyz` | API container     |
-| everything else                                   | web container (nginx, SPA fallback to `index.html`) |
+| Path                                                              | Upstream                                            |
+| ----------------------------------------------------------------- | --------------------------------------------------- |
+| `/api/*`, `/provisioning/*`, `/webhooks/*`, `/healthz`, `/readyz` | API container                                       |
+| everything else                                                   | web container (nginx, SPA fallback to `index.html`) |
 
 Same origin, so the `ma_session` cookie (`httpOnly`, `sameSite=lax`) is
 first-party and the CORS config in `app.ts` is never exercised in production —
@@ -92,7 +92,7 @@ falls through to the "unknown association" page.
 `lazyRouteComponent` for per-route code splitting.
 
 The deciding factor is search params. Nine admin pages are filtered tables whose
-filter state *is* a contract schema — `memberListQuerySchema`,
+filter state _is_ a contract schema — `memberListQuerySchema`,
 `activityListQuerySchema`, `auditListQuerySchema`, `campaignListQuerySchema`,
 `apiKeyListQuerySchema`, and the four `*ListQuerySchema`s in `structure.ts`.
 TanStack Router validates and types search params per route, so:
@@ -100,16 +100,15 @@ TanStack Router validates and types search params per route, so:
 ```ts
 export const membersRoute = createRoute({
   path: '/admin/members',
-  validateSearch: memberListQuerySchema,           // the contract, unmodified
+  validateSearch: memberListQuerySchema, // the contract, unmodified
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) =>
-    context.queryClient.ensureQueryData(membersQuery(deps)),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(membersQuery(deps)),
   beforeLoad: requirePermission(PERMISSIONS.MEMBERS_READ),
 });
 ```
 
 That one binding gives deep-linkable, back-button-correct, type-safe filter state
-whose parsed object is *already* the exact request payload. With any other router
+whose parsed object is _already_ the exact request payload. With any other router
 this is a hand-written hook per table plus a cast.
 
 Secondary reasons: `beforeLoad` is the natural place for the permission guard
@@ -238,17 +237,17 @@ stable, serialisable key segment.
 
 The non-obvious ones are worth writing down once, because they cross features:
 
-| Mutation                                             | Invalidate                                                              |
-| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| Mutation                                              | Invalidate                                                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `POST /activities/:id/signups`, `DELETE …/signups/me` | activity detail + activity lists + **`billing.charges.me`** (a paid activity opens a charge) |
-| `POST /members/:id/decision`                          | member detail + **all** member lists (status filters) + admin overview counts |
-| `PATCH /members/:id`                                  | member detail + member lists + audit                                    |
-| `POST /activities/:id/publish` / `/cancel`            | activity detail + activity lists (+ member agenda)                      |
-| `POST /billing/payments/manual`, `…/refund`           | member detail + charges + audit                                         |
-| `PATCH /settings`, `PATCH /settings/branding`         | **bootstrap** — then re-run the theme pipeline (§6)                     |
-| sponsor / tier CRUD                                   | own list + **bootstrap** (both appear in the bootstrap payload)         |
-| `POST /campaigns/:id/send`                            | campaign list                                                           |
-| role / group / custom-field CRUD                      | own list; member detail if it could change a member's badges            |
+| `POST /members/:id/decision`                          | member detail + **all** member lists (status filters) + admin overview counts                |
+| `PATCH /members/:id`                                  | member detail + member lists + audit                                                         |
+| `POST /activities/:id/publish` / `/cancel`            | activity detail + activity lists (+ member agenda)                                           |
+| `POST /billing/payments/manual`, `…/refund`           | member detail + charges + audit                                                              |
+| `PATCH /settings`, `PATCH /settings/branding`         | **bootstrap** — then re-run the theme pipeline (§6)                                          |
+| sponsor / tier CRUD                                   | own list + **bootstrap** (both appear in the bootstrap payload)                              |
+| `POST /campaigns/:id/send`                            | campaign list                                                                                |
+| role / group / custom-field CRUD                      | own list; member detail if it could change a member's badges                                 |
 
 Optimistic updates only where they earn it: notification and webhook-active
 toggles (plain optimistic with rollback), and **activity signup** — which is the
@@ -305,14 +304,14 @@ route component renders — there is no "flash of admin UI" to suppress.
 (`apps/api/src/middleware/auth.ts:71`), not 401. The api-client interceptor must
 therefore branch on `code`, never on status alone:
 
-| Response                        | Behaviour                                                  |
-| ------------------------------- | ---------------------------------------------------------- |
-| `401 unauthenticated`           | drop `me`, redirect to `/login` with `redirectTo`           |
-| `403 mfa_required`              | redirect to `/login/mfa` — **not** a logout                 |
-| `403 missing_permission`        | 403 page; keep the session; never log out                   |
-| `404 unknown_host` (bootstrap)  | "unknown association" page                                  |
-| `429 rate_limited`              | toast using `retryAfterSeconds`, keep the form filled       |
-| `404` on a detail route         | route-level not-found, not a toast                          |
+| Response                       | Behaviour                                             |
+| ------------------------------ | ----------------------------------------------------- |
+| `401 unauthenticated`          | drop `me`, redirect to `/login` with `redirectTo`     |
+| `403 mfa_required`             | redirect to `/login/mfa` — **not** a logout           |
+| `403 missing_permission`       | 403 page; keep the session; never log out             |
+| `404 unknown_host` (bootstrap) | "unknown association" page                            |
+| `429 rate_limited`             | toast using `retryAfterSeconds`, keep the form filled |
+| `404` on a detail route        | route-level not-found, not a toast                    |
 
 ### Flows
 
@@ -411,12 +410,12 @@ one flag:
 
 - map `error.code` → a localised string in the `common` namespace, falling back
   to the server's `message` for codes not yet mapped;
-- call `z.setErrorMap()` at startup so zod's *built-in* issues (required, too
+- call `z.setErrorMap()` at startup so zod's _built-in_ issues (required, too
   small, invalid email) are localised without touching contracts.
 
 The flag: custom `message:` strings written into the contracts ("Use at least 12
 characters", "A paid activity needs a price") stay English unless mapped by
-field path client-side. Fully localised validation would mean message *keys* in
+field path client-side. Fully localised validation would mean message _keys_ in
 `packages/contracts` — a backend change, so it is listed as a decision rather
 than worked around. Localised transactional email is the same story.
 
@@ -448,7 +447,7 @@ responsive afterthought:
 - The approvals queue and finance screens are fully usable on a phone — the
   queue in particular is a "on the tram after a board meeting" task.
 
-*Suggestion (not requested):* a web app manifest plus install prompt is roughly
+_Suggestion (not requested):_ a web app manifest plus install prompt is roughly
 an afternoon and makes the member-facing app feel native on a phone home screen.
 Full offline support is **not** proposed — the data is too write-heavy and too
 sensitive to cache on device.
@@ -466,7 +465,7 @@ prevent both flash and jank on fast connections.
 
 **Empty.** The `Empty` component, always carrying the action that resolves it
 ("No activities yet → Create the first one"). Distinguish two cases explicitly:
-*nothing exists yet* (offer creation) versus *nothing matches these filters*
+_nothing exists yet_ (offer creation) versus _nothing matches these filters_
 (offer "clear filters"). Conflating them is the single most common way a data
 table feels broken.
 

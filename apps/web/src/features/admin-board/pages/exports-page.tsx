@@ -10,7 +10,13 @@ import { PageHeader } from "@/components/page-header"
 import { ResponsiveList } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { fmtDateTime } from "@/features/admin-members/lib"
@@ -34,7 +40,8 @@ export function ExportsPage() {
     { kind: "SIGNUPS", allowed: can(PERMISSIONS.SIGNUPS_READ) },
     {
       kind: "FULL",
-      allowed: can(PERMISSIONS.SETTINGS_MANAGE) && can(PERMISSIONS.MEMBERS_EXPORT),
+      allowed:
+        can(PERMISSIONS.SETTINGS_MANAGE) && can(PERMISSIONS.MEMBERS_EXPORT),
     },
   ]
 
@@ -50,17 +57,26 @@ export function ExportsPage() {
       id: "kind",
       header: t("exports.kind"),
       meta: { mobile: "title" },
-      cell: ({ row }) => <span className="font-medium">{t(`exports.kinds.${row.original.kind}.name`, { defaultValue: row.original.kind })}</span>,
+      cell: ({ row }) => (
+        <span className="font-medium">
+          {t(`exports.kinds.${row.original.kind}.name`, {
+            defaultValue: row.original.kind,
+          })}
+        </span>
+      ),
     },
     {
       id: "status",
       header: t("exports.status"),
       cell: ({ row }) => (
         <Badge variant={statusVariant(row.original.status)} className="gap-1">
-          {row.original.status === "PENDING" || row.original.status === "RUNNING" ? (
+          {row.original.status === "PENDING" ||
+          row.original.status === "RUNNING" ? (
             <Spinner className="size-3" />
           ) : null}
-          {t(`exports.statuses.${row.original.status}`, { defaultValue: row.original.status })}
+          {t(`exports.statuses.${row.original.status}`, {
+            defaultValue: row.original.status,
+          })}
         </Badge>
       ),
     },
@@ -90,27 +106,44 @@ export function ExportsPage() {
             {t("exports.download")}
           </a>
         ) : row.original.status === "FAILED" ? (
-          <span className="text-xs text-destructive">{row.original.error ?? t("exports.failed")}</span>
-        ) : row.original.expiresAt && new Date(row.original.expiresAt) < new Date() ? (
-          <span className="text-xs text-muted-foreground">{t("exports.expired")}</span>
+          <span className="text-xs text-destructive">
+            {row.original.error ?? t("exports.failed")}
+          </span>
+        ) : row.original.expiresAt &&
+          new Date(row.original.expiresAt) < new Date() ? (
+          <span className="text-xs text-muted-foreground">
+            {t("exports.expired")}
+          </span>
         ) : null,
     },
   ]
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-6">
-      <PageHeader title={t("exports.title")} description={t("exports.description")} />
+      <PageHeader
+        title={t("exports.title")}
+        description={t("exports.description")}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         {kinds
           .filter((entry) => entry.allowed)
           .map(({ kind }) => (
-            <Card key={kind} className={kind === "FULL" ? "sm:col-span-2" : undefined}>
+            <Card
+              key={kind}
+              className={kind === "FULL" ? "sm:col-span-2" : undefined}
+            >
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  {kind === "FULL" ? <Archive className="size-4" /> : <FileDown className="size-4" />}
+                  {kind === "FULL" ? (
+                    <Archive className="size-4" />
+                  ) : (
+                    <FileDown className="size-4" />
+                  )}
                   {t(`exports.kinds.${kind}.name`)}
                 </CardTitle>
-                <CardDescription>{t(`exports.kinds.${kind}.body`)}</CardDescription>
+                <CardDescription>
+                  {t(`exports.kinds.${kind}.body`)}
+                </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-wrap items-center gap-3">
                 {kind === "FULL" ? (
@@ -118,7 +151,9 @@ export function ExportsPage() {
                     <NativeSelect
                       aria-label={t("exports.format")}
                       value={format}
-                      onChange={(event) => setFormat(event.target.value as "csv" | "xlsx")}
+                      onChange={(event) =>
+                        setFormat(event.target.value as "csv" | "xlsx")
+                      }
                     >
                       <option value="csv">{t("exports.formats.csv")}</option>
                       <option value="xlsx">{t("exports.formats.xlsx")}</option>
@@ -150,7 +185,13 @@ export function ExportsPage() {
         hasNextPage={query.hasNextPage}
         isFetchingNextPage={query.isFetchingNextPage}
         onLoadMore={() => void query.fetchNextPage()}
-        empty={<EmptyState icon={Archive} title={t("exports.none")} description={t("exports.noneBody")} />}
+        empty={
+          <EmptyState
+            icon={Archive}
+            title={t("exports.none")}
+            description={t("exports.noneBody")}
+          />
+        }
       />
     </div>
   )

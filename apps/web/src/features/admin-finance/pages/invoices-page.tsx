@@ -83,7 +83,9 @@ export function InvoicesPage() {
         header: t("invoices.colNumber"),
         meta: { mobile: "title" },
         cell: ({ row }) => (
-          <span className="font-medium tabular-nums">{row.original.number}</span>
+          <span className="font-medium tabular-nums">
+            {row.original.number}
+          </span>
         ),
       },
       {
@@ -103,7 +105,9 @@ export function InvoicesPage() {
         id: "due",
         header: t("invoices.due"),
         cell: ({ row }) => (
-          <span className="whitespace-nowrap">{fmtDay(row.original.dueAt)}</span>
+          <span className="whitespace-nowrap">
+            {fmtDay(row.original.dueAt)}
+          </span>
         ),
       },
       {
@@ -181,7 +185,9 @@ export function InvoicesPage() {
         <NativeSelect
           aria-label={t("invoices.status")}
           value={search.status ?? ""}
-          onChange={(event) => setSearch({ status: event.target.value || undefined })}
+          onChange={(event) =>
+            setSearch({ status: event.target.value || undefined })
+          }
         >
           <option value="">{t("invoices.anyStatus")}</option>
           {INVOICE_STATUSES.map((status) => (

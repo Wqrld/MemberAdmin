@@ -1,4 +1,11 @@
-import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  randomInt,
+  randomUUID,
+  timingSafeEqual,
+} from 'node:crypto';
 import type { MemberSignupInput } from '@memberadmin/contracts';
 import { forTenant } from '@memberadmin/database';
 import { loadEnv } from '../config/env';
@@ -118,7 +125,8 @@ const MESSAGES: Record<string, string> = {
   too_fast: 'That was very quick. Please wait a moment and submit again.',
   token_expired: 'This form has been open for too long. Please reload the page and try again.',
   pow_invalid: 'We could not verify your browser. Please reload the page and try again.',
-  token_replayed: 'This form was already submitted. Please reload the page if you want to apply again.',
+  token_replayed:
+    'This form was already submitted. Please reload the page if you want to apply again.',
 };
 
 class ProtectionError extends AppError {
@@ -247,7 +255,10 @@ export async function protectedSignUp(
     if (attempts === 1) await redis.expire(attemptKey, 24 * 3600);
     if (attempts > EMAIL_ATTEMPTS_PER_DAY) {
       await recordBlockedSignup(ctx, slug, 'email_limit');
-      throw new RateLimitError(await redis.ttl(attemptKey), 'Too many applications for this email address');
+      throw new RateLimitError(
+        await redis.ttl(attemptKey),
+        'Too many applications for this email address',
+      );
     }
     const pending = await forTenant(ctx.tenant.id).member.count({
       where: {

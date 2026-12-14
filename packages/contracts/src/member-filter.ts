@@ -43,7 +43,16 @@ const textOps = z.enum([
   'isNotNull',
 ]);
 
-const dateOps = z.enum(['eq', 'before', 'onOrBefore', 'after', 'onOrAfter', 'between', 'isNull', 'isNotNull']);
+const dateOps = z.enum([
+  'eq',
+  'before',
+  'onOrBefore',
+  'after',
+  'onOrAfter',
+  'between',
+  'isNull',
+  'isNotNull',
+]);
 
 export const TEXT_FIELDS = [
   'email',
@@ -88,7 +97,9 @@ const customFieldLeaf = z.object({
   /** `custom.<key>` where key is the custom field key. */
   field: z.string().regex(/^custom\.[a-z0-9_]{1,60}$/i),
   op: z.enum(['eq', 'ne', 'contains', 'in', 'isNull', 'isNotNull']),
-  value: z.union([z.string().max(200), z.number(), z.boolean(), z.array(z.string().max(200)).max(100)]).optional(),
+  value: z
+    .union([z.string().max(200), z.number(), z.boolean(), z.array(z.string().max(200)).max(100)])
+    .optional(),
 });
 
 const textSearchLeaf = z.object({
@@ -124,10 +135,7 @@ export type FilterLeaf = z.infer<typeof filterLeafSchema>;
 // --- Tree ------------------------------------------------------------------
 
 export type MemberFilter =
-  | { and: MemberFilter[] }
-  | { or: MemberFilter[] }
-  | { not: MemberFilter }
-  | FilterLeaf;
+  { and: MemberFilter[] } | { or: MemberFilter[] } | { not: MemberFilter } | FilterLeaf;
 
 const filterNodeSchema: z.ZodType<MemberFilter, z.ZodTypeDef, unknown> = z.lazy(() =>
   z.union([
@@ -163,7 +171,10 @@ export const memberFilterSchema = filterNodeSchema.superRefine((node, ctx) => {
     ctx.addIssue({ code: 'custom', message: `Filter is nested deeper than ${FILTER_MAX_DEPTH}` });
   }
   if (nodes > FILTER_MAX_NODES) {
-    ctx.addIssue({ code: 'custom', message: `Filter has more than ${FILTER_MAX_NODES} conditions` });
+    ctx.addIssue({
+      code: 'custom',
+      message: `Filter has more than ${FILTER_MAX_NODES} conditions`,
+    });
   }
   validateLeaves(node, ctx);
 });

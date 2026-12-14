@@ -71,7 +71,9 @@ function pick(node: unknown, ...path: string[]): unknown {
 const toDate = (value: string | null): Date | null => {
   if (!value) return null;
   const parsed = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
-  return Number.isNaN(parsed.getTime()) ? null : new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
+  return Number.isNaN(parsed.getTime())
+    ? null
+    : new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
 };
 
 const dateOf = (node: unknown): Date | null =>
@@ -103,7 +105,9 @@ export function parseCamt053(xml: string): ParsedStatement {
   } catch (error) {
     throw new CamtParseError(`Not well-formed XML: ${(error as Error).message}`);
   }
-  const root = asNode(pick(doc, 'Document', 'BkToCstmrStmt')) ?? asNode(pick(doc, 'Document', 'BkToCstmrAcctRpt'));
+  const root =
+    asNode(pick(doc, 'Document', 'BkToCstmrStmt')) ??
+    asNode(pick(doc, 'Document', 'BkToCstmrAcctRpt'));
   if (!root) throw new CamtParseError('Not a CAMT.053 bank statement (BkToCstmrStmt missing)');
 
   const statements = ((root.Stmt ?? root.Rpt) as Node[] | undefined) ?? [];
@@ -131,7 +135,8 @@ export function parseCamt053(xml: string): ParsedStatement {
       const entryAmount = asNode(entry.Amt);
       const currency = (entryAmount?.['@_Ccy'] as string | undefined) ?? 'EUR';
       const entryCents = parseCents(text(entry.Amt) ?? '0');
-      const entryDirection: 'CREDIT' | 'DEBIT' = text(entry.CdtDbtInd) === 'DBIT' ? 'DEBIT' : 'CREDIT';
+      const entryDirection: 'CREDIT' | 'DEBIT' =
+        text(entry.CdtDbtInd) === 'DBIT' ? 'DEBIT' : 'CREDIT';
       const bookingDate = dateOf(entry.BookgDt);
       const valueDate = dateOf(entry.ValDt);
       const entryRef = text(entry.AcctSvcrRef) ?? text(entry.NtryRef);
@@ -146,7 +151,13 @@ export function parseCamt053(xml: string): ParsedStatement {
       const batch = pick(((entry.NtryDtls as Node[] | undefined) ?? [])[0], 'Btch');
       const entryBatchRef = text(pick(batch, 'PmtInfId')) ?? text(pick(batch, 'MsgId'));
 
-      const push = (line: Omit<ParsedBankLine, 'uniqueKey' | 'accountIban' | 'currency' | 'bookingDate' | 'valueDate'>, index: number) => {
+      const push = (
+        line: Omit<
+          ParsedBankLine,
+          'uniqueKey' | 'accountIban' | 'currency' | 'bookingDate' | 'valueDate'
+        >,
+        index: number,
+      ) => {
         const fingerprint = [
           accountIban ?? '',
           line.accountServicerRef ?? '',
@@ -196,16 +207,31 @@ export function parseCamt053(xml: string): ParsedStatement {
         const returnInfo = asNode(tx.RtrInf);
         const txSubFamily = text(pick(tx, 'BkTxCd', 'Domn', 'Fmly', 'SubFmlyCd')) ?? subFamily;
         const isReturn =
-          reversalFlag || !!returnInfo || (txSubFamily != null && RETURN_SUBFAMILIES.has(txSubFamily));
+          reversalFlag ||
+          !!returnInfo ||
+          (txSubFamily != null && RETURN_SUBFAMILIES.has(txSubFamily));
         const txAmountText = text(tx.Amt) ?? text(pick(tx, 'AmtDtls', 'TxAmt', 'Amt'));
-        const amountCents = txAmountText ? parseCents(txAmountText) : details.length === 1 ? entryCents : 0;
-        const direction = text(tx.CdtDbtInd) === 'DBIT' ? 'DEBIT' : text(tx.CdtDbtInd) === 'CRDT' ? 'CREDIT' : entryDirection;
+        const amountCents = txAmountText
+          ? parseCents(txAmountText)
+          : details.length === 1
+            ? entryCents
+            : 0;
+        const direction =
+          text(tx.CdtDbtInd) === 'DBIT'
+            ? 'DEBIT'
+            : text(tx.CdtDbtInd) === 'CRDT'
+              ? 'CREDIT'
+              : entryDirection;
         const { name, iban } = partyOf(tx, direction, isReturn);
 
         const rmt = asNode(tx.RmtInf);
-        const unstructured = ((rmt?.Ustrd as unknown[] | undefined) ?? []).map(text).filter(Boolean);
+        const unstructured = ((rmt?.Ustrd as unknown[] | undefined) ?? [])
+          .map(text)
+          .filter(Boolean);
         const structured = text(pick(rmt, 'Strd', 'CdtrRefInf', 'Ref'));
-        const additional = ((tx.AddtlTxInf as unknown[] | undefined) ?? []).map(text).filter(Boolean);
+        const additional = ((tx.AddtlTxInf as unknown[] | undefined) ?? [])
+          .map(text)
+          .filter(Boolean);
         const remittance =
           [...unstructured, ...(structured ? [structured] : [])].join(' ') ||
           additional.join(' ') ||

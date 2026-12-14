@@ -40,7 +40,10 @@ export function useCreateSeries() {
   const invalidate = useInvalidateActivities()
   return useMutation({
     mutationFn: (body: ActivityPayload) =>
-      api.post<{ seriesId: string; created: number }>("/activities/series", body),
+      api.post<{ seriesId: string; created: number }>(
+        "/activities/series",
+        body
+      ),
     onSuccess: invalidate,
   })
 }
@@ -120,7 +123,10 @@ export interface AvailabilityEntry {
 export function useAvailability(activityId: string, enabled: boolean) {
   const { tenantId } = useTenant()
   return useQuery({
-    queryKey: [...queryKeys.activities.signups(tenantId, activityId), "availability"],
+    queryKey: [
+      ...queryKeys.activities.signups(tenantId, activityId),
+      "availability",
+    ],
     enabled,
     queryFn: ({ signal }) =>
       api.get<{
@@ -201,8 +207,12 @@ export function useCommittees(enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.structure.committees(tenantId),
     queryFn: async ({ signal }) =>
-      (await api.get<Page<Named>>("/committees", { query: { limit: 100 }, signal }))
-        .items,
+      (
+        await api.get<Page<Named>>("/committees", {
+          query: { limit: 100 },
+          signal,
+        })
+      ).items,
     enabled: enabled && on,
     staleTime: 60_000,
   })

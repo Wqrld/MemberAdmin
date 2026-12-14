@@ -79,7 +79,8 @@ export const queryKeys = {
   },
 
   admin: {
-    attention: (tenantId: string) => ["t", tenantId, "admin", "attention"] as const,
+    attention: (tenantId: string) =>
+      ["t", tenantId, "admin", "attention"] as const,
     setup: (tenantId: string) => ["t", tenantId, "admin", "setup"] as const,
   },
 

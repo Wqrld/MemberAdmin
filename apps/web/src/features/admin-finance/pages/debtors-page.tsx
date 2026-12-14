@@ -110,7 +110,9 @@ export function DebtorsPage() {
     const base: ColumnDef<Row, unknown>[] = [
       {
         id: "member",
-        header: mobile ? t("debtors.member") : () => sortHeader("name", t("debtors.member")),
+        header: mobile
+          ? t("debtors.member")
+          : () => sortHeader("name", t("debtors.member")),
         meta: { mobile: "title" },
         cell: ({ row }) => (
           <div className="flex min-w-0 flex-col">
@@ -123,12 +125,18 @@ export function DebtorsPage() {
               {row.original.member.email}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-1">
-              <Badge variant={row.original.hasMandate ? "secondary" : "outline"}>
-                {row.original.hasMandate ? t("debtors.hasMandate") : t("debtors.noMandate")}
+              <Badge
+                variant={row.original.hasMandate ? "secondary" : "outline"}
+              >
+                {row.original.hasMandate
+                  ? t("debtors.hasMandate")
+                  : t("debtors.noMandate")}
               </Badge>
               {row.original.lastReminderAt ? (
                 <span className="text-xs text-muted-foreground">
-                  {t("debtors.remindedOn", { date: fmtDay(row.original.lastReminderAt) })}
+                  {t("debtors.remindedOn", {
+                    date: fmtDay(row.original.lastReminderAt),
+                  })}
                 </span>
               ) : null}
             </span>
@@ -137,12 +145,16 @@ export function DebtorsPage() {
       },
       {
         id: "open",
-        header: mobile ? t("debtors.open") : () => sortHeader("openCents", t("debtors.open")),
+        header: mobile
+          ? t("debtors.open")
+          : () => sortHeader("openCents", t("debtors.open")),
         meta: { className: "text-right" },
         cell: ({ row }) => (
           <Link
             to="/admin/finance/invoices"
-            search={{ memberId: row.original.member.id, status: "OPEN" } as never}
+            search={
+              { memberId: row.original.member.id, status: "OPEN" } as never
+            }
             className="font-medium tabular-nums hover:underline"
             onClick={(event) => event.stopPropagation()}
           >
@@ -180,13 +192,17 @@ export function DebtorsPage() {
       ...ageing,
       {
         id: "oldest",
-        header: mobile ? t("debtors.oldest") : () => sortHeader("oldest", t("debtors.oldest")),
+        header: mobile
+          ? t("debtors.oldest")
+          : () => sortHeader("oldest", t("debtors.oldest")),
         cell: ({ row }) => (
           <span className="flex flex-col whitespace-nowrap">
             <span>{fmtDay(row.original.oldestDueAt)}</span>
             {row.original.maxDaysOverdue > 0 ? (
               <span className="text-xs text-destructive">
-                {t("debtors.daysOverdue", { count: row.original.maxDaysOverdue })}
+                {t("debtors.daysOverdue", {
+                  count: row.original.maxDaysOverdue,
+                })}
               </span>
             ) : null}
           </span>
@@ -282,7 +298,8 @@ export function DebtorsPage() {
           value={search.mandate ?? ""}
           onChange={(event) =>
             setSearch({
-              mandate: (event.target.value || undefined) as DebtorsSearch["mandate"],
+              mandate: (event.target.value ||
+                undefined) as DebtorsSearch["mandate"],
             })
           }
         >

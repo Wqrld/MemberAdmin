@@ -25,19 +25,19 @@ includes members that have no city.
 
 ## Fields and operators
 
-| Field | Operators | Value |
-| --- | --- | --- |
-| `status` | `in`, `notIn` | list of `PROSPECT PENDING_APPROVAL ACTIVE INACTIVE ALUMNUS REJECTED BLOCKED` |
-| `tierId` | `in`, `notIn` | list of membership type ids; matches a live (active/pending/past due) membership |
-| `groupId` | `in`, `notIn` | list of group ids; current membership (started, not ended) |
-| `committeeId` | `in`, `notIn` | list of committee ids; current seat |
-| `roleId` | `in`, `notIn` | list of role ids |
-| `q` | `contains` | text; searches first name, last name, email, student number |
-| `email firstName lastName phone city postalCode country studentNumber institution` | `eq ne contains startsWith in notIn isNull isNotNull` | text, or list for `in`/`notIn` |
-| `joinedAt leftAt createdAt dateOfBirth` | `eq before onOrBefore after onOrAfter between isNull isNotNull` | date; `[from, to]` (inclusive) for `between` |
-| `overdue hasIban photoConsent hasMembership autoDeactivated` | `eq` | `true` / `false` (default `true`) |
-| `consent` | `given`, `notGiven` | consent purpose, e.g. `NEWSLETTER` |
-| `custom.<key>` | `eq ne contains in isNull isNotNull` | per the custom field; `contains` also matches inside multi-select |
+| Field                                                                              | Operators                                                       | Value                                                                            |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `status`                                                                           | `in`, `notIn`                                                   | list of `PROSPECT PENDING_APPROVAL ACTIVE INACTIVE ALUMNUS REJECTED BLOCKED`     |
+| `tierId`                                                                           | `in`, `notIn`                                                   | list of membership type ids; matches a live (active/pending/past due) membership |
+| `groupId`                                                                          | `in`, `notIn`                                                   | list of group ids; current membership (started, not ended)                       |
+| `committeeId`                                                                      | `in`, `notIn`                                                   | list of committee ids; current seat                                              |
+| `roleId`                                                                           | `in`, `notIn`                                                   | list of role ids                                                                 |
+| `q`                                                                                | `contains`                                                      | text; searches first name, last name, email, student number                      |
+| `email firstName lastName phone city postalCode country studentNumber institution` | `eq ne contains startsWith in notIn isNull isNotNull`           | text, or list for `in`/`notIn`                                                   |
+| `joinedAt leftAt createdAt dateOfBirth`                                            | `eq before onOrBefore after onOrAfter between isNull isNotNull` | date; `[from, to]` (inclusive) for `between`                                     |
+| `overdue hasIban photoConsent hasMembership autoDeactivated`                       | `eq`                                                            | `true` / `false` (default `true`)                                                |
+| `consent`                                                                          | `given`, `notGiven`                                             | consent purpose, e.g. `NEWSLETTER`                                               |
+| `custom.<key>`                                                                     | `eq ne contains in isNull isNotNull`                            | per the custom field; `contains` also matches inside multi-select                |
 
 `overdue`: has an OPEN or PARTIALLY_PAID charge past its due date.
 
@@ -47,13 +47,15 @@ Active or inactive members who joined in 2024 or later, in group A, not in Utrec
 receive the newsletter:
 
 ```json
-{ "and": [
-  { "field": "status",  "op": "in", "value": ["ACTIVE", "INACTIVE"] },
-  { "field": "joinedAt", "op": "onOrAfter", "value": "2024-01-01" },
-  { "field": "groupId", "op": "in", "value": ["<group-uuid>"] },
-  { "not": { "field": "city", "op": "eq", "value": "Utrecht" } },
-  { "field": "consent", "op": "given", "value": "NEWSLETTER" }
-] }
+{
+  "and": [
+    { "field": "status", "op": "in", "value": ["ACTIVE", "INACTIVE"] },
+    { "field": "joinedAt", "op": "onOrAfter", "value": "2024-01-01" },
+    { "field": "groupId", "op": "in", "value": ["<group-uuid>"] },
+    { "not": { "field": "city", "op": "eq", "value": "Utrecht" } },
+    { "field": "consent", "op": "given", "value": "NEWSLETTER" }
+  ]
+}
 ```
 
 ## Where it is accepted

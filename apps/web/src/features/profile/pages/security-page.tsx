@@ -2,10 +2,24 @@ import * as React from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import QRCode from "qrcode"
-import { Check, Copy, Download, KeyRound, Laptop, LogOut, ShieldCheck, ShieldOff, Smartphone } from "lucide-react"
+import {
+  Check,
+  Copy,
+  Download,
+  KeyRound,
+  Laptop,
+  LogOut,
+  ShieldCheck,
+  ShieldOff,
+  Smartphone,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import { setPasswordSchema, type SessionView, type TotpEnrollment } from "@memberadmin/contracts"
+import {
+  setPasswordSchema,
+  type SessionView,
+  type TotpEnrollment,
+} from "@memberadmin/contracts"
 import { useSession } from "@/app/session"
 import { useTenant } from "@/app/tenant"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -14,15 +28,41 @@ import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
-import { ANONYMOUS, clearSessionCache, setSession } from "@/features/auth/session"
+import {
+  ANONYMOUS,
+  clearSessionCache,
+  setSession,
+} from "@/features/auth/session"
 import { errorMessage } from "@/lib/errors"
 import { intlLocale } from "@/lib/i18n"
 import {
@@ -37,7 +77,10 @@ export function SecurityPage() {
   const { features } = useTenant()
   return (
     <div className="flex w-full max-w-2xl min-w-0 flex-col gap-5">
-      <PageHeader title={t("security.title")} description={t("security.description")} />
+      <PageHeader
+        title={t("security.title")}
+        description={t("security.description")}
+      />
       {features.passwordLogin ? <PasswordCard /> : null}
       <MfaCard />
       <SessionsCard />
@@ -98,26 +141,58 @@ function PasswordCard() {
           <Alert>
             <LogOut />
             <AlertTitle>{t("security.password.warnTitle")}</AlertTitle>
-            <AlertDescription>{t("security.password.warnBody")}</AlertDescription>
+            <AlertDescription>
+              {t("security.password.warnBody")}
+            </AlertDescription>
           </Alert>
           <Field>
-            <FieldLabel htmlFor="pw-current">{t("security.password.current")}</FieldLabel>
-            <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-            <FieldDescription>{t("security.password.currentHint")}</FieldDescription>
+            <FieldLabel htmlFor="pw-current">
+              {t("security.password.current")}
+            </FieldLabel>
+            <Input
+              id="pw-current"
+              type="password"
+              autoComplete="current-password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+            />
+            <FieldDescription>
+              {t("security.password.currentHint")}
+            </FieldDescription>
           </Field>
           <Field data-invalid={!!error}>
-            <FieldLabel htmlFor="pw-new">{t("security.password.new")}</FieldLabel>
-            <Input id="pw-new" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+            <FieldLabel htmlFor="pw-new">
+              {t("security.password.new")}
+            </FieldLabel>
+            <Input
+              id="pw-new"
+              type="password"
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
             <FieldDescription>{t("security.password.hint")}</FieldDescription>
           </Field>
           <Field data-invalid={!!error}>
-            <FieldLabel htmlFor="pw-confirm">{t("security.password.confirm")}</FieldLabel>
-            <Input id="pw-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <FieldLabel htmlFor="pw-confirm">
+              {t("security.password.confirm")}
+            </FieldLabel>
+            <Input
+              id="pw-confirm"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
             <FieldError>{error}</FieldError>
           </Field>
           <div>
             <Button type="submit" disabled={change.isPending}>
-              {change.isPending ? <Spinner data-icon="inline-start" /> : <KeyRound data-icon="inline-start" />}
+              {change.isPending ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <KeyRound data-icon="inline-start" />
+              )}
               {t("security.password.save")}
             </Button>
           </div>
@@ -133,7 +208,9 @@ function MfaCard() {
   const { t } = useTranslation("profile")
   const { user } = useSession()
   const mfa = useMfa()
-  const [enrollment, setEnrollment] = React.useState<TotpEnrollment | null>(null)
+  const [enrollment, setEnrollment] = React.useState<TotpEnrollment | null>(
+    null
+  )
   const [codes, setCodes] = React.useState<string[] | null>(null)
   const [disabling, setDisabling] = React.useState(false)
 
@@ -167,7 +244,11 @@ function MfaCard() {
                 })
               }
             >
-              {mfa.enroll.isPending ? <Spinner data-icon="inline-start" /> : <ShieldCheck data-icon="inline-start" />}
+              {mfa.enroll.isPending ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <ShieldCheck data-icon="inline-start" />
+              )}
               {t("security.mfa.enable")}
             </Button>
           </div>
@@ -183,14 +264,22 @@ function MfaCard() {
           }}
         />
       ) : null}
-      {codes ? <RecoveryCodesDialog codes={codes} onClose={() => setCodes(null)} /> : null}
+      {codes ? (
+        <RecoveryCodesDialog codes={codes} onClose={() => setCodes(null)} />
+      ) : null}
       <DisableMfaDialog open={disabling} onOpenChange={setDisabling} />
     </Card>
   )
 }
 
 /** Turning two-step verification off asks for a current code (or a recovery code). */
-function DisableMfaDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function DisableMfaDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
   const { t } = useTranslation("profile")
   const mfa = useMfa()
   const [code, setCode] = React.useState("")
@@ -210,25 +299,56 @@ function DisableMfaDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { onOpenChange(next); if (!next) { setCode(""); setError(undefined) } }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next)
+        if (!next) {
+          setCode("")
+          setError(undefined)
+        }
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{t("security.mfa.disableTitle")}</DialogTitle>
-            <DialogDescription>{t("security.mfa.disableBody")}</DialogDescription>
+            <DialogDescription>
+              {t("security.mfa.disableBody")}
+            </DialogDescription>
           </DialogHeader>
           <Field data-invalid={!!error}>
-            <FieldLabel htmlFor="mfa-disable-code">{t("security.mfa.disableCode")}</FieldLabel>
-            <Input id="mfa-disable-code" autoComplete="one-time-code" autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value)} />
-            <FieldDescription>{t("security.mfa.disableCodeHint")}</FieldDescription>
+            <FieldLabel htmlFor="mfa-disable-code">
+              {t("security.mfa.disableCode")}
+            </FieldLabel>
+            <Input
+              id="mfa-disable-code"
+              autoComplete="one-time-code"
+              autoCapitalize="characters"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+            <FieldDescription>
+              {t("security.mfa.disableCodeHint")}
+            </FieldDescription>
             <FieldError>{error}</FieldError>
           </Field>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" variant="destructive" disabled={code.trim().length < 6 || mfa.disable.isPending}>
-              {mfa.disable.isPending ? <Spinner data-icon="inline-start" /> : null}
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={code.trim().length < 6 || mfa.disable.isPending}
+            >
+              {mfa.disable.isPending ? (
+                <Spinner data-icon="inline-start" />
+              ) : null}
               {t("security.mfa.disable")}
             </Button>
           </DialogFooter>
@@ -241,13 +361,24 @@ function DisableMfaDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
 function QrImage({ value, alt }: { value: string; alt: string }) {
   const qr = useQuery({
     queryKey: ["qr", value] as const,
-    queryFn: () => QRCode.toDataURL(value, { margin: 1, width: 224, errorCorrectionLevel: "M" }),
+    queryFn: () =>
+      QRCode.toDataURL(value, {
+        margin: 1,
+        width: 224,
+        errorCorrectionLevel: "M",
+      }),
     // The secret is in this image: never keep it in the cache.
     gcTime: 0,
     staleTime: Infinity,
   })
   return qr.data ? (
-    <img src={qr.data} alt={alt} width={224} height={224} className="rounded-lg border bg-white" />
+    <img
+      src={qr.data}
+      alt={alt}
+      width={224}
+      height={224}
+      className="rounded-lg border bg-white"
+    />
   ) : (
     <Skeleton className="size-56" aria-busy />
   )
@@ -290,9 +421,14 @@ function EnrollDialog({
           <DialogDescription>{t("security.mfa.setupBody")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col items-center gap-4">
-          <QrImage value={enrollment.otpauthUrl} alt={t("security.mfa.qrAlt")} />
+          <QrImage
+            value={enrollment.otpauthUrl}
+            alt={t("security.mfa.qrAlt")}
+          />
           <div className="w-full text-center">
-            <p className="text-xs text-muted-foreground">{t("security.mfa.manual")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("security.mfa.manual")}
+            </p>
             <code className="mt-1 block text-sm tracking-wider break-all select-all">
               {enrollment.secret.replace(/(.{4})/g, "$1 ").trim()}
             </code>
@@ -311,19 +447,32 @@ function EnrollDialog({
             >
               <InputOTPGroup>
                 {[0, 1, 2, 3, 4, 5].map((index) => (
-                  <InputOTPSlot key={index} index={index} className="size-10 text-base" />
+                  <InputOTPSlot
+                    key={index}
+                    index={index}
+                    className="size-10 text-base"
+                  />
                 ))}
               </InputOTPGroup>
             </InputOTP>
-            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onCancel}>
             {t("common.cancel")}
           </Button>
-          <Button disabled={code.length !== 6 || mfa.confirm.isPending} onClick={() => submit(code)}>
-            {mfa.confirm.isPending ? <Spinner data-icon="inline-start" /> : null}
+          <Button
+            disabled={code.length !== 6 || mfa.confirm.isPending}
+            onClick={() => submit(code)}
+          >
+            {mfa.confirm.isPending ? (
+              <Spinner data-icon="inline-start" />
+            ) : null}
             {t("security.mfa.activate")}
           </Button>
         </DialogFooter>
@@ -332,7 +481,13 @@ function EnrollDialog({
   )
 }
 
-function RecoveryCodesDialog({ codes, onClose }: { codes: string[]; onClose: () => void }) {
+function RecoveryCodesDialog({
+  codes,
+  onClose,
+}: {
+  codes: string[]
+  onClose: () => void
+}) {
   const { t } = useTranslation("profile")
   const [saved, setSaved] = React.useState(false)
   const [copied, setCopied] = React.useState(false)
@@ -348,7 +503,9 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[]; onClose: () 
     }
   }
   function download() {
-    const url = URL.createObjectURL(new Blob([text + "\n"], { type: "text/plain" }))
+    const url = URL.createObjectURL(
+      new Blob([text + "\n"], { type: "text/plain" })
+    )
     const link = document.createElement("a")
     link.href = url
     link.download = "recovery-codes.txt"
@@ -370,7 +527,11 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[]; onClose: () 
         </ul>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => void copy()}>
-            {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+            {copied ? (
+              <Check data-icon="inline-start" />
+            ) : (
+              <Copy data-icon="inline-start" />
+            )}
             {t(copied ? "calendar.copied" : "calendar.copy")}
           </Button>
           <Button variant="outline" size="sm" onClick={download}>
@@ -379,7 +540,11 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[]; onClose: () 
           </Button>
         </div>
         <Field orientation="horizontal">
-          <Checkbox id="codes-saved" checked={saved} onCheckedChange={(c) => setSaved(c === true)} />
+          <Checkbox
+            id="codes-saved"
+            checked={saved}
+            onCheckedChange={(c) => setSaved(c === true)}
+          />
           <FieldLabel htmlFor="codes-saved" className="font-normal">
             {t("security.mfa.codesSaved")}
           </FieldLabel>
@@ -397,20 +562,47 @@ function RecoveryCodesDialog({ codes, onClose }: { codes: string[]; onClose: () 
 // --- Sessions -----------------------------------------------------------------------
 
 /** A readable "Chrome on Linux" from the raw user agent; falls back to the raw string. */
-function describeAgent(agent: string | null): { name: string; mobile: boolean } {
+function describeAgent(agent: string | null): {
+  name: string
+  mobile: boolean
+} {
   if (!agent) return { name: "?", mobile: false }
-  const browser =
-    /Edg\//.test(agent) ? "Edge" : /OPR\//.test(agent) ? "Opera" : /Firefox\//.test(agent) ? "Firefox"
-      : /Chrome\//.test(agent) ? "Chrome" : /Safari\//.test(agent) ? "Safari" : undefined
-  const os =
-    /Windows/.test(agent) ? "Windows" : /Android/.test(agent) ? "Android" : /iPhone|iPad/.test(agent) ? "iOS"
-      : /Mac OS X/.test(agent) ? "macOS" : /Linux/.test(agent) ? "Linux" : undefined
+  const browser = /Edg\//.test(agent)
+    ? "Edge"
+    : /OPR\//.test(agent)
+      ? "Opera"
+      : /Firefox\//.test(agent)
+        ? "Firefox"
+        : /Chrome\//.test(agent)
+          ? "Chrome"
+          : /Safari\//.test(agent)
+            ? "Safari"
+            : undefined
+  const os = /Windows/.test(agent)
+    ? "Windows"
+    : /Android/.test(agent)
+      ? "Android"
+      : /iPhone|iPad/.test(agent)
+        ? "iOS"
+        : /Mac OS X/.test(agent)
+          ? "macOS"
+          : /Linux/.test(agent)
+            ? "Linux"
+            : undefined
   const mobile = /Mobile|Android|iPhone/.test(agent)
-  return { name: browser && os ? `${browser} · ${os}` : (browser ?? os ?? agent.slice(0, 40)), mobile }
+  return {
+    name:
+      browser && os
+        ? `${browser} · ${os}`
+        : (browser ?? os ?? agent.slice(0, 40)),
+    mobile,
+  }
 }
 
 function ago(iso: string): string {
-  const seconds = Math.round((new Date(iso).getTime() - new Date().getTime()) / 1000)
+  const seconds = Math.round(
+    (new Date(iso).getTime() - new Date().getTime()) / 1000
+  )
   const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" })
   const abs = Math.abs(seconds)
   if (abs < 60) return rtf.format(0, "second")
@@ -426,7 +618,8 @@ function SessionsCard() {
   const signedOut = useSignedOutRedirect()
   const [target, setTarget] = React.useState<SessionView | null>(null)
   const [others, setOthers] = React.useState(false)
-  const otherCount = sessions.data?.filter((session) => !session.current).length ?? 0
+  const otherCount =
+    sessions.data?.filter((session) => !session.current).length ?? 0
 
   return (
     <Card>
@@ -436,7 +629,10 @@ function SessionsCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {sessions.isError ? (
-          <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />
+          <ErrorState
+            error={sessions.error}
+            onRetry={() => void sessions.refetch()}
+          />
         ) : !sessions.data ? (
           <Skeleton className="h-24 w-full" aria-busy />
         ) : (
@@ -446,23 +642,43 @@ function SessionsCard() {
                 const agent = describeAgent(session.userAgent)
                 const Icon = agent.mobile ? Smartphone : Laptop
                 return (
-                  <li key={session.id} className="flex items-center gap-3 rounded-lg border p-3">
-                    <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                  <li
+                    key={session.id}
+                    className="flex items-center gap-3 rounded-lg border p-3"
+                  >
+                    <Icon
+                      className="size-5 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
                     <div className="min-w-0 flex-1 text-sm">
                       <div className="flex flex-wrap items-center gap-2 font-medium">
                         {agent.name}
-                        {session.current ? <Badge>{t("security.sessions.current")}</Badge> : null}
+                        {session.current ? (
+                          <Badge>{t("security.sessions.current")}</Badge>
+                        ) : null}
                         {!session.mfaSatisfied ? (
-                          <Badge variant="outline">{t("security.sessions.halfOpen")}</Badge>
+                          <Badge variant="outline">
+                            {t("security.sessions.halfOpen")}
+                          </Badge>
                         ) : null}
                       </div>
                       <div className="text-muted-foreground">
-                        {t("security.sessions.active", { when: ago(session.lastActiveAt) })}
+                        {t("security.sessions.active", {
+                          when: ago(session.lastActiveAt),
+                        })}
                         {session.ipAddress ? ` · ${session.ipAddress}` : ""}
                       </div>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => setTarget(session)}>
-                      {t(session.current ? "security.sessions.signOut" : "security.sessions.revoke")}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setTarget(session)}
+                    >
+                      {t(
+                        session.current
+                          ? "security.sessions.signOut"
+                          : "security.sessions.revoke"
+                      )}
                     </Button>
                   </li>
                 )
@@ -482,9 +698,21 @@ function SessionsCard() {
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(open) => !open && setTarget(null)}
-        title={t(target?.current ? "security.sessions.signOutTitle" : "security.sessions.revokeTitle")}
-        description={t(target?.current ? "security.sessions.signOutBody" : "security.sessions.revokeBody")}
-        confirmLabel={t(target?.current ? "security.sessions.signOut" : "security.sessions.revoke")}
+        title={t(
+          target?.current
+            ? "security.sessions.signOutTitle"
+            : "security.sessions.revokeTitle"
+        )}
+        description={t(
+          target?.current
+            ? "security.sessions.signOutBody"
+            : "security.sessions.revokeBody"
+        )}
+        confirmLabel={t(
+          target?.current
+            ? "security.sessions.signOut"
+            : "security.sessions.revoke"
+        )}
         pending={revoke.isPending}
         onConfirm={() =>
           target &&
@@ -502,7 +730,9 @@ function SessionsCard() {
         open={others}
         onOpenChange={setOthers}
         title={t("security.sessions.revokeOthersTitle")}
-        description={t("security.sessions.revokeOthersBody", { count: otherCount })}
+        description={t("security.sessions.revokeOthersBody", {
+          count: otherCount,
+        })}
         confirmLabel={t("security.sessions.revokeOthers")}
         pending={revokeOthers.isPending}
         onConfirm={() =>

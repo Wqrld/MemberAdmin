@@ -27,7 +27,10 @@ export function serviceWorkerPlugin(): Plugin {
         item.viteMetadata?.importedCss.forEach((file) => files.add(file))
       }
       const precache = [...files].sort().map((file) => `/${file}`)
-      const build = createHash("sha1").update(precache.join("\n")).digest("hex").slice(0, 12)
+      const build = createHash("sha1")
+        .update(precache.join("\n"))
+        .digest("hex")
+        .slice(0, 12)
 
       const code = readFileSync(source, "utf8")
         .replace("/*__PRECACHE__*/ []", JSON.stringify(precache))

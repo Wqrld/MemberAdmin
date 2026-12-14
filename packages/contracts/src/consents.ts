@@ -14,7 +14,14 @@ export const consentPurposeSchema = z
   .toUpperCase()
   .regex(/^[A-Z][A-Z0-9_]{1,59}$/, 'Use UPPER_SNAKE_CASE, e.g. NEWSLETTER');
 
-export const consentSourceSchema = z.enum(['SIGNUP_FORM', 'PROFILE', 'IMPORT', 'ADMIN', 'API', 'EMAIL_LINK']);
+export const consentSourceSchema = z.enum([
+  'SIGNUP_FORM',
+  'PROFILE',
+  'IMPORT',
+  'ADMIN',
+  'API',
+  'EMAIL_LINK',
+]);
 export type ConsentSource = z.infer<typeof consentSourceSchema>;
 
 export const giveConsentSchema = z.object({

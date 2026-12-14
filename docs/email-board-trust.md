@@ -5,7 +5,7 @@
 - Syntax: `{{first_name}}`, `{{#if open_amount}}...{{else}}...{{/if}}` (nesting allowed). Values are
   HTML-escaped in bodies; unknown names render empty. camelCase payload keys are reachable in snake_case.
 - Campaign variables: `GET /api/campaigns/variables` (also `/api/email/variables`): `first_name last_name full_name
-  email association_name open_amount open_invoice_count portal_url unsubscribe_url`. `open_amount` = unpaid part of
+email association_name open_amount open_invoice_count portal_url unsubscribe_url`. `open_amount` = unpaid part of
   the member's open charges (blank when nothing is open). Preview (`POST /api/campaigns/preview`) returns
   `unknownVariables`, `excluded` and `rendered` for one member (`memberId`, default first recipient).
 - System emails (`packages/core/src/email/defaults.ts`): 14 templates, en + nl. Override per association and language:

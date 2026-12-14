@@ -116,7 +116,9 @@ export function DuesPage() {
   const [archiving, setArchiving] = React.useState<DuesRule | null>(null)
 
   const loaded = rules.data && tiers.data
-  const ruleByTier = new Map((rules.data ?? []).map((rule) => [rule.tierId, rule]))
+  const ruleByTier = new Map(
+    (rules.data ?? []).map((rule) => [rule.tierId, rule])
+  )
   const without = (tiers.data ?? []).filter(
     (tier) => !tier.archivedAt && !ruleByTier.has(tier.id)
   )
@@ -244,7 +246,9 @@ function RuleCard({
         <CardTitle className="flex flex-wrap items-center gap-2">
           {rule.tierName}
           <Badge variant="secondary">{t(`dues.period.${rule.period}`)}</Badge>
-          {rule.proRata ? <Badge variant="outline">{t("dues.proRata")}</Badge> : null}
+          {rule.proRata ? (
+            <Badge variant="outline">{t("dues.proRata")}</Badge>
+          ) : null}
         </CardTitle>
         <Can permission={PERMISSIONS.MEMBERSHIPS_MANAGE}>
           <div className="col-start-2 row-span-2 row-start-1 flex gap-1 self-start justify-self-end">
@@ -324,11 +328,15 @@ function RuleDialog({
     }
     input.ageDiscounts.forEach((bracket, index) => {
       if (!Number.isInteger(bracket.maxAge) || bracket.maxAge < 0) {
-        form.setError(`brackets.${index}.maxAge`, { message: t("dues.errors.age") })
+        form.setError(`brackets.${index}.maxAge`, {
+          message: t("dues.errors.age"),
+        })
         blocked = true
       }
       if (bracket.amountCents === undefined) {
-        form.setError(`brackets.${index}.amount`, { message: t("dues.errors.amount") })
+        form.setError(`brackets.${index}.amount`, {
+          message: t("dues.errors.amount"),
+        })
         blocked = true
       }
     })
@@ -344,7 +352,8 @@ function RuleDialog({
     }
     const onError = (error: unknown) => {
       const server = fieldErrors(error)
-      if (server.amountCents) form.setError("amount", { message: server.amountCents })
+      if (server.amountCents)
+        form.setError("amount", { message: server.amountCents })
       else toast.error(errorMessage(error))
     }
     const done = () => {
@@ -368,14 +377,20 @@ function RuleDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{rule ? t("dues.editTitle") : t("dues.addTitle")}</DialogTitle>
+          <DialogTitle>
+            {rule ? t("dues.editTitle") : t("dues.addTitle")}
+          </DialogTitle>
           <DialogDescription>{t("dues.formHint")}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="dr-tier">{t("dues.tier")}</FieldLabel>
-              <NativeSelect id="dr-tier" disabled={!!rule} {...register("tierId")}>
+              <NativeSelect
+                id="dr-tier"
+                disabled={!!rule}
+                {...register("tierId")}
+              >
                 {tierOptions.map((tier) => (
                   <option key={tier.id} value={tier.id}>
                     {tier.name}
@@ -396,7 +411,9 @@ function RuleDialog({
                 <FieldError errors={[errors.amount]} />
               </Field>
               <Field>
-                <FieldLabel htmlFor="dr-period">{t("dues.periodLabel")}</FieldLabel>
+                <FieldLabel htmlFor="dr-period">
+                  {t("dues.periodLabel")}
+                </FieldLabel>
                 <NativeSelect id="dr-period" {...register("period")}>
                   {DUES_PERIODS.map((period) => (
                     <option key={period} value={period}>
@@ -479,7 +496,9 @@ function RuleDialog({
               {brackets.fields.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3">
                   <Field>
-                    <FieldLabel htmlFor="dr-month">{t("dues.refMonth")}</FieldLabel>
+                    <FieldLabel htmlFor="dr-month">
+                      {t("dues.refMonth")}
+                    </FieldLabel>
                     <NativeSelect id="dr-month" {...register("refMonth")}>
                       <option value="">{t("dues.onPeriodStart")}</option>
                       {Array.from({ length: 12 }, (_, i) => (
@@ -519,7 +538,9 @@ function RuleDialog({
                 )}
               />
               <div className="flex flex-col gap-0.5">
-                <FieldLabel htmlFor="dr-prorata">{t("dues.proRata")}</FieldLabel>
+                <FieldLabel htmlFor="dr-prorata">
+                  {t("dues.proRata")}
+                </FieldLabel>
                 <FieldDescription>{t("dues.proRataHint")}</FieldDescription>
               </div>
             </Field>
@@ -551,13 +572,18 @@ function ExamplePreview({ values }: { values: FormValues }) {
     currentPeriod(values.period)
   )
   const options = periodOptions(values.period)
-  const key = options.includes(periodKey) ? periodKey : currentPeriod(values.period)
+  const key = options.includes(periodKey)
+    ? periodKey
+    : currentPeriod(values.period)
 
   const input = toInput(values)
   const valid =
     input.amountCents !== undefined &&
     input.ageDiscounts.every(
-      (b) => Number.isInteger(b.maxAge) && b.maxAge >= 0 && b.amountCents !== undefined
+      (b) =>
+        Number.isInteger(b.maxAge) &&
+        b.maxAge >= 0 &&
+        b.amountCents !== undefined
     ) &&
     (values.refMonth === "") === (values.refDay === "")
   const body = valid
@@ -574,7 +600,9 @@ function ExamplePreview({ values }: { values: FormValues }) {
     : null
   const debounced = useDebounced(JSON.stringify(body))
   const example = useDuesExample(
-    debounced === "null" ? null : (JSON.parse(debounced) as Record<string, unknown>),
+    debounced === "null"
+      ? null
+      : (JSON.parse(debounced) as Record<string, unknown>),
     true
   )
   const result = example.data
@@ -584,7 +612,9 @@ function ExamplePreview({ values }: { values: FormValues }) {
       aria-label={t("dues.example")}
       className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3"
     >
-      <h3 className="font-heading text-sm font-semibold">{t("dues.example")}</h3>
+      <h3 className="font-heading text-sm font-semibold">
+        {t("dues.example")}
+      </h3>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field>
           <FieldLabel htmlFor="ex-period" className="text-xs">
@@ -627,9 +657,13 @@ function ExamplePreview({ values }: { values: FormValues }) {
       </div>
       <p className="text-sm" aria-live="polite">
         {!valid ? (
-          <span className="text-muted-foreground">{t("dues.exampleIncomplete")}</span>
+          <span className="text-muted-foreground">
+            {t("dues.exampleIncomplete")}
+          </span>
         ) : example.isError ? (
-          <span className="text-destructive">{errorMessage(example.error)}</span>
+          <span className="text-destructive">
+            {errorMessage(example.error)}
+          </span>
         ) : result ? (
           <>
             <strong className="tabular-nums">

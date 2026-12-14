@@ -24,10 +24,10 @@ const {
   unscheduleCampaign,
   updateCampaign,
 } = await import('../../../packages/core/src/services/campaign-service');
-const { updatePreferences } = await import('../../../packages/core/src/services/notification-service');
-const { createTestTenant, databaseReachable, registerTestPorts } = await import(
-  '../../../packages/core/tests/helpers/tenant'
-);
+const { updatePreferences } =
+  await import('../../../packages/core/src/services/notification-service');
+const { createTestTenant, databaseReachable, registerTestPorts } =
+  await import('../../../packages/core/tests/helpers/tenant');
 const { processEmail } = await import('../src/processors/email.processor');
 
 type TestTenant = Awaited<ReturnType<typeof createTestTenant>>;
@@ -149,9 +149,16 @@ describe.skipIf(!available)('campaign sending (V1)', () => {
     expect(after.stats).toEqual({ SENT: 1, SKIPPED: 1 });
     expect(outbox[0]?.replyTo).toBe('secretary@cv1.test');
 
-    const skipped = await listCampaignMessages(t.boardCtx, draft.id, { status: 'SKIPPED', limit: 25 });
+    const skipped = await listCampaignMessages(t.boardCtx, draft.id, {
+      status: 'SKIPPED',
+      limit: 25,
+    });
     expect(skipped.items).toEqual([
-      expect.objectContaining({ toEmail: email('bram'), error: 'no_newsletter_consent', memberName: `bram-${stamp} Tester` }),
+      expect.objectContaining({
+        toEmail: email('bram'),
+        error: 'no_newsletter_consent',
+        memberName: `bram-${stamp} Tester`,
+      }),
     ]);
   });
 
@@ -203,7 +210,9 @@ describe.skipIf(!available)('campaign sending (V1)', () => {
     await expect(
       sendCampaignTest(t.boardCtx, draft.id, { emails: ['stranger@elsewhere.test'] }),
     ).rejects.toMatchObject({ code: 'validation_failed' });
-    expect((await sendCampaignTest(t.boardCtx, draft.id, { emails: [email('anna')] })).sentTo).toEqual([email('anna')]);
+    expect(
+      (await sendCampaignTest(t.boardCtx, draft.id, { emails: [email('anna')] })).sentTo,
+    ).toEqual([email('anna')]);
   });
 
   it('refuses to schedule or send an empty campaign', async () => {
@@ -213,10 +222,14 @@ describe.skipIf(!available)('campaign sending (V1)', () => {
       audience: { memberIds: [anna] },
       attachmentFileIds: [],
     });
-    await expect(scheduleCampaign(t.boardCtx, draft.id, new Date(Date.now() + 3_600_000))).rejects.toMatchObject({
+    await expect(
+      scheduleCampaign(t.boardCtx, draft.id, new Date(Date.now() + 3_600_000)),
+    ).rejects.toMatchObject({
       code: 'validation_failed',
     });
-    await expect(sendCampaign(t.boardCtx, draft.id)).rejects.toMatchObject({ code: 'validation_failed' });
+    await expect(sendCampaign(t.boardCtx, draft.id)).rejects.toMatchObject({
+      code: 'validation_failed',
+    });
     expect((await getCampaign(t.boardCtx, draft.id)).status).toBe('DRAFT');
   });
 
@@ -242,7 +255,9 @@ describe.skipIf(!available)('campaign sending (V1)', () => {
     await expect(getCampaign(t.boardCtx, draft.id)).rejects.toMatchObject({ code: 'not_found' });
 
     await sendCampaign(t.boardCtx, copy.id);
-    await expect(deleteCampaign(t.boardCtx, copy.id)).rejects.toMatchObject({ code: 'campaign.already_sent' });
+    await expect(deleteCampaign(t.boardCtx, copy.id)).rejects.toMatchObject({
+      code: 'campaign.already_sent',
+    });
   });
 
   it('the sweep finishes a campaign whose last message completed without callback', async () => {

@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  hexColorSchema,
-  queryBooleanSchema,
-  uuidSchema,
-} from './common';
+import { hexColorSchema, queryBooleanSchema, uuidSchema } from './common';
 import { availabilityResponseSchema } from './activities';
 
 /**
@@ -177,7 +173,12 @@ export const createTrainingSchema = z
     kind: teamEventKindSchema.default('TRAINING'),
     title: z.string().trim().max(200).nullish(),
     startsAt: z.coerce.date(),
-    durationMinutes: z.number().int().min(5).max(60 * 12).default(90),
+    durationMinutes: z
+      .number()
+      .int()
+      .min(5)
+      .max(60 * 12)
+      .default(90),
     locationName: z.string().trim().max(200).nullish(),
     locationAddress: z.string().trim().max(300).nullish(),
     description: z.string().trim().max(2000).nullish(),
@@ -206,7 +207,12 @@ export type CreateTrainingInput = z.infer<typeof createTrainingSchema>;
 
 export const updateTrainingSchema = z.object({
   startsAt: z.coerce.date().optional(),
-  durationMinutes: z.number().int().min(5).max(60 * 12).optional(),
+  durationMinutes: z
+    .number()
+    .int()
+    .min(5)
+    .max(60 * 12)
+    .optional(),
   locationName: z.string().trim().max(200).nullish(),
   locationAddress: z.string().trim().max(300).nullish(),
   description: z.string().trim().max(2000).nullish(),

@@ -292,7 +292,11 @@ export function SessionRow({
               to="/teams/$id/trainings/$trainingId"
               params={{ id: teamId, trainingId: training.id }}
               aria-label={t("attendance.take")}
-              className={buttonVariants({ variant: "outline", size: "icon", className: "size-10" })}
+              className={buttonVariants({
+                variant: "outline",
+                size: "icon",
+                className: "size-10",
+              })}
             >
               <ClipboardCheck />
             </Link>

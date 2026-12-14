@@ -7,7 +7,12 @@
   "members": "Leden",
   "noMembers": "Geen leden vermeld.",
   "since": "sinds {{date}}",
-  "roles": { "CHAIR": "Voorzitter", "SECRETARY": "Secretaris", "TREASURER": "Penningmeester", "MEMBER": "Lid" },
+  "roles": {
+    "CHAIR": "Voorzitter",
+    "SECRETARY": "Secretaris",
+    "TREASURER": "Penningmeester",
+    "MEMBER": "Lid"
+  },
   "membersHidden_one": "{{count}} lid. Wie in deze commissie zit, zien alleen het bestuur en de commissie zelf.",
   "membersHidden_other": "{{count}} leden. Wie in deze commissie zit, zien alleen het bestuur en de commissie zelf."
 }

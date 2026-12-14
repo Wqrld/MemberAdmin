@@ -5,7 +5,8 @@ import type { RoutePath } from "@/app/navigation"
 import { loadNamespaces } from "@/lib/i18n"
 import { auditSearch } from "./search"
 
-const load = () => loadNamespaces(["admin-board", "admin-members", "admin-settings"])
+const load = () =>
+  loadNamespaces(["admin-board", "admin-members", "admin-settings"])
 
 const route = (
   path: RoutePath,
@@ -19,7 +20,9 @@ const route = (
   createRoute({
     getParentRoute: () => adminParentFor(path),
     path,
-    ...(options.validateSearch ? { validateSearch: options.validateSearch } : {}),
+    ...(options.validateSearch
+      ? { validateSearch: options.validateSearch }
+      : {}),
     beforeLoad: guardPermission(path, options.permission),
     loader: load,
     component: lazyRouteComponent(load_ as never, exportName as never),
@@ -27,11 +30,16 @@ const route = (
 
 export const adminBoardRoutes = [
   route("/admin/roles", "RolesPage", () => import("./pages/roles-page")),
-  route("/admin/settings/board", "BoardPage", () => import("./pages/board-page"), {
-    validateSearch: (search) => ({
-      tab: search.tab === "invites" ? ("invites" as const) : undefined,
-    }),
-  }),
+  route(
+    "/admin/settings/board",
+    "BoardPage",
+    () => import("./pages/board-page"),
+    {
+      validateSearch: (search) => ({
+        tab: search.tab === "invites" ? ("invites" as const) : undefined,
+      }),
+    }
+  ),
   route("/admin/audit", "AuditPage", () => import("./pages/audit-page"), {
     validateSearch: auditSearch,
   }),

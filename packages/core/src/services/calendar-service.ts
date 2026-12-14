@@ -1,4 +1,8 @@
-import type { CalendarLinksView, CalendarLinkScope, CalendarLinkView } from '@memberadmin/contracts';
+import type {
+  CalendarLinksView,
+  CalendarLinkScope,
+  CalendarLinkView,
+} from '@memberadmin/contracts';
 import { forTenant, withTenantTransaction } from '@memberadmin/database';
 import { loadEnv, tenantUrl } from '../config/env';
 import type { ServiceContext, TenantContext } from '../context';
@@ -163,7 +167,10 @@ interface IcsActivity {
 }
 
 /** What an .ics file needs to know about the association. */
-export type IcsTenant = Pick<TenantContext, 'id' | 'slug' | 'name' | 'timezone' | 'primaryHostname'>;
+export type IcsTenant = Pick<
+  TenantContext,
+  'id' | 'slug' | 'name' | 'timezone' | 'primaryHostname'
+>;
 
 const ACTIVITY_SELECT = {
   id: true,

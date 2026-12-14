@@ -1,6 +1,16 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ChevronDown, ChevronRight, History, Pencil, Plus, RotateCw, Trash2, TriangleAlert, Webhook } from "lucide-react"
+import {
+  ChevronDown,
+  ChevronRight,
+  History,
+  Pencil,
+  Plus,
+  RotateCw,
+  Trash2,
+  TriangleAlert,
+  Webhook,
+} from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
@@ -69,7 +79,12 @@ export function verify(header, rawBody, secret) {
   )
 }`
 
-const STATUSES: DeliveryStatus[] = ["PENDING", "SUCCEEDED", "FAILED", "EXHAUSTED"]
+const STATUSES: DeliveryStatus[] = [
+  "PENDING",
+  "SUCCEEDED",
+  "FAILED",
+  "EXHAUSTED",
+]
 
 /**
  * Events offered for subscription: those of a module production mode hides
@@ -100,7 +115,9 @@ function VerifySnippet() {
   const { t } = useTranslation("admin-integrations")
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="font-heading text-base font-semibold">{t("hooks.verify.title")}</h3>
+      <h3 className="font-heading text-base font-semibold">
+        {t("hooks.verify.title")}
+      </h3>
       <p className="text-sm text-muted-foreground">{t("hooks.verify.body")}</p>
       <pre
         tabIndex={0}
@@ -109,7 +126,9 @@ function VerifySnippet() {
       >
         {VERIFY_SNIPPET}
       </pre>
-      <p className="text-sm text-muted-foreground">{t("hooks.verify.headers")}</p>
+      <p className="text-sm text-muted-foreground">
+        {t("hooks.verify.headers")}
+      </p>
     </section>
   )
 }
@@ -139,7 +158,10 @@ export function WebhooksPage() {
       />
 
       {endpoints.isError ? (
-        <ErrorState error={endpoints.error} onRetry={() => void endpoints.refetch()} />
+        <ErrorState
+          error={endpoints.error}
+          onRetry={() => void endpoints.refetch()}
+        />
       ) : endpoints.isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" aria-busy />
       ) : endpoints.data.items.length === 0 ? (
@@ -147,7 +169,9 @@ export function WebhooksPage() {
           icon={Webhook}
           title={t("hooks.emptyTitle")}
           description={t("hooks.emptyBody")}
-          action={<Button onClick={() => setEditing("new")}>{t("hooks.new")}</Button>}
+          action={
+            <Button onClick={() => setEditing("new")}>{t("hooks.new")}</Button>
+          }
         />
       ) : (
         <ul className="flex flex-col gap-3">
@@ -188,7 +212,10 @@ export function WebhooksPage() {
       ) : null}
 
       {logEndpoint ? (
-        <DeliveryLog endpoint={logEndpoint} onClose={() => setLogFor(undefined)} />
+        <DeliveryLog
+          endpoint={logEndpoint}
+          onClose={() => setLogFor(undefined)}
+        />
       ) : null}
 
       <ConfirmDialog
@@ -231,9 +258,13 @@ function EndpointRow({
     <li className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="break-all font-mono text-sm font-medium">{endpoint.url}</span>
+          <span className="font-mono text-sm font-medium break-all">
+            {endpoint.url}
+          </span>
           {endpoint.description ? (
-            <span className="text-sm text-muted-foreground">{endpoint.description}</span>
+            <span className="text-sm text-muted-foreground">
+              {endpoint.description}
+            </span>
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">
@@ -317,14 +348,22 @@ function EndpointDialog({
   const form = useForm<EndpointValues>({
     resolver: async (values, context, options) => {
       const result = await zodResolver(createWebhookEndpointSchema)(
-        { url: values.url, description: values.description || null, eventTypes: values.eventTypes } as never,
+        {
+          url: values.url,
+          description: values.description || null,
+          eventTypes: values.eventTypes,
+        } as never,
         context,
         options as never
       )
       const errors = { ...result.errors } as Record<string, unknown>
       if (errors.eventTypes)
-        errors.eventTypes = { type: "required", message: t("hooks.form.eventsRequired") }
-      if (Object.keys(errors).length > 0) return { values: {}, errors: errors as never }
+        errors.eventTypes = {
+          type: "required",
+          message: t("hooks.form.eventsRequired"),
+        }
+      if (Object.keys(errors).length > 0)
+        return { values: {}, errors: errors as never }
       return { values, errors: {} }
     },
     defaultValues: {
@@ -340,7 +379,8 @@ function EndpointDialog({
   const onError = (error: unknown) => {
     const server = fieldErrors(error)
     const known = Object.keys(server)
-    for (const path of known) form.setError(path as never, { message: server[path] })
+    for (const path of known)
+      form.setError(path as never, { message: server[path] })
     if (known.length === 0) toastError(error)
   }
 
@@ -361,8 +401,7 @@ function EndpointDialog({
           onError,
         }
       )
-    else
-      create.mutate(base, { onSuccess: (r) => onCreated(r.secret), onError })
+    else create.mutate(base, { onSuccess: (r) => onCreated(r.secret), onError })
   })
 
   return (
@@ -392,7 +431,9 @@ function EndpointDialog({
               <FieldError errors={[errors.url]} />
             </Field>
             <Field data-invalid={!!errors.description}>
-              <FieldLabel htmlFor="w-desc">{t("hooks.form.description")}</FieldLabel>
+              <FieldLabel htmlFor="w-desc">
+                {t("hooks.form.description")}
+              </FieldLabel>
               <Input id="w-desc" {...register("description")} />
               <FieldError errors={[errors.description]} />
             </Field>
@@ -426,14 +467,19 @@ function EndpointDialog({
                     <div className="grid gap-3 sm:grid-cols-2">
                       {eventGroups(offered).map(([group, types]) => (
                         <fieldset key={group} className="rounded-lg border p-3">
-                          <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                            {t(`hooks.groups.${group}`, { defaultValue: group })}
+                          <legend className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            {t(`hooks.groups.${group}`, {
+                              defaultValue: group,
+                            })}
                           </legend>
                           {types.map((type) => {
                             const id = `ev-${type}`
                             const aliases = EVENT_ALIASES[type]
                             return (
-                              <div key={type} className="flex min-h-11 items-start gap-3 py-2">
+                              <div
+                                key={type}
+                                className="flex min-h-11 items-start gap-3 py-2"
+                              >
                                 <Checkbox
                                   id={id}
                                   checked={field.value.includes(type)}
@@ -445,11 +491,18 @@ function EndpointDialog({
                                     )
                                   }
                                 />
-                                <Label htmlFor={id} className="flex flex-col items-start gap-0.5">
-                                  <span className="font-mono text-sm">{type}</span>
+                                <Label
+                                  htmlFor={id}
+                                  className="flex flex-col items-start gap-0.5"
+                                >
+                                  <span className="font-mono text-sm">
+                                    {type}
+                                  </span>
                                   {aliases ? (
                                     <span className="text-xs font-normal text-muted-foreground">
-                                      {t("hooks.alias", { aliases: aliases.join(", ") })}
+                                      {t("hooks.alias", {
+                                        aliases: aliases.join(", "),
+                                      })}
                                     </span>
                                   ) : null}
                                 </Label>
@@ -531,7 +584,7 @@ function DeliveryLog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="break-all pr-8">
+          <DialogTitle className="pr-8 break-all">
             {t("hooks.log.title", { url: endpoint.url })}
           </DialogTitle>
           <DialogDescription>{t("hooks.log.description")}</DialogDescription>
@@ -560,27 +613,37 @@ function DeliveryLog({
               onChange={(e) => setEventType(e.target.value)}
             >
               <option value="">{t("hooks.log.allEvents")}</option>
-              {(endpoint.eventTypes.length > 0 ? endpoint.eventTypes : offered).map(
-                (type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                )
-              )}
+              {(endpoint.eventTypes.length > 0
+                ? endpoint.eventTypes
+                : offered
+              ).map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
             </NativeSelect>
           </Field>
         </div>
 
         {deliveries.isError ? (
-          <ErrorState error={deliveries.error} onRetry={() => void deliveries.refetch()} />
+          <ErrorState
+            error={deliveries.error}
+            onRetry={() => void deliveries.refetch()}
+          />
         ) : deliveries.isPending ? (
           <Skeleton className="h-32 w-full rounded-xl" aria-busy />
         ) : items.length === 0 ? (
-          <p className="py-6 text-center text-muted-foreground">{t("hooks.log.empty")}</p>
+          <p className="py-6 text-center text-muted-foreground">
+            {t("hooks.log.empty")}
+          </p>
         ) : (
           <ul className="flex flex-col gap-2">
             {items.map((delivery) => (
-              <DeliveryRow key={delivery.id} delivery={delivery} endpoint={endpoint} />
+              <DeliveryRow
+                key={delivery.id}
+                delivery={delivery}
+                endpoint={endpoint}
+              />
             ))}
           </ul>
         )}
@@ -590,7 +653,9 @@ function DeliveryLog({
             disabled={deliveries.isFetchingNextPage}
             onClick={() => void deliveries.fetchNextPage()}
           >
-            {deliveries.isFetchingNextPage ? <Spinner data-icon="inline-start" /> : null}
+            {deliveries.isFetchingNextPage ? (
+              <Spinner data-icon="inline-start" />
+            ) : null}
             {t("common.loadMore")}
           </Button>
         ) : null}
@@ -632,7 +697,7 @@ function DeliveryRow({
             ? t("hooks.log.response", { code: delivery.responseStatus })
             : t("hooks.log.noResponse")}
         </span>
-        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">
           {formatStamp(delivery.createdAt, timezone)}
         </span>
       </div>
@@ -644,7 +709,11 @@ function DeliveryRow({
           aria-controls={detailId}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <ChevronDown data-icon="inline-start" /> : <ChevronRight data-icon="inline-start" />}
+          {open ? (
+            <ChevronDown data-icon="inline-start" />
+          ) : (
+            <ChevronRight data-icon="inline-start" />
+          )}
           {open ? t("hooks.log.hide") : t("hooks.log.show")}
         </Button>
         <Button
@@ -659,22 +728,48 @@ function DeliveryRow({
             })
           }
         >
-          {redeliver.isPending ? <Spinner data-icon="inline-start" /> : <RotateCw data-icon="inline-start" />}
+          {redeliver.isPending ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <RotateCw data-icon="inline-start" />
+          )}
           {t("hooks.log.redeliver")}
         </Button>
       </div>
       {open ? (
         <dl id={detailId} className="mt-3 grid gap-2 text-sm">
-          <Detail label={t("hooks.log.eventId")} value={delivery.eventId} mono />
-          <Detail label={t("hooks.log.delivered")} value={formatStamp(delivery.deliveredAt, timezone)} />
+          <Detail
+            label={t("hooks.log.eventId")}
+            value={delivery.eventId}
+            mono
+          />
+          <Detail
+            label={t("hooks.log.delivered")}
+            value={formatStamp(delivery.deliveredAt, timezone)}
+          />
           {delivery.nextAttemptAt ? (
-            <Detail label={t("hooks.log.next")} value={formatStamp(delivery.nextAttemptAt, timezone)} />
+            <Detail
+              label={t("hooks.log.next")}
+              value={formatStamp(delivery.nextAttemptAt, timezone)}
+            />
           ) : null}
-          {delivery.error ? <Detail label={t("hooks.log.error")} value={delivery.error} mono /> : null}
+          {delivery.error ? (
+            <Detail label={t("hooks.log.error")} value={delivery.error} mono />
+          ) : null}
           {delivery.responseExcerpt ? (
-            <Detail label={t("hooks.log.responseBody")} value={delivery.responseExcerpt} mono block />
+            <Detail
+              label={t("hooks.log.responseBody")}
+              value={delivery.responseExcerpt}
+              mono
+              block
+            />
           ) : null}
-          <Detail label={t("hooks.log.payload")} value={delivery.payloadExcerpt} mono block />
+          <Detail
+            label={t("hooks.log.payload")}
+            value={delivery.payloadExcerpt}
+            mono
+            block
+          />
         </dl>
       ) : null}
     </li>
@@ -698,7 +793,9 @@ function Detail({
       <dd
         className={
           (mono ? "font-mono text-xs " : "") +
-          (block ? "max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted/50 p-2" : "break-all")
+          (block
+            ? "max-h-40 overflow-auto rounded-md bg-muted/50 p-2 break-all whitespace-pre-wrap"
+            : "break-all")
         }
       >
         {value}

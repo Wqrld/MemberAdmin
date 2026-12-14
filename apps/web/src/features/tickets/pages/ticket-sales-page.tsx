@@ -28,7 +28,15 @@ import {
 
 type Order = TicketSalesView["orders"][number]
 
-function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
+function Stat({
+  label,
+  value,
+  testId,
+}: {
+  label: string
+  value: string
+  testId?: string
+}) {
   return (
     <div className="flex flex-col gap-0.5 rounded-lg border p-3">
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -54,14 +62,19 @@ export function TicketSalesPage() {
   const { id = "" } = useParams({ strict: false }) as { id?: string }
   const sales = useTicketSales(id)
   const refund = useRefundTicketOrder()
-  const [target, setTarget] = React.useState<{ order: Order; manual: boolean } | null>(null)
+  const [target, setTarget] = React.useState<{
+    order: Order
+    manual: boolean
+  } | null>(null)
   const [reason, setReason] = React.useState("")
   const data = sales.data
-  const money = (cents: number) => formatMoney(cents, data?.totals.currency ?? "EUR")
+  const money = (cents: number) =>
+    formatMoney(cents, data?.totals.currency ?? "EUR")
   const when = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(), { dateStyle: "short", timeStyle: "short" }).format(
-      new Date(iso)
-    )
+    new Intl.DateTimeFormat(intlLocale(), {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(iso))
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 md:p-6">
@@ -109,9 +122,20 @@ export function TicketSalesPage() {
           ) : null}
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Stat label={t("sales.sold")} value={String(data.totals.soldTickets)} testId="sales-sold" />
-            <Stat label={t("sales.revenue")} value={money(data.totals.grossCents)} testId="sales-revenue" />
-            <Stat label={t("sales.refunded")} value={money(data.totals.refundedCents)} />
+            <Stat
+              label={t("sales.sold")}
+              value={String(data.totals.soldTickets)}
+              testId="sales-sold"
+            />
+            <Stat
+              label={t("sales.revenue")}
+              value={money(data.totals.grossCents)}
+              testId="sales-revenue"
+            />
+            <Stat
+              label={t("sales.refunded")}
+              value={money(data.totals.refundedCents)}
+            />
             <Stat label={t("sales.net")} value={money(data.totals.netCents)} />
           </div>
 
@@ -123,14 +147,20 @@ export function TicketSalesPage() {
               <p className="text-sm text-muted-foreground">
                 {t("sales.capacity")}:{" "}
                 {data.activity.capacity === null
-                  ? t("sales.unlimited", { taken: data.activity.registeredCount })
+                  ? t("sales.unlimited", {
+                      taken: data.activity.registeredCount,
+                    })
                   : t("sales.capacityValue", {
                       taken: data.activity.registeredCount,
                       capacity: data.activity.capacity,
                     })}
               </p>
               {data.types.map((type) => (
-                <div key={type.id} className="flex flex-col gap-1.5" data-testid="sales-type">
+                <div
+                  key={type.id}
+                  className="flex flex-col gap-1.5"
+                  data-testid="sales-type"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                     <span className="font-medium">
                       {type.name}
@@ -140,10 +170,13 @@ export function TicketSalesPage() {
                         </Badge>
                       ) : null}
                     </span>
-                    <span className="tabular-nums text-muted-foreground">
+                    <span className="text-muted-foreground tabular-nums">
                       {type.quota === null
                         ? t("sales.perTypeNoQuota", { sold: type.soldCount })
-                        : t("sales.perType", { sold: type.soldCount, quota: type.quota })}
+                        : t("sales.perType", {
+                            sold: type.soldCount,
+                            quota: type.quota,
+                          })}
                       {type.heldCount > 0 ? ` (+${type.heldCount})` : ""}
                       {" · "}
                       {money(type.revenueCents)}
@@ -166,7 +199,9 @@ export function TicketSalesPage() {
             </CardHeader>
             <CardContent>
               {data.orders.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("sales.noOrders")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("sales.noOrders")}
+                </p>
               ) : (
                 <ul className="flex flex-col divide-y">
                   {data.orders.map((order) => (
@@ -186,17 +221,25 @@ export function TicketSalesPage() {
                           <Badge variant={statusVariant(order)}>
                             {order.refundNeeded
                               ? t("sales.refundNeeded")
-                              : order.payment?.refundStatus && order.status === "CANCELLED"
-                                ? t(`sales.refundStatus.${order.payment.refundStatus}`)
+                              : order.payment?.refundStatus &&
+                                  order.status === "CANCELLED"
+                                ? t(
+                                    `sales.refundStatus.${order.payment.refundStatus}`
+                                  )
                                 : t(`sales.status.${order.status}`)}
                           </Badge>
                           {order.checkedInAt ? (
-                            <Badge variant="secondary">{t("sales.checkedIn")}</Badge>
+                            <Badge variant="secondary">
+                              {t("sales.checkedIn")}
+                            </Badge>
                           ) : null}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                          {order.reference} · {order.quantity} × {order.ticketTypeName} ·{" "}
-                          <span className="tabular-nums">{money(order.totalCents)}</span>
+                          {order.reference} · {order.quantity} ×{" "}
+                          {order.ticketTypeName} ·{" "}
+                          <span className="tabular-nums">
+                            {money(order.totalCents)}
+                          </span>
                           {order.buyerEmail ? ` · ${order.buyerEmail}` : ""}
                         </span>
                         <span className="text-xs text-muted-foreground">
@@ -214,7 +257,12 @@ export function TicketSalesPage() {
                           </Button>
                         ) : order.refundNeeded ? (
                           <div className="flex gap-2">
-                            <Button size="lg" onClick={() => setTarget({ order, manual: false })}>
+                            <Button
+                              size="lg"
+                              onClick={() =>
+                                setTarget({ order, manual: false })
+                              }
+                            >
                               {t("sales.retryRefund")}
                             </Button>
                             <Button
@@ -278,7 +326,9 @@ export function TicketSalesPage() {
             ""
           )
         }
-        confirmLabel={target?.manual ? t("sales.markRefunded") : t("sales.refund")}
+        confirmLabel={
+          target?.manual ? t("sales.markRefunded") : t("sales.refund")
+        }
         pending={refund.isPending}
         onConfirm={() =>
           target &&

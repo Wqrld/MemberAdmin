@@ -83,7 +83,8 @@ const LABELS = {
     credited: (number: string) => `Credit note ${number}`,
     open: 'Amount due',
     pay: 'How to pay',
-    transfer: (iban: string, ref: string) => `Please transfer the amount to ${iban}, quoting ${ref}.`,
+    transfer: (iban: string, ref: string) =>
+      `Please transfer the amount to ${iban}, quoting ${ref}.`,
     debit: 'This amount will be collected automatically from your account (SEPA direct debit).',
     debitDate: (date: string) => `Collection date: ${date}.`,
     debitLater: 'A separate pre-notification with the collection date will follow.',
@@ -105,7 +106,10 @@ export async function loadInvoicePdfData(
     where: { id: invoiceId },
     include: {
       lines: { orderBy: { position: 'asc' } },
-      creditNotes: { select: { number: true, issueDate: true, amountCents: true }, orderBy: { createdAt: 'asc' } },
+      creditNotes: {
+        select: { number: true, issueDate: true, amountCents: true },
+        orderBy: { createdAt: 'asc' },
+      },
     },
   });
   if (!invoice) throw new NotFoundError('Invoice');
@@ -189,7 +193,12 @@ export async function loadInvoicePdfData(
     directDebit: !!mandate,
     mandateReference: mandate?.reference ?? null,
     plannedCollectionDate: mandate ? invoice.plannedCollectionDate : null,
-    payUrl: online ? payUrlFor({ slug: tenant.slug, primaryHostname: primaryHostnameOf(tenant) }, invoice.payToken) : null,
+    payUrl: online
+      ? payUrlFor(
+          { slug: tenant.slug, primaryHostname: primaryHostnameOf(tenant) },
+          invoice.payToken,
+        )
+      : null,
     footer: settings.invoiceFooter,
   };
 }
@@ -197,7 +206,9 @@ export async function loadInvoicePdfData(
 export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
   const t = data.locale.toLowerCase().startsWith('nl') ? LABELS.nl : LABELS.en;
   const money = (cents: number) =>
-    new Intl.NumberFormat(data.locale, { style: 'currency', currency: data.currency }).format(cents / 100);
+    new Intl.NumberFormat(data.locale, { style: 'currency', currency: data.currency }).format(
+      cents / 100,
+    );
   const date = (d: Date) =>
     new Intl.DateTimeFormat(data.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(d);
 
@@ -231,7 +242,11 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
       /* unreadable image: skip the logo */
     }
   }
-  doc.fillColor(color).font('Helvetica-Bold').fontSize(16).text(data.association.name, left, headerTop);
+  doc
+    .fillColor(color)
+    .font('Helvetica-Bold')
+    .fontSize(16)
+    .text(data.association.name, left, headerTop);
   doc.fillColor('#374151').font('Helvetica').fontSize(9);
   if (data.association.legalName && data.association.legalName !== data.association.name) {
     doc.text(data.association.legalName);
@@ -241,10 +256,14 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
   if (data.association.kvkNumber) doc.text(`${t.kvk}: ${data.association.kvkNumber}`);
 
   // Title block on the right.
-  doc.fillColor('#111827').font('Helvetica-Bold').fontSize(22).text(t.invoice.toUpperCase(), left, 50, {
-    width: right - left,
-    align: 'right',
-  });
+  doc
+    .fillColor('#111827')
+    .font('Helvetica-Bold')
+    .fontSize(22)
+    .text(t.invoice.toUpperCase(), left, 50, {
+      width: right - left,
+      align: 'right',
+    });
   doc.font('Helvetica').fontSize(10).fillColor('#374151');
   const meta: Array<[string, string]> = [
     [t.number, data.number],
@@ -287,15 +306,25 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
     doc.text(line.description, col.desc + 6, y, { width: 280 });
     doc.text(String(line.quantity), col.qty, y, { width: 50, align: 'right' });
     doc.text(money(line.unitCents), col.price, y, { width: 70, align: 'right' });
-    doc.text(money(line.amountCents), col.amount, y, { width: right - col.amount - 6, align: 'right' });
+    doc.text(money(line.amountCents), col.amount, y, {
+      width: right - col.amount - 6,
+      align: 'right',
+    });
     y += Math.max(height, 14) + 6;
-    doc.moveTo(left, y - 3).lineTo(right, y - 3).strokeColor('#e5e7eb').stroke();
+    doc
+      .moveTo(left, y - 3)
+      .lineTo(right, y - 3)
+      .strokeColor('#e5e7eb')
+      .stroke();
   }
 
   // Totals
   y += 8;
   const totalRow = (label: string, value: string, bold = false) => {
-    doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(bold ? 11 : 10).fillColor('#111827');
+    doc
+      .font(bold ? 'Helvetica-Bold' : 'Helvetica')
+      .fontSize(bold ? 11 : 10)
+      .fillColor('#111827');
     doc.text(label, 340, y, { width: 130, align: 'right' });
     doc.text(value, col.amount, y, { width: right - col.amount - 6, align: 'right' });
     y += bold ? 18 : 15;
@@ -312,7 +341,12 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
   if (data.status === 'PAID') {
     doc.save();
     doc.rotate(-12, { origin: [300, 400] });
-    doc.fillColor('#16a34a').opacity(0.25).font('Helvetica-Bold').fontSize(60).text(t.paidStamp, 200, 380);
+    doc
+      .fillColor('#16a34a')
+      .opacity(0.25)
+      .font('Helvetica-Bold')
+      .fontSize(60)
+      .text(t.paidStamp, 200, 380);
     doc.restore();
     doc.opacity(1);
   }
@@ -334,11 +368,15 @@ export function renderInvoicePdf(data: InvoicePdfData): Promise<Buffer> {
       doc.text(details.join(' '), left, y, { width: right - left });
       y = doc.y + 4;
     } else if (data.association.iban) {
-      doc.text(t.transfer(maskedOrFull(data.association.iban), data.number), left, y, { width: right - left });
+      doc.text(t.transfer(maskedOrFull(data.association.iban), data.number), left, y, {
+        width: right - left,
+      });
       y = doc.y + 4;
     }
     if (data.payUrl && !data.directDebit) {
-      doc.fillColor(color).text(`${t.link}: ${data.payUrl}`, left, y, { width: right - left, link: data.payUrl });
+      doc
+        .fillColor(color)
+        .text(`${t.link}: ${data.payUrl}`, left, y, { width: right - left, link: data.payUrl });
       y = doc.y + 4;
     }
   }

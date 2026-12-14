@@ -1,4 +1,12 @@
-import { Check, CircleAlert, Clock, Globe, RefreshCw, Star, Trash2 } from "lucide-react"
+import {
+  Check,
+  CircleAlert,
+  Clock,
+  Globe,
+  RefreshCw,
+  Star,
+  Trash2,
+} from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { TenantDomainView } from "@memberadmin/contracts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -67,11 +75,20 @@ export function DomainCard({
     >
       <div className="flex flex-col gap-2">
         <div className="flex items-start gap-2">
-          <Globe className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 break-all font-mono text-sm font-medium">{domain.hostname}</span>
+          <Globe
+            className="mt-1 size-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+          <span className="min-w-0 font-mono text-sm font-medium break-all">
+            {domain.hostname}
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canonical ? <Badge variant="outline">{t("status.builtIn")}</Badge> : <StatusBadge domain={domain} />}
+          {canonical ? (
+            <Badge variant="outline">{t("status.builtIn")}</Badge>
+          ) : (
+            <StatusBadge domain={domain} />
+          )}
           {domain.isPrimary ? (
             <Badge>
               <Star data-icon="inline-start" />
@@ -114,9 +131,15 @@ export function DomainCard({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        {phase !== "active" && !canonical && domain.failureReason !== "taken" ? (
+        {phase !== "active" &&
+        !canonical &&
+        domain.failureReason !== "taken" ? (
           <Button className={touch} onClick={onCheck} disabled={checking}>
-            {checking ? <Spinner data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" />}
+            {checking ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <RefreshCw data-icon="inline-start" />
+            )}
             {t("actions.check")}
           </Button>
         ) : null}

@@ -59,7 +59,9 @@ export interface BankSearch {
   statementId?: string | undefined
 }
 
-export function validateBankSearch(search: Record<string, unknown>): BankSearch {
+export function validateBankSearch(
+  search: Record<string, unknown>
+): BankSearch {
   return {
     tab:
       search.tab === "lines" || search.tab === "statements"

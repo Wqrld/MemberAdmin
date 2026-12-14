@@ -53,7 +53,10 @@ export function AgendaView({ path }: { path: "/agenda" | "/activities" }) {
   const setSearch = (patch: Partial<AgendaSearch>) =>
     void navigate({
       to: path,
-      search: ((previous: AgendaSearch) => ({ ...previous, ...patch })) as never,
+      search: ((previous: AgendaSearch) => ({
+        ...previous,
+        ...patch,
+      })) as never,
       replace: true,
     })
 
@@ -95,9 +98,7 @@ export function AgendaView({ path }: { path: "/agenda" | "/activities" }) {
   const groups = groupByDay(activities)
   const selectedDay =
     search.day ??
-    (view === "month"
-      ? dayKey(new Date(), tenant.timezone)
-      : undefined)
+    (view === "month" ? dayKey(new Date(), tenant.timezone) : undefined)
   const monthActivities = activities.filter(
     (activity) => dayKey(activity.startsAt, tenant.timezone) === selectedDay
   )
@@ -194,9 +195,7 @@ export function AgendaView({ path }: { path: "/agenda" | "/activities" }) {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {activities.length === 0
-                ? t("month.empty")
-                : t("month.pickDay")}
+              {activities.length === 0 ? t("month.empty") : t("month.pickDay")}
             </p>
           )}
         </div>

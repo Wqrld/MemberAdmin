@@ -1,9 +1,5 @@
 import * as React from "react"
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   CreateTicketTypeInput,
   SignupChallengeResponse,
@@ -50,7 +46,11 @@ export function useTicketOffer(activityId: string) {
   const on = useModule("ticketing")
   const session = useOptionalSession()
   return useQuery({
-    queryKey: ticketKeys.offer(tenantId, activityId, session ? "member" : "anon"),
+    queryKey: ticketKeys.offer(
+      tenantId,
+      activityId,
+      session ? "member" : "anon"
+    ),
     queryFn: ({ signal }) =>
       api.get<TicketOfferView>(`/tickets/activities/${activityId}/offer`, {
         signal,
@@ -87,7 +87,8 @@ export function useRetryTicketPayment(token: string) {
   return useMutation({
     mutationFn: () =>
       api.post<
-        { status: "checkout"; checkoutUrl: string } | { status: "paid" | "closed" }
+        | { status: "checkout"; checkoutUrl: string }
+        | { status: "paid" | "closed" }
       >(`/tickets/orders/${encodeURIComponent(token)}/pay`, undefined, {
         intercept: false,
       }),
@@ -137,7 +138,8 @@ export function useTicketCheckout(activityId: string) {
 
   const mutation = useMutation({
     mutationFn: async ({ website, ...body }: CheckoutBody) => {
-      const solved = await (proof.current ?? Promise.reject(new Error("no proof")))
+      const solved = await (proof.current ??
+        Promise.reject(new Error("no proof")))
       return api.post<TicketCheckoutResult>(
         `/tickets/activities/${activityId}/checkout`,
         { ...body, proof: { ...solved, website } },
@@ -173,14 +175,18 @@ export function useTicketTypes(activityId: string) {
 function useInvalidateTickets() {
   const queryClient = useQueryClient()
   const { tenantId } = useTenant()
-  return () => queryClient.invalidateQueries({ queryKey: ticketKeys.all(tenantId) })
+  return () =>
+    queryClient.invalidateQueries({ queryKey: ticketKeys.all(tenantId) })
 }
 
 export function useCreateTicketType(activityId: string) {
   const invalidate = useInvalidateTickets()
   return useMutation({
     mutationFn: (input: CreateTicketTypeInput) =>
-      api.post<TicketTypeView>(`/tickets/admin/activities/${activityId}/types`, input),
+      api.post<TicketTypeView>(
+        `/tickets/admin/activities/${activityId}/types`,
+        input
+      ),
     onSuccess: invalidate,
   })
 }
@@ -208,9 +214,12 @@ export function useTicketSales(activityId: string) {
   return useQuery({
     queryKey: ticketKeys.sales(tenantId, activityId),
     queryFn: ({ signal }) =>
-      api.get<TicketSalesView>(`/tickets/admin/activities/${activityId}/sales`, {
-        signal,
-      }),
+      api.get<TicketSalesView>(
+        `/tickets/admin/activities/${activityId}/sales`,
+        {
+          signal,
+        }
+      ),
     refetchOnWindowFocus: true,
   })
 }

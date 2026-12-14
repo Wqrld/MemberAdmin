@@ -12,7 +12,12 @@ import {
   updateMemberAsBoard,
   updateOwnProfile,
 } from '../src';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 
@@ -101,7 +106,11 @@ describe.skipIf(!available)('association field policy', () => {
       city: 'Leiden',
       country: 'NL',
     });
-    expect(await row(memberId)).toMatchObject({ addressLine1: 'Kade 1', city: 'Leiden', country: 'NL' });
+    expect(await row(memberId)).toMatchObject({
+      addressLine1: 'Kade 1',
+      city: 'Leiden',
+      country: 'NL',
+    });
   });
 
   it('never stores a field that is switched off, however it arrives', async () => {
@@ -137,7 +146,10 @@ describe.skipIf(!available)('association field policy', () => {
 
   it('keeps existing values when a field is switched off, and counts them', async () => {
     const memberId = await t.createMember(email('keeper'));
-    await systemClient().member.update({ where: { id: memberId }, data: { institution: 'Universiteit Leiden' } });
+    await systemClient().member.update({
+      where: { id: memberId },
+      data: { institution: 'Universiteit Leiden' },
+    });
     await setPolicy({ institution: 'OFF' });
     expect((await row(memberId)).institution).toBe('Universiteit Leiden');
 
@@ -156,7 +168,10 @@ describe.skipIf(!available)('association field policy', () => {
     await updateOwnProfile(t.memberCtx(empty), empty, { city: 'Delft' } as never);
 
     const filled = await t.createMember(email('filled'));
-    await systemClient().member.update({ where: { id: filled }, data: { studentNumber: 's1234567' } });
+    await systemClient().member.update({
+      where: { id: filled },
+      data: { studentNumber: 's1234567' },
+    });
     await expect(
       updateOwnProfile(t.memberCtx(filled), filled, { studentNumber: null } as never),
     ).rejects.toMatchObject({ code: 'validation_failed' });

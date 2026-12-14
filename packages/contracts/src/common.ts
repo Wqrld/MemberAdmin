@@ -69,4 +69,6 @@ export const httpUrlSchema = z
   .trim()
   .url()
   .max(2048)
-  .refine((value) => /^https?:\/\//i.test(value), { message: 'Use a web address starting with http:// or https://' });
+  .refine((value) => /^https?:\/\//i.test(value), {
+    message: 'Use a web address starting with http:// or https://',
+  });

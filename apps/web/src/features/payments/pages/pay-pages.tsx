@@ -56,7 +56,10 @@ function Problem({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useTranslation("payments")
   if (isApiError(error) && error.status === 404)
     return (
-      <ErrorState title={t("pay.notFound")} description={t("pay.notFoundBody")} />
+      <ErrorState
+        title={t("pay.notFound")}
+        description={t("pay.notFoundBody")}
+      />
     )
   return <ErrorState error={error} onRetry={onRetry} />
 }

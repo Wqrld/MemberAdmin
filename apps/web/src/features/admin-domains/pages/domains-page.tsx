@@ -10,7 +10,12 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isApiError } from "@/lib/api-client"
 import { toastError } from "@/lib/errors"
-import { useDomains, useMakePrimary, useRemoveDomain, useVerifyDomain } from "../api"
+import {
+  useDomains,
+  useMakePrimary,
+  useRemoveDomain,
+  useVerifyDomain,
+} from "../api"
 import { AddDomainDialog } from "../components/add-domain-dialog"
 import { DomainCard } from "../components/domain-card"
 
@@ -54,10 +59,17 @@ export function DomainsPage() {
 
   return (
     <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
-      <PageHeader title={t("title")} description={t("description")} actions={addButton} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={addButton}
+      />
 
       {domains.isError ? (
-        <ErrorState error={domains.error} onRetry={() => void domains.refetch()} />
+        <ErrorState
+          error={domains.error}
+          onRetry={() => void domains.refetch()}
+        />
       ) : domains.isPending ? (
         <Skeleton className="h-40 w-full rounded-xl" aria-busy />
       ) : (
@@ -80,7 +92,9 @@ export function DomainsPage() {
               <Globe className="size-5 text-muted-foreground" aria-hidden />
               <div className="flex flex-col gap-1">
                 <h2 className="font-medium">{t("empty.title")}</h2>
-                <p className="text-sm text-muted-foreground">{t("empty.body")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("empty.body")}
+                </p>
               </div>
               {addButton}
             </div>
@@ -102,7 +116,10 @@ export function DomainsPage() {
             toast.success(t("add.added"))
             // The new card carries the DNS steps; bring it into view.
             window.setTimeout(
-              () => document.getElementById(`domain-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              () =>
+                document
+                  .getElementById(`domain-${id}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" }),
               300
             )
           }}
@@ -122,7 +139,9 @@ export function DomainsPage() {
           makePrimary.mutate(confirm.domain.id, {
             onSuccess: () => {
               setConfirm(undefined)
-              toast.success(t("primary.done", { hostname: confirm.domain.hostname }))
+              toast.success(
+                t("primary.done", { hostname: confirm.domain.hostname })
+              )
             },
             onError: toastError,
           })

@@ -129,7 +129,12 @@ export interface CheckInTotals {
   totalSignups: number;
   walkInGuests: number;
   /** Paid public ticket orders (already included in expectedPeople/arrivedPeople). */
-  tickets?: { orders: number; checkedInOrders: number; expectedPeople: number; arrivedPeople: number };
+  tickets?: {
+    orders: number;
+    checkedInOrders: number;
+    expectedPeople: number;
+    arrivedPeople: number;
+  };
 }
 
 export interface CheckInEntry {

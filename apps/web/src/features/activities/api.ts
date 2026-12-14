@@ -50,7 +50,10 @@ interface ActivityDto {
   /** B4: caller-specific extras (absent for anonymous visitors). */
   committeeName?: string | null
   mySignup?: MySignupDto | null
-  myAvailability?: { response: "YES" | "NO" | "MAYBE"; comment: string | null } | null
+  myAvailability?: {
+    response: "YES" | "NO" | "MAYBE"
+    comment: string | null
+  } | null
   /** Detail endpoint only, for editors. */
   audiences?: Array<{ kind: "GROUP" | "COMMITTEE" | "ROLE"; id: string }>
 }
@@ -63,7 +66,12 @@ export interface MySignupDto {
 }
 
 /** A cancelled signup row is history, not membership. */
-const ACTIVE_SIGNUP = new Set(["REGISTERED", "WAITLISTED", "ATTENDED", "NO_SHOW"])
+const ACTIVE_SIGNUP = new Set([
+  "REGISTERED",
+  "WAITLISTED",
+  "ATTENDED",
+  "NO_SHOW",
+])
 
 type DateKeys =
   | "startsAt"
@@ -73,8 +81,10 @@ type DateKeys =
   | "cancellationDeadline"
   | "cancelledAt"
 
-export interface Activity
-  extends Omit<ActivityDto, DateKeys | "committeeName" | "mySignup" | "myAvailability"> {
+export interface Activity extends Omit<
+  ActivityDto,
+  DateKeys | "committeeName" | "mySignup" | "myAvailability"
+> {
   committeeName: string | null
   mySignup: MySignupDto | null
   myAvailability: NonNullable<ActivityDto["myAvailability"]> | null
@@ -162,8 +172,7 @@ export function useActivityList(
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
   React.useEffect(() => {
-    if (autoLoadAll && hasNextPage && !isFetchingNextPage)
-      void fetchNextPage()
+    if (autoLoadAll && hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [autoLoadAll, hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const items = React.useMemo(

@@ -13,7 +13,13 @@ import { PageHeader } from "@/components/page-header"
 import { ResponsiveList } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -52,8 +58,14 @@ export function BoardPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-6">
-      <PageHeader title={t("board.title")} description={t("board.description")} />
-      <nav aria-label={t("board.tabs.label")} className="-mx-4 overflow-x-auto px-4">
+      <PageHeader
+        title={t("board.title")}
+        description={t("board.description")}
+      />
+      <nav
+        aria-label={t("board.tabs.label")}
+        className="-mx-4 overflow-x-auto px-4"
+      >
         <ul className="flex w-max gap-1 border-b">
           {(["handover", "invites"] as const).map((key) => (
             <li key={key}>
@@ -63,7 +75,9 @@ export function BoardPage() {
                 onClick={() =>
                   void navigate({
                     to: "/admin/settings/board",
-                    search: { tab: key === "handover" ? undefined : key } as never,
+                    search: {
+                      tab: key === "handover" ? undefined : key,
+                    } as never,
                   })
                 }
                 className={
@@ -92,7 +106,9 @@ export function BoardPage() {
   )
 }
 
-function inviteVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
+function inviteVariant(
+  status: string
+): "default" | "secondary" | "destructive" | "outline" {
   if (status === "ACCEPTED") return "default"
   if (status === "PENDING") return "secondary"
   if (status === "REVOKED") return "destructive"
@@ -120,7 +136,9 @@ function InvitesTab({ roles }: { roles: RoleItem[] }) {
           <div className="font-medium">{row.original.email}</div>
           {row.original.firstName || row.original.lastName ? (
             <div className="text-xs text-muted-foreground">
-              {[row.original.firstName, row.original.lastName].filter(Boolean).join(" ")}
+              {[row.original.firstName, row.original.lastName]
+                .filter(Boolean)
+                .join(" ")}
             </div>
           ) : null}
         </div>
@@ -222,7 +240,9 @@ function InvitesTab({ roles }: { roles: RoleItem[] }) {
           />
         }
       />
-      {adding ? <InviteDialog roles={roles} onClose={() => setAdding(false)} /> : null}
+      {adding ? (
+        <InviteDialog roles={roles} onClose={() => setAdding(false)} />
+      ) : null}
       <ConfirmDialog
         open={revoking !== null}
         onOpenChange={(open) => !open && setRevoking(null)}
@@ -244,7 +264,13 @@ function InvitesTab({ roles }: { roles: RoleItem[] }) {
   )
 }
 
-function InviteDialog({ roles, onClose }: { roles: RoleItem[]; onClose: () => void }) {
+function InviteDialog({
+  roles,
+  onClose,
+}: {
+  roles: RoleItem[]
+  onClose: () => void
+}) {
   const { t } = useTranslation("admin-board")
   const { create } = useInviteMutations()
   const [email, setEmail] = React.useState("")
@@ -252,7 +278,11 @@ function InviteDialog({ roles, onClose }: { roles: RoleItem[]; onClose: () => vo
   const [lastName, setLastName] = React.useState("")
   const [roleIds, setRoleIds] = React.useState<string[]>([])
   const [days, setDays] = React.useState("14")
-  const [errors, setErrors] = React.useState<{ email?: string; roles?: string; form?: string }>({})
+  const [errors, setErrors] = React.useState<{
+    email?: string
+    roles?: string
+    form?: string
+  }>({})
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -267,7 +297,8 @@ function InviteDialog({ roles, onClose }: { roles: RoleItem[]; onClose: () => vo
       const next: typeof errors = {}
       for (const issue of parsed.error.issues) {
         if (issue.path[0] === "email") next.email = t("invites.errors.email")
-        else if (issue.path[0] === "roleIds") next.roles = t("invites.errors.roles")
+        else if (issue.path[0] === "roleIds")
+          next.roles = t("invites.errors.roles")
         else next.form = t("invites.errors.invalid")
       }
       setErrors(next)
@@ -305,17 +336,34 @@ function InviteDialog({ roles, onClose }: { roles: RoleItem[]; onClose: () => vo
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="inv-first">{t("invites.firstName")}</FieldLabel>
-              <Input id="inv-first" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              <FieldLabel htmlFor="inv-first">
+                {t("invites.firstName")}
+              </FieldLabel>
+              <Input
+                id="inv-first"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
             </Field>
             <Field>
-              <FieldLabel htmlFor="inv-last">{t("invites.lastName")}</FieldLabel>
-              <Input id="inv-last" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              <FieldLabel htmlFor="inv-last">
+                {t("invites.lastName")}
+              </FieldLabel>
+              <Input
+                id="inv-last"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
             </Field>
           </div>
           <div data-invalid={!!errors.roles}>
             <p className="mb-2 text-sm font-medium">{t("invites.roles")}</p>
-            <RoleChecks roles={roles} idPrefix="inv-role" value={roleIds} onChange={setRoleIds} />
+            <RoleChecks
+              roles={roles}
+              idPrefix="inv-role"
+              value={roleIds}
+              onChange={setRoleIds}
+            />
             <FieldError>{errors.roles}</FieldError>
           </div>
           <Field className="max-w-40">
@@ -352,8 +400,12 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
   const list = useHandovers()
   const { complete, cancel } = useHandoverMutations()
   const [wizard, setWizard] = React.useState(false)
-  const [action, setAction] = React.useState<{ kind: "complete" | "cancel"; item: HandoverView } | null>(null)
-  const roleName = (id: string) => roles.find((role) => role.id === id)?.name ?? id
+  const [action, setAction] = React.useState<{
+    kind: "complete" | "cancel"
+    item: HandoverView
+  } | null>(null)
+  const roleName = (id: string) =>
+    roles.find((role) => role.id === id)?.name ?? id
 
   return (
     <div className="flex flex-col gap-4">
@@ -375,11 +427,17 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
       ) : !list.data ? (
         <Skeleton className="h-32 w-full rounded-xl" aria-busy />
       ) : list.data.length === 0 ? (
-        <EmptyState icon={Repeat} title={t("handover.none")} description={t("handover.noneBody")} />
+        <EmptyState
+          icon={Repeat}
+          title={t("handover.none")}
+          description={t("handover.noneBody")}
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {list.data.map((item) => {
-            const accepted = item.invites.filter((invite) => invite.status === "ACCEPTED").length
+            const accepted = item.invites.filter(
+              (invite) => invite.status === "ACCEPTED"
+            ).length
             return (
               <li key={item.id}>
                 <Card>
@@ -399,7 +457,9 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
                       </Badge>
                     </CardTitle>
                     <CardDescription>
-                      {t("handover.createdOn", { date: fmtDateTime(item.createdAt) })}
+                      {t("handover.createdOn", {
+                        date: fmtDateTime(item.createdAt),
+                      })}
                       {item.effectiveAt
                         ? ` · ${t("handover.effectiveOn", { date: fmtDateTime(item.effectiveAt) })}`
                         : ""}
@@ -410,15 +470,27 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
                   </CardHeader>
                   <CardContent className="flex flex-col gap-3 text-sm">
                     <p>
-                      {t("handover.progress", { accepted, total: item.invites.length })}
+                      {t("handover.progress", {
+                        accepted,
+                        total: item.invites.length,
+                      })}
                     </p>
                     <ul className="flex flex-col gap-1">
                       {item.invites.map((invite) => (
-                        <li key={invite.id} className="flex flex-wrap items-center gap-2">
+                        <li
+                          key={invite.id}
+                          className="flex flex-wrap items-center gap-2"
+                        >
                           {invite.status === "ACCEPTED" ? (
-                            <Check className="size-4 text-green-600" aria-hidden />
+                            <Check
+                              className="size-4 text-green-600"
+                              aria-hidden
+                            />
                           ) : invite.status === "PENDING" ? null : (
-                            <X className="size-4 text-muted-foreground" aria-hidden />
+                            <X
+                              className="size-4 text-muted-foreground"
+                              aria-hidden
+                            />
                           )}
                           <span>{invite.email}</span>
                           <Badge variant={inviteVariant(invite.status)}>
@@ -441,7 +513,10 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
                     {item.note ? <p className="italic">{item.note}</p> : null}
                     {item.status === "PENDING" ? (
                       <div className="flex flex-wrap gap-2">
-                        <Button size="sm" onClick={() => setAction({ kind: "complete", item })}>
+                        <Button
+                          size="sm"
+                          onClick={() => setAction({ kind: "complete", item })}
+                        >
                           {t("handover.completeNow")}
                         </Button>
                         <Button
@@ -461,20 +536,40 @@ function HandoverTab({ roles }: { roles: RoleItem[] }) {
         </ul>
       )}
 
-      {wizard ? <HandoverWizard roles={roles} onClose={() => setWizard(false)} /> : null}
+      {wizard ? (
+        <HandoverWizard roles={roles} onClose={() => setWizard(false)} />
+      ) : null}
       <ConfirmDialog
         open={action !== null}
         onOpenChange={(open) => !open && setAction(null)}
-        title={t(action?.kind === "complete" ? "handover.completeTitle" : "handover.cancelTitle")}
-        description={t(action?.kind === "complete" ? "handover.completeBody" : "handover.cancelBody")}
-        confirmLabel={t(action?.kind === "complete" ? "handover.completeNow" : "handover.cancel")}
+        title={t(
+          action?.kind === "complete"
+            ? "handover.completeTitle"
+            : "handover.cancelTitle"
+        )}
+        description={t(
+          action?.kind === "complete"
+            ? "handover.completeBody"
+            : "handover.cancelBody"
+        )}
+        confirmLabel={t(
+          action?.kind === "complete"
+            ? "handover.completeNow"
+            : "handover.cancel"
+        )}
         pending={complete.isPending || cancel.isPending}
         onConfirm={() => {
           if (!action) return
           const mutation = action.kind === "complete" ? complete : cancel
           mutation.mutate(action.item.id, {
             onSuccess: () => {
-              toast.success(t(action.kind === "complete" ? "handover.completed" : "handover.cancelled"))
+              toast.success(
+                t(
+                  action.kind === "complete"
+                    ? "handover.completed"
+                    : "handover.cancelled"
+                )
+              )
               setAction(null)
             },
             onError: (e) => {

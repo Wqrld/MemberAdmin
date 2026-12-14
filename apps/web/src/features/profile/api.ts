@@ -85,7 +85,8 @@ export function useUpdateNotificationPreferences() {
       api.put<NotificationPreferencesInput>("/me/notifications", values),
     onMutate: async (values) => {
       await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData<NotificationPreferencesInput>(key)
+      const previous =
+        queryClient.getQueryData<NotificationPreferencesInput>(key)
       queryClient.setQueryData(key, values)
       return { previous }
     },
@@ -101,7 +102,8 @@ export function useCalendarLinks() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: ["t", tenantId, "account", "calendar-links"] as const,
-    queryFn: ({ signal }) => api.get<CalendarLinksView>("/calendar/links", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<CalendarLinksView>("/calendar/links", { signal }),
   })
 }
 
@@ -126,7 +128,8 @@ export function useOwnSessions() {
   return useQuery({
     queryKey: ["t", tenantId, "account", "sessions"] as const,
     queryFn: async ({ signal }) =>
-      (await api.get<{ items: SessionView[] }>("/auth/sessions", { signal })).items,
+      (await api.get<{ items: SessionView[] }>("/auth/sessions", { signal }))
+        .items,
   })
 }
 
@@ -134,7 +137,9 @@ export function useSessionActions() {
   const { tenantId } = useTenant()
   const queryClient = useQueryClient()
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: ["t", tenantId, "account", "sessions"] })
+    queryClient.invalidateQueries({
+      queryKey: ["t", tenantId, "account", "sessions"],
+    })
   return {
     revoke: useMutation({
       mutationFn: (id: string) => api.delete(`/auth/sessions/${id}`),
@@ -142,7 +147,8 @@ export function useSessionActions() {
       onError: toastError,
     }),
     revokeOthers: useMutation({
-      mutationFn: () => api.post<{ revoked: number }>("/auth/sessions/revoke-others"),
+      mutationFn: () =>
+        api.post<{ revoked: number }>("/auth/sessions/revoke-others"),
       onSuccess: refresh,
       onError: toastError,
     }),
@@ -198,9 +204,15 @@ function useConsentInvalidation() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.consents.mine(tenantId) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.account.notifications(tenantId) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.members.me(tenantId) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.consents.mine(tenantId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.account.notifications(tenantId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.members.me(tenantId),
+      }),
     ])
 }
 

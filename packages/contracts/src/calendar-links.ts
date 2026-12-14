@@ -37,7 +37,11 @@ function compactDate(date: Date, timeZone: string | undefined): string {
 }
 
 function details(event: CalendarEventInput): string {
-  const text = (event.description ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600);
+  const text = (event.description ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 600);
   return [text, event.url ?? ''].filter(Boolean).join('\n\n');
 }
 

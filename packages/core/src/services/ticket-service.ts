@@ -46,7 +46,12 @@ import {
 import { csvCell } from './full-export';
 import { queueEmail } from './mailer';
 import { performRefund } from './payment-refund';
-import { checkSignupProof, issueSignupChallenge, signupEmailParts, type SignupChallenge } from './signup-protection';
+import {
+  checkSignupProof,
+  issueSignupChallenge,
+  signupEmailParts,
+  type SignupChallenge,
+} from './signup-protection';
 import { promoteFromWaitlist } from './signup-service';
 
 /**
@@ -92,7 +97,10 @@ interface LockedActivity {
   currency: string;
 }
 
-async function lockActivity(uow: UnitOfWork, activityId: string): Promise<LockedActivity | undefined> {
+async function lockActivity(
+  uow: UnitOfWork,
+  activityId: string,
+): Promise<LockedActivity | undefined> {
   const [row] = await uow.tx.$queryRaw<LockedActivity[]>`
     SELECT id, status, capacity, registered_count, starts_at, ends_at, title, team_id,
            location_name, currency
@@ -116,7 +124,10 @@ const intlLocale = (locale: string | null | undefined, fallback: string): string
 const money = (cents: number, currency: string, locale: string): string =>
   new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100);
 
-export function ticketOrderToken(tenantId: string, order: { id: string; activityId: string }): string {
+export function ticketOrderToken(
+  tenantId: string,
+  order: { id: string; activityId: string },
+): string {
   return signTicketOrderToken({ tenantId, activityId: order.activityId, orderId: order.id });
 }
 
@@ -179,7 +190,11 @@ async function takeSeats(
 }
 
 /** Freed seats go to the member waiting list first, while the activity still lies ahead. */
-async function promoteAfterRelease(uow: UnitOfWork, ctx: ServiceContext, activityId: string): Promise<void> {
+async function promoteAfterRelease(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  activityId: string,
+): Promise<void> {
   const activity = await uow.tx.activity.findUnique({
     where: { id: activityId },
     select: { status: true, title: true, startsAt: true, capacity: true, registeredCount: true },
@@ -195,7 +210,11 @@ async function promoteAfterRelease(uow: UnitOfWork, ctx: ServiceContext, activit
 }
 
 /** Expires the run-out holds of one activity. Caller holds the activity lock. */
-async function expireStaleHoldsInTx(uow: UnitOfWork, activityId: string, now: Date): Promise<number> {
+async function expireStaleHoldsInTx(
+  uow: UnitOfWork,
+  activityId: string,
+  now: Date,
+): Promise<number> {
   const stale = await uow.tx.ticketOrder.findMany({
     where: { activityId, status: 'PENDING', holdExpiresAt: { lt: now } },
     select: { id: true, activityId: true, ticketTypeId: true, quantity: true },
@@ -337,7 +356,13 @@ export async function getTicketOffer(
     ctx.actor.type === 'MEMBER'
       ? db.member.findFirst({
           where: { id: ctx.actor.memberId },
-          select: { firstName: true, preferredName: true, lastName: true, namePrefix: true, email: true },
+          select: {
+            firstName: true,
+            preferredName: true,
+            lastName: true,
+            namePrefix: true,
+            email: true,
+          },
         })
       : Promise.resolve(null),
   ]);
@@ -384,7 +409,11 @@ export async function getTicketOffer(
     types: offer,
     buyer: member
       ? {
-          name: [member.preferredName?.trim() || member.firstName, member.namePrefix, member.lastName]
+          name: [
+            member.preferredName?.trim() || member.firstName,
+            member.namePrefix,
+            member.lastName,
+          ]
             .filter(Boolean)
             .join(' '),
           email: member.email,
@@ -421,19 +450,28 @@ export async function createTicketCheckout(
     logger.warn({ tenantId: ctx.tenant.id, activityId }, 'ticket checkout honeypot');
     // A plausible answer; the token leads nowhere.
     return {
-      orderToken: signTicketOrderToken({ tenantId: ctx.tenant.id, activityId, orderId: randomUUID() }),
+      orderToken: signTicketOrderToken({
+        tenantId: ctx.tenant.id,
+        activityId,
+        orderId: randomUUID(),
+      }),
       status: 'PENDING',
       checkoutUrl: null,
     };
   }
-  if (!proof) throw new AppError(400, 'signup.protection_missing', 'Please reload the page and try again.');
+  if (!proof)
+    throw new AppError(400, 'signup.protection_missing', 'Please reload the page and try again.');
   const { salt } = checkSignupProof(ctx, `ticket:${activityId}`, proof, now);
 
   const redis = getRedis();
   const claimKey = `ticket-pow:${ctx.tenant.id}:${salt}`;
   const claimed = await redis.set(claimKey, '1', 'EX', 25 * 3600, 'NX');
   if (claimed !== 'OK') {
-    throw new AppError(400, 'signup.token_replayed', 'This form was already submitted. Please reload the page.');
+    throw new AppError(
+      400,
+      'signup.token_replayed',
+      'This form was already submitted. Please reload the page.',
+    );
   }
   try {
     const { local, domain } = signupEmailParts(input.buyerEmail);
@@ -441,7 +479,10 @@ export async function createTicketCheckout(
     const attempts = await redis.incr(attemptKey);
     if (attempts === 1) await redis.expire(attemptKey, 24 * 3600);
     if (attempts > TICKET_EMAIL_ATTEMPTS_PER_DAY) {
-      throw new RateLimitError(await redis.ttl(attemptKey), 'Too many orders for this email address today');
+      throw new RateLimitError(
+        await redis.ttl(attemptKey),
+        'Too many orders for this email address today',
+      );
     }
     return await placeOrder(ctx, activityId, input, now);
   } catch (error) {
@@ -488,7 +529,10 @@ export async function placeOrder(
 
     let isMember = false;
     if (type.membersOnly && memberId) {
-      const member = await uow.tx.member.findUnique({ where: { id: memberId }, select: { status: true } });
+      const member = await uow.tx.member.findUnique({
+        where: { id: memberId },
+        select: { status: true },
+      });
       isMember = member?.status === 'ACTIVE';
     } else {
       isMember = memberId !== null;
@@ -552,7 +596,12 @@ export async function placeOrder(
       entityType: 'TicketOrder',
       entityId: created.id,
       // No buyer data in the audit log: it outlives the retention period.
-      after: { activityId, ticketTypeId: type.id, quantity: input.quantity, totalCents: created.totalCents },
+      after: {
+        activityId,
+        ticketTypeId: type.id,
+        quantity: input.quantity,
+        totalCents: created.totalCents,
+      },
     });
     return { ...created, title: activity.title };
   });
@@ -566,14 +615,21 @@ export async function placeOrder(
   } catch (error) {
     logger.error({ err: error, orderId: order.id }, 'could not start the ticket payment');
     await releaseHold(ctx, order.id, CANCEL_REASONS.PAYMENT_UNAVAILABLE);
-    throw new AppError(503, 'payment.unavailable', 'Online payment is not available right now. Please try again later.');
+    throw new AppError(
+      503,
+      'payment.unavailable',
+      'Online payment is not available right now. Please try again later.',
+    );
   }
 }
 
 /** Gives the seats of a still-pending order back at once (Mollie down at checkout). */
 async function releaseHold(ctx: ServiceContext, orderId: string, reason: string): Promise<void> {
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const order = await uow.tx.ticketOrder.findUnique({ where: { id: orderId }, select: mailOrderSelect });
+    const order = await uow.tx.ticketOrder.findUnique({
+      where: { id: orderId },
+      select: mailOrderSelect,
+    });
     if (!order) return;
     await lockActivity(uow, order.activityId);
     const { count } = await uow.tx.ticketOrder.updateMany({
@@ -587,7 +643,14 @@ async function releaseHold(ctx: ServiceContext, orderId: string, reason: string)
 /** Creates (or reuses for 10 minutes) the Mollie payment of an order; returns the checkout URL. */
 async function startOrderPayment(
   tenant: TenantContext,
-  order: { id: string; activityId: string; memberId: string | null; totalCents: number; currency: string; title: string },
+  order: {
+    id: string;
+    activityId: string;
+    memberId: string | null;
+    totalCents: number;
+    currency: string;
+    title: string;
+  },
   orderToken: string,
 ): Promise<string> {
   const db = forTenant(tenant.id);
@@ -640,7 +703,10 @@ async function startOrderPayment(
       webhookUrl: env.MOLLIE_WEBHOOK_URL,
     });
     if (!provider.checkoutUrl) {
-      throw new ConflictError('payment.no_checkout_url', 'The provider did not return a checkout URL');
+      throw new ConflictError(
+        'payment.no_checkout_url',
+        'The provider did not return a checkout URL',
+      );
     }
     await db.payment.update({
       where: { id: payment.id },
@@ -692,7 +758,11 @@ async function loadOrderByToken(tenant: TenantContext, token: string) {
           status: true,
           amountCents: true,
           refundedCents: true,
-          refunds: { orderBy: { createdAt: 'desc' }, take: 1, select: { status: true, amountCents: true } },
+          refunds: {
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { status: true, amountCents: true },
+          },
         },
       },
     },
@@ -749,7 +819,8 @@ export async function getTicketOrderPublic(
     qrPayload: order.status === 'PAID' ? ticketOrderUrl(tenant, extractTicketToken(token)) : null,
     checkedInAt: order.checkedInAt?.toISOString() ?? null,
     arrivedCount: order.arrivedCount,
-    cancelReason: order.status === 'CANCELLED' || status === 'EXPIRED' ? (order.cancelReason ?? null) : null,
+    cancelReason:
+      order.status === 'CANCELLED' || status === 'EXPIRED' ? (order.cancelReason ?? null) : null,
     refund: refund ? { status: refund.status, amountCents: refund.amountCents } : null,
   };
 }
@@ -799,12 +870,18 @@ export async function settleTicketPaymentInTx(
   await lockActivity(uow, head.activityId);
   const order = await uow.tx.ticketOrder.findUniqueOrThrow({
     where: { id: payment.ticketOrderId },
-    select: { ...mailOrderSelect, ticketType: { select: { archivedAt: true, quota: true, takenCount: true } } },
+    select: {
+      ...mailOrderSelect,
+      ticketType: { select: { archivedAt: true, quota: true, takenCount: true } },
+    },
   });
 
   switch (order.status) {
     case 'PENDING': {
-      await uow.tx.ticketOrder.update({ where: { id: order.id }, data: { status: 'PAID', paidAt: now } });
+      await uow.tx.ticketOrder.update({
+        where: { id: order.id },
+        data: { status: 'PAID', paidAt: now },
+      });
       await queueTicketMail(uow, ctx, 'ticket.confirmed', order);
       await recordAudit(uow, ctx, {
         action: 'ticket.order_paid',
@@ -816,7 +893,11 @@ export async function settleTicketPaymentInTx(
     }
     case 'PAID': {
       const other = await uow.tx.payment.count({
-        where: { ticketOrderId: order.id, id: { not: paymentId }, status: { in: ['PAID', 'REFUNDED'] } },
+        where: {
+          ticketOrderId: order.id,
+          id: { not: paymentId },
+          status: { in: ['PAID', 'REFUNDED'] },
+        },
       });
       return { refund: other > 0 };
     }
@@ -848,7 +929,11 @@ export async function settleTicketPaymentInTx(
       }
       await uow.tx.ticketOrder.update({
         where: { id: order.id },
-        data: { status: 'CANCELLED', cancelledAt: now, cancelReason: CANCEL_REASONS.LATE_PAYMENT_NO_SEAT },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: now,
+          cancelReason: CANCEL_REASONS.LATE_PAYMENT_NO_SEAT,
+        },
       });
       await queueTicketMail(uow, ctx, 'ticket.cancelled', order, {
         reason: lateReason(order.locale ?? ctx.tenant.locale),
@@ -908,7 +993,11 @@ export async function cancelTicketOrdersForActivity(
       for (const order of orders) {
         await uow.tx.ticketOrder.update({
           where: { id: order.id },
-          data: { status: 'CANCELLED', cancelledAt: new Date(), cancelReason: CANCEL_REASONS.ACTIVITY_CANCELLED },
+          data: {
+            status: 'CANCELLED',
+            cancelledAt: new Date(),
+            cancelReason: CANCEL_REASONS.ACTIVITY_CANCELLED,
+          },
         });
         await releaseSeats(uow, order);
         if (order.status === 'PAID') {
@@ -940,7 +1029,10 @@ export async function cancelTicketOrdersForActivity(
     }
     return paidOrderIds.length;
   } catch (error) {
-    logger.error({ err: error, activityId }, 'could not cancel ticket orders of a cancelled activity');
+    logger.error(
+      { err: error, activityId },
+      'could not cancel ticket orders of a cancelled activity',
+    );
     return 0;
   }
 }
@@ -977,7 +1069,11 @@ export async function refundTicketOrder(
       await lockActivity(uow, order.activityId);
       const { count } = await uow.tx.ticketOrder.updateMany({
         where: { id: orderId, status: 'PAID' },
-        data: { status: 'CANCELLED', cancelledAt: new Date(), cancelReason: CANCEL_REASONS.REFUNDED_BY_BOARD },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: new Date(),
+          cancelReason: CANCEL_REASONS.REFUNDED_BY_BOARD,
+        },
       });
       if (count === 0) return;
       await releaseSeats(uow, order);
@@ -1005,10 +1101,17 @@ export async function refundTicketOrder(
 // --- worker jobs ----------------------------------------------------------------------------
 
 /** Expires one run-out hold (worker). Returns whether it was still pending. */
-export async function expireTicketHold(tenant: TenantContext, orderId: string, now: Date = new Date()): Promise<boolean> {
+export async function expireTicketHold(
+  tenant: TenantContext,
+  orderId: string,
+  now: Date = new Date(),
+): Promise<boolean> {
   const ctx = systemContext(tenant, `ticket-expiry:${orderId}`);
   return withTenantTransaction(tenant.id, async (uow) => {
-    const order = await uow.tx.ticketOrder.findUnique({ where: { id: orderId }, select: mailOrderSelect });
+    const order = await uow.tx.ticketOrder.findUnique({
+      where: { id: orderId },
+      select: mailOrderSelect,
+    });
     if (!order) return false;
     await lockActivity(uow, order.activityId);
     const { count } = await uow.tx.ticketOrder.updateMany({
@@ -1033,7 +1136,11 @@ export async function purgeTicketBuyerData(now: Date = new Date()): Promise<numb
     where: {
       purgedAt: null,
       OR: [
-        { activity: { endsAt: { lt: new Date(now.getTime() - TICKET_BUYER_RETENTION_DAYS * DAY_MS) } } },
+        {
+          activity: {
+            endsAt: { lt: new Date(now.getTime() - TICKET_BUYER_RETENTION_DAYS * DAY_MS) },
+          },
+        },
         {
           status: { in: ['EXPIRED', 'CANCELLED'] },
           paidAt: null,
@@ -1064,8 +1171,17 @@ export async function purgeTicketBuyerData(now: Date = new Date()): Promise<numb
 // --- board: ticket types ------------------------------------------------------------------
 
 function assertCanSee(ctx: ServiceContext): void {
-  if (!canAny(ctx.actor, [PERMISSIONS.ACTIVITIES_WRITE, PERMISSIONS.SIGNUPS_READ, PERMISSIONS.PAYMENTS_READ])) {
-    throw new ForbiddenError(`Missing permission: ${PERMISSIONS.SIGNUPS_READ}`, 'missing_permission');
+  if (
+    !canAny(ctx.actor, [
+      PERMISSIONS.ACTIVITIES_WRITE,
+      PERMISSIONS.SIGNUPS_READ,
+      PERMISSIONS.PAYMENTS_READ,
+    ])
+  ) {
+    throw new ForbiddenError(
+      `Missing permission: ${PERMISSIONS.SIGNUPS_READ}`,
+      'missing_permission',
+    );
   }
 }
 
@@ -1084,13 +1200,19 @@ async function typeCounts(tenantId: string, activityId: string) {
     const qty = row._sum.quantity ?? 0;
     if (row.status === 'PAID') {
       sold.set(row.ticketTypeId, (sold.get(row.ticketTypeId) ?? 0) + qty);
-      revenue.set(row.ticketTypeId, (revenue.get(row.ticketTypeId) ?? 0) + (row._sum.totalCents ?? 0));
+      revenue.set(
+        row.ticketTypeId,
+        (revenue.get(row.ticketTypeId) ?? 0) + (row._sum.totalCents ?? 0),
+      );
     } else held.set(row.ticketTypeId, (held.get(row.ticketTypeId) ?? 0) + qty);
   }
   return { sold, held, revenue };
 }
 
-function typeView(type: TypeRow, counts: { sold: Map<string, number>; held: Map<string, number> }): TicketTypeView {
+function typeView(
+  type: TypeRow,
+  counts: { sold: Map<string, number>; held: Map<string, number> },
+): TicketTypeView {
   return {
     id: type.id,
     activityId: type.activityId,
@@ -1110,7 +1232,10 @@ function typeView(type: TypeRow, counts: { sold: Map<string, number>; held: Map<
   };
 }
 
-export async function listTicketTypes(ctx: ServiceContext, activityId: string): Promise<TicketTypeView[]> {
+export async function listTicketTypes(
+  ctx: ServiceContext,
+  activityId: string,
+): Promise<TicketTypeView[]> {
   assertCanSee(ctx);
   const db = forTenant(ctx.tenant.id);
   const activity = await db.activity.findFirst({ where: { id: activityId }, select: { id: true } });
@@ -1137,7 +1262,8 @@ export async function createTicketType(
       select: { status: true, teamId: true, currency: true },
     });
     if (!activity) throw new NotFoundError('Activity');
-    if (activity.teamId) throw new ConflictError('activity.team_event', 'Team trainings do not sell tickets');
+    if (activity.teamId)
+      throw new ConflictError('activity.team_event', 'Team trainings do not sell tickets');
     if (activity.status === 'CANCELLED') {
       throw new ConflictError('activity.cancelled', 'A cancelled activity cannot be edited');
     }
@@ -1213,10 +1339,16 @@ export async function updateTicketType(
 }
 
 /** Deletes a type nobody ordered; one with orders is archived (hidden from sale, kept for the books). */
-export async function deleteTicketType(ctx: ServiceContext, typeId: string): Promise<{ archived: boolean }> {
+export async function deleteTicketType(
+  ctx: ServiceContext,
+  typeId: string,
+): Promise<{ archived: boolean }> {
   assertPermission(ctx, PERMISSIONS.ACTIVITIES_WRITE);
   return withTenantTransaction(ctx.tenant.id, async (uow) => {
-    const type = await uow.tx.ticketType.findUnique({ where: { id: typeId }, select: { id: true, archivedAt: true } });
+    const type = await uow.tx.ticketType.findUnique({
+      where: { id: typeId },
+      select: { id: true, archivedAt: true },
+    });
     if (!type || type.archivedAt) throw new NotFoundError('Ticket type');
     const orders = await uow.tx.ticketOrder.count({ where: { ticketTypeId: typeId } });
     if (orders > 0) {
@@ -1237,16 +1369,30 @@ export async function deleteTicketType(ctx: ServiceContext, typeId: string): Pro
 
 const OPEN_REFUND = ['PENDING', 'QUEUED', 'PROCESSING'];
 
-export async function getTicketSales(ctx: ServiceContext, activityId: string): Promise<TicketSalesView> {
+export async function getTicketSales(
+  ctx: ServiceContext,
+  activityId: string,
+): Promise<TicketSalesView> {
   assertCanSee(ctx);
   const db = forTenant(ctx.tenant.id);
   const activity = await db.activity.findFirst({
     where: { id: activityId },
-    select: { id: true, title: true, startsAt: true, status: true, capacity: true, registeredCount: true, currency: true },
+    select: {
+      id: true,
+      title: true,
+      startsAt: true,
+      status: true,
+      capacity: true,
+      registeredCount: true,
+      currency: true,
+    },
   });
   if (!activity) throw new NotFoundError('Activity');
   const [types, counts, orders] = await Promise.all([
-    db.ticketType.findMany({ where: { activityId }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
+    db.ticketType.findMany({
+      where: { activityId },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    }),
     typeCounts(ctx.tenant.id, activityId),
     db.ticketOrder.findMany({
       // Unpaid orders whose hold ran out are noise on the sales page.
@@ -1416,6 +1562,11 @@ export async function exportTicketSalesCsv(
       ].join(sep),
     );
   }
-  const slug = sales.activity.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'activity';
+  const slug =
+    sales.activity.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'activity';
   return { filename: `tickets-${slug}.csv`, body: `\uFEFF${lines.join('\r\n')}\r\n` };
 }

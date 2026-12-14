@@ -7,14 +7,7 @@
 import type { MemberFilter } from "@memberadmin/contracts"
 
 export type FieldKind =
-  | "enum"
-  | "q"
-  | "text"
-  | "date"
-  | "boolean"
-  | "consent"
-  | "custom"
-  | "raw"
+  "enum" | "q" | "text" | "date" | "boolean" | "consent" | "custom" | "raw"
 
 export type EnumSource = "status" | "tierId" | "groupId" | "committeeId"
 

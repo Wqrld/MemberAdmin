@@ -137,7 +137,9 @@ export function calendarRoutes(): Router {
     requireAuth(),
     validateParams(z.object({ scope: z.enum(['mine', 'all']) })),
     handler(async (req, res) => {
-      res.json(await resetOwnCalendarLink(requireContext(req).ctx, req.params.scope as 'mine' | 'all'));
+      res.json(
+        await resetOwnCalendarLink(requireContext(req).ctx, req.params.scope as 'mine' | 'all'),
+      );
     }),
   );
 

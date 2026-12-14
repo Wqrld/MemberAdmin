@@ -39,7 +39,13 @@ import {
 } from '../email/campaign-html';
 import { escapeHtml, findPlaceholders, renderPlaceholders } from '../email/template-engine';
 import { templateLocaleFor } from '../email/defaults';
-import { ConflictError, ForbiddenError, NotFoundError, RateLimitError, ValidationError } from '../errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  RateLimitError,
+  ValidationError,
+} from '../errors';
 import { logger } from '../observability/logger';
 import { ports } from '../ports';
 import { isModuleEnabled } from './module-service';
@@ -268,7 +274,10 @@ export function renderCampaignMail(
 ): RenderedCampaignMail {
   const link = vars.unsubscribe_url ?? '';
   const merged = sanitizeCampaignHtml(renderPlaceholders(campaign.bodyHtml, vars, { html: true }));
-  const body = emailizeCampaignHtml(merged, { primaryColor: brand.primaryColor, baseUrl: brand.baseUrl });
+  const body = emailizeCampaignHtml(merged, {
+    primaryColor: brand.primaryColor,
+    baseUrl: brand.baseUrl,
+  });
   const html = campaignLayout({
     body,
     primaryColor: brand.primaryColor,
@@ -304,10 +313,7 @@ export async function renderCampaignMessage(
   memberLocale?: string | null,
   brand?: CampaignBrand,
 ): Promise<RenderedCampaignMail> {
-  const link = unsubscribeUrl(
-    tenant,
-    signUnsubscribeToken(tenant.id, message.toEmail, message.id),
-  );
+  const link = unsubscribeUrl(tenant, signUnsubscribeToken(tenant.id, message.toEmail, message.id));
   const vars = message.memberId
     ? await campaignMemberVars(tenant, message.memberId, link)
     : {
@@ -643,7 +649,10 @@ export async function updateCampaign(
     const nextStatus =
       input.scheduledAt !== undefined ? (input.scheduledAt ? 'SCHEDULED' : 'DRAFT') : undefined;
     if (nextStatus === 'SCHEDULED') {
-      assertSendable({ subject: rest.subject ?? before.subject, bodyHtml: nextBody ?? before.bodyHtml });
+      assertSendable({
+        subject: rest.subject ?? before.subject,
+        bodyHtml: nextBody ?? before.bodyHtml,
+      });
     }
     const campaign = await uow.tx.emailCampaign.update({
       where: { id: campaignId },
@@ -673,11 +682,23 @@ export async function deleteCampaign(ctx: ServiceContext, campaignId: string): P
   await withTenantTransaction(ctx.tenant.id, async (uow) => {
     const campaign = await uow.tx.emailCampaign.findUnique({
       where: { id: campaignId },
-      select: { status: true, subject: true, attachmentFileIds: true, _count: { select: { messages: true } } },
+      select: {
+        status: true,
+        subject: true,
+        attachmentFileIds: true,
+        _count: { select: { messages: true } },
+      },
     });
     if (!campaign) throw new NotFoundError('Campaign');
-    if (campaign.status === 'SENDING' || campaign.status === 'SENT' || campaign._count.messages > 0) {
-      throw new ConflictError('campaign.already_sent', 'A campaign that was sent cannot be deleted');
+    if (
+      campaign.status === 'SENDING' ||
+      campaign.status === 'SENT' ||
+      campaign._count.messages > 0
+    ) {
+      throw new ConflictError(
+        'campaign.already_sent',
+        'A campaign that was sent cannot be deleted',
+      );
     }
     await uow.tx.emailCampaign.delete({ where: { id: campaignId } });
 
@@ -775,7 +796,8 @@ export async function sendCampaignTest(
   input: CampaignTestSendInput,
 ): Promise<{ sentTo: string[] }> {
   assertPermission(ctx, PERMISSIONS.COMMUNICATIONS_SEND);
-  if (ctx.actor.type !== 'MEMBER') throw new ForbiddenError('Only a signed-in member can send a test');
+  if (ctx.actor.type !== 'MEMBER')
+    throw new ForbiddenError('Only a signed-in member can send a test');
   const actorId = ctx.actor.memberId;
   const db = forTenant(ctx.tenant.id);
 
@@ -787,7 +809,10 @@ export async function sendCampaignTest(
   assertSendable(campaign);
 
   const recent = await db.emailMessage.count({
-    where: { template: CAMPAIGN_TEST_TEMPLATE, createdAt: { gte: new Date(Date.now() - 3_600_000) } },
+    where: {
+      template: CAMPAIGN_TEST_TEMPLATE,
+      createdAt: { gte: new Date(Date.now() - 3_600_000) },
+    },
   });
   const wanted = input.emails?.length ? [...new Set(input.emails)] : null;
   if (recent + (wanted?.length ?? 1) > TEST_SENDS_PER_HOUR) {
@@ -1003,7 +1028,10 @@ export async function sendBulkEmail(
  * each campaign message and by the sweep, so a lost callback cannot leave a
  * campaign "sending" forever.
  */
-export async function finalizeCampaignIfDone(tenantId: string, campaignId: string): Promise<boolean> {
+export async function finalizeCampaignIfDone(
+  tenantId: string,
+  campaignId: string,
+): Promise<boolean> {
   const db = forTenant(tenantId);
   const pending = await db.emailMessage.count({ where: { campaignId, status: 'QUEUED' } });
   if (pending > 0) return false;
@@ -1034,7 +1062,10 @@ async function sweepSendingCampaigns(tenantId: string, now: Date): Promise<void>
         select: { id: true },
         take: 5_000,
       });
-      await enqueueCampaignMessages(tenantId, stuck.map((m) => m.id));
+      await enqueueCampaignMessages(
+        tenantId,
+        stuck.map((m) => m.id),
+      );
     }
   }
 }
@@ -1108,10 +1139,14 @@ function assertEditable(status: string): void {
 /** A campaign needs a subject and some visible content before it can go out (or be scheduled). */
 function assertSendable(campaign: { subject: string; bodyHtml: string }): void {
   if (!campaign.subject.trim()) {
-    throw new ValidationError('The campaign has no subject', [{ path: 'subject', message: 'required' }]);
+    throw new ValidationError('The campaign has no subject', [
+      { path: 'subject', message: 'required' },
+    ]);
   }
   if (isEmptyCampaignHtml(sanitizeCampaignHtml(campaign.bodyHtml))) {
-    throw new ValidationError('The campaign has no content', [{ path: 'bodyHtml', message: 'required' }]);
+    throw new ValidationError('The campaign has no content', [
+      { path: 'bodyHtml', message: 'required' },
+    ]);
   }
 }
 

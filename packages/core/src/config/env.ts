@@ -108,7 +108,12 @@ const envSchema = z.object({
   PRODUCTION_MODE: z.enum(['true', 'false']).optional(),
 
   /** Public demo (docs/deploy.md "Public demo"). */
-  DEMO_SANDBOX_TTL_MINUTES: z.coerce.number().int().min(5).max(24 * 60).default(240),
+  DEMO_SANDBOX_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(24 * 60)
+    .default(240),
   DEMO_MAX_SANDBOXES: z.coerce.number().int().min(1).max(10_000).default(25),
   DEMO_STARTS_PER_IP_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(10),
   /**

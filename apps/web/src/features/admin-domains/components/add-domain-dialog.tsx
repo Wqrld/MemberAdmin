@@ -10,7 +10,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { fieldErrors, toastError } from "@/lib/errors"
@@ -18,7 +23,11 @@ import { isApiError } from "@/lib/api-client"
 import { useAddDomain } from "../api"
 
 /** Server codes that belong under the input rather than in a toast. */
-const FIELD_CODES = new Set(["domain.already_added", "domain.taken", "domain.limit_reached"])
+const FIELD_CODES = new Set([
+  "domain.already_added",
+  "domain.taken",
+  "domain.limit_reached",
+])
 
 export function AddDomainDialog({
   onClose,
@@ -48,7 +57,8 @@ export function AddDomainDialog({
           return
         }
         const server = fieldErrors(failure).hostname
-        if (server) setError(t(`errors.${server}`, { defaultValue: t("add.invalid") }))
+        if (server)
+          setError(t(`errors.${server}`, { defaultValue: t("add.invalid") }))
         else toastError(failure)
       },
     })
@@ -86,7 +96,10 @@ export function AddDomainDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("common.cancel")}
             </Button>
-            <Button type="submit" disabled={add.isPending || value.trim() === ""}>
+            <Button
+              type="submit"
+              disabled={add.isPending || value.trim() === ""}
+            >
               {add.isPending ? <Spinner data-icon="inline-start" /> : null}
               {t("add.submit")}
             </Button>

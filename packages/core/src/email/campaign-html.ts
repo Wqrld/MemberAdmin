@@ -177,7 +177,10 @@ export function emailizeCampaignHtml(cleanHtml: string, options: EmailizeOptions
       hr: style('border:none;border-top:1px solid #e5e7eb;margin:24px 0'),
       a: (tagName, attribs) => {
         // Only a vetted href survives sanitising; after merging, re-check it.
-        const href = attribs.href && SAFE_HREF.test(absolute(attribs.href)) ? absolute(attribs.href) : undefined;
+        const href =
+          attribs.href && SAFE_HREF.test(absolute(attribs.href))
+            ? absolute(attribs.href)
+            : undefined;
         if (attribs['data-type'] === 'button') {
           return { tagName, attribs: { ...(href ? { href } : {}), 'data-type': 'button' } };
         }
@@ -191,7 +194,10 @@ export function emailizeCampaignHtml(cleanHtml: string, options: EmailizeOptions
       },
       img: (tagName, attribs) => {
         const width = Number.parseInt(attribs.width ?? '', 10);
-        const w = Number.isFinite(width) && width > 0 ? Math.min(width, CAMPAIGN_CONTENT_WIDTH) : CAMPAIGN_CONTENT_WIDTH;
+        const w =
+          Number.isFinite(width) && width > 0
+            ? Math.min(width, CAMPAIGN_CONTENT_WIDTH)
+            : CAMPAIGN_CONTENT_WIDTH;
         return {
           tagName,
           attribs: {
@@ -238,10 +244,13 @@ export function campaignHtmlToText(html: string): string {
   return html
     .replace(/<a\b[^>]*data-type="button"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '\n$2: $1\n')
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*data-type="button"[^>]*>([\s\S]*?)<\/a>/gi, '\n$2: $1\n')
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) => {
-      const plain = label.replace(/<[^>]+>/g, '');
-      return plain.trim() === href.trim() ? href : `${plain} (${href})`;
-    })
+    .replace(
+      /<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
+      (_m, href: string, label: string) => {
+        const plain = label.replace(/<[^>]+>/g, '');
+        return plain.trim() === href.trim() ? href : `${plain} (${href})`;
+      },
+    )
     .replace(/<img\b[^>]*alt="([^"]*)"[^>]*>/gi, (_m, alt: string) => (alt ? `[${alt}]` : ''))
     .replace(/<hr\s*\/?>/gi, '\n----\n')
     .replace(/<br\s*\/?>/gi, '\n')

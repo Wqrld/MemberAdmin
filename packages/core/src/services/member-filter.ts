@@ -29,11 +29,14 @@ interface Env {
 
 /** `2026-03-31` means the end of that day (UTC); an explicit time is kept. */
 export function normaliseAsOf(asOf: Date): Date {
-  const isMidnight = asOf.getUTCHours() + asOf.getUTCMinutes() + asOf.getUTCSeconds() + asOf.getUTCMilliseconds() === 0;
+  const isMidnight =
+    asOf.getUTCHours() + asOf.getUTCMinutes() + asOf.getUTCSeconds() + asOf.getUTCMilliseconds() ===
+    0;
   return isMidnight ? new Date(asOf.getTime() + 86_400_000 - 1) : asOf;
 }
 
-const startOfDay = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+const startOfDay = (d: Date) =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 const nextDay = (d: Date) => new Date(startOfDay(d).getTime() + 86_400_000);
 
 export interface CompileInput {
@@ -62,8 +65,10 @@ export async function compileMemberWhere(
 }
 
 async function loadStatusAt(tenantId: string, asOf: Date): Promise<Map<string, string>> {
-  const rows = await withTenantTransaction(tenantId, (uow) =>
-    uow.tx.$queryRaw<Array<{ id: string; status: string }>>`
+  const rows = await withTenantTransaction(
+    tenantId,
+    (uow) =>
+      uow.tx.$queryRaw<Array<{ id: string; status: string }>>`
       SELECT DISTINCT ON (member_id) member_id::text AS id, to_status::text AS status
       FROM member_status_changes
       WHERE tenant_id = ${tenantId}::uuid AND effective_at <= ${asOf}
@@ -77,7 +82,11 @@ async function loadStatusAt(tenantId: string, asOf: Date): Promise<Map<string, s
  * drop rows whose column is NULL (three-valued logic), so "not in Utrecht" would
  * silently exclude members without a city.
  */
-export function compileNode(node: MemberFilter, env: Env, negated = false): Prisma.MemberWhereInput {
+export function compileNode(
+  node: MemberFilter,
+  env: Env,
+  negated = false,
+): Prisma.MemberWhereInput {
   if ('and' in node) {
     const children = node.and.map((n) => compileNode(n, env, negated));
     return negated ? (children.length === 0 ? NONE : { OR: children }) : { AND: children };
@@ -103,7 +112,12 @@ function negateLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
         { NOT: { firstName: { contains: q, mode: 'insensitive' } } },
         { NOT: { lastName: { contains: q, mode: 'insensitive' } } },
         { NOT: { email: { contains: q, mode: 'insensitive' } } },
-        { OR: [{ studentNumber: null }, { NOT: { studentNumber: { contains: q, mode: 'insensitive' } } }] },
+        {
+          OR: [
+            { studentNumber: null },
+            { NOT: { studentNumber: { contains: q, mode: 'insensitive' } } },
+          ],
+        },
       ],
     };
   }
@@ -116,7 +130,15 @@ function negateLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
 }
 
 const TEXT_COLUMNS = new Set([
-  'email', 'firstName', 'lastName', 'phone', 'city', 'postalCode', 'country', 'studentNumber', 'institution',
+  'email',
+  'firstName',
+  'lastName',
+  'phone',
+  'city',
+  'postalCode',
+  'country',
+  'studentNumber',
+  'institution',
 ]);
 const DATE_COLUMNS = new Set(['joinedAt', 'leftAt', 'createdAt', 'dateOfBirth']);
 
@@ -127,7 +149,9 @@ function compileLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
       const values = l.value as string[];
       if (env.statusAt) {
         const wanted = new Set(values);
-        const ids = [...env.statusAt].filter(([, s]) => (l.op === 'in') === wanted.has(s)).map(([id]) => id);
+        const ids = [...env.statusAt]
+          .filter(([, s]) => (l.op === 'in') === wanted.has(s))
+          .map(([id]) => id);
         return { id: { in: ids } };
       }
       return { status: l.op === 'in' ? { in: values as never[] } : { notIn: values as never[] } };
@@ -149,7 +173,9 @@ function compileLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
     }
     case 'groupId': {
       const some = { groupId: { in: l.value as string[] }, ...currentGroupMembership(env.at) };
-      return l.op === 'in' ? { groupMemberships: { some } } : { NOT: { groupMemberships: { some } } };
+      return l.op === 'in'
+        ? { groupMemberships: { some } }
+        : { NOT: { groupMemberships: { some } } };
     }
     case 'committeeId': {
       const some = {
@@ -157,7 +183,9 @@ function compileLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
         startedAt: { lte: env.at },
         OR: [{ endedAt: null }, { endedAt: { gt: env.at } }],
       };
-      return l.op === 'in' ? { committeeMemberships: { some } } : { NOT: { committeeMemberships: { some } } };
+      return l.op === 'in'
+        ? { committeeMemberships: { some } }
+        : { NOT: { committeeMemberships: { some } } };
     }
     case 'roleId': {
       const some = {
@@ -178,7 +206,10 @@ function compileLeaf(leaf: FilterLeaf, env: Env): Prisma.MemberWhereInput {
       };
     }
     case 'overdue': {
-      const some = { status: { in: ['OPEN', 'PARTIALLY_PAID'] as never[] }, dueAt: { lt: env.now } };
+      const some = {
+        status: { in: ['OPEN', 'PARTIALLY_PAID'] as never[] },
+        dueAt: { lt: env.now },
+      };
       return l.value === false ? { NOT: { charges: { some } } } : { charges: { some } };
     }
     case 'hasIban':
@@ -221,7 +252,9 @@ function compileText(field: string, op: string, value: unknown): Prisma.MemberWh
     case 'in':
       return col({ in: value as string[] });
     case 'notIn':
-      return nullable ? { OR: [col(null), { NOT: col({ in: value as string[] }) }] } : col({ notIn: value as string[] });
+      return nullable
+        ? { OR: [col(null), { NOT: col({ in: value as string[] }) }] }
+        : col({ notIn: value as string[] });
     case 'isNull':
       return nullable ? col(null) : NONE;
     case 'isNotNull':
@@ -299,7 +332,8 @@ export function simpleParamsToFilter(params: {
   }
   if (params.q) nodes.push({ field: 'q', op: 'contains', value: params.q });
   if (params.groupId) nodes.push({ field: 'groupId', op: 'in', value: [params.groupId] });
-  if (params.committeeId) nodes.push({ field: 'committeeId', op: 'in', value: [params.committeeId] });
+  if (params.committeeId)
+    nodes.push({ field: 'committeeId', op: 'in', value: [params.committeeId] });
   if (params.overdue) nodes.push({ field: 'overdue', op: 'eq', value: true });
   return nodes.length ? { and: nodes } : null;
 }

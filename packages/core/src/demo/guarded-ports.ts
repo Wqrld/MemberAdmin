@@ -138,7 +138,8 @@ export class SimulatedPaymentPort implements PaymentPort {
 const simulated = new SimulatedPaymentPort();
 
 export function guardedPayments(real: PaymentPort, tenantId: string): PaymentPort {
-  const pick = async (): Promise<PaymentPort> => ((await isDemoTenant(tenantId)) ? simulated : real);
+  const pick = async (): Promise<PaymentPort> =>
+    (await isDemoTenant(tenantId)) ? simulated : real;
   return {
     createPayment: async (r) => (await pick()).createPayment(r),
     getPayment: async (id) => {
@@ -154,4 +155,3 @@ export function guardedPayments(real: PaymentPort, tenantId: string): PaymentPor
     },
   };
 }
-

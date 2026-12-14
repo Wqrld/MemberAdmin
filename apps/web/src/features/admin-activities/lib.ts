@@ -50,7 +50,10 @@ export function zonedToDate(local: string, timezone: string): Date | undefined {
 }
 
 /** An instant as `YYYY-MM-DDTHH:mm` wall-clock time in `timezone`. */
-export function dateToZoned(date: Date | null | undefined, timezone: string): string {
+export function dateToZoned(
+  date: Date | null | undefined,
+  timezone: string
+): string {
   if (!date) return ""
   const w = wallClock(date, timezone)
   const p = (value: number) => String(value).padStart(2, "0")

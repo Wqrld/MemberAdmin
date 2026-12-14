@@ -25,9 +25,8 @@ function decodeText(buffer: Buffer): string {
 function detectDelimiter(text: string): string {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const candidates = [',', ';', '\t', '|'];
-  return candidates
-    .map((d) => ({ d, n: firstLine.split(d).length }))
-    .sort((a, b) => b.n - a.n)[0]!.d;
+  return candidates.map((d) => ({ d, n: firstLine.split(d).length })).sort((a, b) => b.n - a.n)[0]!
+    .d;
 }
 
 export function isXlsx(filename: string, buffer: Buffer): boolean {
@@ -40,12 +39,12 @@ export async function parseSpreadsheet(
   filename: string,
   sheet?: string,
 ): Promise<ParsedSheet> {
-  const parsed = isXlsx(filename, buffer)
-    ? await parseXlsx(buffer, sheet)
-    : parseCsvBuffer(buffer);
+  const parsed = isXlsx(filename, buffer) ? await parseXlsx(buffer, sheet) : parseCsvBuffer(buffer);
   if (parsed.headers.length === 0) throw new ValidationError('The file has no header row');
   if (parsed.rows.length > MAX_IMPORT_ROWS) {
-    throw new ValidationError(`Import files are limited to ${MAX_IMPORT_ROWS} rows; split the file`);
+    throw new ValidationError(
+      `Import files are limited to ${MAX_IMPORT_ROWS} rows; split the file`,
+    );
   }
   return parsed;
 }
@@ -83,7 +82,11 @@ function cellText(value: ExcelJS.CellValue): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   if (typeof value === 'object') {
     if ('result' in value) return cellText(value.result as ExcelJS.CellValue);
-    if ('richText' in value) return value.richText.map((t) => t.text).join('').trim();
+    if ('richText' in value)
+      return value.richText
+        .map((t) => t.text)
+        .join('')
+        .trim();
     if ('text' in value) return String(value.text).trim();
     if ('error' in value) return '';
   }

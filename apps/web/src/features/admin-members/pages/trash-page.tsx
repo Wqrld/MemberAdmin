@@ -13,7 +13,11 @@ import { fmtDate } from "../lib"
 
 export function TrashPage() {
   const { t } = useTranslation("admin-members")
-  const list = useMemberList({ filter: undefined, asOf: undefined, trashed: true })
+  const list = useMemberList({
+    filter: undefined,
+    asOf: undefined,
+    trashed: true,
+  })
   const { restore } = useMemberActions()
   const rows = React.useMemo(
     () => list.data?.pages.flatMap((page) => page.items) ?? [],
@@ -75,7 +79,10 @@ export function TrashPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:p-6">
-      <PageHeader title={t("trash.pageTitle")} description={t("trash.pageBody")} />
+      <PageHeader
+        title={t("trash.pageTitle")}
+        description={t("trash.pageBody")}
+      />
       <ResponsiveList
         columns={columns}
         data={rows}

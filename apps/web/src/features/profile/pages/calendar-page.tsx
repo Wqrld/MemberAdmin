@@ -2,7 +2,10 @@ import * as React from "react"
 import { Check, Copy, RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import type { CalendarLinkScope, CalendarLinkView } from "@memberadmin/contracts"
+import type {
+  CalendarLinkScope,
+  CalendarLinkView,
+} from "@memberadmin/contracts"
 import { PageHeader } from "@/components/page-header"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
@@ -29,7 +32,9 @@ export function CalendarPage() {
   const { t } = useTranslation("profile")
   const links = useCalendarLinks()
   const reset = useResetCalendarLink()
-  const [resetting, setResetting] = React.useState<CalendarLinkScope | null>(null)
+  const [resetting, setResetting] = React.useState<CalendarLinkScope | null>(
+    null
+  )
 
   return (
     <div className="flex w-full max-w-2xl min-w-0 flex-col gap-5">
@@ -56,7 +61,9 @@ export function CalendarPage() {
           <dl className="flex flex-col gap-2 text-sm">
             {(["google", "apple", "outlook"] as const).map((client) => (
               <div key={client}>
-                <dt className="font-medium">{t(`calendar.clients.${client}.name`)}</dt>
+                <dt className="font-medium">
+                  {t(`calendar.clients.${client}.name`)}
+                </dt>
                 <dd className="text-muted-foreground">
                   {t(`calendar.clients.${client}.steps`)}
                 </dd>
@@ -139,7 +146,9 @@ function LinkCard({
             <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
               <span>
                 {link.lastAccessedAt
-                  ? t("calendar.lastUsed", { when: fmtDateTime(link.lastAccessedAt) })
+                  ? t("calendar.lastUsed", {
+                      when: fmtDateTime(link.lastAccessedAt),
+                    })
                   : t("calendar.neverUsed")}
               </span>
               <Button size="sm" variant="ghost" onClick={onReset}>

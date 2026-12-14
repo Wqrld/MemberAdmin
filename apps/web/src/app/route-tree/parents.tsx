@@ -115,7 +115,10 @@ export function adminParentFor(path: string) {
  * unless the route needs something more specific. Leaf-level so a 403 renders
  * inside the admin shell rather than bare.
  */
-export function guardPermission(path: RoutePath, override?: Parameters<typeof requirePermission>[1]) {
+export function guardPermission(
+  path: RoutePath,
+  override?: Parameters<typeof requirePermission>[1]
+) {
   return ({
     context,
   }: {

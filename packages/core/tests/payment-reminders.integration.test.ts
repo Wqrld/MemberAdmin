@@ -2,7 +2,12 @@ import { systemClient } from '@memberadmin/database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createInvoice, voidInvoice } from '../src/services/invoice-service';
 import { queuePaymentReminders } from '../src/services/payment-reminder-service';
-import { createTestTenant, databaseReachable, registerTestPorts, type TestTenant } from './helpers/tenant';
+import {
+  createTestTenant,
+  databaseReachable,
+  registerTestPorts,
+  type TestTenant,
+} from './helpers/tenant';
 
 const available = await databaseReachable();
 const DAY = 86_400_000;

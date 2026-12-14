@@ -19,8 +19,13 @@ test.describe.serial("Custom domains", () => {
   })
   test.afterAll(async () => {
     const list = await board.get("/tenant/domains")
-    for (const d of list.domains as Array<{ id: string; hostname: string; kind: string }>) {
-      if (d.kind === "CUSTOM" && d.hostname === hostname) await board.call("DELETE", `/tenant/domains/${d.id}`)
+    for (const d of list.domains as Array<{
+      id: string
+      hostname: string
+      kind: string
+    }>) {
+      if (d.kind === "CUSTOM" && d.hostname === hostname)
+        await board.call("DELETE", `/tenant/domains/${d.id}`)
     }
   })
 
@@ -28,26 +33,51 @@ test.describe.serial("Custom domains", () => {
     test(`add, check and remove a domain at ${width}px`, async ({ as }) => {
       const { page, errors } = await as("alfaBoard", { width, locale: "en-GB" })
       await page.goto("/admin/settings/domains")
-      await expect(page.getByRole("heading", { name: "Your own domain" })).toBeVisible()
-      await expect(page.getByText("Built in", { exact: true }).first()).toBeVisible()
+      await expect(
+        page.getByRole("heading", { name: "Your own domain" })
+      ).toBeVisible()
+      await expect(
+        page.getByText("Built in", { exact: true }).first()
+      ).toBeVisible()
 
       await page.getByRole("button", { name: "Add domain" }).first().click()
-      await page.getByLabel("Domain", { exact: true }).fill(`https://${hostname.toUpperCase()}/leden`)
+      await page
+        .getByLabel("Domain", { exact: true })
+        .fill(`https://${hostname.toUpperCase()}/leden`)
       await page.getByRole("button", { name: "Continue" }).click()
 
       // The card shows the TXT record to publish, and waits for DNS.
       const card = page.locator("li", { hasText: hostname })
       await expect(card.getByText("Waiting for DNS")).toBeVisible()
-      await expect(card.locator("input[value^='memberadmin-verification='], textarea").first()).toBeVisible()
-      await expect(card.getByText(`_memberadmin-challenge.${hostname}`).or(card.locator(`input[value="_memberadmin-challenge.${hostname}"]`))).toBeVisible()
+      await expect(
+        card
+          .locator("input[value^='memberadmin-verification='], textarea")
+          .first()
+      ).toBeVisible()
+      await expect(
+        card
+          .getByText(`_memberadmin-challenge.${hostname}`)
+          .or(card.locator(`input[value="_memberadmin-challenge.${hostname}"]`))
+      ).toBeVisible()
 
       await card.getByRole("button", { name: "Check now" }).click()
-      await expect(page.getByText(/Not ready yet|cannot see the TXT record|could not reach the DNS/).first()).toBeVisible()
+      await expect(
+        page
+          .getByText(
+            /Not ready yet|cannot see the TXT record|could not reach the DNS/
+          )
+          .first()
+      ).toBeVisible()
       await expect(card.getByText("Waiting for DNS")).toBeVisible()
 
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
       expect(overflow).toBeLessThanOrEqual(0)
-      await page.screenshot({ path: `e2e/.results/domains/pending-${width}.png`, fullPage: true })
+      await page.screenshot({
+        path: `e2e/.results/domains/pending-${width}.png`,
+        fullPage: true,
+      })
 
       await card.getByRole("button", { name: "Remove" }).click()
       await page.getByRole("button", { name: "Remove domain" }).click()

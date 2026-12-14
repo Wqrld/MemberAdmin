@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   CreateSponsorInput,
   Page,
@@ -52,7 +48,8 @@ export function useSponsorMutations() {
   const onSuccess = useRefresh()
   return {
     create: useMutation({
-      mutationFn: (body: SponsorBody) => api.post<SponsorView>("/sponsors", body),
+      mutationFn: (body: SponsorBody) =>
+        api.post<SponsorView>("/sponsors", body),
       onSuccess,
     }),
     update: useMutation({

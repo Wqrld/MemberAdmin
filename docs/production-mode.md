@@ -14,11 +14,11 @@ Every **module** (the existing list in `packages/contracts/src/modules.ts`) and
 every **feature** (a new registry for things smaller than a module) gets a
 maturity level:
 
-| Level          | Who sees it in production                                  | Dev / test |
-| -------------- | ---------------------------------------------------------- | ---------- |
-| `stable`       | Everyone                                                   | Everyone   |
-| `beta`         | Only associations the operator opted in, per key           | Everyone   |
-| `experimental` | Nobody, not even opted-in associations                     | Everyone   |
+| Level          | Who sees it in production                        | Dev / test |
+| -------------- | ------------------------------------------------ | ---------- |
+| `stable`       | Everyone                                         | Everyone   |
+| `beta`         | Only associations the operator opted in, per key | Everyone   |
+| `experimental` | Nobody, not even opted-in associations           | Everyone   |
 
 One flag decides which rules apply:
 
@@ -46,41 +46,41 @@ what still needs real-world proof.
 
 ### Modules
 
-| Module           | Level  | Why                                                                         |
-| ---------------- | ------ | --------------------------------------------------------------------------- |
-| `activities`     | stable | Core MVP flow, e2e verified                                                 |
-| `committees`     | stable | Core MVP                                                                    |
-| `resignations`   | stable | Core MVP, e2e verified                                                      |
+| Module           | Level  | Why                                                                                       |
+| ---------------- | ------ | ----------------------------------------------------------------------------------------- |
+| `activities`     | stable | Core MVP flow, e2e verified                                                               |
+| `committees`     | stable | Core MVP                                                                                  |
+| `resignations`   | stable | Core MVP, e2e verified                                                                    |
 | `memberImport`   | stable | Generic CSV/Excel import verified; the Congressus/Conscribo presets are separate features |
-| `invoicing`      | stable | Dues flow verified end to end                                               |
-| `dues`           | stable | Same                                                                        |
-| `sepa`           | stable | pain.008 XSD-validated; still run one file through the bank's validator before go-live |
-| `bank`           | stable | CAMT.053 matching verified                                                  |
-| `campaigns`      | stable | Core MVP                                                                    |
-| `onlinePayments` | beta   | Only tested against the fake Mollie; promote after a real test-key payment and refund |
-| `signupPayment`  | beta   | Depends on `onlinePayments`                                                 |
-| `ticketing`      | beta   | Depends on `onlinePayments`; handles money from non-members                 |
-| `checkin`        | beta   | Never tried with a real phone camera                                        |
-| `tab`            | beta   | New billing model; open edge cases (see progress doc)                       |
-| `teams`          | beta   | Built, no real club has used it                                             |
-| `expenses`       | beta   | Brand new (2026-12-10); pain.001 not yet checked by a bank                  |
-| `sponsors`       | beta   | Small, unproven                                                             |
-| `customDomains`  | beta   | Needs the Caddy ingress in production                                       |
-| `publicApi`      | beta   | API surface we commit to supporting; opt in per integrator                  |
+| `invoicing`      | stable | Dues flow verified end to end                                                             |
+| `dues`           | stable | Same                                                                                      |
+| `sepa`           | stable | pain.008 XSD-validated; still run one file through the bank's validator before go-live    |
+| `bank`           | stable | CAMT.053 matching verified                                                                |
+| `campaigns`      | stable | Core MVP                                                                                  |
+| `onlinePayments` | beta   | Only tested against the fake Mollie; promote after a real test-key payment and refund     |
+| `signupPayment`  | beta   | Depends on `onlinePayments`                                                               |
+| `ticketing`      | beta   | Depends on `onlinePayments`; handles money from non-members                               |
+| `checkin`        | beta   | Never tried with a real phone camera                                                      |
+| `tab`            | beta   | New billing model; open edge cases (see progress doc)                                     |
+| `teams`          | beta   | Built, no real club has used it                                                           |
+| `expenses`       | beta   | Brand new (2026-12-10); pain.001 not yet checked by a bank                                |
+| `sponsors`       | beta   | Small, unproven                                                                           |
+| `customDomains`  | beta   | Needs the Caddy ingress in production                                                     |
+| `publicApi`      | beta   | API surface we commit to supporting; opt in per integrator                                |
 
 ### Features (new registry)
 
 Things that live inside a module (or inside the core) and can be unfinished
 on their own:
 
-| Feature             | Level        | Gates                                                        |
-| ------------------- | ------------ | ------------------------------------------------------------ |
-| `importCongressus`  | beta         | The Congressus preset in the import page (confidence medium) |
-| `importConscribo`   | beta         | The Conscribo preset (confidence low)                        |
-| `receiptReader`     | beta         | OCR pre-fill on expense receipts (Tesseract/pdf.js)          |
-| `pwaInstall`        | beta         | "Install app" menu item, install prompt, offline caching opt-in |
-| `privacyMode`       | beta         | The privacy-mode card in settings (terms text not snapshotted yet) |
-| `publicDemo`        | experimental | `/demo` sandbox entry and the landing-page link              |
+| Feature            | Level        | Gates                                                              |
+| ------------------ | ------------ | ------------------------------------------------------------------ |
+| `importCongressus` | beta         | The Congressus preset in the import page (confidence medium)       |
+| `importConscribo`  | beta         | The Conscribo preset (confidence low)                              |
+| `receiptReader`    | beta         | OCR pre-fill on expense receipts (Tesseract/pdf.js)                |
+| `pwaInstall`       | beta         | "Install app" menu item, install prompt, offline caching opt-in    |
+| `privacyMode`      | beta         | The privacy-mode card in settings (terms text not snapshotted yet) |
+| `publicDemo`       | experimental | `/demo` sandbox entry and the landing-page link                    |
 
 New work starts as `experimental` by default. Adding a key is a code change
 that gets reviewed like any other.
@@ -92,7 +92,7 @@ that gets reviewed like any other.
 - `ModuleDef` gains `maturity: Maturity`. TypeScript makes it required, so a
   new module cannot be added without choosing a level.
 - New `packages/contracts/src/features.ts`: `FEATURE_KEYS`, `FeatureDef { key,
-  maturity, module?: ModuleKey }`. A feature whose module is hidden or off is
+maturity, module?: ModuleKey }`. A feature whose module is hidden or off is
   off as well.
 - One pure function decides availability, shared by every layer:
 
@@ -125,7 +125,7 @@ that gets reviewed like any other.
   unavailable key entirely. The SPA never learns what is hidden.
 - **Saving modules must not overwrite hidden ones.** `PUT /settings/modules`
   merges the request into the stored set: a hidden key keeps its stored value
-  whatever the client sends, and trying to switch a hidden key *on* answers
+  whatever the client sends, and trying to switch a hidden key _on_ answers
   409 `module_unavailable`. Without this, the settings page would silently
   store `false` for every hidden module the first time someone saves.
 - `GET /settings/modules` lists only available modules.
@@ -165,7 +165,7 @@ that gets reviewed like any other.
   stable module and feature. This output is also kept as a test snapshot (see
   below).
 - On startup, API and worker log `production mode: on; hidden by default:
-  checkin, tab, …` so a deploy log shows what is live.
+checkin, tab, …` so a deploy log shows what is live.
 
 ## Tests
 

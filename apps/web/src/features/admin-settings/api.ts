@@ -39,7 +39,8 @@ export function useSettings() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: queryKeys.settings.view(tenantId),
-    queryFn: ({ signal }) => api.get<TenantSettingsView>("/settings", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<TenantSettingsView>("/settings", { signal }),
   })
 }
 
@@ -128,7 +129,10 @@ export function useUpdateBranding() {
     mutationFn: ({ input }: BrandingChange) =>
       api.patch<void>("/settings/branding", input),
     onSuccess: (_data, { result }) => {
-      patchBootstrap(queryClient, (current) => ({ ...current, branding: result }))
+      patchBootstrap(queryClient, (current) => ({
+        ...current,
+        branding: result,
+      }))
       applyBranding(result)
     },
   })
@@ -141,7 +145,10 @@ export function useSignupForms() {
   return useQuery({
     queryKey: queryKeys.signupForms.admin(tenantId),
     queryFn: ({ signal }) =>
-      api.get<{ items: SignupFormView[]; creditorReady: boolean }>("/signup-forms", { signal }),
+      api.get<{ items: SignupFormView[]; creditorReady: boolean }>(
+        "/signup-forms",
+        { signal }
+      ),
   })
 }
 
@@ -233,8 +240,13 @@ export function useCreateCustomField() {
 export function useUpdateCustomField() {
   const invalidate = useCustomFieldInvalidation()
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateCustomFieldInput }) =>
-      api.patch<CustomFieldRecord>(`/custom-fields/${id}`, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string
+      input: UpdateCustomFieldInput
+    }) => api.patch<CustomFieldRecord>(`/custom-fields/${id}`, input),
     onSuccess: invalidate,
   })
 }
@@ -255,7 +267,8 @@ export function useAttention() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: queryKeys.admin.attention(tenantId),
-    queryFn: ({ signal }) => api.get<AttentionCounts>("/admin/attention", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<AttentionCounts>("/admin/attention", { signal }),
     refetchOnWindowFocus: true,
   })
 }
@@ -281,7 +294,8 @@ export function useSetupStatus(enabled = true) {
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
-    queryFn: ({ signal }) => api.get<SetupStatus>("/admin/setup-status", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<SetupStatus>("/admin/setup-status", { signal }),
   })
 }
 
@@ -290,25 +304,31 @@ function useSetupMutation<V>(fn: (values: V) => Promise<SetupStatus>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: fn,
-    onSuccess: (status) => queryClient.setQueryData(queryKeys.admin.setup(tenantId), status),
+    onSuccess: (status) =>
+      queryClient.setQueryData(queryKeys.admin.setup(tenantId), status),
     onError: toastError,
   })
 }
 
 export function useSetSetupHidden() {
-  return useSetupMutation((hidden: boolean) => api.patch<SetupStatus>("/admin/setup", { hidden }))
+  return useSetupMutation((hidden: boolean) =>
+    api.patch<SetupStatus>("/admin/setup", { hidden })
+  )
 }
 
 export function useDismissSetupStep() {
-  return useSetupMutation(({ key, dismissed }: { key: SetupStepKey; dismissed: boolean }) =>
-    dismissed
-      ? api.put<SetupStatus>(`/admin/setup/steps/${key}/dismissed`, {})
-      : api.delete<SetupStatus>(`/admin/setup/steps/${key}/dismissed`)
+  return useSetupMutation(
+    ({ key, dismissed }: { key: SetupStepKey; dismissed: boolean }) =>
+      dismissed
+        ? api.put<SetupStatus>(`/admin/setup/steps/${key}/dismissed`, {})
+        : api.delete<SetupStatus>(`/admin/setup/steps/${key}/dismissed`)
   )
 }
 
 export function useSendSetupTestEmail() {
-  return useSetupMutation(() => api.post<SetupStatus>("/admin/setup/test-email", {}))
+  return useSetupMutation(() =>
+    api.post<SetupStatus>("/admin/setup/test-email", {})
+  )
 }
 
 /** Optional modules the association switched on (contracts `modules.ts`). */
@@ -316,7 +336,8 @@ export function useModulesView() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: [...queryKeys.settings.view(tenantId), "modules"],
-    queryFn: ({ signal }) => api.get<ModulesView>("/settings/modules", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<ModulesView>("/settings/modules", { signal }),
   })
 }
 
@@ -347,7 +368,8 @@ export function usePrivacyMode() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: [...queryKeys.settings.view(tenantId), "privacy"],
-    queryFn: ({ signal }) => api.get<PrivacyModeView>("/settings/privacy", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<PrivacyModeView>("/settings/privacy", { signal }),
   })
 }
 
@@ -358,7 +380,10 @@ export function useUpdatePrivacyMode() {
     mutationFn: (input: UpdatePrivacyModeInput) =>
       api.put<PrivacyModeView>("/settings/privacy", input),
     onSuccess: (view) => {
-      queryClient.setQueryData([...queryKeys.settings.view(tenantId), "privacy"], view)
+      queryClient.setQueryData(
+        [...queryKeys.settings.view(tenantId), "privacy"],
+        view
+      )
       // The sign-up form and member pages read the bootstrap copy.
       patchBootstrap(queryClient, (current) => ({
         ...current,

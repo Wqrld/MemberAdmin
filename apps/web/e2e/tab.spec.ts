@@ -16,7 +16,9 @@ const PRICE = 750
 
 async function noSideScroll(page: Page) {
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
   )
   expect(overflow).toBeLessThanOrEqual(1)
 }
@@ -45,15 +47,21 @@ test.describe.serial("Activity tab", () => {
   })
 
   test.afterAll(async () => {
-    if (activityId) await board.call("POST", `/activities/${activityId}/cancel`, {})
+    if (activityId)
+      await board.call("POST", `/activities/${activityId}/cancel`, {})
     await board.put("/settings/billing", { tabMode: "OFF" })
     await eraseByEmail(board, email)
   })
 
   for (const width of [390, 1280]) {
-    test(`treasurer sets up the tab in billing settings (${width}px)`, async ({ browser }) => {
+    test(`treasurer sets up the tab in billing settings (${width}px)`, async ({
+      browser,
+    }) => {
       // Each viewport starts from "no tab", so saving is a real change.
-      await board.put("/settings/billing", { tabMode: "OFF", tabMinimumCents: 500 })
+      await board.put("/settings/billing", {
+        tabMode: "OFF",
+        tabMinimumCents: 500,
+      })
       const ctx = await browser.newContext({
         baseURL: TENANTS.alfa.url,
         storageState: storageState("alfa", board.cookie!),
@@ -67,9 +75,15 @@ test.describe.serial("Activity tab", () => {
       const mode = width < 500 ? "Tab, billed by hand" : "Tab, billed monthly"
       await card.getByRole("radio", { name: mode, exact: true }).check()
       if (width >= 500) {
-        await expect(card.getByLabel("Billing day", { exact: true })).toBeVisible()
-        await card.getByRole("radio", { name: "Tab, billed by hand", exact: true }).check()
-        await expect(card.getByLabel("Billing day", { exact: true })).toHaveCount(0)
+        await expect(
+          card.getByLabel("Billing day", { exact: true })
+        ).toBeVisible()
+        await card
+          .getByRole("radio", { name: "Tab, billed by hand", exact: true })
+          .check()
+        await expect(
+          card.getByLabel("Billing day", { exact: true })
+        ).toHaveCount(0)
       }
       await card.getByLabel("Minimum amount per invoice").fill("0,00")
       await page.getByRole("button", { name: "Save" }).click()
@@ -94,7 +108,9 @@ test.describe.serial("Activity tab", () => {
     })
     activityId = activity.id
     await board.post(`/activities/${activityId}/publish`, {})
-    const signup = await member.post(`/activities/${activityId}/signups`, { guestCount: 0 })
+    const signup = await member.post(`/activities/${activityId}/signups`, {
+      guestCount: 0,
+    })
     expect(signup.onTab).toBe(true)
     const tab = await member.get("/billing/tab/me")
     expect(tab.totalCents).toBe(PRICE)
@@ -102,7 +118,9 @@ test.describe.serial("Activity tab", () => {
   })
 
   for (const width of [390, 1280]) {
-    test(`member sees the open tab on payments and dashboard (${width}px)`, async ({ browser }) => {
+    test(`member sees the open tab on payments and dashboard (${width}px)`, async ({
+      browser,
+    }) => {
       const ctx = await browser.newContext({
         baseURL: TENANTS.alfa.url,
         storageState: storageState("alfa", memberCookie),
@@ -117,7 +135,9 @@ test.describe.serial("Activity tab", () => {
       await expect(card.getByText(`E2E tab borrel ${tag}`)).toBeVisible()
       await expect(card.getByTestId("open-tab-total")).toHaveText(/7[.,]50/)
       await expect(card.getByText("After the activity")).toBeVisible()
-      await expect(card.getByText("The board decides when to bill")).toBeVisible()
+      await expect(
+        card.getByText("The board decides when to bill")
+      ).toBeVisible()
       await noSideScroll(page)
 
       await page.goto("/")
@@ -130,7 +150,9 @@ test.describe.serial("Activity tab", () => {
     })
   }
 
-  test("treasurer previews and bills the tab (390px), then sees the run (1280px)", async ({ browser }) => {
+  test("treasurer previews and bills the tab (390px), then sees the run (1280px)", async ({
+    browser,
+  }) => {
     // Let the activity have taken place, so its cost becomes billable.
     await board.patch(`/activities/${activityId}`, {
       startsAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
@@ -146,7 +168,9 @@ test.describe.serial("Activity tab", () => {
     })
     const page = await phone.newPage()
     await page.goto("/admin/finance/tab")
-    await expect(page.getByRole("heading", { name: "Activity tab", level: 1 })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Activity tab", level: 1 })
+    ).toBeVisible()
     await expect(page.getByText(`Tab${tag}`).first()).toBeVisible()
     await noSideScroll(page)
 
@@ -167,7 +191,9 @@ test.describe.serial("Activity tab", () => {
     const confirm = page.getByRole("alertdialog")
     await expect(confirm.getByText("Bill the tab now?")).toBeVisible()
     await confirm.getByRole("button", { name: /^Bill \d+ members?$/ }).click()
-    await expect(page.getByTestId("tab-run-progress").getByText("Tab billed")).toBeVisible({ timeout: 60_000 })
+    await expect(
+      page.getByTestId("tab-run-progress").getByText("Tab billed")
+    ).toBeVisible({ timeout: 60_000 })
     await phone.close()
 
     // The member's tab is empty; the roll-up invoice is labelled as the activity tab.
@@ -185,7 +211,9 @@ test.describe.serial("Activity tab", () => {
     })
     const wide = await desk.newPage()
     await wide.goto("/admin/finance/tab")
-    await expect(wide.getByRole("heading", { name: "Earlier tab runs" })).toBeVisible()
+    await expect(
+      wide.getByRole("heading", { name: "Earlier tab runs" })
+    ).toBeVisible()
     await expect(wide.getByText("Completed").first()).toBeVisible()
 
     // Journal download on the finance overview.

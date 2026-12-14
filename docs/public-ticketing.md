@@ -30,17 +30,17 @@ Migration `20261112190000_public_ticketing`. Both tables are tenant-owned with
 
 ### `ticket_types`
 
-| column | notes |
-| --- | --- |
-| `id`, `tenant_id`, `activity_id` | FK `(tenant_id, activity_id)` -> activities, cascade |
-| `name` (80), `description` (300, nullable) | "Non-member", "Student (show your student card)" |
-| `price_cents`, `currency` | integer minor units; 0 = free ticket (no Mollie) |
-| `quota` | nullable = only the activity capacity limits it |
-| `taken_count` | seats held + sold for this type; changed only under the activity row lock |
-| `members_only` | member price: only signed-in members of the association may buy it |
-| `max_per_order` | 1..20, default 10; for `members_only` also the per-member limit for the activity |
-| `sales_start_at`, `sales_end_at` | nullable; default window is "published until the activity starts" |
-| `sort_order`, `archived_at`, timestamps | a type with orders is archived, never deleted |
+| column                                     | notes                                                                            |
+| ------------------------------------------ | -------------------------------------------------------------------------------- |
+| `id`, `tenant_id`, `activity_id`           | FK `(tenant_id, activity_id)` -> activities, cascade                             |
+| `name` (80), `description` (300, nullable) | "Non-member", "Student (show your student card)"                                 |
+| `price_cents`, `currency`                  | integer minor units; 0 = free ticket (no Mollie)                                 |
+| `quota`                                    | nullable = only the activity capacity limits it                                  |
+| `taken_count`                              | seats held + sold for this type; changed only under the activity row lock        |
+| `members_only`                             | member price: only signed-in members of the association may buy it               |
+| `max_per_order`                            | 1..20, default 10; for `members_only` also the per-member limit for the activity |
+| `sales_start_at`, `sales_end_at`           | nullable; default window is "published until the activity starts"                |
+| `sort_order`, `archived_at`, timestamps    | a type with orders is archived, never deleted                                    |
 
 ### `ticket_orders`
 
@@ -49,23 +49,23 @@ like a member signup with guests (check-in already works per party with a
 headcount correction). A buyer who wants two types places two orders. This
 keeps the order, the payment and the refund one-to-one.
 
-| column | notes |
-| --- | --- |
-| `id`, `tenant_id`, `activity_id`, `ticket_type_id` | composite FKs; type is NoAction (archived, not deleted) |
-| `member_id` | nullable; set when a signed-in member bought it (FK NoAction, member erasure nulls nothing: the purge job clears personal data) |
-| `status` | `PENDING` (seats held, waiting for payment) -> `PAID`; `PENDING` -> `EXPIRED` (hold ran out); `PENDING`/`PAID` -> `CANCELLED` (board refund, activity cancelled, paid too late without a seat) |
-| `quantity`, `unit_price_cents`, `total_cents`, `currency` | price frozen at checkout |
-| `buyer_name` (120), `buyer_email` (320), `locale` | nullable after the purge |
-| `hold_expires_at` | `now + 15 min` at checkout |
-| `paid_at`, `expired_at`, `cancelled_at`, `cancel_reason`, `purged_at` | |
-| `checked_in_at`, `arrived_count`, `checked_in_by`, `check_in_method` | the check-in, same meaning as on `activity_signups` |
+| column                                                                | notes                                                                                                                                                                                          |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `tenant_id`, `activity_id`, `ticket_type_id`                    | composite FKs; type is NoAction (archived, not deleted)                                                                                                                                        |
+| `member_id`                                                           | nullable; set when a signed-in member bought it (FK NoAction, member erasure nulls nothing: the purge job clears personal data)                                                                |
+| `status`                                                              | `PENDING` (seats held, waiting for payment) -> `PAID`; `PENDING` -> `EXPIRED` (hold ran out); `PENDING`/`PAID` -> `CANCELLED` (board refund, activity cancelled, paid too late without a seat) |
+| `quantity`, `unit_price_cents`, `total_cents`, `currency`             | price frozen at checkout                                                                                                                                                                       |
+| `buyer_name` (120), `buyer_email` (320), `locale`                     | nullable after the purge                                                                                                                                                                       |
+| `hold_expires_at`                                                     | `now + 15 min` at checkout                                                                                                                                                                     |
+| `paid_at`, `expired_at`, `cancelled_at`, `cancel_reason`, `purged_at` |                                                                                                                                                                                                |
+| `checked_in_at`, `arrived_count`, `checked_in_by`, `check_in_method`  | the check-in, same meaning as on `activity_signups`                                                                                                                                            |
 
 `payments.ticket_order_id` (nullable, composite FK) links Mollie payments to
 the order, the same way `payments.application_id` links sign-up payments.
 
 ### Why no `Charge`
 
-`charges.member_id` is required (a charge is what a *member* owes, it drives
+`charges.member_id` is required (a charge is what a _member_ owes, it drives
 debtors, reminders and the tab). A ticket buyer is not a member, so the
 **order is the receivable**: `total_cents` is what is owed, the `Payment`
 rows (provider, status, `refunded_cents`, `Refund` rows) are the money that
@@ -97,13 +97,13 @@ when its quota or the activity capacity is reached.
    `ticket:<activityId>`; same honeypot, min fill time, PoW and single-use
    claim as the sign-up form).
 3. `POST /api/tickets/activities/:id/checkout` `{ticketTypeId, quantity,
-   buyerName, buyerEmail, locale, proof}`. Rate limited per IP+activity
+buyerName, buyerEmail, locale, proof}`. Rate limited per IP+activity
    (10 per 10 min) and per email address (8 per day, `+tag` folded). One
    transaction: lock activity, expire stale holds of this activity, check
    status / visibility / sales window / quota / capacity / per-member limit,
    create the `PENDING` order, add the seats to both counters.
 4. After commit the Mollie payment is created (`redirectUrl =
-   /tickets/<orderToken>?return=1`, `webhookUrl` the global one, `metadata`
+/tickets/<orderToken>?return=1`, `webhookUrl` the global one, `metadata`
    none, description "<association> - <activity> tickets": no buyer data goes
    to Mollie). Mollie down: the hold is released at once and the buyer gets
    `payment.unavailable` (503).
@@ -125,12 +125,12 @@ update; when the payment carries a `ticket_order_id` it calls
 `settleTicketPaymentInTx` in the same transaction, which locks the activity row
 and then the order:
 
-| order state when PAID arrives | result |
-| --- | --- |
-| `PENDING` | `PAID`, ticket mail queued |
-| `EXPIRED` (hold ran out, buyer paid late) | if the activity still runs, sales are open-ish (not started) and capacity + quota allow: seats taken again, `PAID`. Otherwise `CANCELLED` (`late_payment_no_seat`) and refunded |
-| `CANCELLED` (activity cancelled / board cancelled while paying) | refunded |
-| `PAID` by another payment (buyer retried and both went through) | the second payment is refunded |
+| order state when PAID arrives                                   | result                                                                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PENDING`                                                       | `PAID`, ticket mail queued                                                                                                                                                      |
+| `EXPIRED` (hold ran out, buyer paid late)                       | if the activity still runs, sales are open-ish (not started) and capacity + quota allow: seats taken again, `PAID`. Otherwise `CANCELLED` (`late_payment_no_seat`) and refunded |
+| `CANCELLED` (activity cancelled / board cancelled while paying) | refunded                                                                                                                                                                        |
+| `PAID` by another payment (buyer retried and both went through) | the second payment is refunded                                                                                                                                                  |
 
 Refunds run after the commit (`performRefund`, never inside the lock). A
 refund Mollie refuses leaves the order with "refund needed" on the admin page
@@ -180,7 +180,7 @@ scanner UI:
 
 ```jsonc
 {
-  "outcome": "CHECKED_IN",          // or ALREADY_CHECKED_IN, TICKET_NOT_PAID, TICKET_CANCELLED, WRONG_ACTIVITY, ACTIVITY_CANCELLED, INVALID_CODE
+  "outcome": "CHECKED_IN", // or ALREADY_CHECKED_IN, TICKET_NOT_PAID, TICKET_CANCELLED, WRONG_ACTIVITY, ACTIVITY_CANCELLED, INVALID_CODE
   "tone": "success",
   "signupId": null,
   "member": null,
@@ -188,7 +188,7 @@ scanner UI:
     "orderId": "0193...",
     "holderFirstName": "Sanne",
     "ticketTypeName": "Non-member",
-    "quantity": 3
+    "quantity": 3,
   },
   "expectedCount": 3,
   "arrivedCount": 3,
@@ -197,8 +197,14 @@ scanner UI:
   "method": "QR",
   "payment": { "status": "PAID", "openAmountCents": 0 },
   "otherActivity": null,
-  "totals": { "expectedPeople": 43, "arrivedPeople": 12, "checkedInSignups": 9, "totalSignups": 30,
-              "walkInGuests": 0, "tickets": { "orders": 5, "checkedInOrders": 1, "expectedPeople": 13, "arrivedPeople": 3 } }
+  "totals": {
+    "expectedPeople": 43,
+    "arrivedPeople": 12,
+    "checkedInSignups": 9,
+    "totalSignups": 30,
+    "walkInGuests": 0,
+    "tickets": { "orders": 5, "checkedInOrders": 1, "expectedPeople": 13, "arrivedPeople": 3 },
+  },
 }
 ```
 
@@ -209,24 +215,24 @@ and shows `ticket.ticketTypeName x quantity` handles both kinds.
 
 Public (no session needed; a session only unlocks members-only types):
 
-| method | path | |
-| --- | --- | --- |
-| GET | `/api/tickets/activities/:id/offer` | types, prices, left, sales state |
-| POST | `/api/tickets/activities/:id/protection` | PoW challenge |
-| POST | `/api/tickets/activities/:id/checkout` | create order, returns `{orderToken, status, checkoutUrl}` |
-| GET | `/api/tickets/orders/:token` | the buyer's order (status polling, QR when paid) |
-| POST | `/api/tickets/orders/:token/pay` | retry the payment while the hold lasts |
+| method | path                                     |                                                           |
+| ------ | ---------------------------------------- | --------------------------------------------------------- |
+| GET    | `/api/tickets/activities/:id/offer`      | types, prices, left, sales state                          |
+| POST   | `/api/tickets/activities/:id/protection` | PoW challenge                                             |
+| POST   | `/api/tickets/activities/:id/checkout`   | create order, returns `{orderToken, status, checkoutUrl}` |
+| GET    | `/api/tickets/orders/:token`             | the buyer's order (status polling, QR when paid)          |
+| POST   | `/api/tickets/orders/:token/pay`         | retry the payment while the hold lasts                    |
 
 Board:
 
-| method | path | permission |
-| --- | --- | --- |
-| GET | `/api/tickets/admin/activities/:id/types` | `activities:write` or `signups:read` |
-| POST | `/api/tickets/admin/activities/:id/types` | `activities:write` |
-| PATCH / DELETE | `/api/tickets/admin/types/:typeId` | `activities:write` (DELETE archives when orders exist) |
-| GET | `/api/tickets/admin/activities/:id/sales` | `signups:read` (per type sold/quota, revenue, orders) |
-| GET | `/api/tickets/admin/activities/:id/sales.csv` | `signups:read` |
-| POST | `/api/tickets/admin/orders/:id/refund` | `payments:manage` |
+| method         | path                                          | permission                                             |
+| -------------- | --------------------------------------------- | ------------------------------------------------------ |
+| GET            | `/api/tickets/admin/activities/:id/types`     | `activities:write` or `signups:read`                   |
+| POST           | `/api/tickets/admin/activities/:id/types`     | `activities:write`                                     |
+| PATCH / DELETE | `/api/tickets/admin/types/:typeId`            | `activities:write` (DELETE archives when orders exist) |
+| GET            | `/api/tickets/admin/activities/:id/sales`     | `signups:read` (per type sold/quota, revenue, orders)  |
+| GET            | `/api/tickets/admin/activities/:id/sales.csv` | `signups:read`                                         |
+| POST           | `/api/tickets/admin/orders/:id/refund`        | `payments:manage`                                      |
 
 No new permission: editing types is editing the activity, seeing who bought
 tickets is seeing who comes, giving money back is `payments:manage` like every

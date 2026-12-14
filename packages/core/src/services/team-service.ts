@@ -36,7 +36,14 @@ import { loadEnv, tenantUrl } from '../config/env';
 import { actorId, type ServiceContext } from '../context';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors';
 import { ports } from '../ports';
-import { cancelActivity, createActivity, formatWhen, publishActivity, slugify, updateActivity } from './activity-service';
+import {
+  cancelActivity,
+  createActivity,
+  formatWhen,
+  publishActivity,
+  slugify,
+  updateActivity,
+} from './activity-service';
 import { recordAudit } from './audit-service';
 import { displayName } from './auth-service';
 import { csvCell } from './full-export';
@@ -83,7 +90,9 @@ const dayStart = (iso: string): Date => new Date(`${iso}T00:00:00.000Z`);
 const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 
 function weekdayCode(date: Date, timezone: string): string {
-  const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: timezone }).format(date);
+  const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: timezone }).format(
+    date,
+  );
   return short.slice(0, 2).toUpperCase();
 }
 
@@ -218,7 +227,13 @@ export async function listSeasons(ctx: ServiceContext): Promise<TeamSeasonView[]
   mustBeMember(ctx);
   const rows = await forTenant(ctx.tenant.id).teamSeason.findMany({
     orderBy: { startsOn: 'desc' },
-    select: { id: true, name: true, startsOn: true, endsOn: true, _count: { select: { teams: true } } },
+    select: {
+      id: true,
+      name: true,
+      startsOn: true,
+      endsOn: true,
+      _count: { select: { teams: true } },
+    },
   });
   const today = dayStart(isoDay(new Date()));
   return rows.map((row) => seasonView(row, today));
@@ -337,7 +352,11 @@ async function summarise(ctx: ServiceContext, teams: TeamRow[]): Promise<TeamSum
   const [counts, mine, upcoming] = await Promise.all([
     db.memberGroupMembership.groupBy({
       by: ['groupId'],
-      where: { groupId: { in: groupIds }, member: { deletedAt: null }, ...currentGroupMembership() },
+      where: {
+        groupId: { in: groupIds },
+        member: { deletedAt: null },
+        ...currentGroupMembership(),
+      },
       _count: { _all: true },
     }),
     memberId
@@ -353,12 +372,13 @@ async function summarise(ctx: ServiceContext, teams: TeamRow[]): Promise<TeamSum
       select: { ...sessionSelect, teamId: true },
     }),
   ]);
-  const answers = memberId && upcoming.length
-    ? await db.activityAvailability.findMany({
-        where: { memberId, activityId: { in: upcoming.map((row) => row.id) } },
-        select: { activityId: true, response: true },
-      })
-    : [];
+  const answers =
+    memberId && upcoming.length
+      ? await db.activityAvailability.findMany({
+          where: { memberId, activityId: { in: upcoming.map((row) => row.id) } },
+          select: { activityId: true, response: true },
+        })
+      : [];
 
   const rosterCount = new Map(counts.map((row) => [row.groupId, row._count._all]));
   const playerOf = new Set(mine.map((row) => row.groupId));
@@ -367,7 +387,9 @@ async function summarise(ctx: ServiceContext, teams: TeamRow[]): Promise<TeamSum
 
   return teams.map((team) => {
     const roster = rosterCount.get(team.groupId) ?? 0;
-    const staffRole = memberId ? team.staff.find((row) => row.memberId === memberId)?.role : undefined;
+    const staffRole = memberId
+      ? team.staff.find((row) => row.memberId === memberId)?.role
+      : undefined;
     const next = nextOf.get(team.id);
     const warnings: TeamWarning[] = [];
     if (!team.staff.some((row) => row.role === 'TRAINER')) warnings.push('NO_TRAINER');
@@ -381,8 +403,18 @@ async function summarise(ctx: ServiceContext, teams: TeamRow[]): Promise<TeamSum
       groupId: team.groupId,
       rosterCount: roster,
       staff: team.staff
-        .map((row) => ({ memberId: row.memberId, displayName: displayName(row.member), role: row.role }))
-        .sort((a, b) => (a.role === b.role ? a.displayName.localeCompare(b.displayName) : a.role === 'TRAINER' ? -1 : 1)),
+        .map((row) => ({
+          memberId: row.memberId,
+          displayName: displayName(row.member),
+          role: row.role,
+        }))
+        .sort((a, b) =>
+          a.role === b.role
+            ? a.displayName.localeCompare(b.displayName)
+            : a.role === 'TRAINER'
+              ? -1
+              : 1,
+        ),
       archived: team.archivedAt !== null,
       warnings,
       myRole: staffRole ?? (playerOf.has(team.groupId) ? 'PLAYER' : null),
@@ -415,7 +447,8 @@ export async function listTeams(
   query: TeamListQuery & { mine?: boolean | undefined },
 ): Promise<TeamSummary[]> {
   const memberId = mustBeMember(ctx);
-  const broad = can(ctx.actor, PERMISSIONS.GROUPS_WRITE) || can(ctx.actor, PERMISSIONS.MEMBERS_READ);
+  const broad =
+    can(ctx.actor, PERMISSIONS.GROUPS_WRITE) || can(ctx.actor, PERMISSIONS.MEMBERS_READ);
   const onlyMine = query.mine || !broad;
 
   const where: Prisma.TeamWhereInput = {
@@ -674,7 +707,10 @@ export async function rolloverTeam(
       select: { id: true },
     });
     if (already) {
-      throw new ConflictError('team.already_rolled_over', 'This team already exists in that season');
+      throw new ConflictError(
+        'team.already_rolled_over',
+        'This team already exists in that season',
+      );
     }
 
     const name = groupNameFor(team.name, season.name);
@@ -792,7 +828,11 @@ export async function removeTeamStaff(
   });
 }
 
-export async function addPlayer(ctx: ServiceContext, teamId: string, memberId: string): Promise<void> {
+export async function addPlayer(
+  ctx: ServiceContext,
+  teamId: string,
+  memberId: string,
+): Promise<void> {
   const { team, access } = await loadTeam(ctx, teamId);
   assertCan(access.canManage, 'Only a trainer or the board can change the roster');
   assertActive(team);
@@ -808,7 +848,9 @@ export async function addPlayer(ctx: ServiceContext, teamId: string, memberId: s
         { path: 'memberId', message: 'Not an active member' },
       ]);
     }
-    const key = { tenantId_groupId_memberId: { tenantId: ctx.tenant.id, groupId: team.groupId, memberId } };
+    const key = {
+      tenantId_groupId_memberId: { tenantId: ctx.tenant.id, groupId: team.groupId, memberId },
+    };
     const existing = await uow.tx.memberGroupMembership.findUnique({
       where: key,
       select: { endedAt: true },
@@ -1128,7 +1170,9 @@ export async function updateTraining(
   }
 
   const startsAt = input.startsAt ?? before.startsAt;
-  const duration = input.durationMinutes ?? Math.round((before.endsAt.getTime() - before.startsAt.getTime()) / 60_000);
+  const duration =
+    input.durationMinutes ??
+    Math.round((before.endsAt.getTime() - before.startsAt.getTime()) / 60_000);
   const endsAt = new Date(startsAt.getTime() + duration * 60_000);
   const moved =
     startsAt.getTime() !== before.startsAt.getTime() ||
@@ -1253,7 +1297,8 @@ async function absenceStreaks(
   for (const mark of marks) {
     if (done.has(mark.memberId)) continue;
     if (mark.status === 'PRESENT') done.add(mark.memberId);
-    else if (mark.status === 'ABSENT') streaks.set(mark.memberId, (streaks.get(mark.memberId) ?? 0) + 1);
+    else if (mark.status === 'ABSENT')
+      streaks.set(mark.memberId, (streaks.get(mark.memberId) ?? 0) + 1);
   }
   return streaks;
 }
@@ -1334,13 +1379,19 @@ export async function saveAttendance(
 
     const by = actorId(ctx.actor);
     for (const entry of input.entries) {
-      const key = { tenantId_activityId_memberId: { tenantId: ctx.tenant.id, activityId, memberId: entry.memberId } };
+      const key = {
+        tenantId_activityId_memberId: {
+          tenantId: ctx.tenant.id,
+          activityId,
+          memberId: entry.memberId,
+        },
+      };
       if (entry.status === null) {
         await uow.tx.teamAttendance.deleteMany({ where: { activityId, memberId: entry.memberId } });
         continue;
       }
       // A reason only makes sense for an absence.
-      const reason = entry.status === 'PRESENT' ? null : (entry.reason?.trim() || null);
+      const reason = entry.status === 'PRESENT' ? null : entry.reason?.trim() || null;
       await uow.tx.teamAttendance.upsert({
         where: key,
         create: {
@@ -1376,7 +1427,10 @@ export async function getOverview(ctx: ServiceContext, teamId: string): Promise<
       teamId,
       status: { in: ['PUBLISHED', 'COMPLETED', 'CANCELLED'] },
       endsAt: { lt: now },
-      startsAt: { gte: team.season.startsOn, lt: new Date(team.season.endsOn.getTime() + 86_400_000) },
+      startsAt: {
+        gte: team.season.startsOn,
+        lt: new Date(team.season.endsOn.getTime() + 86_400_000),
+      },
     },
     orderBy: { startsAt: 'desc' },
     select: { id: true, title: true, startsAt: true, endsAt: true, status: true },
@@ -1477,8 +1531,26 @@ export async function exportAttendanceCsv(ctx: ServiceContext, teamId: string): 
   assertCan(access.canTakeAttendance, 'Only staff can export attendance');
   const nl = ctx.tenant.locale.toLowerCase().startsWith('nl');
   const words = nl
-    ? { name: 'Naam', PRESENT: 'aanwezig', ABSENT: 'afwezig', EXCUSED: 'afgemeld', present: 'Aanwezig', absent: 'Afwezig', excused: 'Afgemeld', rate: 'Percentage' }
-    : { name: 'Name', PRESENT: 'present', ABSENT: 'absent', EXCUSED: 'excused', present: 'Present', absent: 'Absent', excused: 'Excused', rate: 'Rate' };
+    ? {
+        name: 'Naam',
+        PRESENT: 'aanwezig',
+        ABSENT: 'afwezig',
+        EXCUSED: 'afgemeld',
+        present: 'Aanwezig',
+        absent: 'Afwezig',
+        excused: 'Afgemeld',
+        rate: 'Percentage',
+      }
+    : {
+        name: 'Name',
+        PRESENT: 'present',
+        ABSENT: 'absent',
+        EXCUSED: 'excused',
+        present: 'Present',
+        absent: 'Absent',
+        excused: 'Excused',
+        rate: 'Rate',
+      };
 
   const overview = await getOverview(ctx, teamId);
   const held = overview.held;
@@ -1495,7 +1567,14 @@ export async function exportAttendanceCsv(ctx: ServiceContext, teamId: string): 
     }).format(new Date(iso));
 
   const lines = [
-    [words.name, ...held.map((s) => dateHeader(s.startsAt)), words.present, words.absent, words.excused, words.rate]
+    [
+      words.name,
+      ...held.map((s) => dateHeader(s.startsAt)),
+      words.present,
+      words.absent,
+      words.excused,
+      words.rate,
+    ]
       .map(csvCell)
       .join(','),
   ];

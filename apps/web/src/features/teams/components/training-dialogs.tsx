@@ -71,7 +71,10 @@ export function TrainingDialog({
         notes: training.description ?? "",
       }
     }
-    const tomorrow = dateToZoned(new Date(Date.now() + 24 * 3_600_000), timezone)
+    const tomorrow = dateToZoned(
+      new Date(Date.now() + 24 * 3_600_000),
+      timezone
+    )
     return {
       kind: "TRAINING" as TeamEventKind,
       date: tomorrow.slice(0, 10),
@@ -90,7 +93,9 @@ export function TrainingDialog({
   const [notes, setNotes] = React.useState(initial.notes)
   const [repeat, setRepeat] = React.useState(false)
   const [until, setUntil] = React.useState(
-    seasonEnd && seasonEnd > initial.date ? seasonEnd : addDays(initial.date, 7 * 12)
+    seasonEnd && seasonEnd > initial.date
+      ? seasonEnd
+      : addDays(initial.date, 7 * 12)
   )
   const [notify, setNotify] = React.useState(true)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
@@ -99,13 +104,14 @@ export function TrainingDialog({
     ? DURATIONS
     : [...DURATIONS, duration].sort((a, b) => a - b)
   const startsAt = zonedToDate(`${date}T${time}`, timezone)
-  const weeks = repeat && date && until >= date
-    ? Math.floor(
-        ((zonedToDate(`${until}T23:59`, timezone)?.getTime() ?? 0) -
-          (startsAt?.getTime() ?? 0)) /
-          WEEK
-      ) + 1
-    : 1
+  const weeks =
+    repeat && date && until >= date
+      ? Math.floor(
+          ((zonedToDate(`${until}T23:59`, timezone)?.getTime() ?? 0) -
+            (startsAt?.getTime() ?? 0)) /
+            WEEK
+        ) + 1
+      : 1
   const changedWhenOrWhere =
     editing &&
     (date !== initial.date ||
@@ -153,7 +159,9 @@ export function TrainingDialog({
         description: notes.trim() || null,
         timezone,
         repeatWeekly: repeat,
-        until: repeat ? (zonedToDate(`${until}T23:59`, timezone)?.toISOString() ?? null) : null,
+        until: repeat
+          ? (zonedToDate(`${until}T23:59`, timezone)?.toISOString() ?? null)
+          : null,
       },
       {
         onSuccess: (result) => {
@@ -179,7 +187,11 @@ export function TrainingDialog({
           </DialogHeader>
 
           {!editing ? (
-            <div role="group" aria-label={t("training.kind")} className="grid grid-cols-3 gap-2">
+            <div
+              role="group"
+              aria-label={t("training.kind")}
+              className="grid grid-cols-3 gap-2"
+            >
               {KINDS.map((value) => (
                 <button
                   key={value}
@@ -275,7 +287,11 @@ export function TrainingDialog({
                 <Label htmlFor="tr-repeat" className="text-base">
                   {t("training.repeat")}
                 </Label>
-                <Switch id="tr-repeat" checked={repeat} onCheckedChange={setRepeat} />
+                <Switch
+                  id="tr-repeat"
+                  checked={repeat}
+                  onCheckedChange={setRepeat}
+                />
               </div>
               {repeat ? (
                 <div className="flex flex-col gap-1.5">

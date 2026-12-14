@@ -181,7 +181,10 @@ describe.skipIf(!available)('member register core', () => {
     const m = await create(`trash-open-${stamp}@t.test`);
     await trashMember(t.boardCtx, m.id);
     expect((await getMember(t.boardCtx, m.id)).deletedAt).not.toBeNull();
-    const writer = withPermissions(t.boardCtx, [PERMISSIONS.MEMBERS_READ, PERMISSIONS.MEMBERS_WRITE]);
+    const writer = withPermissions(t.boardCtx, [
+      PERMISSIONS.MEMBERS_READ,
+      PERMISSIONS.MEMBERS_WRITE,
+    ]);
     await expect(getMember(writer, m.id)).rejects.toMatchObject({ status: 404 });
     await restoreMember(t.boardCtx, m.id);
     expect((await getMember(writer, m.id)).deletedAt).toBeNull();

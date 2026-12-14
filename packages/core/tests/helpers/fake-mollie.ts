@@ -215,8 +215,7 @@ export async function startFakeMollie(options: FakeMollieOptions = {}): Promise<
     if (!p) throw new Error(`unknown payment ${paymentId}`);
     for (const refund of p.refunds) {
       if (!OPEN.includes(refund.status)) continue;
-      refund.status =
-        to ?? (refund.status === 'queued' ? 'pending' : 'refunded');
+      refund.status = to ?? (refund.status === 'queued' ? 'pending' : 'refunded');
     }
     const live = p.refunds
       .filter((r) => r.status !== 'failed' && r.status !== 'canceled')

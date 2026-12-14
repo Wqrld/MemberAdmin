@@ -82,7 +82,12 @@ async function nextMandateReference(uow: UnitOfWork): Promise<string> {
 }
 
 /** Revokes the member's active mandate, if any. */
-async function revokeActive(uow: UnitOfWork, ctx: ServiceContext, memberId: string, reason: string) {
+async function revokeActive(
+  uow: UnitOfWork,
+  ctx: ServiceContext,
+  memberId: string,
+  reason: string,
+) {
   const active = await uow.tx.sepaMandate.findFirst({
     where: { memberId, status: 'ACTIVE' },
     select: { id: true, reference: true },
@@ -139,7 +144,11 @@ export async function createMandateInTx(
   const { encrypted, hash } = encryptIban(input.iban);
   const reference = await nextMandateReference(uow);
   const signedAt = new Date(
-    Date.UTC(input.signedAt.getUTCFullYear(), input.signedAt.getUTCMonth(), input.signedAt.getUTCDate()),
+    Date.UTC(
+      input.signedAt.getUTCFullYear(),
+      input.signedAt.getUTCMonth(),
+      input.signedAt.getUTCDate(),
+    ),
   );
 
   const mandate = await uow.tx.sepaMandate.create({
@@ -193,7 +202,12 @@ export async function createMandateInTx(
     action: 'mandate.signed',
     entityType: 'SepaMandate',
     entityId: mandate.id,
-    after: { memberId: member.id, reference, signedVia: input.signedVia, iban: '[stored encrypted]' },
+    after: {
+      memberId: member.id,
+      reference,
+      signedVia: input.signedVia,
+      iban: '[stored encrypted]',
+    },
   });
 
   await queueEmail(uow, ctx, {

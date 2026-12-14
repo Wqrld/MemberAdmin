@@ -13,7 +13,10 @@ import path from "node:path"
  */
 const executablePath =
   process.env.E2E_CHROMIUM ??
-  path.join(os.homedir(), ".cache/ms-playwright/chromium-1134/chrome-linux/chrome")
+  path.join(
+    os.homedir(),
+    ".cache/ms-playwright/chromium-1134/chrome-linux/chrome"
+  )
 
 export default defineConfig({
   testDir: "./e2e",

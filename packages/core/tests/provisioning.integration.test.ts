@@ -7,7 +7,12 @@ import { resolveTenantByHost } from '../src/tenancy/tenant-resolver';
 import { databaseReachable, registerTestPorts } from './helpers/tenant';
 
 const available = await databaseReachable();
-const redisUp = await getRedis().ping().then(() => true, () => false);
+const redisUp = await getRedis()
+  .ping()
+  .then(
+    () => true,
+    () => false,
+  );
 
 describe.skipIf(!available || !redisUp)('self-service provisioning', () => {
   const slug = `prov-${Date.now().toString(36)}`;

@@ -7,7 +7,12 @@
   "members": "Members",
   "noMembers": "No members listed.",
   "since": "since {{date}}",
-  "roles": { "CHAIR": "Chair", "SECRETARY": "Secretary", "TREASURER": "Treasurer", "MEMBER": "Member" },
+  "roles": {
+    "CHAIR": "Chair",
+    "SECRETARY": "Secretary",
+    "TREASURER": "Treasurer",
+    "MEMBER": "Member"
+  },
   "membersHidden_one": "{{count}} member. Who is on this committee is only visible to the board and the committee itself.",
   "membersHidden_other": "{{count}} members. Who is on this committee is only visible to the board and the committee itself."
 }

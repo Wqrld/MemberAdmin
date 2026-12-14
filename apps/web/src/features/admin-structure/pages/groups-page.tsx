@@ -85,7 +85,9 @@ function GroupDialog({
       <DialogContent className="sm:max-w-md">
         <form className="flex flex-col gap-4" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{t(group ? "groups.editTitle" : "groups.newTitle")}</DialogTitle>
+            <DialogTitle>
+              {t(group ? "groups.editTitle" : "groups.newTitle")}
+            </DialogTitle>
             <DialogDescription>{t("groups.kindHelp")}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
@@ -98,19 +100,25 @@ function GroupDialog({
               aria-invalid={!!errors.name}
               onChange={(event) => setName(event.target.value)}
             />
-            {errors.name ? <p className="text-sm text-destructive">{errors.name}</p> : null}
+            {errors.name ? (
+              <p className="text-sm text-destructive">{errors.name}</p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="g-kind">{t("groups.kind")}</Label>
             <NativeSelect
               id="g-kind"
               value={kind}
-              onChange={(event) => setKind(event.target.value as "GROUP" | "TAG")}
+              onChange={(event) =>
+                setKind(event.target.value as "GROUP" | "TAG")
+              }
             >
               <option value="GROUP">{t("groups.kinds.GROUP")}</option>
               <option value="TAG">{t("groups.kinds.TAG")}</option>
             </NativeSelect>
-            <p className="text-sm text-muted-foreground">{t(`groups.kindHint.${kind}`)}</p>
+            <p className="text-sm text-muted-foreground">
+              {t(`groups.kindHint.${kind}`)}
+            </p>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="g-color">{t("groups.color")}</Label>
@@ -123,11 +131,18 @@ function GroupDialog({
                 onChange={(event) => setColor(event.target.value)}
               />
               {color ? (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setColor("")}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setColor("")}
+                >
                   {t("groups.noColor")}
                 </Button>
               ) : (
-                <span className="text-sm text-muted-foreground">{t("groups.noColorSet")}</span>
+                <span className="text-sm text-muted-foreground">
+                  {t("groups.noColorSet")}
+                </span>
               )}
             </div>
           </div>
@@ -141,7 +156,11 @@ function GroupDialog({
             />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !name.trim()}>
@@ -166,13 +185,21 @@ function GroupMembersSheet({
   const members = useGroupMembers(group?.id, includeEnded)
   const m = useGroupMemberMutations(group?.id ?? "")
   const [picking, setPicking] = React.useState(false)
-  const [ending, setEnding] = React.useState<{ id: string; name: string } | null>(null)
+  const [ending, setEnding] = React.useState<{
+    id: string
+    name: string
+  } | null>(null)
   const [endDate, setEndDate] = React.useState(todayInput())
-  const [removing, setRemoving] = React.useState<{ id: string; name: string } | null>(null)
+  const [removing, setRemoving] = React.useState<{
+    id: string
+    name: string
+  } | null>(null)
   const [startedAt, setStartedAt] = React.useState(todayInput())
   const [endedAt, setEndedAt] = React.useState("")
   const rows = members.data?.pages.flatMap((page) => page.items) ?? []
-  const existing = new Set(rows.filter((row) => !row.endedAt).map((row) => row.memberId))
+  const existing = new Set(
+    rows.filter((row) => !row.endedAt).map((row) => row.memberId)
+  )
 
   return (
     <Sheet open={group !== null} onOpenChange={(open) => !open && onClose()}>
@@ -198,19 +225,34 @@ function GroupMembersSheet({
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="gm-start">{t("members.startedAt")}</Label>
-              <Input id="gm-start" type="date" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />
+              <Input
+                id="gm-start"
+                type="date"
+                value={startedAt}
+                onChange={(e) => setStartedAt(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="gm-end">{t("members.endedAt")}</Label>
-              <Input id="gm-end" type="date" value={endedAt} onChange={(e) => setEndedAt(e.target.value)} />
+              <Input
+                id="gm-end"
+                type="date"
+                value={endedAt}
+                onChange={(e) => setEndedAt(e.target.value)}
+              />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">{t("members.datesHint")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("members.datesHint")}
+          </p>
 
           {members.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : members.isError ? (
-            <ErrorState error={members.error} onRetry={() => void members.refetch()} />
+            <ErrorState
+              error={members.error}
+              onRetry={() => void members.refetch()}
+            />
           ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("members.none")}</p>
           ) : (
@@ -229,7 +271,10 @@ function GroupMembersSheet({
                       {row.displayName}
                     </Link>
                     <p className="text-sm text-muted-foreground">
-                      {fmtDate(row.startedAt)} – {row.endedAt ? fmtDate(row.endedAt) : t("members.present")}
+                      {fmtDate(row.startedAt)} –{" "}
+                      {row.endedAt
+                        ? fmtDate(row.endedAt)
+                        : t("members.present")}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
@@ -251,7 +296,9 @@ function GroupMembersSheet({
                       size="icon"
                       variant="ghost"
                       aria-label={t("members.remove")}
-                      onClick={() => setRemoving({ id: row.memberId, name: row.displayName })}
+                      onClick={() =>
+                        setRemoving({ id: row.memberId, name: row.displayName })
+                      }
                     >
                       <Trash2 />
                     </Button>
@@ -287,7 +334,9 @@ function GroupMembersSheet({
               },
               {
                 onSuccess: () => {
-                  toast.success(t("members.added", { name: member.displayName }))
+                  toast.success(
+                    t("members.added", { name: member.displayName })
+                  )
                   setPicking(false)
                 },
               }
@@ -295,7 +344,10 @@ function GroupMembersSheet({
           }
         />
 
-        <Dialog open={ending !== null} onOpenChange={(open) => !open && setEnding(null)}>
+        <Dialog
+          open={ending !== null}
+          onOpenChange={(open) => !open && setEnding(null)}
+        >
           <DialogContent className="sm:max-w-sm">
             <form
               className="flex flex-col gap-4"
@@ -314,12 +366,23 @@ function GroupMembersSheet({
               }}
             >
               <DialogHeader>
-                <DialogTitle>{t("members.endTitle", { name: ending?.name })}</DialogTitle>
+                <DialogTitle>
+                  {t("members.endTitle", { name: ending?.name })}
+                </DialogTitle>
                 <DialogDescription>{t("members.endBody")}</DialogDescription>
               </DialogHeader>
-              <Input type="date" aria-label={t("members.endedAt")} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <Input
+                type="date"
+                aria-label={t("members.endedAt")}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setEnding(null)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEnding(null)}
+                >
                   {t("cancel")}
                 </Button>
                 <Button type="submit" disabled={!endDate || m.end.isPending}>
@@ -394,20 +457,30 @@ export function GroupsPage() {
                 <span
                   aria-hidden
                   className="mt-1.5 size-3 shrink-0 rounded-full border"
-                  style={group.color ? { backgroundColor: group.color } : undefined}
+                  style={
+                    group.color ? { backgroundColor: group.color } : undefined
+                  }
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{group.name}</span>
-                    <Badge variant="outline">{t(`groups.kinds.${group.kind}`)}</Badge>
+                    <Badge variant="outline">
+                      {t(`groups.kinds.${group.kind}`)}
+                    </Badge>
                   </div>
                   {group.description ? (
-                    <p className="text-sm text-muted-foreground">{group.description}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {group.description}
+                    </p>
                   ) : null}
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="sm" variant="outline" onClick={() => setManaging(group)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setManaging(group)}
+                >
                   <Users data-icon="inline-start" />
                   {t("groups.members")}
                 </Button>
@@ -441,7 +514,11 @@ export function GroupsPage() {
           onOpenChange={(open) => !open && setEditing(null)}
         />
       ) : null}
-      <GroupMembersSheet key={managing?.id ?? "none"} group={managing} onClose={() => setManaging(null)} />
+      <GroupMembersSheet
+        key={managing?.id ?? "none"}
+        group={managing}
+        onClose={() => setManaging(null)}
+      />
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

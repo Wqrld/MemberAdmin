@@ -25,7 +25,10 @@ export function demoGuard(): RequestHandler {
     if (demo.kind === 'TEMPLATE') {
       if (req.path.startsWith('/demo/')) return next();
       return next(
-        new ForbiddenError('The demo template is read-only; start a demo first', 'demo_template_readonly'),
+        new ForbiddenError(
+          'The demo template is read-only; start a demo first',
+          'demo_template_readonly',
+        ),
       );
     }
     return sandboxWrites(req, res, next);

@@ -44,7 +44,10 @@ import { MonthGrid } from "@/features/activities/components/month-grid"
 import { dayKey, monthKey, parseMonthKey } from "@/features/activities/lib"
 import { formatWhen } from "@/lib/format"
 import { type AdminSearch } from "../search"
-import { CancelActivityDialog, PublishActivityDialog } from "../components/action-dialogs"
+import {
+  CancelActivityDialog,
+  PublishActivityDialog,
+} from "../components/action-dialogs"
 
 const STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"] as const
 
@@ -184,8 +187,7 @@ export function ActivitiesAdminPage() {
   )
 
   const filtered = !!search.status || !!search.q
-  const selectedDay =
-    search.day ?? dayKey(new Date(), tenant.timezone)
+  const selectedDay = search.day ?? dayKey(new Date(), tenant.timezone)
   const dayItems = rows.filter(
     (activity) => dayKey(activity.startsAt, tenant.timezone) === selectedDay
   )
@@ -269,7 +271,8 @@ export function ActivitiesAdminPage() {
           aria-label={t("filters.view")}
           onValueChange={(value) => {
             const next = value[0]
-            if (next) setSearch({ view: next === "month" ? "month" : undefined })
+            if (next)
+              setSearch({ view: next === "month" ? "month" : undefined })
           }}
         >
           <ToggleGroupItem value="table" aria-label={t("filters.table")}>
@@ -367,7 +370,8 @@ function RowMenu({
   const { t } = useTranslation("admin-activities")
   const navigate = useNavigate()
   const { can } = useSession()
-  const editable = activity.status !== "CANCELLED" && can(PERMISSIONS.ACTIVITIES_WRITE)
+  const editable =
+    activity.status !== "CANCELLED" && can(PERMISSIONS.ACTIVITIES_WRITE)
   const publishable =
     activity.status === "DRAFT" && can(PERMISSIONS.ACTIVITIES_PUBLISH)
   const cancellable =

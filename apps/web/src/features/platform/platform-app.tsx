@@ -22,7 +22,10 @@ function Shell() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center gap-3 border-b px-4">
-        <Link to="/" className="flex items-center gap-2 font-heading font-semibold">
+        <Link
+          to="/"
+          className="flex items-center gap-2 font-heading font-semibold"
+        >
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Building2 className="size-4" aria-hidden />
           </span>

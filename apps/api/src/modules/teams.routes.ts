@@ -146,7 +146,12 @@ export function teamRoutes(): Router {
     validateParams(memberParams),
     validateBody(teamStaffInputSchema),
     handler(async (req, res) => {
-      await setTeamStaff(requireContext(req).ctx, req.params.id!, req.params.memberId!, req.body.role);
+      await setTeamStaff(
+        requireContext(req).ctx,
+        req.params.id!,
+        req.params.memberId!,
+        req.body.role,
+      );
       res.status(204).end();
     }),
   );
@@ -192,7 +197,11 @@ export function teamRoutes(): Router {
     validateQuery(trainingListQuerySchema),
     handler(async (req, res) => {
       res.json({
-        items: await listTrainings(requireContext(req).ctx, req.params.id!, query<TrainingListQuery>(req)),
+        items: await listTrainings(
+          requireContext(req).ctx,
+          req.params.id!,
+          query<TrainingListQuery>(req),
+        ),
       });
     }),
   );
@@ -210,7 +219,12 @@ export function teamRoutes(): Router {
     validateBody(updateTrainingSchema),
     handler(async (req, res) => {
       res.json(
-        await updateTraining(requireContext(req).ctx, req.params.id!, req.params.trainingId!, req.body),
+        await updateTraining(
+          requireContext(req).ctx,
+          req.params.id!,
+          req.params.trainingId!,
+          req.body,
+        ),
       );
     }),
   );
@@ -219,7 +233,12 @@ export function teamRoutes(): Router {
     validateParams(trainingParams),
     validateBody(cancelTrainingSchema),
     handler(async (req, res) => {
-      await cancelTraining(requireContext(req).ctx, req.params.id!, req.params.trainingId!, req.body);
+      await cancelTraining(
+        requireContext(req).ctx,
+        req.params.id!,
+        req.params.trainingId!,
+        req.body,
+      );
       res.status(204).end();
     }),
   );
@@ -228,7 +247,12 @@ export function teamRoutes(): Router {
     validateParams(trainingParams),
     validateBody(trainingAvailabilitySchema),
     handler(async (req, res) => {
-      await answerTraining(requireContext(req).ctx, req.params.id!, req.params.trainingId!, req.body);
+      await answerTraining(
+        requireContext(req).ctx,
+        req.params.id!,
+        req.params.trainingId!,
+        req.body,
+      );
       res.status(204).end();
     }),
   );
@@ -236,7 +260,9 @@ export function teamRoutes(): Router {
     '/:id/trainings/:trainingId/attendance',
     validateParams(trainingParams),
     handler(async (req, res) => {
-      res.json(await getAttendanceSheet(requireContext(req).ctx, req.params.id!, req.params.trainingId!));
+      res.json(
+        await getAttendanceSheet(requireContext(req).ctx, req.params.id!, req.params.trainingId!),
+      );
     }),
   );
   router.put(
@@ -244,7 +270,12 @@ export function teamRoutes(): Router {
     validateParams(trainingParams),
     validateBody(teamAttendanceEntriesSchema),
     handler(async (req, res) => {
-      await saveAttendance(requireContext(req).ctx, req.params.id!, req.params.trainingId!, req.body);
+      await saveAttendance(
+        requireContext(req).ctx,
+        req.params.id!,
+        req.params.trainingId!,
+        req.body,
+      );
       res.status(204).end();
     }),
   );

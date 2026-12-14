@@ -83,7 +83,11 @@ export async function listDebtors(
     let row = byMember.get(invoice.memberId);
     if (!row) {
       row = {
-        member: { id: invoice.member.id, displayName: displayName(invoice.member), email: invoice.member.email },
+        member: {
+          id: invoice.member.id,
+          displayName: displayName(invoice.member),
+          email: invoice.member.email,
+        },
         openCents: 0,
         overdueCents: 0,
         invoiceCount: 0,
@@ -110,11 +114,13 @@ export async function listDebtors(
   if (query.bucket) rows = rows.filter((row) => row.buckets[query.bucket!] > 0);
   if (query.overdueOnly) rows = rows.filter((row) => row.overdueCents > 0);
   if (query.minOpenCents) rows = rows.filter((row) => row.openCents >= query.minOpenCents!);
-  if (query.hasMandate !== undefined) rows = rows.filter((row) => row.hasMandate === query.hasMandate);
+  if (query.hasMandate !== undefined)
+    rows = rows.filter((row) => row.hasMandate === query.hasMandate);
   if (query.q) {
     const needle = query.q.toLowerCase();
     rows = rows.filter(
-      (row) => row.member.displayName.toLowerCase().includes(needle) || row.member.email.includes(needle),
+      (row) =>
+        row.member.displayName.toLowerCase().includes(needle) || row.member.email.includes(needle),
     );
   }
 
@@ -133,7 +139,8 @@ export async function listDebtors(
   for (const row of rows) {
     totals.openCents += row.openCents;
     totals.overdueCents += row.overdueCents;
-    for (const key of Object.keys(row.buckets) as DebtorBucket[]) totals.buckets[key] += row.buckets[key];
+    for (const key of Object.keys(row.buckets) as DebtorBucket[])
+      totals.buckets[key] += row.buckets[key];
   }
 
   const offset = query.cursor ? Math.max(0, Number.parseInt(query.cursor, 10) || 0) : 0;
@@ -177,7 +184,9 @@ export async function getFinanceOverview(
     select: { memberId: true },
   });
   const covered = new Set(mandates.map((m) => m.memberId));
-  const openWithoutMandate = new Set(open.filter((i) => !covered.has(i.memberId)).map((i) => i.memberId));
+  const openWithoutMandate = new Set(
+    open.filter((i) => !covered.has(i.memberId)).map((i) => i.memberId),
+  );
 
   const collected = await db.payment.aggregate({
     where: { status: 'PAID', paidAt: { gte: from, lte: to } },

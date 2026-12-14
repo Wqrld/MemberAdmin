@@ -52,7 +52,12 @@ export default tseslint.config(
   },
   {
     // Scripts and seeds are meant to talk to a terminal.
-    files: ['packages/database/src/seed.ts', 'packages/database/scripts/**/*.ts', 'scripts/**', '**/scripts/**'],
+    files: [
+      'packages/database/src/seed.ts',
+      'packages/database/scripts/**/*.ts',
+      'scripts/**',
+      '**/scripts/**',
+    ],
     rules: { 'no-console': 'off' },
   },
   {

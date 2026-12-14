@@ -20,7 +20,12 @@ export function ProfileNav() {
     { to: "/profile/security", label: t("nav.security"), icon: ShieldCheck },
     { to: "/profile/mandate", label: t("nav.mandate"), icon: Landmark },
     { to: "/profile/consent", label: t("nav.consent"), icon: FileCheck2 },
-    { to: "/profile/resign", label: t("nav.resign"), icon: LogOut, danger: true },
+    {
+      to: "/profile/resign",
+      label: t("nav.resign"),
+      icon: LogOut,
+      danger: true,
+    },
   ]
   return <SectionNav label={t("nav.label")} items={items} />
 }

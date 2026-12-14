@@ -107,7 +107,9 @@ export function ApiKeysPage() {
                 </Badge>
               ) : null}
               {!k.roleId && k.scopes.length === 0 ? (
-                <span className="text-muted-foreground">{t("keys.noAccess")}</span>
+                <span className="text-muted-foreground">
+                  {t("keys.noAccess")}
+                </span>
               ) : null}
             </div>
           )
@@ -119,7 +121,11 @@ export function ApiKeysPage() {
         cell: ({ row }) => {
           const ids = row.original.membershipTierIds
           if (ids.length === 0)
-            return <span className="text-muted-foreground">{t("keys.allTiers")}</span>
+            return (
+              <span className="text-muted-foreground">
+                {t("keys.allTiers")}
+              </span>
+            )
           const names = ids.map((id) => tierName.get(id)).filter(Boolean)
           return names.length === ids.length
             ? names.join(", ")
@@ -176,7 +182,9 @@ export function ApiKeysPage() {
             <div className="flex flex-col items-start gap-1">
               {k.revokedAt ? (
                 <Badge variant="destructive">
-                  {t("keys.revoked", { date: formatStamp(k.revokedAt, timezone) })}
+                  {t("keys.revoked", {
+                    date: formatStamp(k.revokedAt, timezone),
+                  })}
                 </Badge>
               ) : expired ? (
                 <Badge variant="destructive">{t("keys.expired")}</Badge>
@@ -185,7 +193,9 @@ export function ApiKeysPage() {
               )}
               {k.expiresAt && !k.revokedAt && !expired ? (
                 <span className="text-xs text-muted-foreground">
-                  {t("keys.expires", { date: formatStamp(k.expiresAt, timezone) })}
+                  {t("keys.expires", {
+                    date: formatStamp(k.expiresAt, timezone),
+                  })}
                 </span>
               ) : null}
             </div>
@@ -248,7 +258,9 @@ export function ApiKeysPage() {
             icon={KeyRound}
             title={t("keys.emptyTitle")}
             description={t("keys.emptyBody")}
-            action={<Button onClick={() => setCreating(true)}>{t("keys.new")}</Button>}
+            action={
+              <Button onClick={() => setCreating(true)}>{t("keys.new")}</Button>
+            }
           />
         }
       />
@@ -317,7 +329,9 @@ curl -X POST "${origin}/api/v1/persons" \\
           <h2 className="font-heading text-lg font-semibold">
             {t("keys.start.title")}
           </h2>
-          <p className="text-sm text-muted-foreground">{t("keys.start.intro")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("keys.start.intro")}
+          </p>
         </div>
         <a
           href="/api/v1/openapi.json"
@@ -395,8 +409,12 @@ function CreateKeyDialog({
       )
       const errors = { ...result.errors } as Record<string, unknown>
       if (!values.roleId && values.scopes.length === 0)
-        errors.scopes = { type: "required", message: t("keys.form.accessRequired") }
-      if (Object.keys(errors).length > 0) return { values: {}, errors: errors as never }
+        errors.scopes = {
+          type: "required",
+          message: t("keys.form.accessRequired"),
+        }
+      if (Object.keys(errors).length > 0)
+        return { values: {}, errors: errors as never }
       return { values, errors: {} }
     },
     [t]
@@ -424,7 +442,8 @@ function CreateKeyDialog({
       onError: (error) => {
         const server = fieldErrors(error)
         const known = Object.keys(server)
-        for (const path of known) form.setError(path as never, { message: server[path] })
+        for (const path of known)
+          form.setError(path as never, { message: server[path] })
         if (known.length === 0) toastError(error)
       },
     })
@@ -441,14 +460,22 @@ function CreateKeyDialog({
           <FieldGroup>
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="k-name">{t("keys.form.name")}</FieldLabel>
-              <Input id="k-name" aria-invalid={!!errors.name} {...register("name")} />
+              <Input
+                id="k-name"
+                aria-invalid={!!errors.name}
+                {...register("name")}
+              />
               <FieldDescription>{t("keys.form.nameHint")}</FieldDescription>
               <FieldError errors={[errors.name]} />
             </Field>
 
             <Field>
               <FieldLabel htmlFor="k-role">{t("keys.form.role")}</FieldLabel>
-              <NativeSelect id="k-role" disabled={!canRoles} {...register("roleId")}>
+              <NativeSelect
+                id="k-role"
+                disabled={!canRoles}
+                {...register("roleId")}
+              >
                 <option value="">{t("keys.form.roleNone")}</option>
                 {(roles.data ?? []).map((role) => (
                   <option key={role.id} value={role.id}>
@@ -457,7 +484,9 @@ function CreateKeyDialog({
                 ))}
               </NativeSelect>
               <FieldDescription>
-                {canRoles ? t("keys.form.roleHint") : t("keys.form.roleUnavailable")}
+                {canRoles
+                  ? t("keys.form.roleHint")
+                  : t("keys.form.roleUnavailable")}
               </FieldDescription>
             </Field>
 
@@ -471,13 +500,16 @@ function CreateKeyDialog({
                   <div className="grid gap-3 sm:grid-cols-2">
                     {groupScopes(API_KEY_SCOPES).map(([group, scopes]) => (
                       <fieldset key={group} className="rounded-lg border p-3">
-                        <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        <legend className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                           {group}
                         </legend>
                         {scopes.map((scope) => {
                           const id = `scope-${scope}`
                           return (
-                            <div key={scope} className="flex min-h-11 items-center gap-3">
+                            <div
+                              key={scope}
+                              className="flex min-h-11 items-center gap-3"
+                            >
                               <Checkbox
                                 id={id}
                                 checked={field.value.includes(scope)}
@@ -506,7 +538,9 @@ function CreateKeyDialog({
             <Field>
               <FieldLabel>{t("keys.form.tiers")}</FieldLabel>
               <FieldDescription>
-                {canTiers ? t("keys.form.tiersHint") : t("keys.form.tiersUnavailable")}
+                {canTiers
+                  ? t("keys.form.tiersHint")
+                  : t("keys.form.tiersUnavailable")}
               </FieldDescription>
               {canTiers ? (
                 <Controller
@@ -517,7 +551,10 @@ function CreateKeyDialog({
                       {(tiers.data ?? []).map((tier) => {
                         const id = `tier-${tier.id}`
                         return (
-                          <div key={tier.id} className="flex min-h-11 items-center gap-3">
+                          <div
+                            key={tier.id}
+                            className="flex min-h-11 items-center gap-3"
+                          >
                             <Checkbox
                               id={id}
                               checked={field.value.includes(tier.id)}
@@ -542,7 +579,9 @@ function CreateKeyDialog({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="k-version">{t("keys.form.version")}</FieldLabel>
+                <FieldLabel htmlFor="k-version">
+                  {t("keys.form.version")}
+                </FieldLabel>
                 <NativeSelect id="k-version" {...register("apiVersion")}>
                   {API_VERSIONS.map((version) => (
                     <option key={version} value={version}>
@@ -552,7 +591,9 @@ function CreateKeyDialog({
                     </option>
                   ))}
                 </NativeSelect>
-                <FieldDescription>{t("keys.form.versionHint")}</FieldDescription>
+                <FieldDescription>
+                  {t("keys.form.versionHint")}
+                </FieldDescription>
               </Field>
               <Field data-invalid={!!errors.rateLimitPerHour}>
                 <FieldLabel htmlFor="k-rate">{t("keys.form.rate")}</FieldLabel>
@@ -570,7 +611,9 @@ function CreateKeyDialog({
             </div>
 
             <Field data-invalid={!!errors.expiresAt}>
-              <FieldLabel htmlFor="k-expires">{t("keys.form.expires")}</FieldLabel>
+              <FieldLabel htmlFor="k-expires">
+                {t("keys.form.expires")}
+              </FieldLabel>
               <Input
                 id="k-expires"
                 type="date"
@@ -583,7 +626,9 @@ function CreateKeyDialog({
 
           {roles.isError && canRoles ? (
             <Alert variant="destructive">
-              <AlertDescription>{t("keys.form.roleUnavailable")}</AlertDescription>
+              <AlertDescription>
+                {t("keys.form.roleUnavailable")}
+              </AlertDescription>
             </Alert>
           ) : null}
 

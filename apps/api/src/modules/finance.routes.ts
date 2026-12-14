@@ -197,7 +197,10 @@ export function billingFinanceRoutes(): Router {
     handler(async (req, res) => {
       const { ctx, session } = requireContext(req);
       res.json(
-        await listInvoices(ctx, { ...query<z.infer<typeof invoiceListQuerySchema>>(req), memberId: session.memberId }),
+        await listInvoices(ctx, {
+          ...query<z.infer<typeof invoiceListQuerySchema>>(req),
+          memberId: session.memberId,
+        }),
       );
     }),
   );
@@ -479,7 +482,9 @@ export function financeRoutes(): Router {
     validateParams(idParamSchema),
     validateBody(matchBankLineSchema),
     handler(async (req, res) => {
-      res.json(await matchBankLineManually(requireContext(req).ctx, req.params.id!, req.body.invoiceId));
+      res.json(
+        await matchBankLineManually(requireContext(req).ctx, req.params.id!, req.body.invoiceId),
+      );
     }),
   );
   router.post(
@@ -488,7 +493,12 @@ export function financeRoutes(): Router {
     validateParams(idParamSchema),
     validateBody(ignoreBankLineSchema),
     handler(async (req, res) => {
-      await ignoreBankLine(requireContext(req).ctx, req.params.id!, req.body.note, req.body.inJournal);
+      await ignoreBankLine(
+        requireContext(req).ctx,
+        req.params.id!,
+        req.body.note,
+        req.body.inJournal,
+      );
       res.status(204).end();
     }),
   );

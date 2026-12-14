@@ -9,12 +9,12 @@ Plan written before building (2026-11-12). The backend is described in
 
 ### Pages
 
-| Route | Shell | Who | What |
-| --- | --- | --- | --- |
-| `/ticket/$token` | none (bare, full height) | anyone with the link, signed out too | First name, activity, when/where, party size, big QR, state banner (valid / checked in / waitlisted / cancelled / activity cancelled). |
-| `/tickets` | member | signed-in member | Own tickets (`GET /checkin/tickets/me`, cached for offline), one card per ticket with the QR, "open full screen" link to `/ticket/...`. |
-| `/scan` | full screen, no shell | signed-in; list decides | "Activities I can run" (`GET /checkin/activities`). One item opens it directly. Empty state explains why. |
-| `/scan/$id` | full screen, no shell | signed-in; the API decides (404 = not yours) | Camera scanner, result overlay, counters, manual code entry, name search / walk-in, walk-in guest counter, recent check-ins with headcount correction and undo, offline queue badge. |
+| Route            | Shell                    | Who                                          | What                                                                                                                                                                                 |
+| ---------------- | ------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/ticket/$token` | none (bare, full height) | anyone with the link, signed out too         | First name, activity, when/where, party size, big QR, state banner (valid / checked in / waitlisted / cancelled / activity cancelled).                                               |
+| `/tickets`       | member                   | signed-in member                             | Own tickets (`GET /checkin/tickets/me`, cached for offline), one card per ticket with the QR, "open full screen" link to `/ticket/...`.                                              |
+| `/scan`          | full screen, no shell    | signed-in; list decides                      | "Activities I can run" (`GET /checkin/activities`). One item opens it directly. Empty state explains why.                                                                            |
+| `/scan/$id`      | full screen, no shell    | signed-in; the API decides (404 = not yours) | Camera scanner, result overlay, counters, manual code entry, name search / walk-in, walk-in guest counter, recent check-ins with headcount correction and undo, offline queue badge. |
 
 Activity page (`/activities/$id`): "Show ticket" button (dialog with QR) once
 signed up and not on the waitlist. Run page (`/admin/activities/$id`): live

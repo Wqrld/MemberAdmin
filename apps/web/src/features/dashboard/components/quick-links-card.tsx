@@ -29,20 +29,26 @@ export function QuickLinksCard() {
       </CardHeader>
       <CardContent>
         <ItemGroup className="gap-1">
-          {LINKS.filter((link) => isRouteEnabled(modules, link.to)).map((link) => (
-            <Item key={link.to} className="px-0" render={<Link to={link.to} />}>
-              <ItemMedia variant="icon">
-                <link.icon />
-              </ItemMedia>
-              <ItemContent className="min-w-0">
-                <ItemTitle>{t(`membership.${link.key}`)}</ItemTitle>
-                <ItemDescription className="truncate">
-                  {t(`membership.${link.key}Body`)}
-                </ItemDescription>
-              </ItemContent>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            </Item>
-          ))}
+          {LINKS.filter((link) => isRouteEnabled(modules, link.to)).map(
+            (link) => (
+              <Item
+                key={link.to}
+                className="px-0"
+                render={<Link to={link.to} />}
+              >
+                <ItemMedia variant="icon">
+                  <link.icon />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{t(`membership.${link.key}`)}</ItemTitle>
+                  <ItemDescription className="truncate">
+                    {t(`membership.${link.key}Body`)}
+                  </ItemDescription>
+                </ItemContent>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+              </Item>
+            )
+          )}
         </ItemGroup>
       </CardContent>
     </Card>

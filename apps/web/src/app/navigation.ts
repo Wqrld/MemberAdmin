@@ -160,7 +160,12 @@ export const NAV_SECTIONS: NavSection[] = [
         permission: PERMISSIONS.EXPENSES_SUBMIT,
       },
       { labelKey: "teams", to: "/teams", icon: Trophy, showWhen: "hasTeams" },
-      { labelKey: "tickets", to: "/tickets", icon: Ticket, showWhen: "hasTickets" },
+      {
+        labelKey: "tickets",
+        to: "/tickets",
+        icon: Ticket,
+        showWhen: "hasTickets",
+      },
       // Shown when the API lists an activity this person may check in for (permissions or a committee seat).
       { labelKey: "scan", to: "/scan", icon: ScanLine, showWhen: "canCheckIn" },
       {

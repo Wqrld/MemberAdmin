@@ -43,7 +43,9 @@ export function AnswerButtons({
               "inline-flex items-center justify-center gap-1.5 rounded-xl border font-medium transition-colors outline-none select-none",
               "focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
               "active:scale-[0.98] motion-reduce:active:scale-100",
-              size === "lg" ? "min-h-12 px-2 text-base" : "min-h-10 px-1.5 text-sm",
+              size === "lg"
+                ? "min-h-12 px-2 text-base"
+                : "min-h-10 px-1.5 text-sm",
               selected
                 ? answer.active
                 : "border-border bg-background text-foreground hover:bg-muted"
@@ -54,7 +56,11 @@ export function AnswerButtons({
               className={size === "lg" ? "size-5" : "size-4"}
             />
             <span className="truncate">
-              {t(size === "lg" ? `answer.${answer.key}` : `answer.${answer.key}Short`)}
+              {t(
+                size === "lg"
+                  ? `answer.${answer.key}`
+                  : `answer.${answer.key}Short`
+              )}
             </span>
           </button>
         )

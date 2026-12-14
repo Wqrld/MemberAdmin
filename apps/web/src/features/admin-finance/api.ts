@@ -134,9 +134,7 @@ function useCursorList<T, P extends object>(
   })
 }
 
-export function flatten<T>(
-  data: { pages: { items: T[] }[] } | undefined
-): T[] {
+export function flatten<T>(data: { pages: { items: T[] }[] } | undefined): T[] {
   return data?.pages.flatMap((page) => page.items) ?? []
 }
 
@@ -258,7 +256,10 @@ export function useCreateTier() {
 export function useUpdateTier() {
   const refresh = useRefreshBilling()
   return useMutation({
-    mutationFn: ({ id, ...input }: UpdateMembershipTierInput & { id: string }) =>
+    mutationFn: ({
+      id,
+      ...input
+    }: UpdateMembershipTierInput & { id: string }) =>
       api.patch<TierRow>(`/tiers/${id}`, input),
     onSuccess: refresh,
   })
@@ -321,7 +322,9 @@ export function useRun(id: string | null) {
       api.get<BillingRun>(`/billing/runs/${id}`, { signal }),
     enabled: id !== null,
     refetchInterval: (query) =>
-      query.state.data && ACTIVE_RUN.has(query.state.data.status) ? 1500 : false,
+      query.state.data && ACTIVE_RUN.has(query.state.data.status)
+        ? 1500
+        : false,
   })
 }
 
@@ -445,8 +448,9 @@ export function useCollection(id: string | null) {
 
 export function useCollectionPreview() {
   return useMutation({
-    mutationFn: (input: Partial<CreateCollectionInput> | Record<string, unknown>) =>
-      api.post<Preview>("/finance/collections/preview", input),
+    mutationFn: (
+      input: Partial<CreateCollectionInput> | Record<string, unknown>
+    ) => api.post<Preview>("/finance/collections/preview", input),
   })
 }
 
@@ -486,7 +490,8 @@ export function useReverseItem() {
       itemId: string
       reason?: string | undefined
       reasonCode?: string | undefined
-    }) => api.post(`/finance/collections/${batchId}/items/${itemId}/reverse`, body),
+    }) =>
+      api.post(`/finance/collections/${batchId}/items/${itemId}/reverse`, body),
     onSuccess: refresh,
     onError: toastError,
   })
@@ -592,8 +597,7 @@ export function useBillingSettings() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: fk(tenantId, "settings"),
-    queryFn: ({ signal }) =>
-      api.get<Settings>("/settings/billing", { signal }),
+    queryFn: ({ signal }) => api.get<Settings>("/settings/billing", { signal }),
   })
 }
 
@@ -634,7 +638,8 @@ export function useTabOverview() {
   const { tenantId } = useTenant()
   return useQuery({
     queryKey: fk(tenantId, "tab", "overview"),
-    queryFn: ({ signal }) => api.get<TabOverview>("/billing/tab/overview", { signal }),
+    queryFn: ({ signal }) =>
+      api.get<TabOverview>("/billing/tab/overview", { signal }),
   })
 }
 
@@ -661,7 +666,8 @@ export function useActivityTab(activityId: string | null) {
 /** Dry run: who would be billed and who is skipped, without writing anything. */
 export function useTabPreview() {
   return useMutation({
-    mutationFn: (params: TabRunInput) => api.post<TabPlan>("/billing/tab/preview", params),
+    mutationFn: (params: TabRunInput) =>
+      api.post<TabPlan>("/billing/tab/preview", params),
   })
 }
 
@@ -669,7 +675,8 @@ export function useTabPreview() {
 export function useCreateTabRun() {
   const refresh = useRefreshBilling()
   return useMutation({
-    mutationFn: (params: TabRunInput) => api.post<BillingRun>("/billing/tab/runs", params),
+    mutationFn: (params: TabRunInput) =>
+      api.post<BillingRun>("/billing/tab/runs", params),
     onSuccess: refresh,
   })
 }
@@ -677,10 +684,19 @@ export function useCreateTabRun() {
 export function useWriteOffTab() {
   const refresh = useRefreshBilling()
   return useMutation({
-    mutationFn: ({ memberId, reason }: { memberId: string; reason?: string | undefined }) =>
-      api.post<{ writtenOff: number }>(`/billing/tab/members/${memberId}/write-off`, {
-        ...(reason ? { reason } : {}),
-      }),
+    mutationFn: ({
+      memberId,
+      reason,
+    }: {
+      memberId: string
+      reason?: string | undefined
+    }) =>
+      api.post<{ writtenOff: number }>(
+        `/billing/tab/members/${memberId}/write-off`,
+        {
+          ...(reason ? { reason } : {}),
+        }
+      ),
     onSuccess: refresh,
   })
 }
@@ -700,10 +716,20 @@ export function useDownloadJournal() {
           headers: { Accept: "text/csv, application/json" },
         })
       } catch {
-        throw new ApiError({ status: 0, code: "network_error", message: "Could not reach the server" })
+        throw new ApiError({
+          status: 0,
+          code: "network_error",
+          message: "Could not reach the server",
+        })
       }
       if (!response.ok) {
-        let payload: { error?: { code?: string; message?: string; details?: { path: string; message: string }[] } } = {}
+        let payload: {
+          error?: {
+            code?: string
+            message?: string
+            details?: { path: string; message: string }[]
+          }
+        } = {}
         try {
           payload = (await response.json()) as typeof payload
         } catch {
@@ -717,7 +743,9 @@ export function useDownloadJournal() {
         })
       }
       const disposition = response.headers.get("Content-Disposition") ?? ""
-      const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `journal-${from}-${to}.csv`
+      const filename =
+        /filename="([^"]+)"/.exec(disposition)?.[1] ??
+        `journal-${from}-${to}.csv`
       const blob = await response.blob()
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")

@@ -35,7 +35,11 @@ function bytesToUuid(bytes: Buffer): string {
 
 function mac(body: Buffer): Buffer {
   const key = Buffer.from(loadEnv().ENCRYPTION_KEY, 'base64');
-  return createHmac('sha256', key).update('checkin.v1:').update(body).digest().subarray(0, MAC_BYTES);
+  return createHmac('sha256', key)
+    .update('checkin.v1:')
+    .update(body)
+    .digest()
+    .subarray(0, MAC_BYTES);
 }
 
 export function signTicketToken(claims: TicketClaims): string {

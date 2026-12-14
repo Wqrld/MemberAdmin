@@ -142,17 +142,15 @@ export function BootstrapGate({ children }: { children: React.ReactNode }) {
         <React.Suspense fallback={null}>
           <DemoGate />
         </React.Suspense>
+      ) : bootstrap.data.demo?.kind === "SANDBOX" ? (
+        <>
+          <React.Suspense fallback={null}>
+            <DemoBanner />
+          </React.Suspense>
+          {children}
+        </>
       ) : (
-        bootstrap.data.demo?.kind === "SANDBOX" ? (
-          <>
-            <React.Suspense fallback={null}>
-              <DemoBanner />
-            </React.Suspense>
-            {children}
-          </>
-        ) : (
-          children
-        )
+        children
       )}
     </TenantContext.Provider>
   )

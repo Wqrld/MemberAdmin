@@ -40,7 +40,11 @@ function ContactLinks({
         <a
           href={`tel:${phone}`}
           aria-label={t("roster.call", { name })}
-          className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon",
+            className: "size-10",
+          })}
         >
           <Phone />
         </a>
@@ -49,7 +53,11 @@ function ContactLinks({
         <a
           href={`mailto:${email}`}
           aria-label={t("roster.mail", { name })}
-          className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10" })}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon",
+            className: "size-10",
+          })}
         >
           <Mail />
         </a>

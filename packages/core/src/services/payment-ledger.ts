@@ -27,7 +27,15 @@ export async function syncInvoiceFromCharge(uow: UnitOfWork, chargeId: string): 
 
   const invoice = await uow.tx.invoice.findUnique({
     where: { id: charge.invoiceId },
-    select: { id: true, memberId: true, status: true, totalCents: true, creditedCents: true, currency: true, number: true },
+    select: {
+      id: true,
+      memberId: true,
+      status: true,
+      totalCents: true,
+      creditedCents: true,
+      currency: true,
+      number: true,
+    },
   });
   if (!invoice || invoice.status === 'VOID') return;
 
@@ -169,7 +177,10 @@ export async function applyPaymentToInvoice(
   });
   if (!invoice) throw new NotFoundError('Invoice');
   if (invoice.status !== 'OPEN' && invoice.status !== 'PARTIALLY_PAID') {
-    throw new ConflictError('invoice.not_payable', `Invoice ${invoice.number} is ${invoice.status}`);
+    throw new ConflictError(
+      'invoice.not_payable',
+      `Invoice ${invoice.number} is ${invoice.status}`,
+    );
   }
   const chargeId = invoice.charges[0]?.id;
   if (!chargeId) throw new ConflictError('invoice.no_charge', 'Invoice has no payable charge');
@@ -233,7 +244,9 @@ export async function reversePaymentInTx(
       allocations: {
         select: {
           amountCents: true,
-          charge: { select: { id: true, paidCents: true, amountCents: true, status: true, invoiceId: true } },
+          charge: {
+            select: { id: true, paidCents: true, amountCents: true, status: true, invoiceId: true },
+          },
         },
       },
     },
@@ -251,7 +264,9 @@ export async function reversePaymentInTx(
       where: { id: charge.id },
       data: {
         paidCents,
-        ...(charge.status === 'VOID' ? {} : { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) }),
+        ...(charge.status === 'VOID'
+          ? {}
+          : { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) }),
       },
     });
     await syncInvoiceFromCharge(uow, charge.id);
@@ -260,7 +275,11 @@ export async function reversePaymentInTx(
 
   await uow.tx.payment.update({
     where: { id: payment.id },
-    data: { status: 'CHARGED_BACK', reversedAt: new Date(), failureReason: reason?.slice(0, 300) ?? null },
+    data: {
+      status: 'CHARGED_BACK',
+      reversedAt: new Date(),
+      failureReason: reason?.slice(0, 300) ?? null,
+    },
   });
   uow.publish({
     type: 'payment.reversed',
@@ -298,7 +317,10 @@ async function adjustChargePaid(uow: UnitOfWork, chargeId: string, delta: number
   const live = charge.status !== 'VOID' && charge.status !== 'REFUNDED';
   await uow.tx.charge.update({
     where: { id: chargeId },
-    data: { paidCents, ...(live ? { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) } : {}) },
+    data: {
+      paidCents,
+      ...(live ? { status: liveChargeStatus({ amountCents: charge.amountCents, paidCents }) } : {}),
+    },
   });
   await syncInvoiceFromCharge(uow, chargeId);
 }
@@ -320,7 +342,11 @@ export async function releaseAllocationsForRefund(
       amountCents: true,
       refundedCents: true,
       allocations: {
-        select: { id: true, amountCents: true, charge: { select: { id: true, amountCents: true, paidCents: true } } },
+        select: {
+          id: true,
+          amountCents: true,
+          charge: { select: { id: true, amountCents: true, paidCents: true } },
+        },
         orderBy: { createdAt: 'asc' },
       },
     },

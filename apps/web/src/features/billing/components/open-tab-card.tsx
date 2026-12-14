@@ -59,10 +59,13 @@ export function OpenTabCard({
     )
   }
   if (tab.isPending) {
-    return compact ? null : <Skeleton className="h-40 w-full rounded-xl" aria-busy />
+    return compact ? null : (
+      <Skeleton className="h-40 w-full rounded-xl" aria-busy />
+    )
   }
   const data = tab.data
-  if (data.items.length === 0 && (data.mode === "OFF" || hideWhenEmpty)) return null
+  if (data.items.length === 0 && (data.mode === "OFF" || hideWhenEmpty))
+    return null
   return <TabCard tab={data} compact={compact} className={className} />
 }
 
@@ -97,7 +100,9 @@ function TabCard({
           <ReceiptText className="size-4 text-muted-foreground" aria-hidden />
           {t("tab.title")}
         </CardTitle>
-        {!compact ? <CardDescription>{t(`tab.how.${tab.mode}`)}</CardDescription> : null}
+        {!compact ? (
+          <CardDescription>{t(`tab.how.${tab.mode}`)}</CardDescription>
+        ) : null}
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
@@ -109,7 +114,9 @@ function TabCard({
         ) : (
           <>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm text-muted-foreground">{t("tab.total")}</span>
+              <span className="text-sm text-muted-foreground">
+                {t("tab.total")}
+              </span>
               <span
                 className="font-heading text-2xl font-semibold tracking-tight tabular-nums"
                 data-testid="open-tab-total"
@@ -129,9 +136,13 @@ function TabCard({
                       {item.activityTitle ?? item.description}
                     </span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                      {item.startsAt ? <span>{activityDay(item.startsAt)}</span> : null}
+                      {item.startsAt ? (
+                        <span>{activityDay(item.startsAt)}</span>
+                      ) : null}
                       {item.guestCount > 0 ? (
-                        <span>{t("tab.guests", { count: item.guestCount })}</span>
+                        <span>
+                          {t("tab.guests", { count: item.guestCount })}
+                        </span>
                       ) : null}
                       {item.kind === "CREDIT" ? (
                         <Badge variant="outline" title={t("tab.creditHint")}>
@@ -165,7 +176,10 @@ function TabCard({
 
         <div className="flex flex-col gap-2 text-sm">
           <p className="flex items-start gap-2">
-            <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <CalendarClock
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
             <span className="flex flex-col">
               <span className="font-medium">
                 {tab.mode === "MANUAL"
@@ -199,9 +213,15 @@ function TabCard({
           </p>
           <p className="flex items-start gap-2">
             {tab.collectionMethod === "DIRECT_DEBIT" ? (
-              <Landmark className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <Landmark
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden
+              />
             ) : (
-              <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <Mail
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden
+              />
             )}
             <span>{t(`tab.method.${tab.collectionMethod}`)}</span>
           </p>

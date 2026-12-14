@@ -17,11 +17,12 @@ import { useSponsorMutations, useSponsors } from "../api"
 import { SponsorSheet } from "../components/sponsor-sheet"
 import { orderFromWeight, sponsorState, type SponsorState } from "../lib"
 
-const STATE_VARIANT: Record<SponsorState, "default" | "secondary" | "outline"> = {
-  active: "default",
-  scheduled: "outline",
-  ended: "secondary",
-}
+const STATE_VARIANT: Record<SponsorState, "default" | "secondary" | "outline"> =
+  {
+    active: "default",
+    scheduled: "outline",
+    ended: "secondary",
+  }
 
 function hostOf(url: string): string {
   try {
@@ -47,7 +48,9 @@ function SponsorRow({
   const period =
     sponsor.startsAt || sponsor.endsAt
       ? t("list.period", {
-          from: sponsor.startsAt ? fmtDate(sponsor.startsAt) : t("list.noStart"),
+          from: sponsor.startsAt
+            ? fmtDate(sponsor.startsAt)
+            : t("list.noStart"),
           until: sponsor.endsAt ? fmtDate(sponsor.endsAt) : t("list.noEnd"),
         })
       : t("list.always")
@@ -84,7 +87,11 @@ function SponsorRow({
         ) : null}
       </div>
       <div className="flex shrink-0 gap-2 sm:flex-col md:flex-row">
-        <Button variant="outline" onClick={onEdit} className="flex-1 sm:flex-none">
+        <Button
+          variant="outline"
+          onClick={onEdit}
+          className="flex-1 sm:flex-none"
+        >
           <Pencil data-icon="inline-start" />
           {t("list.edit")}
         </Button>

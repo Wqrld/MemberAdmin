@@ -109,8 +109,14 @@ const hostnameInput = z.preprocess(
     .min(4, 'Enter a domain such as leden.vereniging.nl')
     .max(253)
     .regex(hostnameRegex, 'Must be a valid domain name')
-    .refine((host) => !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host), 'Use a domain name, not an IP address')
-    .refine((host) => host !== 'localhost' && !host.endsWith('.localhost'), 'Must be a public domain'),
+    .refine(
+      (host) => !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host),
+      'Use a domain name, not an IP address',
+    )
+    .refine(
+      (host) => host !== 'localhost' && !host.endsWith('.localhost'),
+      'Must be a public domain',
+    ),
 );
 
 export const addCustomDomainSchema = z.object({ hostname: hostnameInput });

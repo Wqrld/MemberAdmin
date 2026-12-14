@@ -15,10 +15,7 @@ import { SETTINGS_NAV_PATHS } from "@/features/admin-settings/settings-nav-paths
 import { isVisible } from "@/components/nav-visibility"
 import { BrandMark } from "@/components/brand-mark"
 import { Feature } from "@/components/feature"
-import {
-  InstallAppMenuItem,
-  InstallHelpDialog,
-} from "@/components/install-app"
+import { InstallAppMenuItem, InstallHelpDialog } from "@/components/install-app"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -126,7 +123,9 @@ export function AppSidebar({
           {showAreaSwitch ? (
             <SidebarMenuItem className="hidden group-data-[collapsible=icon]:block">
               <SidebarMenuButton
-                tooltip={t(area === "admin" ? "memberArea" : "adminArea", { ns: "nav" })}
+                tooltip={t(area === "admin" ? "memberArea" : "adminArea", {
+                  ns: "nav",
+                })}
                 render={
                   <Link
                     to={area === "admin" ? "/" : "/admin"}
@@ -135,7 +134,11 @@ export function AppSidebar({
                 }
               >
                 {area === "admin" ? <House /> : <Settings2 />}
-                <span>{t(area === "admin" ? "memberArea" : "adminArea", { ns: "nav" })}</span>
+                <span>
+                  {t(area === "admin" ? "memberArea" : "adminArea", {
+                    ns: "nav",
+                  })}
+                </span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ) : null}
@@ -148,7 +151,12 @@ export function AppSidebar({
             {(
               [
                 { key: "member", to: "/", icon: House, label: "memberArea" },
-                { key: "admin", to: "/admin", icon: Settings2, label: "adminArea" },
+                {
+                  key: "admin",
+                  to: "/admin",
+                  icon: Settings2,
+                  label: "adminArea",
+                },
               ] as const
             ).map((option) => {
               const active = area === option.key

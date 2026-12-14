@@ -9,12 +9,7 @@ import {
   type MarkInvoicePaidInput,
   type Page,
 } from '@memberadmin/contracts';
-import {
-  Prisma,
-  forTenant,
-  withTenantTransaction,
-  type UnitOfWork,
-} from '@memberadmin/database';
+import { Prisma, forTenant, withTenantTransaction, type UnitOfWork } from '@memberadmin/database';
 import { assertPermission, assertSelfOrPermission, isSelf } from '../authz';
 import { loadEnv, tenantUrl, type TenantUrlTarget } from '../config/env';
 import { actorId, type ServiceContext, type TenantContext } from '../context';
@@ -52,7 +47,9 @@ const memberRefSelect = {
  * off or not released (production mode hides it until Mollie is verified), a link would end on a not-found
  * page, so invoices point to a bank transfer instead.
  */
-export async function onlinePaymentsAvailable(tenant: Pick<TenantContext, 'id' | 'modules'>): Promise<boolean> {
+export async function onlinePaymentsAvailable(
+  tenant: Pick<TenantContext, 'id' | 'modules'>,
+): Promise<boolean> {
   return (await modulesOf(tenant)).onlinePayments;
 }
 
@@ -129,7 +126,9 @@ export async function createInvoiceInTx(
   const settings = await loadBillingSettings(ctx.tenant.id, uow.tx);
   const now = new Date();
   const issue = input.issueDate ?? now;
-  const issueDate = new Date(Date.UTC(issue.getUTCFullYear(), issue.getUTCMonth(), issue.getUTCDate()));
+  const issueDate = new Date(
+    Date.UTC(issue.getUTCFullYear(), issue.getUTCMonth(), issue.getUTCDate()),
+  );
   const dueAt = input.dueAt ?? new Date(issueDate.getTime() + settings.paymentTermDays * DAY);
   const year = issueDate.getUTCFullYear();
 
@@ -272,10 +271,19 @@ export async function queueInvoiceEmail(
   if (mandate) {
     settings = await loadBillingSettings(ctx.tenant.id, uow.tx);
     const today = utcDay(new Date());
-    if (invoice.preNotifiedAt && invoice.plannedCollectionDate && invoice.plannedCollectionDate >= today && openCents <= (invoice.preNotifiedCents ?? 0)) {
+    if (
+      invoice.preNotifiedAt &&
+      invoice.plannedCollectionDate &&
+      invoice.plannedCollectionDate >= today &&
+      openCents <= (invoice.preNotifiedCents ?? 0)
+    ) {
       planned = invoice.plannedCollectionDate; // resend: repeat what the debtor was already told
     } else if (isDirectDebitReady(settings)) {
-      planned = plannedCollectionDate(invoice.issueDate, settings.collectionOffsetDays, settings.preNotificationDays);
+      planned = plannedCollectionDate(
+        invoice.issueDate,
+        settings.collectionOffsetDays,
+        settings.preNotificationDays,
+      );
     }
   }
   await queueEmail(uow, ctx, {
@@ -297,14 +305,27 @@ export async function queueInvoiceEmail(
       creditorId: settings?.creditorId ?? '',
       iban: mandate ? maskIban(decryptIban(mandate.ibanEncrypted)) : '',
       preNotificationDays: settings?.preNotificationDays ?? 14,
-      contactEmail: (await uow.tx.tenant.findUnique({ where: { id: ctx.tenant.id }, select: { contactEmail: true } }))?.contactEmail ?? '',
+      contactEmail:
+        (
+          await uow.tx.tenant.findUnique({
+            where: { id: ctx.tenant.id },
+            select: { contactEmail: true },
+          })
+        )?.contactEmail ?? '',
       locale,
     },
   });
-  if (planned && !(invoice.preNotifiedAt && invoice.plannedCollectionDate?.getTime() === planned.getTime())) {
+  if (
+    planned &&
+    !(invoice.preNotifiedAt && invoice.plannedCollectionDate?.getTime() === planned.getTime())
+  ) {
     await uow.tx.invoice.update({
       where: { id: invoice.id },
-      data: { plannedCollectionDate: planned, preNotifiedAt: new Date(), preNotifiedCents: openCents },
+      data: {
+        plannedCollectionDate: planned,
+        preNotifiedAt: new Date(),
+        preNotifiedCents: openCents,
+      },
     });
   }
   await uow.tx.invoice.update({ where: { id: invoice.id }, data: { sentAt: new Date() } });
@@ -329,7 +350,11 @@ export async function createInvoice(ctx: ServiceContext, input: CreateInvoiceInp
 // --- Views ----------------------------------------------------------------------
 
 const lastCollectionInclude = {
-  select: { status: true, returnReason: true, batch: { select: { requestedCollectionDate: true } } },
+  select: {
+    status: true,
+    returnReason: true,
+    batch: { select: { requestedCollectionDate: true } },
+  },
   orderBy: { createdAt: 'desc' },
   take: 1,
 } satisfies Prisma.Invoice$collectionItemsArgs;
@@ -353,7 +378,10 @@ function toView(
   const last = row.collectionItems[0];
   // A cancelled batch is not a bank failure.
   const failed =
-    open && !!last && (last.status === 'REVERSED' || (last.status === 'REJECTED' && last.returnReason !== 'batch_cancelled'));
+    open &&
+    !!last &&
+    (last.status === 'REVERSED' ||
+      (last.status === 'REJECTED' && last.returnReason !== 'batch_cancelled'));
   return {
     id: row.id,
     number: row.number,
@@ -439,7 +467,30 @@ export async function getInvoice(ctx: ServiceContext, invoiceId: string): Promis
     where: { id: invoiceId },
     include: {
       member: { select: memberRefSelect },
-      charges: { select: { id: true, source: true, allocations: { select: { payment: { select: { id: true, status: true, provider: true, amountCents: true, paidAt: true, refundedCents: true, refunds: { select: { status: true, amountCents: true }, orderBy: { createdAt: 'asc' } } } } } } } },
+      charges: {
+        select: {
+          id: true,
+          source: true,
+          allocations: {
+            select: {
+              payment: {
+                select: {
+                  id: true,
+                  status: true,
+                  provider: true,
+                  amountCents: true,
+                  paidAt: true,
+                  refundedCents: true,
+                  refunds: {
+                    select: { status: true, amountCents: true },
+                    orderBy: { createdAt: 'asc' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
       lines: { orderBy: { position: 'asc' } },
       creditNotes: {
         select: { id: true, number: true, issueDate: true, amountCents: true, reason: true },
@@ -464,7 +515,8 @@ export async function getInvoice(ctx: ServiceContext, invoiceId: string): Promis
 
   const mandates = await mandateMemberSet(ctx.tenant.id, [row.memberId]);
   const canSeePayUrl =
-    (await onlinePaymentsAvailable(ctx.tenant)) && (isSelf(ctx.actor, row.memberId) || (await canManage(ctx)));
+    (await onlinePaymentsAvailable(ctx.tenant)) &&
+    (isSelf(ctx.actor, row.memberId) || (await canManage(ctx)));
   return {
     ...toView(row, mandates, canSeePayUrl, ctx.tenant),
     lines: row.lines.map((line) => ({
@@ -637,7 +689,10 @@ export async function creditInvoice(
         where: { id: charge.id },
         data: full
           ? { amountCents: 0, status: 'VOID', voidedAt: now }
-          : { amountCents: owed, status: liveChargeStatus({ amountCents: owed, paidCents: charge.paidCents }) },
+          : {
+              amountCents: owed,
+              status: liveChargeStatus({ amountCents: owed, paidCents: charge.paidCents }),
+            },
       });
       await syncInvoiceFromCharge(uow, charge.id);
     }
@@ -659,7 +714,14 @@ export async function creditInvoice(
       entityType: 'Invoice',
       entityId: invoice.id,
       before: { status: invoice.status, creditedCents: invoice.creditedCents },
-      after: { creditNote: number, amountCents, creditedCents, full, reason, paidCents: invoice.paidCents },
+      after: {
+        creditNote: number,
+        amountCents,
+        creditedCents,
+        full,
+        reason,
+        paidCents: invoice.paidCents,
+      },
     });
     await reactivateAfterSettlement(uow, invoice.memberId);
     return { creditNoteId: note.id, number, amountCents };
@@ -696,7 +758,8 @@ export async function markInvoicePaid(
     if (amountCents <= 0) throw new ConflictError('invoice.nothing_due', 'Nothing left to pay');
     await applyPaymentToInvoice(uow, ctx, invoiceId, {
       amountCents,
-      provider: input.method === 'CASH' ? 'CASH' : input.method === 'MANUAL' ? 'MANUAL' : 'BANK_TRANSFER',
+      provider:
+        input.method === 'CASH' ? 'CASH' : input.method === 'MANUAL' ? 'MANUAL' : 'BANK_TRANSFER',
       paidAt: input.paidAt ?? new Date(),
       description: input.note ?? `Invoice ${invoice.number}`,
     });

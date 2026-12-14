@@ -19,7 +19,11 @@ const lookups = (over: Partial<ImportLookups> = {}): ImportLookups => ({
   ...over,
 });
 
-const options = { onDuplicate: 'skip', defaultStatus: 'ACTIVE', createMissingGroups: false } as const;
+const options = {
+  onDuplicate: 'skip',
+  defaultStatus: 'ACTIVE',
+  createMissingGroups: false,
+} as const;
 
 describe('value parsers', () => {
   it('parses Dutch and ISO dates and rejects impossible ones', () => {
@@ -39,8 +43,16 @@ describe('value parsers', () => {
   });
 
   it('splits full names with Dutch prefixes', () => {
-    expect(splitFullName('Sanne de Vries')).toEqual({ firstName: 'Sanne', namePrefix: 'de', lastName: 'Vries' });
-    expect(splitFullName('Berg, Henk van der')).toEqual({ firstName: 'Henk', namePrefix: 'van der', lastName: 'Berg' });
+    expect(splitFullName('Sanne de Vries')).toEqual({
+      firstName: 'Sanne',
+      namePrefix: 'de',
+      lastName: 'Vries',
+    });
+    expect(splitFullName('Berg, Henk van der')).toEqual({
+      firstName: 'Henk',
+      namePrefix: 'van der',
+      lastName: 'Berg',
+    });
   });
 });
 
@@ -62,9 +74,29 @@ describe('spreadsheet parsing', () => {
 describe('presets', () => {
   it('maps Congressus and Conscribo headers regardless of case and accents', () => {
     expect(normaliseHeader('  E-mailadres ')).toBe('e mailadres');
-    const m = suggestMapping(['Voornaam', 'Tussenvoegsel', 'Achternaam', 'E-mailadres', 'Woonplaats', 'Lid sinds', 'Onbekend'], 'CONGRESSUS');
-    expect(m).toMatchObject({ Voornaam: 'firstName', 'E-mailadres': 'email', Woonplaats: 'city', 'Lid sinds': 'joinedAt', Onbekend: null });
-    const c = suggestMapping(['Naam', 'E-mailadres', 'Bankrekeningnummer', 'Lidsoort'], 'CONSCRIBO');
+    const m = suggestMapping(
+      [
+        'Voornaam',
+        'Tussenvoegsel',
+        'Achternaam',
+        'E-mailadres',
+        'Woonplaats',
+        'Lid sinds',
+        'Onbekend',
+      ],
+      'CONGRESSUS',
+    );
+    expect(m).toMatchObject({
+      Voornaam: 'firstName',
+      'E-mailadres': 'email',
+      Woonplaats: 'city',
+      'Lid sinds': 'joinedAt',
+      Onbekend: null,
+    });
+    const c = suggestMapping(
+      ['Naam', 'E-mailadres', 'Bankrekeningnummer', 'Lidsoort'],
+      'CONSCRIBO',
+    );
     expect(c).toMatchObject({ Naam: 'fullName', Bankrekeningnummer: 'iban', Lidsoort: 'tier' });
     // "Naam" next to Voornaam is the display name, not the thing to split
     expect(suggestMapping(['Naam', 'Voornaam', 'Achternaam'], 'GENERIC').Naam).toBeNull();
@@ -73,11 +105,47 @@ describe('presets', () => {
 
 describe('prepareRows (dry run validation)', () => {
   const sheet = {
-    headers: ['Voornaam', 'Achternaam', 'E-mailadres', 'IBAN', 'Postcode', 'Lid sinds', 'Groepen', 'Lidmaatschap', 'Shirt', 'Straat', 'Huisnummer'],
+    headers: [
+      'Voornaam',
+      'Achternaam',
+      'E-mailadres',
+      'IBAN',
+      'Postcode',
+      'Lid sinds',
+      'Groepen',
+      'Lidmaatschap',
+      'Shirt',
+      'Straat',
+      'Huisnummer',
+    ],
     rows: [
-      ['Jan', 'Berg', 'JAN@test.nl', 'NL91 ABNA 0417 1643 00', '3511ab', '01-09-2019', 'Recreatief;Onbekend', 'Volledig lidmaatschap', 'M', 'Kerkstraat', '12'],
+      [
+        'Jan',
+        'Berg',
+        'JAN@test.nl',
+        'NL91 ABNA 0417 1643 00',
+        '3511ab',
+        '01-09-2019',
+        'Recreatief;Onbekend',
+        'Volledig lidmaatschap',
+        'M',
+        'Kerkstraat',
+        '12',
+      ],
       ['Piet', 'Klaas', 'jan@test.nl', '', '', '', '', '', '', '', ''],
-      ['Kees', 'Visser', 'geen-email', 'NL00 0000 0000 00', '', '31-02-2020', '', 'Bestaat niet', 'XL', '', ''],
+      [
+        'Kees',
+        'Visser',
+        'geen-email',
+        'NL00 0000 0000 00',
+        '',
+        '31-02-2020',
+        '',
+        'Bestaat niet',
+        'XL',
+        '',
+        '',
+      ],
       ['Anna', 'Smit', 'bestaand@test.nl', '', '', '', '', '', '', '', ''],
     ],
   };
@@ -89,7 +157,12 @@ describe('prepareRows (dry run validation)', () => {
     expect(report).toMatchObject({ totalRows: 4, create: 1, skip: 1, errorRows: 2 });
 
     const first = rows[0]!;
-    expect(first).toMatchObject({ email: 'jan@test.nl', action: 'create', iban: 'NL91ABNA0417164300', tierId: 'tier-1' });
+    expect(first).toMatchObject({
+      email: 'jan@test.nl',
+      action: 'create',
+      iban: 'NL91ABNA0417164300',
+      tierId: 'tier-1',
+    });
     expect(first.data).toMatchObject({ postalCode: '3511 AB', addressLine1: 'Kerkstraat 12' });
     expect(first.customFields).toEqual({ shirt_size: 'M' });
     expect(first.groupNames).toEqual(['Recreatief']);
@@ -97,20 +170,38 @@ describe('prepareRows (dry run validation)', () => {
     const codes = report.issues.map((i) => `${i.row}:${i.code}`);
     expect(codes).toContain('2:group_unknown');
     expect(codes).toContain('3:duplicate_in_file');
-    expect(codes).toEqual(expect.arrayContaining(['4:email_invalid', '4:iban_invalid', '4:date_invalid', '4:tier_unknown', '4:custom_invalid']));
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        '4:email_invalid',
+        '4:iban_invalid',
+        '4:date_invalid',
+        '4:tier_unknown',
+        '4:custom_invalid',
+      ]),
+    );
     expect(codes).toContain('5:email_exists');
     expect(report.unmatched.groups).toEqual(['Onbekend']);
     expect(report.unmatched.tiers).toEqual(['Bestaat niet']);
   });
 
   it('plans missing groups only for valid rows, and updates existing members when asked', () => {
-    const { report } = prepareRows(sheet, mapping, { ...options, createMissingGroups: true, onDuplicate: 'update' }, lookups());
+    const { report } = prepareRows(
+      sheet,
+      mapping,
+      { ...options, createMissingGroups: true, onDuplicate: 'update' },
+      lookups(),
+    );
     expect(report.groupsToCreate).toEqual(['Onbekend']);
     expect(report.update).toBe(1);
   });
 
   it('flags a mapping without an email column on every row', () => {
-    const { report } = prepareRows(sheet, { Voornaam: 'firstName', Achternaam: 'lastName' }, options, lookups());
+    const { report } = prepareRows(
+      sheet,
+      { Voornaam: 'firstName', Achternaam: 'lastName' },
+      options,
+      lookups(),
+    );
     expect(report.errorRows).toBe(4);
     expect(report.issues[0]).toMatchObject({ row: 1, code: 'email_unmapped' });
   });

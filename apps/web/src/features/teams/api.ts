@@ -288,7 +288,8 @@ export function useTeamMutations(teamId: string) {
   const opts = { onSuccess: refresh, onError: toastError }
   return {
     update: useMutation({
-      mutationFn: (body: UpdateTeamInput) => api.patch(`/teams/${teamId}`, body),
+      mutationFn: (body: UpdateTeamInput) =>
+        api.patch(`/teams/${teamId}`, body),
       ...opts,
     }),
     archive: useMutation({
@@ -322,10 +323,12 @@ export function useTeamMutations(teamId: string) {
       ...opts,
     }),
     createTraining: useMutation({
-      mutationFn: (body: Omit<CreateTrainingInput, "startsAt" | "until"> & {
-        startsAt: string
-        until?: string | null
-      }) =>
+      mutationFn: (
+        body: Omit<CreateTrainingInput, "startsAt" | "until"> & {
+          startsAt: string
+          until?: string | null
+        }
+      ) =>
         api.post<{ created: number; firstTrainingId: string | null }>(
           `/teams/${teamId}/trainings`,
           body
@@ -336,7 +339,8 @@ export function useTeamMutations(teamId: string) {
       mutationFn: (input: {
         trainingId: string
         body: Omit<UpdateTrainingInput, "startsAt"> & { startsAt?: string }
-      }) => api.patch(`/teams/${teamId}/trainings/${input.trainingId}`, input.body),
+      }) =>
+        api.patch(`/teams/${teamId}/trainings/${input.trainingId}`, input.body),
       ...opts,
     }),
     cancelTraining: useMutation({
@@ -360,7 +364,8 @@ export function useTeamAdminMutations() {
   const opts = { onSuccess: refresh, onError: toastError }
   return {
     createTeam: useMutation({
-      mutationFn: (body: CreateTeamInput) => api.post<TeamDetail>("/teams", body),
+      mutationFn: (body: CreateTeamInput) =>
+        api.post<TeamDetail>("/teams", body),
       ...opts,
     }),
     createSeason: useMutation({

@@ -4,7 +4,11 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { CircleCheck, ReceiptText, Settings, TriangleAlert } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import { PERMISSIONS, type TabActivityRow, type TabMemberRow } from "@memberadmin/contracts"
+import {
+  PERMISSIONS,
+  type TabActivityRow,
+  type TabMemberRow,
+} from "@memberadmin/contracts"
 import { Can } from "@/app/session"
 import { useTenant } from "@/app/tenant"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -15,7 +19,13 @@ import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import {
   Sheet,
@@ -103,7 +113,10 @@ export function TabPage() {
       />
 
       {overview.isError ? (
-        <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
+        <ErrorState
+          error={overview.error}
+          onRetry={() => void overview.refetch()}
+        />
       ) : !data ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy>
           {Array.from({ length: 4 }, (_, i) => (
@@ -134,7 +147,11 @@ export function TabPage() {
               />
               <Stat
                 label={t("tab.mode")}
-                value={<span className="text-lg">{t(`settings.tab.modes.${data.mode}`)}</span>}
+                value={
+                  <span className="text-lg">
+                    {t(`settings.tab.modes.${data.mode}`)}
+                  </span>
+                }
               />
               <Stat
                 label={t("tab.nextRun")}
@@ -153,32 +170,54 @@ export function TabPage() {
 
           <Can permission={PERMISSIONS.PAYMENTS_MANAGE}>
             <BillNow
-              hasBillable={data.billableCents > 0 || data.members.some((m) => m.billableCents !== 0)}
+              hasBillable={
+                data.billableCents > 0 ||
+                data.members.some((m) => m.billableCents !== 0)
+              }
               onStarted={setWatching}
             />
           </Can>
 
-          {watching ? <TabRunProgress id={watching} onDismiss={() => setWatching(null)} /> : null}
+          {watching ? (
+            <TabRunProgress id={watching} onDismiss={() => setWatching(null)} />
+          ) : null}
 
-          <section className="flex min-w-0 flex-col gap-3" aria-labelledby="tab-who">
+          <section
+            className="flex min-w-0 flex-col gap-3"
+            aria-labelledby="tab-who"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="tab-who" className="font-heading text-lg font-semibold">
                 {t("tab.whoOwes")}
               </h2>
               <Tabs
                 value={view}
-                onValueChange={(value) => setView(value as "members" | "activities")}
+                onValueChange={(value) =>
+                  setView(value as "members" | "activities")
+                }
               >
                 <TabsList>
-                  <TabsTrigger value="members">{t("tab.perMember")}</TabsTrigger>
-                  <TabsTrigger value="activities">{t("tab.perActivity")}</TabsTrigger>
+                  <TabsTrigger value="members">
+                    {t("tab.perMember")}
+                  </TabsTrigger>
+                  <TabsTrigger value="activities">
+                    {t("tab.perActivity")}
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
             {view === "members" ? (
-              <MemberList rows={data.members} currency={data.currency} onOpen={setMemberId} />
+              <MemberList
+                rows={data.members}
+                currency={data.currency}
+                onOpen={setMemberId}
+              />
             ) : (
-              <ActivityList rows={data.activities} currency={data.currency} onOpen={setActivityId} />
+              <ActivityList
+                rows={data.activities}
+                currency={data.currency}
+                onOpen={setActivityId}
+              />
             )}
           </section>
         </>
@@ -188,10 +227,15 @@ export function TabPage() {
 
       <MemberTabSheet
         memberId={memberId}
-        name={data?.members.find((m) => m.memberId === memberId)?.displayName ?? ""}
+        name={
+          data?.members.find((m) => m.memberId === memberId)?.displayName ?? ""
+        }
         onClose={() => setMemberId(null)}
       />
-      <ActivityTabSheet activityId={activityId} onClose={() => setActivityId(null)} />
+      <ActivityTabSheet
+        activityId={activityId}
+        onClose={() => setActivityId(null)}
+      />
     </div>
   )
 }
@@ -243,7 +287,9 @@ function MemberList({
         header: t("tab.total"),
         meta: { className: "text-right" },
         cell: ({ row }) => (
-          <span className="tabular-nums">{formatMoney(row.original.totalCents, currency)}</span>
+          <span className="tabular-nums">
+            {formatMoney(row.original.totalCents, currency)}
+          </span>
         ),
       },
       {
@@ -251,13 +297,17 @@ function MemberList({
         header: t("tab.billableShort"),
         meta: { className: "text-right" },
         cell: ({ row }) => (
-          <span className="tabular-nums">{formatMoney(row.original.billableCents, currency)}</span>
+          <span className="tabular-nums">
+            {formatMoney(row.original.billableCents, currency)}
+          </span>
         ),
       },
       {
         id: "method",
         header: t("tab.collection"),
-        cell: ({ row }) => <MethodBadge method={row.original.collectionMethod} />,
+        cell: ({ row }) => (
+          <MethodBadge method={row.original.collectionMethod} />
+        ),
       },
     ],
     [t, currency]
@@ -269,7 +319,11 @@ function MemberList({
       getRowId={(row) => row.memberId}
       onRowClick={(row) => onOpen(row.memberId)}
       empty={
-        <EmptyState icon={CircleCheck} title={t("tab.empty")} description={t("tab.emptyBody")} />
+        <EmptyState
+          icon={CircleCheck}
+          title={t("tab.empty")}
+          description={t("tab.emptyBody")}
+        />
       }
     />
   )
@@ -292,12 +346,18 @@ function ActivityList({
         id: "activity",
         header: t("tab.activity"),
         meta: { mobile: "title" },
-        cell: ({ row }) => <span className="font-medium">{row.original.title}</span>,
+        cell: ({ row }) => (
+          <span className="font-medium">{row.original.title}</span>
+        ),
       },
       {
         id: "date",
         header: t("tab.date"),
-        cell: ({ row }) => <span className="whitespace-nowrap">{day(row.original.startsAt)}</span>,
+        cell: ({ row }) => (
+          <span className="whitespace-nowrap">
+            {day(row.original.startsAt)}
+          </span>
+        ),
       },
       {
         id: "items",
@@ -310,7 +370,9 @@ function ActivityList({
         header: t("tab.total"),
         meta: { className: "text-right" },
         cell: ({ row }) => (
-          <span className="tabular-nums">{formatMoney(row.original.totalCents, currency)}</span>
+          <span className="tabular-nums">
+            {formatMoney(row.original.totalCents, currency)}
+          </span>
         ),
       },
     ],
@@ -323,7 +385,11 @@ function ActivityList({
       getRowId={(row) => row.activityId}
       onRowClick={(row) => onOpen(row.activityId)}
       empty={
-        <EmptyState icon={CircleCheck} title={t("tab.empty")} description={t("tab.emptyBody")} />
+        <EmptyState
+          icon={CircleCheck}
+          title={t("tab.empty")}
+          description={t("tab.emptyBody")}
+        />
       }
     />
   )
@@ -364,14 +430,24 @@ function BillNow({
               onCheckedChange={setIncludeBelowMinimum}
             />
             <div className="flex flex-col gap-0.5">
-              <FieldLabel htmlFor="tab-below-min">{t("tab.includeBelowMinimum")}</FieldLabel>
-              <FieldDescription>{t("tab.includeBelowMinimumHint")}</FieldDescription>
+              <FieldLabel htmlFor="tab-below-min">
+                {t("tab.includeBelowMinimum")}
+              </FieldLabel>
+              <FieldDescription>
+                {t("tab.includeBelowMinimumHint")}
+              </FieldDescription>
             </div>
           </Field>
           <Field orientation="horizontal">
-            <Switch id="tab-email" checked={sendEmails} onCheckedChange={setSendEmails} />
+            <Switch
+              id="tab-email"
+              checked={sendEmails}
+              onCheckedChange={setSendEmails}
+            />
             <div className="flex flex-col gap-0.5">
-              <FieldLabel htmlFor="tab-email">{t("runs.sendEmails")}</FieldLabel>
+              <FieldLabel htmlFor="tab-email">
+                {t("runs.sendEmails")}
+              </FieldLabel>
               <FieldDescription>{t("tab.sendEmailsHint")}</FieldDescription>
             </div>
           </Field>
@@ -381,13 +457,19 @@ function BillNow({
           <Button
             variant={plan ? "outline" : "default"}
             disabled={preview.isPending}
-            onClick={() => preview.mutate(params, { onSuccess: () => setPreviewed(paramsKey) })}
+            onClick={() =>
+              preview.mutate(params, {
+                onSuccess: () => setPreviewed(paramsKey),
+              })
+            }
           >
             {preview.isPending ? <Spinner data-icon="inline-start" /> : null}
             {t("tab.preview")}
           </Button>
           {!hasBillable && !plan ? (
-            <p className="mt-2 text-sm text-muted-foreground">{t("tab.nothingYet")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("tab.nothingYet")}
+            </p>
           ) : null}
         </div>
 
@@ -397,7 +479,9 @@ function BillNow({
             <AlertDescription>{errorMessage(preview.error)}</AlertDescription>
           </Alert>
         ) : null}
-        {stale ? <p className="text-sm text-muted-foreground">{t("runs.stale")}</p> : null}
+        {stale ? (
+          <p className="text-sm text-muted-foreground">{t("runs.stale")}</p>
+        ) : null}
 
         {plan ? (
           <TabPlanView
@@ -415,7 +499,9 @@ function BillNow({
         description={t("tab.confirmBody", {
           count: plan?.invoiceCount ?? 0,
           total: formatMoney(plan?.totalCents ?? 0, plan?.currency ?? "EUR"),
-          emails: sendEmails ? t("runs.confirmEmails") : t("runs.confirmNoEmails"),
+          emails: sendEmails
+            ? t("runs.confirmEmails")
+            : t("runs.confirmNoEmails"),
         })}
         confirmLabel={t("tab.execute", { count: plan?.invoiceCount ?? 0 })}
         destructive={false}
@@ -462,7 +548,10 @@ function TabPlanView({
     >
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Stat label={t("runs.willInvoice")} value={plan.invoiceCount} />
-        <Stat label={t("runs.totalAmount")} value={formatMoney(plan.totalCents, plan.currency)} />
+        <Stat
+          label={t("runs.totalAmount")}
+          value={formatMoney(plan.totalCents, plan.currency)}
+        />
         <Stat label={t("runs.skipped")} value={plan.skipped.length} />
       </div>
 
@@ -487,7 +576,9 @@ function TabPlanView({
               </span>
               <span className="flex items-center gap-2">
                 <MethodBadge method={item.collectionMethod} />
-                <span className="tabular-nums">{formatMoney(item.totalCents, plan.currency)}</span>
+                <span className="tabular-nums">
+                  {formatMoney(item.totalCents, plan.currency)}
+                </span>
               </span>
             </li>
           ))}
@@ -500,7 +591,10 @@ function TabPlanView({
             {t("runs.skippedSummary", { count: plan.skipped.length })}
             <span className="ml-2 font-normal text-muted-foreground">
               {Object.entries(byReason)
-                .map(([reason, count]) => `${t(`tab.reasons.${reason}`, { defaultValue: reason })}: ${count}`)
+                .map(
+                  ([reason, count]) =>
+                    `${t(`tab.reasons.${reason}`, { defaultValue: reason })}: ${count}`
+                )
                 .join(" · ")}
             </span>
           </summary>
@@ -512,8 +606,13 @@ function TabPlanView({
               >
                 <MemberLink id={skip.memberId} name={skip.displayName} />
                 <span className="text-muted-foreground">
-                  {t(`tab.reasons.${skip.reason}`, { defaultValue: skip.reason })} ·{" "}
-                  <span className="tabular-nums">{formatMoney(skip.totalCents, plan.currency)}</span>
+                  {t(`tab.reasons.${skip.reason}`, {
+                    defaultValue: skip.reason,
+                  })}{" "}
+                  ·{" "}
+                  <span className="tabular-nums">
+                    {formatMoney(skip.totalCents, plan.currency)}
+                  </span>
                 </span>
               </li>
             ))}
@@ -522,7 +621,10 @@ function TabPlanView({
       ) : null}
 
       <div>
-        <Button disabled={plan.invoiceCount === 0 || pending} onClick={onExecute}>
+        <Button
+          disabled={plan.invoiceCount === 0 || pending}
+          onClick={onExecute}
+        >
           {t("tab.execute", { count: plan.invoiceCount })}
         </Button>
       </div>
@@ -530,16 +632,33 @@ function TabPlanView({
   )
 }
 
-function TabRunProgress({ id, onDismiss }: { id: string; onDismiss: () => void }) {
+function TabRunProgress({
+  id,
+  onDismiss,
+}: {
+  id: string
+  onDismiss: () => void
+}) {
   const { t } = useTranslation("admin-finance")
   const run = useRun(id)
   const data = run.data
-  if (run.isError) return <ErrorState error={run.error} onRetry={() => void run.refetch()} />
+  if (run.isError)
+    return <ErrorState error={run.error} onRetry={() => void run.refetch()} />
   if (!data) return <Skeleton className="h-24 w-full rounded-xl" aria-busy />
   const working = data.status === "PENDING" || data.status === "RUNNING"
   return (
-    <Alert aria-live="polite" variant={data.status === "FAILED" ? "destructive" : "default"} data-testid="tab-run-progress">
-      {working ? <Spinner /> : data.status === "COMPLETED" ? <CircleCheck /> : <TriangleAlert />}
+    <Alert
+      aria-live="polite"
+      variant={data.status === "FAILED" ? "destructive" : "default"}
+      data-testid="tab-run-progress"
+    >
+      {working ? (
+        <Spinner />
+      ) : data.status === "COMPLETED" ? (
+        <CircleCheck />
+      ) : (
+        <TriangleAlert />
+      )}
       <AlertTitle>{t(`tab.progress.${data.status}`)}</AlertTitle>
       <AlertDescription className="flex flex-col gap-2">
         {data.status === "COMPLETED" ? (
@@ -588,7 +707,9 @@ function RunHistory() {
         header: t("runs.when"),
         meta: { mobile: "title" },
         cell: ({ row }) => (
-          <span className="font-medium whitespace-nowrap">{fmtDateTime(row.original.createdAt)}</span>
+          <span className="font-medium whitespace-nowrap">
+            {fmtDateTime(row.original.createdAt)}
+          </span>
         ),
       },
       {
@@ -611,7 +732,11 @@ function RunHistory() {
       {
         id: "period",
         header: t("tab.runKey"),
-        cell: ({ row }) => <span className="text-muted-foreground">{row.original.periodKey}</span>,
+        cell: ({ row }) => (
+          <span className="text-muted-foreground">
+            {row.original.periodKey}
+          </span>
+        ),
       },
       {
         id: "invoiced",
@@ -645,7 +770,10 @@ function RunHistory() {
     [t]
   )
   return (
-    <section className="flex min-w-0 flex-col gap-2" aria-labelledby="tab-history">
+    <section
+      className="flex min-w-0 flex-col gap-2"
+      aria-labelledby="tab-history"
+    >
       <h2 id="tab-history" className="font-heading text-lg font-semibold">
         {t("tab.history")}
       </h2>
@@ -657,9 +785,17 @@ function RunHistory() {
         error={runs.error}
         onRetry={() => void runs.refetch()}
         onRowClick={(row) =>
-          void navigate({ to: "/admin/finance/invoices", search: { runId: row.id } as never })
+          void navigate({
+            to: "/admin/finance/invoices",
+            search: { runId: row.id } as never,
+          })
         }
-        empty={<EmptyState title={t("tab.noRuns")} description={t("tab.noRunsBody")} />}
+        empty={
+          <EmptyState
+            title={t("tab.noRuns")}
+            description={t("tab.noRunsBody")}
+          />
+        }
       />
     </section>
   )
@@ -697,35 +833,58 @@ function MemberTabSheet({
           ) : (
             <>
               <div className="grid grid-cols-2 gap-4">
-                <Stat label={t("tab.total")} value={formatMoney(data.totalCents, data.currency)} />
-                <Stat label={t("tab.billableShort")} value={formatMoney(data.billableCents, data.currency)} />
+                <Stat
+                  label={t("tab.total")}
+                  value={formatMoney(data.totalCents, data.currency)}
+                />
+                <Stat
+                  label={t("tab.billableShort")}
+                  value={formatMoney(data.billableCents, data.currency)}
+                />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <MethodBadge method={data.collectionMethod} />
                 {data.belowMinimum ? (
-                  <Badge variant="outline">{t("tab.reasons.below_minimum")}</Badge>
+                  <Badge variant="outline">
+                    {t("tab.reasons.below_minimum")}
+                  </Badge>
                 ) : null}
                 {memberId ? (
-                  <MemberLink id={memberId} name={t("tab.openMember")} className="ml-auto text-sm underline" />
+                  <MemberLink
+                    id={memberId}
+                    name={t("tab.openMember")}
+                    className="ml-auto text-sm underline"
+                  />
                 ) : null}
               </div>
               {data.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("tab.memberEmpty")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("tab.memberEmpty")}
+                </p>
               ) : (
                 <ul className="flex flex-col divide-y rounded-lg border text-sm">
                   {data.items.map((item) => (
-                    <li key={item.id} className="flex items-start justify-between gap-3 p-2.5">
+                    <li
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 p-2.5"
+                    >
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="font-medium">{item.activityTitle ?? item.description}</span>
+                        <span className="font-medium">
+                          {item.activityTitle ?? item.description}
+                        </span>
                         <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           {item.startsAt ? day(item.startsAt) : null}
                           {item.guestCount > 0 ? (
-                            <span>{t("tab.guests", { count: item.guestCount })}</span>
+                            <span>
+                              {t("tab.guests", { count: item.guestCount })}
+                            </span>
                           ) : null}
                           {item.kind === "CREDIT" ? (
                             <Badge variant="outline">{t("tab.credit")}</Badge>
                           ) : !item.billable ? (
-                            <Badge variant="secondary">{t("tab.notStarted")}</Badge>
+                            <Badge variant="secondary">
+                              {t("tab.notStarted")}
+                            </Badge>
                           ) : null}
                         </span>
                       </span>
@@ -739,10 +898,17 @@ function MemberTabSheet({
               <Can permission={PERMISSIONS.PAYMENTS_MANAGE}>
                 {data.items.length > 0 ? (
                   <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
-                    <span className="text-sm font-medium">{t("tab.writeOff")}</span>
-                    <span className="text-sm text-muted-foreground">{t("tab.writeOffHint")}</span>
+                    <span className="text-sm font-medium">
+                      {t("tab.writeOff")}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {t("tab.writeOffHint")}
+                    </span>
                     <div>
-                      <Button variant="outline" onClick={() => setConfirming(true)}>
+                      <Button
+                        variant="outline"
+                        onClick={() => setConfirming(true)}
+                      >
                         {t("tab.writeOffAction")}
                       </Button>
                     </div>
@@ -764,7 +930,10 @@ function MemberTabSheet({
               <span>
                 {t("tab.writeOffBody", {
                   count: data?.items.length ?? 0,
-                  total: formatMoney(data?.totalCents ?? 0, data?.currency ?? "EUR"),
+                  total: formatMoney(
+                    data?.totalCents ?? 0,
+                    data?.currency ?? "EUR"
+                  ),
                 })}
               </span>
               <Textarea
@@ -787,7 +956,9 @@ function MemberTabSheet({
                 onSuccess: (result) => {
                   setConfirming(false)
                   setReason("")
-                  toast.success(t("tab.writtenOff", { count: result.writtenOff }))
+                  toast.success(
+                    t("tab.writtenOff", { count: result.writtenOff })
+                  )
                   onClose()
                 },
                 onError: (error) => {
@@ -816,21 +987,31 @@ function ActivityTabSheet({
   const { currency } = useTenant()
   const data = detail.data
   return (
-    <Sheet open={activityId !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet
+      open={activityId !== null}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{data?.title ?? t("tab.activity")}</SheetTitle>
           <SheetDescription>
-            {data ? `${day(data.startsAt)} · ${t("tab.activityBody")}` : t("tab.activityBody")}
+            {data
+              ? `${day(data.startsAt)} · ${t("tab.activityBody")}`
+              : t("tab.activityBody")}
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4 pb-6">
           {detail.isError ? (
-            <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />
+            <ErrorState
+              error={detail.error}
+              onRetry={() => void detail.refetch()}
+            />
           ) : !data ? (
             <Skeleton className="h-40 w-full" aria-busy />
           ) : data.debtors.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("tab.noDebtors")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("tab.noDebtors")}
+            </p>
           ) : (
             <ul className="flex flex-col divide-y rounded-lg border text-sm">
               {data.debtors.map((debtor) => (
@@ -839,10 +1020,17 @@ function ActivityTabSheet({
                   className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-2.5"
                 >
                   <span className="flex min-w-0 flex-col">
-                    <MemberLink id={debtor.memberId} name={debtor.displayName} />
+                    <MemberLink
+                      id={debtor.memberId}
+                      name={debtor.displayName}
+                    />
                     <span className="text-xs text-muted-foreground">
-                      {debtor.guestCount > 0 ? t("tab.guests", { count: debtor.guestCount }) : null}
-                      {debtor.invoiceNumber ? ` ${t("tab.invoiceNo", { number: debtor.invoiceNumber })}` : null}
+                      {debtor.guestCount > 0
+                        ? t("tab.guests", { count: debtor.guestCount })
+                        : null}
+                      {debtor.invoiceNumber
+                        ? ` ${t("tab.invoiceNo", { number: debtor.invoiceNumber })}`
+                        : null}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
@@ -857,7 +1045,9 @@ function ActivityTabSheet({
                     >
                       {t(`chargeStatus.${debtor.state}`)}
                     </Badge>
-                    <span className="tabular-nums">{formatMoney(debtor.amountCents, currency)}</span>
+                    <span className="tabular-nums">
+                      {formatMoney(debtor.amountCents, currency)}
+                    </span>
                   </span>
                 </li>
               ))}

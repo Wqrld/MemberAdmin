@@ -1,5 +1,9 @@
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router"
-import { memberRoute, profileLayoutRoute, rootRoute } from "@/app/route-tree/parents"
+import {
+  memberRoute,
+  profileLayoutRoute,
+  rootRoute,
+} from "@/app/route-tree/parents"
 import { ensureTenant } from "@/features/auth/session"
 import { loadNamespaces } from "@/lib/i18n"
 import { PublicLayout } from "@/app/layouts/public-layout"
@@ -40,7 +44,11 @@ const publicPay = (
 
 export const paymentsRoutes = [
   member("/payments", () => import("./pages/payments-page"), "PaymentsPage"),
-  member("/payments/return", () => import("./pages/payment-return-page"), "PaymentReturnPage"),
+  member(
+    "/payments/return",
+    () => import("./pages/payment-return-page"),
+    "PaymentReturnPage"
+  ),
   member(
     "/payments/$paymentId/return",
     () => import("./pages/payment-return-page"),
@@ -56,5 +64,9 @@ export const paymentsRoutes = [
     ),
   } as never),
   publicPay("/pay/$token", () => import("./pages/pay-pages"), "PayPage"),
-  publicPay("/pay/$token/return", () => import("./pages/pay-pages"), "PayReturnPage"),
+  publicPay(
+    "/pay/$token/return",
+    () => import("./pages/pay-pages"),
+    "PayReturnPage"
+  ),
 ]

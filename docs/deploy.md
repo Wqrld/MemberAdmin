@@ -2,14 +2,14 @@
 
 Two images, both built from the repo root.
 
-| Image        | Dockerfile            | Runs                                                                        | Port |
-| ------------ | --------------------- | --------------------------------------------------------------------------- | ---- |
-| API + worker | `Dockerfile`          | `node apps/api/dist/index.js` (default) or `node apps/worker/dist/index.js` | 3000 |
+| Image        | Dockerfile   | Runs                                                                        | Port |
+| ------------ | ------------ | --------------------------------------------------------------------------- | ---- |
+| API + worker | `Dockerfile` | `node apps/api/dist/index.js` (default) or `node apps/worker/dist/index.js` | 3000 |
 
 The API and worker `dist/index.js` are single esbuild bundles (`scripts/bundle.mjs`; the workspace
 packages are TypeScript source and are compiled in, everything else is loaded from `node_modules`,
 plus the generated Prisma client). `tsc` only type-checks (`npx tsc --noEmit` in the build stage).
-| SPA          | `apps/web/Dockerfile` | unprivileged nginx (uid 101) serving `dist/`                                | 8080 |
+| SPA | `apps/web/Dockerfile` | unprivileged nginx (uid 101) serving `dist/` | 8080 |
 
 CI (`.gitlab-ci.yml`): `web` job (tsc, eslint, vite build, bundle budget) in `verify`;
 `build` and `build-web` (buildah) push `$CI_REGISTRY_IMAGE` and `$CI_REGISTRY_IMAGE/web`
@@ -96,11 +96,11 @@ Associations can serve the app on their own domain (`/admin/settings/domains`). 
 
 **Environment (API and worker)**
 
-| Variable | Purpose |
-| -------- | ------- |
-| `CUSTOM_DOMAIN_TARGET` | Hostname custom domains CNAME to, e.g. `domains.<root domain>` (an `A/AAAA` record to the ingress). Shown to the board in step 2. |
-| `CUSTOM_DOMAIN_IPS` | Comma separated ingress IPv4/IPv6 addresses, for apex domains that cannot CNAME. Either variable (or both) is enough. |
-| `CADDY_ASK_SECRET` | >= 16 random characters. Enables `GET /internal/domain-allowed`; unset = endpoint answers 404 and no custom domain can get a certificate. |
+| Variable               | Purpose                                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `CUSTOM_DOMAIN_TARGET` | Hostname custom domains CNAME to, e.g. `domains.<root domain>` (an `A/AAAA` record to the ingress). Shown to the board in step 2.         |
+| `CUSTOM_DOMAIN_IPS`    | Comma separated ingress IPv4/IPv6 addresses, for apex domains that cannot CNAME. Either variable (or both) is enough.                     |
+| `CADDY_ASK_SECRET`     | >= 16 random characters. Enables `GET /internal/domain-allowed`; unset = endpoint answers 404 and no custom domain can get a certificate. |
 
 With neither `CUSTOM_DOMAIN_TARGET` nor `CUSTOM_DOMAIN_IPS` set, only the TXT ownership proof is
 checked (local development). In production set at least one, otherwise a verified domain may not
@@ -310,7 +310,6 @@ with the system roles, and the owner receives a magic-link email to sign in (so 
 first) at `https://<slug>.<root domain>`. The owner becomes the board admin and finishes setup
 (branding, tiers, payment settings, DPA) in the app. For the first, internal tenant do exactly
 this from the apex instead of seeding; do not run `npm run db:seed` in production (demo data).
-
 
 ## Public demo
 

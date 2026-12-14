@@ -106,7 +106,11 @@ export async function queuePaymentReminders(
           chargeId: charge.id,
           firstName: charge.member.firstName,
           description: charge.description,
-          amount: formatMoney(charge.amountCents - charge.paidCents, charge.currency, tenant.locale),
+          amount: formatMoney(
+            charge.amountCents - charge.paidCents,
+            charge.currency,
+            tenant.locale,
+          ),
           dueText: charge.dueAt ? formatDate(charge.dueAt, tenant.locale) : null,
           url: tenantUrl(env, tenant, '/payments'),
         },

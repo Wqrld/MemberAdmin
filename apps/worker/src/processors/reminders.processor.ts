@@ -125,7 +125,8 @@ export async function sweepUnpaidExpiry(): Promise<void> {
       // Expiry acts on dues invoices from billing runs; without the module nobody is billed.
       if (!(await isModuleEnabled(tenant, 'dues'))) continue;
       const { warned, expired } = await processUnpaidDues(tenant);
-      if (warned + expired > 0) logger.info({ tenantId: id, warned, expired }, 'processed unpaid dues');
+      if (warned + expired > 0)
+        logger.info({ tenantId: id, warned, expired }, 'processed unpaid dues');
     } catch (error) {
       logger.error({ err: error, tenantId: id }, 'unpaid expiry failed');
     }

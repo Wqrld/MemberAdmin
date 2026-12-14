@@ -108,7 +108,9 @@ function StatusDialog({
               <NativeSelect
                 id="st-status"
                 value={status}
-                onChange={(event) => setStatus(event.target.value as typeof status)}
+                onChange={(event) =>
+                  setStatus(event.target.value as typeof status)
+                }
               >
                 {MEMBER_STATUSES.map((value) => (
                   <option key={value} value={value}>
@@ -137,7 +139,11 @@ function StatusDialog({
             />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("actions.cancel")}
             </Button>
             <Button
@@ -170,7 +176,9 @@ function TrashDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("trash.title", { name: member.displayName })}</DialogTitle>
+          <DialogTitle>
+            {t("trash.title", { name: member.displayName })}
+          </DialogTitle>
           <DialogDescription>{t("trash.body")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
@@ -240,7 +248,10 @@ export function MemberDetailPage() {
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:p-6">
         {back}
-        <ErrorState error={member.error} onRetry={() => void member.refetch()} />
+        <ErrorState
+          error={member.error}
+          onRetry={() => void member.refetch()}
+        />
       </div>
     )
 
@@ -341,7 +352,9 @@ export function MemberDetailPage() {
         <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <TabsList variant="line" className="w-max">
             <TabsTrigger value="details">{t("tabs.details")}</TabsTrigger>
-            <TabsTrigger value="memberships">{t("tabs.memberships")}</TabsTrigger>
+            <TabsTrigger value="memberships">
+              {t("tabs.memberships")}
+            </TabsTrigger>
             <TabsTrigger value="groups">{t("tabs.groups")}</TabsTrigger>
             {canWrite ? (
               <TabsTrigger value="notes">{t("tabs.notes")}</TabsTrigger>
@@ -352,7 +365,32 @@ export function MemberDetailPage() {
         </div>
         <TabsContent value="details" className="flex flex-col gap-8 pt-4">
           <DetailsForm
-            key={JSON.stringify([data.firstName, data.lastName, data.email, data.phone, data.dateOfBirth, data.addressLine1, data.addressLine2, data.postalCode, data.city, data.country, data.studentNumber, data.institution, data.preferredName, data.pronouns, data.emergencyContactName, data.emergencyContactPhone, data.iban, data.bic, data.accountHolder, data.locale, data.joinedAt, data.leftAt, data.photoConsent, data.customFields])}
+            key={JSON.stringify([
+              data.firstName,
+              data.lastName,
+              data.email,
+              data.phone,
+              data.dateOfBirth,
+              data.addressLine1,
+              data.addressLine2,
+              data.postalCode,
+              data.city,
+              data.country,
+              data.studentNumber,
+              data.institution,
+              data.preferredName,
+              data.pronouns,
+              data.emergencyContactName,
+              data.emergencyContactPhone,
+              data.iban,
+              data.bic,
+              data.accountHolder,
+              data.locale,
+              data.joinedAt,
+              data.leftAt,
+              data.photoConsent,
+              data.customFields,
+            ])}
             member={data}
             readOnly={!canWrite}
           />

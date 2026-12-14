@@ -120,7 +120,8 @@ export function MonthGrid({
                   ? "cursor-default border-transparent text-muted-foreground"
                   : "bg-card hover:bg-muted",
                 selected && "border-[var(--brand-solid)] bg-muted",
-                key === today && "font-semibold ring-1 ring-[var(--brand-solid)]"
+                key === today &&
+                  "font-semibold ring-1 ring-[var(--brand-solid)]"
               )}
             >
               <span className="tabular-nums">{day}</span>
@@ -135,7 +136,8 @@ export function MonthGrid({
                         item.signedUp
                           ? "bg-[var(--brand-solid)]"
                           : "bg-muted-foreground/60",
-                        item.status === "DRAFT" && "bg-transparent ring-1 ring-muted-foreground"
+                        item.status === "DRAFT" &&
+                          "bg-transparent ring-1 ring-muted-foreground"
                       )}
                     />
                   ))}

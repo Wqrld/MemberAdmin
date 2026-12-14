@@ -29,7 +29,9 @@ export function MobileNav({ badges }: { badges: NavBadgeCounts }) {
     >
       <ul
         className="grid"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+        }}
       >
         {items.map((item) => {
           const active =

@@ -2,20 +2,39 @@ import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
-import { updateBillingSettingsSchema, type TabMode } from "@memberadmin/contracts"
+import {
+  updateBillingSettingsSchema,
+  type TabMode,
+} from "@memberadmin/contracts"
 import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/page-header"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { fieldErrors, toastError } from "@/lib/errors"
-import { useBillingSettings, useUpdateBillingSettings, type Settings } from "../api"
+import {
+  useBillingSettings,
+  useUpdateBillingSettings,
+  type Settings,
+} from "../api"
 import { CircleCheck, Landmark } from "lucide-react"
 import { centsToInput, parseMoney } from "../lib"
 import { cn } from "@/lib/utils"
@@ -50,7 +69,12 @@ interface Values {
 
 const INCOME_CATEGORIES = ["DUES", "ACTIVITIES", "TICKETS", "OTHER"] as const
 
-const TAB_MODES = ["OFF", "MONTHLY", "QUARTERLY", "MANUAL"] as const satisfies readonly TabMode[]
+const TAB_MODES = [
+  "OFF",
+  "MONTHLY",
+  "QUARTERLY",
+  "MANUAL",
+] as const satisfies readonly TabMode[]
 
 const text = (value: string | null | undefined) => value ?? ""
 
@@ -69,7 +93,8 @@ function toValues(s: Settings): Values {
     paymentTermDays: s.paymentTermDays,
     collectionLeadDays: s.collectionLeadDays,
     preNotificationDays: s.preNotificationDays,
-    collectionOffsetDays: s.collectionOffsetDays === null ? "" : String(s.collectionOffsetDays),
+    collectionOffsetDays:
+      s.collectionOffsetDays === null ? "" : String(s.collectionOffsetDays),
     invoiceFooter: text(s.invoiceFooter),
     expireUnpaidEnabled: s.expireUnpaidEnabled,
     expireUnpaidGraceDays: s.expireUnpaidGraceDays,
@@ -88,9 +113,15 @@ export function BillingSettingsPage() {
   const settings = useBillingSettings()
   return (
     <div className="flex w-full max-w-3xl min-w-0 flex-col gap-5">
-      <PageHeader title={t("settings.title")} description={t("settings.description")} />
+      <PageHeader
+        title={t("settings.title")}
+        description={t("settings.description")}
+      />
       {settings.isError ? (
-        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+        <ErrorState
+          error={settings.error}
+          onRetry={() => void settings.refetch()}
+        />
       ) : !settings.data ? (
         <Skeleton className="h-96 w-full rounded-xl" aria-busy />
       ) : (
@@ -107,7 +138,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
     defaultValues: toValues(settings),
   })
   const { register, formState } = form
-  const expiryOn = useWatch({ control: form.control, name: "expireUnpaidEnabled" })
+  const expiryOn = useWatch({
+    control: form.control,
+    name: "expireUnpaidEnabled",
+  })
   const tabMode = useWatch({ control: form.control, name: "tabMode" })
   const tabDay = useWatch({ control: form.control, name: "tabBillingDay" })
   const { errors } = formState
@@ -115,7 +149,9 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const onSubmit = form.handleSubmit((values) => {
     const blank = (v: string) => (v.trim() === "" ? null : v)
     const tabMinimumCents =
-      String(values.tabMinimum).trim() === "" ? 0 : parseMoney(String(values.tabMinimum))
+      String(values.tabMinimum).trim() === ""
+        ? 0
+        : parseMoney(String(values.tabMinimum))
     if (tabMinimumCents === undefined) {
       form.setError("tabMinimum", { message: t("settings.tab.minimumInvalid") })
       return
@@ -166,25 +202,26 @@ function SettingsForm({ settings }: { settings: Settings }) {
       }
       return
     }
-    update.mutate(
-      parsed.data,
-      {
-        onSuccess: (saved) => {
-          form.reset(toValues(saved))
-          toast.success(t("settings.saved"))
-        },
-        onError: (error) => {
-          const server = fieldErrors(error)
-          const known = Object.keys(server).filter((path) => path in values)
-          for (const path of known)
-            form.setError(path as keyof Values, { message: server[path] })
-          if (known.length === 0) toastError(error)
-        },
-      }
-    )
+    update.mutate(parsed.data, {
+      onSuccess: (saved) => {
+        form.reset(toValues(saved))
+        toast.success(t("settings.saved"))
+      },
+      onError: (error) => {
+        const server = fieldErrors(error)
+        const known = Object.keys(server).filter((path) => path in values)
+        for (const path of known)
+          form.setError(path as keyof Values, { message: server[path] })
+        if (known.length === 0) toastError(error)
+      },
+    })
   })
 
-  const field = (name: keyof Values, label: string, extra?: { hint?: string; type?: string; inputMode?: "numeric" | "decimal" }) => (
+  const field = (
+    name: keyof Values,
+    label: string,
+    extra?: { hint?: string; type?: string; inputMode?: "numeric" | "decimal" }
+  ) => (
     <Field data-invalid={!!errors[name]}>
       <FieldLabel htmlFor={`bs-${name}`}>{label}</FieldLabel>
       <Input
@@ -204,10 +241,14 @@ function SettingsForm({ settings }: { settings: Settings }) {
       <Alert>
         {settings.directDebitReady ? <CircleCheck /> : <Landmark />}
         <AlertTitle>
-          {settings.directDebitReady ? t("settings.ready") : t("settings.notReady")}
+          {settings.directDebitReady
+            ? t("settings.ready")
+            : t("settings.notReady")}
         </AlertTitle>
         <AlertDescription>
-          {settings.directDebitReady ? t("settings.readyBody") : t("settings.notReadyBody")}
+          {settings.directDebitReady
+            ? t("settings.readyBody")
+            : t("settings.notReadyBody")}
         </AlertDescription>
       </Alert>
 
@@ -218,15 +259,31 @@ function SettingsForm({ settings }: { settings: Settings }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            {field("creditorId", t("settings.creditorId"), { hint: t("settings.creditorIdHint") })}
-            {field("creditorName", t("settings.creditorName"), { hint: t("settings.creditorNameHint") })}
+            {field("creditorId", t("settings.creditorId"), {
+              hint: t("settings.creditorIdHint"),
+            })}
+            {field("creditorName", t("settings.creditorName"), {
+              hint: t("settings.creditorNameHint"),
+            })}
             <div className="grid gap-4 sm:grid-cols-2">
               {field("creditorIban", t("settings.creditorIban"))}
               {field("creditorBic", t("settings.creditorBic"))}
             </div>
-            {field("collectionLeadDays", t("settings.leadDays"), { hint: t("settings.leadDaysHint"), type: "number", inputMode: "numeric" })}
-            {field("preNotificationDays", t("settings.preNotificationDays"), { hint: t("settings.preNotificationDaysHint"), type: "number", inputMode: "numeric" })}
-            {field("collectionOffsetDays", t("settings.collectionOffsetDays"), { hint: t("settings.collectionOffsetDaysHint"), type: "number", inputMode: "numeric" })}
+            {field("collectionLeadDays", t("settings.leadDays"), {
+              hint: t("settings.leadDaysHint"),
+              type: "number",
+              inputMode: "numeric",
+            })}
+            {field("preNotificationDays", t("settings.preNotificationDays"), {
+              hint: t("settings.preNotificationDaysHint"),
+              type: "number",
+              inputMode: "numeric",
+            })}
+            {field("collectionOffsetDays", t("settings.collectionOffsetDays"), {
+              hint: t("settings.collectionOffsetDaysHint"),
+              type: "number",
+              inputMode: "numeric",
+            })}
           </FieldGroup>
         </CardContent>
       </Card>
@@ -243,15 +300,26 @@ function SettingsForm({ settings }: { settings: Settings }) {
             <div className="grid gap-4 sm:grid-cols-3">
               {field("postalCode", t("settings.postalCode"))}
               {field("city", t("settings.city"))}
-              {field("country", t("settings.country"), { hint: t("settings.countryHint") })}
+              {field("country", t("settings.country"), {
+                hint: t("settings.countryHint"),
+              })}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("kvkNumber", t("settings.kvk"))}
-              {field("paymentTermDays", t("settings.termDays"), { type: "number", inputMode: "numeric" })}
+              {field("paymentTermDays", t("settings.termDays"), {
+                type: "number",
+                inputMode: "numeric",
+              })}
             </div>
             <Field>
-              <FieldLabel htmlFor="bs-footer">{t("settings.footer")}</FieldLabel>
-              <Textarea id="bs-footer" rows={2} {...register("invoiceFooter")} />
+              <FieldLabel htmlFor="bs-footer">
+                {t("settings.footer")}
+              </FieldLabel>
+              <Textarea
+                id="bs-footer"
+                rows={2}
+                {...register("invoiceFooter")}
+              />
               <FieldError errors={[errors.invoiceFooter]} />
             </Field>
           </FieldGroup>
@@ -279,7 +347,9 @@ function SettingsForm({ settings }: { settings: Settings }) {
                     <FieldLabel htmlFor="bs-expireUnpaidEnabled">
                       {t("settings.expiry.enabled")}
                     </FieldLabel>
-                    <FieldDescription>{t("settings.expiry.enabledHint")}</FieldDescription>
+                    <FieldDescription>
+                      {t("settings.expiry.enabledHint")}
+                    </FieldDescription>
                   </div>
                 </Field>
               )}
@@ -307,14 +377,18 @@ function SettingsForm({ settings }: { settings: Settings }) {
               name="tabMode"
               render={({ field: { value, onChange, name } }) => (
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-2 text-sm font-medium">{t("settings.tab.mode")}</legend>
+                  <legend className="mb-2 text-sm font-medium">
+                    {t("settings.tab.mode")}
+                  </legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {TAB_MODES.map((mode) => (
                       <label
                         key={mode}
                         className={cn(
                           "flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                          value === mode ? "border-primary bg-primary/5" : "hover:bg-muted/40"
+                          value === mode
+                            ? "border-primary bg-primary/5"
+                            : "hover:bg-muted/40"
                         )}
                       >
                         <input
@@ -331,7 +405,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
                           <span id={`bs-tab-${mode}`} className="font-medium">
                             {t(`settings.tab.modes.${mode}`)}
                           </span>
-                          <span id={`bs-tab-${mode}-hint`} className="text-muted-foreground">
+                          <span
+                            id={`bs-tab-${mode}-hint`}
+                            className="text-muted-foreground"
+                          >
                             {t(`settings.tab.modeHints.${mode}`)}
                           </span>
                         </span>

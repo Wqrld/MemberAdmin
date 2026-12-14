@@ -68,7 +68,14 @@ export async function revokeOwnSession(ctx: ServiceContext, sessionId: string): 
 }
 
 /** "Sign out other devices": everything but the session making the call. */
-export async function revokeOtherSessions(ctx: ServiceContext, currentSessionId: string): Promise<number> {
+export async function revokeOtherSessions(
+  ctx: ServiceContext,
+  currentSessionId: string,
+): Promise<number> {
   const memberId = ownMemberId(ctx);
-  return revokeRows(ctx, { memberId, id: { not: currentSessionId } }, 'auth.other_sessions_revoked');
+  return revokeRows(
+    ctx,
+    { memberId, id: { not: currentSessionId } },
+    'auth.other_sessions_revoked',
+  );
 }

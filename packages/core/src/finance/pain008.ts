@@ -1,4 +1,12 @@
-import { formatCents, isoDate, sepaAgent, sepaIban, sepaId, sepaText, xmlEscape } from './sepa-text';
+import {
+  formatCents,
+  isoDate,
+  sepaAgent,
+  sepaIban,
+  sepaId,
+  sepaText,
+  xmlEscape,
+} from './sepa-text';
 
 /**
  * SEPA Core direct debit initiation. Dutch banks accept pain.008.001.02
@@ -53,9 +61,12 @@ function amendmentXml(item: Pain008Item): string {
   const a = item.amendment;
   if (!a) return '';
   const details: string[] = [];
-  if (a.originalMandateId) details.push(`<OrgnlMndtId>${xmlEscape(sepaId(a.originalMandateId))}</OrgnlMndtId>`);
+  if (a.originalMandateId)
+    details.push(`<OrgnlMndtId>${xmlEscape(sepaId(a.originalMandateId))}</OrgnlMndtId>`);
   if (a.originalCreditorId) {
-    const name = a.originalCreditorName ? `<Nm>${xmlEscape(sepaText(a.originalCreditorName, 70))}</Nm>` : '';
+    const name = a.originalCreditorName
+      ? `<Nm>${xmlEscape(sepaText(a.originalCreditorName, 70))}</Nm>`
+      : '';
     details.push(
       `<OrgnlCdtrSchmeId>${name}<Id><PrvtId><Othr><Id>${xmlEscape(sepaId(a.originalCreditorId))}</Id><SchmeNm><Prtry>SEPA</Prtry></SchmeNm></Othr></PrvtId></Id></OrgnlCdtrSchmeId>`,
     );
@@ -83,11 +94,18 @@ export function buildPain008(input: Pain008Input): string {
   const groups = input.groups.filter((group) => group.items.length > 0);
   const seenSequences = new Set<string>();
   for (const group of groups) {
-    if (seenSequences.has(group.sequence)) throw new Error(`Duplicate ${group.sequence} group in batch`);
+    if (seenSequences.has(group.sequence))
+      throw new Error(`Duplicate ${group.sequence} group in batch`);
     seenSequences.add(group.sequence);
     for (const item of group.items) {
-      if (!Number.isInteger(item.amountCents) || item.amountCents < 1 || item.amountCents > 99_999_999_999) {
-        throw new Error(`Direct debit amount out of range (0.01 - 999999999.99): ${item.amountCents}`);
+      if (
+        !Number.isInteger(item.amountCents) ||
+        item.amountCents < 1 ||
+        item.amountCents > 99_999_999_999
+      ) {
+        throw new Error(
+          `Direct debit amount out of range (0.01 - 999999999.99): ${item.amountCents}`,
+        );
       }
     }
   }

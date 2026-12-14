@@ -35,7 +35,9 @@ function RecordType({ type }: { type: string }) {
   return (
     <p className="text-sm">
       <span className="text-muted-foreground">{t("steps.type")}: </span>
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-medium">{type}</code>
+      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-medium">
+        {type}
+      </code>
     </p>
   )
 }
@@ -52,10 +54,16 @@ export function DnsSteps({ hostname, dns }: { hostname: string; dns: Dns }) {
   return (
     <ol className="flex flex-col gap-5">
       <Step n={1} title={t("steps.ownership.title")}>
-        <p className="text-sm text-muted-foreground">{t("steps.ownership.body")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("steps.ownership.body")}
+        </p>
         <RecordType type={dns.ownership.type} />
         <CopyField label={t("steps.name")} value={dns.ownership.name} />
-        <CopyField label={t("steps.value")} value={dns.ownership.value} multiline />
+        <CopyField
+          label={t("steps.value")}
+          value={dns.ownership.value}
+          multiline
+        />
       </Step>
 
       {hasRouting ? (
@@ -73,12 +81,18 @@ export function DnsSteps({ hostname, dns }: { hostname: string; dns: Dns }) {
           {dns.ipAddresses.length > 0 ? (
             <>
               <p className="text-sm text-muted-foreground">
-                {dns.cnameTarget ? t("steps.routing.orAddress") : t("steps.routing.address")}
+                {dns.cnameTarget
+                  ? t("steps.routing.orAddress")
+                  : t("steps.routing.address")}
               </p>
               {dns.ipAddresses.map((ip) => (
                 <CopyField
                   key={ip}
-                  label={ip.includes(":") ? t("steps.addressV6") : t("steps.addressV4")}
+                  label={
+                    ip.includes(":")
+                      ? t("steps.addressV6")
+                      : t("steps.addressV4")
+                  }
                   value={ip}
                 />
               ))}

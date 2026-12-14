@@ -96,8 +96,9 @@ export function createOfflineQueue<T>(options: {
   let flushing: Promise<void> | null = null
 
   const rows = async (): Promise<Row<T>[]> => {
-    const all = await run("readonly", (store) =>
-      store.index("queue").getAll(name) as IDBRequest<Row<T>[]>
+    const all = await run(
+      "readonly",
+      (store) => store.index("queue").getAll(name) as IDBRequest<Row<T>[]>
     )
     return all.sort((a, b) => a.createdAt - b.createdAt)
   }

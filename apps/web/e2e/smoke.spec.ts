@@ -5,7 +5,15 @@ import { test, expect } from "./fixtures"
 
 /** i18n + mobile smoke: key pages in nl and en at 390px. */
 const PUBLIC = ["/", "/activities", "/join", "/login"]
-const MEMBER = ["/", "/agenda", "/payments", "/profile", "/profile/mandate", "/profile/notifications", "/committees"]
+const MEMBER = [
+  "/",
+  "/agenda",
+  "/payments",
+  "/profile",
+  "/profile/mandate",
+  "/profile/notifications",
+  "/committees",
+]
 const ADMIN = [
   "/admin",
   "/admin/members",
@@ -32,7 +40,11 @@ const LOCALES = [
 /** Visible text that looks like an unresolved i18n key (`feature.section.key`). */
 const RAW_KEY = /^[a-z][A-Za-z0-9]*(?:\.[a-zA-Z][A-Za-z0-9_]*){1,}$/
 
-async function inspect(page: Page, path: string, errorText: RegExp): Promise<string[]> {
+async function inspect(
+  page: Page,
+  path: string,
+  errorText: RegExp
+): Promise<string[]> {
   const problems: string[] = []
   await page.goto(path)
   await page.waitForLoadState("networkidle")
@@ -41,18 +53,30 @@ async function inspect(page: Page, path: string, errorText: RegExp): Promise<str
     scroll: document.documentElement.scrollWidth,
     width: document.documentElement.clientWidth,
   }))
-  if (overflow.scroll > overflow.width + 1) problems.push(`horizontal overflow ${overflow.scroll} > ${overflow.width}`)
+  if (overflow.scroll > overflow.width + 1)
+    problems.push(`horizontal overflow ${overflow.scroll} > ${overflow.width}`)
   const body = await page.locator("body").innerText()
   if (errorText.test(body)) problems.push("error state shown")
   // The overview's recent-activity feed shows audit action codes (member.updated ...) by design.
-  const raw = path === "/admin" ? [] : await page.evaluate((src) => {
-    const re = new RegExp(src)
-    return [...document.querySelectorAll("body *")]
-      .filter((el) => el.children.length === 0)
-      .map((el) => (el.textContent ?? "").trim())
-      .filter((t) => t.length > 0 && t.length < 80 && re.test(t) && !t.includes("@") && !/\.(csv|xlsx|xml|pdf)$/i.test(t))
-  }, RAW_KEY.source)
-  if (raw.length) problems.push(`raw i18n keys: ${[...new Set(raw)].join(", ")}`)
+  const raw =
+    path === "/admin"
+      ? []
+      : await page.evaluate((src) => {
+          const re = new RegExp(src)
+          return [...document.querySelectorAll("body *")]
+            .filter((el) => el.children.length === 0)
+            .map((el) => (el.textContent ?? "").trim())
+            .filter(
+              (t) =>
+                t.length > 0 &&
+                t.length < 80 &&
+                re.test(t) &&
+                !t.includes("@") &&
+                !/\.(csv|xlsx|xml|pdf)$/i.test(t)
+            )
+        }, RAW_KEY.source)
+  if (raw.length)
+    problems.push(`raw i18n keys: ${[...new Set(raw)].join(", ")}`)
   return problems
 }
 
@@ -64,7 +88,8 @@ for (const { locale, error } of LOCALES) {
       for (const path of PUBLIC) {
         const before = errors.length
         const p = await inspect(page, path, error)
-        if (errors.length > before) p.push(`console: ${errors.slice(before).join(" | ")}`)
+        if (errors.length > before)
+          p.push(`console: ${errors.slice(before).join(" | ")}`)
         if (p.length) failures.push(`${path}: ${p.join("; ")}`)
       }
       expect(failures).toEqual([])
@@ -76,7 +101,8 @@ for (const { locale, error } of LOCALES) {
       for (const path of MEMBER) {
         const before = errors.length
         const p = await inspect(page, path, error)
-        if (errors.length > before) p.push(`console: ${errors.slice(before).join(" | ")}`)
+        if (errors.length > before)
+          p.push(`console: ${errors.slice(before).join(" | ")}`)
         if (p.length) failures.push(`${path}: ${p.join("; ")}`)
       }
       expect(failures).toEqual([])
@@ -88,7 +114,8 @@ for (const { locale, error } of LOCALES) {
       for (const path of ADMIN) {
         const before = errors.length
         const p = await inspect(page, path, error)
-        if (errors.length > before) p.push(`console: ${errors.slice(before).join(" | ")}`)
+        if (errors.length > before)
+          p.push(`console: ${errors.slice(before).join(" | ")}`)
         if (p.length) failures.push(`${path}: ${p.join("; ")}`)
       }
       expect(failures).toEqual([])
@@ -107,7 +134,9 @@ const PRODUCTION = process.env.E2E_PRODUCTION_MODE === "1"
 function nonStable(href: string): string | null {
   const path = new URL(href, "http://x").pathname
   const module = moduleForRoute(path)
-  return module && moduleDef(module).maturity !== "stable" ? `${path} (${module})` : null
+  return module && moduleDef(module).maturity !== "stable"
+    ? `${path} (${module})`
+    : null
 }
 
 async function sidebarLinks(page: Page): Promise<string[]> {
@@ -137,13 +166,19 @@ async function paletteTargets(page: Page): Promise<string[]> {
 }
 
 test.describe("production mode", () => {
-  test.skip(!PRODUCTION, "needs an API with PRODUCTION_MODE=true and E2E_PRODUCTION_MODE=1")
+  test.skip(
+    !PRODUCTION,
+    "needs an API with PRODUCTION_MODE=true and E2E_PRODUCTION_MODE=1"
+  )
 
   for (const persona of ["board", "trainer", "member"] as const) {
-    test(`${persona}: navigation offers only stable modules and features`, async ({ as }) => {
+    test(`${persona}: navigation offers only stable modules and features`, async ({
+      as,
+    }) => {
       const desktop = await as(persona, { width: 1280, locale: "en-GB" })
       const found: string[] = []
-      const starts = persona === "board" ? ["/", "/admin", "/admin/settings"] : ["/"]
+      const starts =
+        persona === "board" ? ["/", "/admin", "/admin/settings"] : ["/"]
       for (const start of starts) {
         await desktop.page.goto(start)
         await desktop.page.waitForLoadState("networkidle")
@@ -153,9 +188,18 @@ test.describe("production mode", () => {
       }
       // The user menu: no "Install app" (pwaInstall is beta). The demo association speaks Dutch.
       await desktop.page.goto("/")
-      await desktop.page.locator('[data-sidebar="footer"] button').last().click()
-      await expect(desktop.page.getByRole("menuitem", { name: /^(Profile|Profiel)$/ })).toBeVisible()
-      await expect(desktop.page.getByRole("menuitem", { name: /Install app|App installeren/ })).toHaveCount(0)
+      await desktop.page
+        .locator('[data-sidebar="footer"] button')
+        .last()
+        .click()
+      await expect(
+        desktop.page.getByRole("menuitem", { name: /^(Profile|Profiel)$/ })
+      ).toBeVisible()
+      await expect(
+        desktop.page.getByRole("menuitem", {
+          name: /Install app|App installeren/,
+        })
+      ).toHaveCount(0)
       await desktop.page.keyboard.press("Escape")
       found.push(...(await paletteTargets(desktop.page)))
 
@@ -175,9 +219,19 @@ test.describe("production mode", () => {
 
   test("hidden pages do not exist, even by URL", async ({ as }) => {
     const { page } = await as("board", { width: 1280, locale: "en-GB" })
-    for (const path of ["/expenses", "/scan", "/admin/finance/tab", "/teams", "/tickets", "/admin/teams"]) {
+    for (const path of [
+      "/expenses",
+      "/scan",
+      "/admin/finance/tab",
+      "/teams",
+      "/tickets",
+      "/admin/teams",
+    ]) {
       await page.goto(path)
-      await expect(page.getByText(/Page not found|Pagina niet gevonden/), path).toBeVisible()
+      await expect(
+        page.getByText(/Page not found|Pagina niet gevonden/),
+        path
+      ).toBeVisible()
     }
   })
 
@@ -186,7 +240,9 @@ test.describe("production mode", () => {
     await page.goto("/admin/settings/modules")
     await expect(page.locator("#module-activities")).toBeVisible()
     for (const def of MODULES) {
-      await expect(page.locator(`#module-${def.key}`), def.key).toHaveCount(def.maturity === "stable" ? 1 : 0)
+      await expect(page.locator(`#module-${def.key}`), def.key).toHaveCount(
+        def.maturity === "stable" ? 1 : 0
+      )
     }
     await page.goto("/admin/settings")
     await expect(page.locator("main h1").first()).toBeVisible()

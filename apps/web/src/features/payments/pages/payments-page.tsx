@@ -83,7 +83,10 @@ export function PaymentsPage() {
           ) : (
             <section aria-labelledby="pay-open" className="flex flex-col gap-3">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="pay-open" className="font-heading text-lg font-semibold">
+                <h2
+                  id="pay-open"
+                  className="font-heading text-lg font-semibold"
+                >
                   {t("toPay")}
                 </h2>
                 <span className="font-heading text-xl font-semibold tabular-nums">
@@ -196,10 +199,16 @@ function InvoiceCard({ invoice }: { invoice: MyInvoice }) {
         <TabSourceBadge invoice={invoice} />
         {invoice.status === "PARTIALLY_PAID" ? (
           <Badge variant="outline">
-            {t("partlyPaid", { amount: formatMoney(invoice.paidCents, invoice.currency) })}
+            {t("partlyPaid", {
+              amount: formatMoney(invoice.paidCents, invoice.currency),
+            })}
           </Badge>
         ) : null}
-        <span className={invoice.overdue ? "text-destructive" : "text-muted-foreground"}>
+        <span
+          className={
+            invoice.overdue ? "text-destructive" : "text-muted-foreground"
+          }
+        >
           {t("dueOn", { date: day(invoice.dueAt) })} · {formatRelativeDays(due)}
         </span>
       </div>
@@ -210,7 +219,9 @@ function InvoiceCard({ invoice }: { invoice: MyInvoice }) {
               <Landmark className="size-4" />
               {t("debitFailed")}
             </span>
-            <span className="text-muted-foreground">{t("debitFailedBody", { number: invoice.number })}</span>
+            <span className="text-muted-foreground">
+              {t("debitFailedBody", { number: invoice.number })}
+            </span>
           </p>
         ) : null}
         {direct ? (
@@ -227,7 +238,11 @@ function InvoiceCard({ invoice }: { invoice: MyInvoice }) {
               disabled={pay.isPending}
               onClick={() => pay.mutate(invoice.id)}
             >
-              {pay.isPending ? <Spinner data-icon="inline-start" /> : <Wallet data-icon="inline-start" />}
+              {pay.isPending ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <Wallet data-icon="inline-start" />
+              )}
               {direct ? t("payNowInstead") : t("payIdeal")}
             </Button>
           ) : null}
@@ -266,8 +281,15 @@ function ChargeCard({ charge }: { charge: OpenCharge }) {
       </div>
       {online ? (
         <div className="flex justify-end">
-          <Button disabled={pay.isPending} onClick={() => pay.mutate(charge.id)}>
-            {pay.isPending ? <Spinner data-icon="inline-start" /> : <Wallet data-icon="inline-start" />}
+          <Button
+            disabled={pay.isPending}
+            onClick={() => pay.mutate(charge.id)}
+          >
+            {pay.isPending ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Wallet data-icon="inline-start" />
+            )}
             {t("payIdeal")}
           </Button>
         </div>

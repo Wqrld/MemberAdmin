@@ -54,7 +54,10 @@ export function MandatesPage() {
   const setSearch = (patch: Partial<MandatesSearch>) =>
     void navigate({
       to: ROUTE,
-      search: ((previous: MandatesSearch) => ({ ...previous, ...patch })) as never,
+      search: ((previous: MandatesSearch) => ({
+        ...previous,
+        ...patch,
+      })) as never,
       replace: true,
     })
 
@@ -111,7 +114,10 @@ export function MandatesPage() {
         id: "sequence",
         header: t("mandates.sequence"),
         cell: ({ row }) => (
-          <Badge variant="outline" title={t(`mandates.sequenceHint.${row.original.sequence}`)}>
+          <Badge
+            variant="outline"
+            title={t(`mandates.sequenceHint.${row.original.sequence}`)}
+          >
             {row.original.sequence}
           </Badge>
         ),
@@ -124,7 +130,9 @@ export function MandatesPage() {
             <Badge>{t("mandates.statuses.ACTIVE")}</Badge>
           ) : (
             <Badge variant="outline">
-              {t("mandates.revokedOn", { date: fmtDay(row.original.revokedAt) })}
+              {t("mandates.revokedOn", {
+                date: fmtDay(row.original.revokedAt),
+              })}
             </Badge>
           ),
       },
@@ -173,7 +181,8 @@ export function MandatesPage() {
           value={search.status ?? ""}
           onChange={(event) =>
             setSearch({
-              status: (event.target.value || undefined) as MandatesSearch["status"],
+              status: (event.target.value ||
+                undefined) as MandatesSearch["status"],
             })
           }
         >
@@ -182,7 +191,10 @@ export function MandatesPage() {
           <option value="REVOKED">{t("mandates.statuses.REVOKED")}</option>
         </NativeSelect>
         {search.memberId ? (
-          <Button variant="secondary" onClick={() => setSearch({ memberId: undefined })}>
+          <Button
+            variant="secondary"
+            onClick={() => setSearch({ memberId: undefined })}
+          >
             {memberName ?? t("mandates.oneMember")} ×
           </Button>
         ) : null}
@@ -211,12 +223,16 @@ export function MandatesPage() {
             title={filtered ? t("mandates.noMatch") : t("mandates.none")}
             {...(filtered ? {} : { description: t("mandates.noneBody") })}
             filtered={filtered}
-            onClearFilters={() => setSearch({ status: undefined, memberId: undefined })}
+            onClearFilters={() =>
+              setSearch({ status: undefined, memberId: undefined })
+            }
           />
         }
       />
 
-      {search.add ? <AddMandateDialog onClose={() => setSearch({ add: undefined })} /> : null}
+      {search.add ? (
+        <AddMandateDialog onClose={() => setSearch({ add: undefined })} />
+      ) : null}
 
       <ConfirmDialog
         open={revoking !== null}
@@ -258,7 +274,10 @@ interface AddValues {
 function AddMandateDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("admin-finance")
   const create = useCreateMandate()
-  const [member, setMember] = React.useState<{ id: string; displayName: string } | null>(null)
+  const [member, setMember] = React.useState<{
+    id: string
+    displayName: string
+  } | null>(null)
   const form = useForm<AddValues>({
     resolver: zodResolver(createMandateSchema) as never,
     defaultValues: {
@@ -327,7 +346,9 @@ function AddMandateDialog({ onClose }: { onClose: () => void }) {
               ) : null}
             </Field>
             <Field data-invalid={!!errors.iban}>
-              <FieldLabel htmlFor="md-iban">{t("mandates.ibanLabel")}</FieldLabel>
+              <FieldLabel htmlFor="md-iban">
+                {t("mandates.ibanLabel")}
+              </FieldLabel>
               <Input
                 id="md-iban"
                 autoComplete="off"
@@ -338,7 +359,9 @@ function AddMandateDialog({ onClose }: { onClose: () => void }) {
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field data-invalid={!!errors.accountHolder}>
-                <FieldLabel htmlFor="md-holder">{t("mandates.holder")}</FieldLabel>
+                <FieldLabel htmlFor="md-holder">
+                  {t("mandates.holder")}
+                </FieldLabel>
                 <Input
                   id="md-holder"
                   aria-invalid={!!errors.accountHolder}
@@ -348,11 +371,17 @@ function AddMandateDialog({ onClose }: { onClose: () => void }) {
               </Field>
               <Field data-invalid={!!errors.bic}>
                 <FieldLabel htmlFor="md-bic">{t("mandates.bic")}</FieldLabel>
-                <Input id="md-bic" aria-invalid={!!errors.bic} {...register("bic")} />
+                <Input
+                  id="md-bic"
+                  aria-invalid={!!errors.bic}
+                  {...register("bic")}
+                />
                 <FieldError errors={[errors.bic]} />
               </Field>
               <Field data-invalid={!!errors.signedAt}>
-                <FieldLabel htmlFor="md-signed">{t("mandates.signedOn")}</FieldLabel>
+                <FieldLabel htmlFor="md-signed">
+                  {t("mandates.signedOn")}
+                </FieldLabel>
                 <Input
                   id="md-signed"
                   type="date"
@@ -386,7 +415,9 @@ function AddMandateDialog({ onClose }: { onClose: () => void }) {
                 <FieldLabel htmlFor="md-collected">
                   {t("mandates.alreadyCollected")}
                 </FieldLabel>
-                <FieldDescription>{t("mandates.alreadyCollectedHint")}</FieldDescription>
+                <FieldDescription>
+                  {t("mandates.alreadyCollectedHint")}
+                </FieldDescription>
               </div>
             </Field>
           </FieldGroup>

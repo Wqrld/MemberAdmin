@@ -132,7 +132,8 @@ export async function processUnpaidDues(
     const p = payload as { invoiceId?: string; expiresOn?: string } | null;
     const activated = memberId ? lastActivated.get(memberId) : null;
     if (activated && createdAt < activated) continue;
-    if (memberId && p?.invoiceId && p.expiresOn) promised.set(`${memberId}:${p.invoiceId}`, p.expiresOn);
+    if (memberId && p?.invoiceId && p.expiresOn)
+      promised.set(`${memberId}:${p.invoiceId}`, p.expiresOn);
   }
 
   const ctx = systemContext(tenant, 'expiry:unpaid');
@@ -169,9 +170,10 @@ export async function processUnpaidDues(
                 tenant.locale,
               ),
               invoiceNumbers: mine.map((invoice) => invoice.number).join(', '),
-              expiresText: new Intl.DateTimeFormat(tenant.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
-                new Date(`${date}T00:00:00Z`),
-              ),
+              expiresText: new Intl.DateTimeFormat(tenant.locale, {
+                dateStyle: 'long',
+                timeZone: 'UTC',
+              }).format(new Date(`${date}T00:00:00Z`)),
               url: tenantUrl(env, tenant, '/payments'),
             },
           });
@@ -179,12 +181,24 @@ export async function processUnpaidDues(
         result.warned++;
         continue;
       }
-      if (today < expiresOn || localDaysOverdue(oldest.dueAt, now, tenant.timezone) < grace) continue;
-      if (await expireMember(tenant, memberId, mine.map((invoice) => invoice.id), grace, now)) {
+      if (today < expiresOn || localDaysOverdue(oldest.dueAt, now, tenant.timezone) < grace)
+        continue;
+      if (
+        await expireMember(
+          tenant,
+          memberId,
+          mine.map((invoice) => invoice.id),
+          grace,
+          now,
+        )
+      ) {
         result.expired++;
       }
     } catch (error) {
-      logger.error({ err: error, tenantId: tenant.id, memberId }, 'unpaid dues processing failed for member');
+      logger.error(
+        { err: error, tenantId: tenant.id, memberId },
+        'unpaid dues processing failed for member',
+      );
     }
   }
   return result;

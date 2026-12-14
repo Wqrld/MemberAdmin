@@ -30,4 +30,5 @@ export const resetDemo = (input: DemoStartInput) =>
 export const fetchMailbox = () =>
   api.get<{ items: DemoMailSummary[] }>("/demo/mailbox")
 
-export const fetchMail = (id: string) => api.get<DemoMail>(`/demo/mailbox/${id}`)
+export const fetchMail = (id: string) =>
+  api.get<DemoMail>(`/demo/mailbox/${id}`)

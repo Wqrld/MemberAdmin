@@ -81,14 +81,22 @@ const COUNTRIES: Record<string, string> = {
   italy: 'IT',
 };
 
-const PREFIXES = new Set(['van', 'de', 'der', 'den', 'ten', 'ter', 'het', "'t", 'te', 'op', 'in', 'von']);
+const PREFIXES = new Set([
+  'van',
+  'de',
+  'der',
+  'den',
+  'ten',
+  'ter',
+  'het',
+  "'t",
+  'te',
+  'op',
+  'in',
+  'von',
+]);
 
-const fold = (v: string) =>
-  v
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+const fold = (v: string) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 // --- Value parsers (exported for tests) ---------------------------------------
 
@@ -107,7 +115,12 @@ export function parseImportDate(raw: string): Date | 'invalid' | null {
     return new Date(Date.UTC(1899, 11, 30) + Number(value) * 86_400_000);
   } else return 'invalid';
   const date = new Date(Date.UTC(y, m - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d || y < 1900) {
+  if (
+    date.getUTCFullYear() !== y ||
+    date.getUTCMonth() !== m - 1 ||
+    date.getUTCDate() !== d ||
+    y < 1900
+  ) {
     return 'invalid';
   }
   return date;
@@ -123,7 +136,11 @@ export function normaliseDutchPostcode(raw: string): string | null {
 }
 
 /** "Jan van der Berg" -> Jan / van der / Berg; "Berg, Jan van der" -> Jan / van der / Berg. */
-export function splitFullName(full: string): { firstName: string; namePrefix: string; lastName: string } {
+export function splitFullName(full: string): {
+  firstName: string;
+  namePrefix: string;
+  lastName: string;
+} {
   const text = full.trim().replace(/\s+/g, ' ');
   if (text.includes(',')) {
     const [last = '', rest = ''] = text.split(',', 2).map((s) => s.trim());
@@ -176,10 +193,7 @@ export interface PreparedImport {
 export interface ImportLookups {
   tiers: Map<string, string>;
   groups: Map<string, string>;
-  customFields: Map<
-    string,
-    { key: string; type: string; options: string[]; required: boolean }
-  >;
+  customFields: Map<string, { key: string; type: string; options: string[]; required: boolean }>;
   existing: Map<string, { id: string; deletedAt: Date | null }>;
   /** The association's field policy; absent means the defaults. */
   policy?: FieldPolicy;
@@ -208,7 +222,9 @@ export async function loadLookups(tenantId: string, emails: string[]): Promise<I
   }
   return {
     tiers: new Map(tiers.map((t) => [fold(t.name), t.id])),
-    groups: new Map(groups.flatMap((g) => [[fold(g.name), g.id] as const, [fold(g.slug), g.id] as const])),
+    groups: new Map(
+      groups.flatMap((g) => [[fold(g.name), g.id] as const, [fold(g.slug), g.id] as const]),
+    ),
     customFields: new Map(fields.map((f) => [f.key.toLowerCase(), f])),
     existing,
     policy,
@@ -216,7 +232,10 @@ export async function loadLookups(tenantId: string, emails: string[]): Promise<I
 }
 
 /** Resolves mapped values of one row: target -> raw string. */
-function collect(row: string[], columns: Array<{ index: number; target: string }>): Map<string, string> {
+function collect(
+  row: string[],
+  columns: Array<{ index: number; target: string }>,
+): Map<string, string> {
   const out = new Map<string, string>();
   for (const { index, target } of columns) {
     const value = (row[index] ?? '').trim();
@@ -229,10 +248,7 @@ function collect(row: string[], columns: Array<{ index: number; target: string }
   return out;
 }
 
-export function emailsOf(
-  sheet: ParsedSheet,
-  mapping: Record<string, string | null>,
-): string[] {
+export function emailsOf(sheet: ParsedSheet, mapping: Record<string, string | null>): string[] {
   const idx = sheet.headers.findIndex((h) => mapping[h] === 'email');
   if (idx < 0) return [];
   return sheet.rows.map((r) => (r[idx] ?? '').trim().toLowerCase()).filter(Boolean);
@@ -251,7 +267,11 @@ export function prepareRows(
 
   const issues: ImportRowIssue[] = [];
   let issuesTruncated = false;
-  const unmatched = { tiers: new Set<string>(), groups: new Set<string>(), customFields: new Set<string>() };
+  const unmatched = {
+    tiers: new Set<string>(),
+    groups: new Set<string>(),
+    customFields: new Set<string>(),
+  };
   const groupsToCreate = new Map<string, string>();
 
   const addIssue = (issue: ImportRowIssue) => {
@@ -263,25 +283,53 @@ export function prepareRows(
   for (const target of targets) {
     if (target.startsWith('custom:') && !lookups.customFields.has(target.slice(7).toLowerCase())) {
       unmatched.customFields.add(target.slice(7));
-      addIssue({ row: 1, level: 'warning', field: target, code: 'custom_field_unknown', message: `No custom field "${target.slice(7)}"; the column is ignored` });
+      addIssue({
+        row: 1,
+        level: 'warning',
+        field: target,
+        code: 'custom_field_unknown',
+        message: `No custom field "${target.slice(7)}"; the column is ignored`,
+      });
     }
   }
   const policy = lookups.policy ?? DEFAULT_FIELD_POLICY;
   for (const target of targets) {
     if (!target.startsWith('custom:') && !isColumnAsked(policy, target, 'create')) {
-      addIssue({ row: 1, level: 'warning', field: target, code: 'field_off', message: `"${target}" is switched off for this association; the column is ignored` });
+      addIssue({
+        row: 1,
+        level: 'warning',
+        field: target,
+        code: 'field_off',
+        message: `"${target}" is switched off for this association; the column is ignored`,
+      });
     }
   }
   if (!targets.has('email')) {
-    addIssue({ row: 1, level: 'error', field: 'email', code: 'email_unmapped', message: 'No column is mapped to email' });
+    addIssue({
+      row: 1,
+      level: 'error',
+      field: 'email',
+      code: 'email_unmapped',
+      message: 'No column is mapped to email',
+    });
   }
   if (!targets.has('fullName') && !(targets.has('firstName') && targets.has('lastName'))) {
-    addIssue({ row: 1, level: 'error', field: 'lastName', code: 'name_unmapped', message: 'Map first and last name columns, or a single full-name column' });
+    addIssue({
+      row: 1,
+      level: 'error',
+      field: 'lastName',
+      code: 'name_unmapped',
+      message: 'Map first and last name columns, or a single full-name column',
+    });
   }
 
   const rows: PreparedRow[] = [];
   const seen = new Map<string, number>();
-  let create = 0, update = 0, skip = 0, errorRows = 0, warningRows = 0;
+  let create = 0,
+    update = 0,
+    skip = 0,
+    errorRows = 0,
+    warningRows = 0;
   const mappingBroken = issues.some((i) => i.level === 'error');
 
   sheet.rows.forEach((cells, i) => {
@@ -302,7 +350,8 @@ export function prepareRows(
     if (!rawEmail) err('email', 'email_missing', 'Email is required');
     else {
       const parsed = emailSchema.safeParse(rawEmail);
-      if (!parsed.success) err('email', 'email_invalid', `"${rawEmail}" is not a valid email address`);
+      if (!parsed.success)
+        err('email', 'email_invalid', `"${rawEmail}" is not a valid email address`);
       else email = parsed.data;
     }
 
@@ -336,7 +385,8 @@ export function prepareRows(
     }
     for (const [field, limit] of Object.entries(TEXT_LIMITS)) {
       const v = data[field];
-      if (typeof v === 'string' && v.length > limit) err(field, 'too_long', `${field} is longer than ${limit} characters`);
+      if (typeof v === 'string' && v.length > limit)
+        err(field, 'too_long', `${field} is longer than ${limit} characters`);
     }
 
     // country + postcode
@@ -351,7 +401,12 @@ export function prepareRows(
     if (typeof data.postalCode === 'string' && (!country || country === 'NL')) {
       const pc = normaliseDutchPostcode(data.postalCode);
       if (pc) data.postalCode = pc;
-      else warn('postalCode', 'postcode_invalid', `"${data.postalCode}" is not a Dutch postcode (kept as is)`);
+      else
+        warn(
+          'postalCode',
+          'postcode_invalid',
+          `"${data.postalCode}" is not a Dutch postcode (kept as is)`,
+        );
     }
     if (typeof data.phone === 'string' && !/\d/.test(data.phone)) {
       warn('phone', 'phone_invalid', `"${data.phone}" does not look like a phone number`);
@@ -376,7 +431,11 @@ export function prepareRows(
     const rawLocale = values.get('locale');
     if (rawLocale) {
       const l = fold(rawLocale);
-      const mapped = ['nederlands', 'dutch', 'nl'].includes(l) ? 'nl' : ['engels', 'english', 'en'].includes(l) ? 'en' : null;
+      const mapped = ['nederlands', 'dutch', 'nl'].includes(l)
+        ? 'nl'
+        : ['engels', 'english', 'en'].includes(l)
+          ? 'en'
+          : null;
       if (mapped) data.locale = mapped;
       else warn('locale', 'locale_unknown', `Unknown language "${rawLocale}"; left empty`);
     }
@@ -387,7 +446,9 @@ export function prepareRows(
       if (!raw) return null;
       // Congressus allows a bare year for "Member From"; it means 1 September of that year.
       const parsed =
-        field === 'joinedAt' && /^(19|20)\d{2}$/.test(raw) ? new Date(Date.UTC(Number(raw), 8, 1)) : parseImportDate(raw);
+        field === 'joinedAt' && /^(19|20)\d{2}$/.test(raw)
+          ? new Date(Date.UTC(Number(raw), 8, 1))
+          : parseImportDate(raw);
       if (parsed === 'invalid' || parsed === null) {
         err(field, 'date_invalid', `"${raw}" is not a date (use YYYY-MM-DD or DD-MM-YYYY)`);
         return null;
@@ -401,20 +462,29 @@ export function prepareRows(
     }
     const joinedAt = dateField('joinedAt');
     const leftAt = dateField('leftAt');
-    if (joinedAt && leftAt && leftAt < joinedAt) warn('leftAt', 'dates_inverted', 'End date is before the start date');
+    if (joinedAt && leftAt && leftAt < joinedAt)
+      warn('leftAt', 'dates_inverted', 'End date is before the start date');
 
     // status
     let status: string | null = null;
     let statusExplicit = false;
     const rawStatus = values.get('status');
     if (rawStatus) {
-      const s = STATUS_WORDS[fold(rawStatus)] ?? (/^[A-Z_]+$/.test(rawStatus.toUpperCase()) ? rawStatus.toUpperCase().replace(/ /g, '_') : null);
+      const s =
+        STATUS_WORDS[fold(rawStatus)] ??
+        (/^[A-Z_]+$/.test(rawStatus.toUpperCase())
+          ? rawStatus.toUpperCase().replace(/ /g, '_')
+          : null);
       if (s && Object.values(STATUS_WORDS).includes(s)) {
         status = s;
         statusExplicit = true;
       } else err('status', 'status_unknown', `Unknown status "${rawStatus}"`);
     }
-    if (!status) status = leftAt && leftAt <= new Date() && !targets.has('status') ? 'ALUMNUS' : options.defaultStatus;
+    if (!status)
+      status =
+        leftAt && leftAt <= new Date() && !targets.has('status')
+          ? 'ALUMNUS'
+          : options.defaultStatus;
 
     // tier
     let tierId: string | null = null;
@@ -427,17 +497,26 @@ export function prepareRows(
       }
     } else if (options.defaultTierId) tierId = options.defaultTierId;
     if (tierId && status !== 'ACTIVE' && status !== 'INACTIVE') {
-      warn('tier', 'tier_ignored', `Membership type is only started for active or inactive members (status ${status})`);
+      warn(
+        'tier',
+        'tier_ignored',
+        `Membership type is only started for active or inactive members (status ${status})`,
+      );
       tierId = null;
     }
 
     // groups
     const groupNames: string[] = [];
     const rowGroupsToCreate: Array<[string, string]> = [];
-    for (const rawName of (values.get('groups') ?? '').split(/[;|,]/).map((s) => s.trim()).filter(Boolean)) {
+    for (const rawName of (values.get('groups') ?? '')
+      .split(/[;|,]/)
+      .map((s) => s.trim())
+      .filter(Boolean)) {
       // Congressus writes "Folder/Group [2016-09-10#2017-09-09]"; keep only the group name.
       const noYear = rawName.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
-      const name = lookups.groups.has(fold(noYear)) ? noYear : (noYear.split('/').pop() ?? noYear).trim();
+      const name = lookups.groups.has(fold(noYear))
+        ? noYear
+        : (noYear.split('/').pop() ?? noYear).trim();
       if (!name) continue;
       if (lookups.groups.has(fold(name))) groupNames.push(name);
       else if (options.createMissingGroups) {
@@ -481,7 +560,10 @@ export function prepareRows(
           break;
         }
         case 'MULTI_SELECT': {
-          const picked = raw.split(/[;|,]/).map((s) => s.trim()).filter(Boolean);
+          const picked = raw
+            .split(/[;|,]/)
+            .map((s) => s.trim())
+            .filter(Boolean);
           const mapped = picked.map((p) => def.options.find((o) => fold(o) === fold(p)));
           if (mapped.some((m) => !m)) bad(`contains a value outside: ${def.options.join(', ')}`);
           else customFields[def.key] = mapped;
@@ -502,15 +584,23 @@ export function prepareRows(
     let action: PreparedRow['action'] = 'create';
     if (email) {
       const firstSeen = seen.get(email);
-      if (firstSeen !== undefined) err('email', 'duplicate_in_file', `Same email as row ${firstSeen}`);
+      if (firstSeen !== undefined)
+        err('email', 'duplicate_in_file', `Same email as row ${firstSeen}`);
       else seen.set(email, rowNumber);
       const existing = lookups.existing.get(email);
       if (existing) {
-        if (existing.deletedAt) err('email', 'email_trashed', 'This member is in the trash; restore them first');
+        if (existing.deletedAt)
+          err('email', 'email_trashed', 'This member is in the trash; restore them first');
         else {
           existingId = existing.id;
           action = options.onDuplicate === 'update' ? 'update' : 'skip';
-          warn('email', 'email_exists', options.onDuplicate === 'update' ? 'Existing member will be updated' : 'Existing member will be skipped');
+          warn(
+            'email',
+            'email_exists',
+            options.onDuplicate === 'update'
+              ? 'Existing member will be updated'
+              : 'Existing member will be skipped',
+          );
         }
       }
     }
