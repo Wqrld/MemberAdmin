@@ -496,8 +496,8 @@ is noise.
 - Multi-stage Dockerfile mirroring the existing API image: build with npm
   workspaces, serve `dist` from nginx with SPA fallback, hashed assets
   `immutable`, `index.html` `no-store`.
-- Add web build/lint/typecheck jobs to `.gitlab-ci.yml` alongside the existing
-  api and worker image builds.
+- Add web build/lint/typecheck jobs to CI alongside the api and worker image
+  builds (now the `web` job in `.github/workflows/ci.yml`).
 - Unit tests: Vitest + Testing Library (the root already runs Vitest).
   E2E: Playwright as `ARCHITECTURE.md` specifies — and the E2E suite should
   drive **two** tenant hostnames, because tenant isolation is the property most

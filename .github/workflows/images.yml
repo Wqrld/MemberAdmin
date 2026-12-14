@@ -1,0 +1,116 @@
+# Container images, pushed to GitHub Container Registry from master and from v* tags.
+# Pull requests only build them (and scan them), nothing is pushed.
+#   ghcr.io/<owner>/memberadmin      API + worker (root Dockerfile; the command picks the role)
+#   ghcr.io/<owner>/memberadmin-web  SPA on unprivileged nginx (apps/web/Dockerfile)
+#   ghcr.io/<owner>/memberadmin-backup  backup/restore tooling (ops/backup, docs/deploy.md)
+# The SPA image bakes the root domain into the bundle: set the repository variable
+# VITE_ROOT_DOMAIN (Settings > Secrets and variables > Actions > Variables), e.g. example.nl.
+name: Images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+  SHOULD_PUSH: ${{ github.event_name != 'pull_request' }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: memberadmin
+            context: .
+            dockerfile: Dockerfile
+          - name: memberadmin-web
+            context: .
+            dockerfile: apps/web/Dockerfile
+          - name: memberadmin-backup
+            context: ops/backup
+            dockerfile: ops/backup/Dockerfile
+    steps:
+      - uses: actions/checkout@v6
+
+      # Registry paths must be lower case; the owner name may not be.
+      - name: Image name
+        id: image
+        run: echo "ref=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Root domain for the SPA
+        id: web
+        if: matrix.name == 'memberadmin-web'
+        env:
+          ROOT_DOMAIN: ${{ vars.VITE_ROOT_DOMAIN }}
+        run: |
+          if [ -z "$ROOT_DOMAIN" ]; then
+            if [ "$SHOULD_PUSH" = true ]; then
+              echo "::error::Set the repository variable VITE_ROOT_DOMAIN before publishing the web image."
+              exit 1
+            fi
+            ROOT_DOMAIN=localhost
+          fi
+          echo "build_args=VITE_ROOT_DOMAIN=${ROOT_DOMAIN}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.ref }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Log in to GHCR
+        if: env.SHOULD_PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build (and push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          build-args: ${{ steps.web.outputs.build_args }}
+          load: ${{ env.SHOULD_PUSH != 'true' }}
+          push: ${{ env.SHOULD_PUSH == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

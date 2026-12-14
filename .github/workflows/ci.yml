@@ -1,0 +1,131 @@
+# Checks for every push to master and every pull request:
+#   lint       - ESLint (root config + apps/web's own) and Prettier, as the pre-commit hook does
+#   typecheck  - tsc for the backend workspaces
+#   web        - SPA typecheck, production build and bundle budget
+#   test       - vitest against real Postgres + Redis, migrated and RLS-applied by `npm run db:deploy`
+# Images are built in images.yml, the Playwright suite runs in e2e.yml.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Typed lint rules resolve @memberadmin/database, which needs the generated client.
+      - run: npm run db:generate
+      - name: ESLint (backend)
+        run: npm run lint
+      - name: ESLint (web)
+        run: npm run lint --workspace @memberadmin/web
+      - name: Prettier
+        run: npm run format:check
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run typecheck
+
+  # Needs no database or Prisma client; installs only the web workspace.
+  web:
+    runs-on: ubuntu-latest
+    env:
+      VITE_ROOT_DOMAIN: localhost
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --workspace @memberadmin/web --include-workspace-root
+      - name: Typecheck
+        working-directory: apps/web
+        run: npx tsc -b
+      - name: Build
+        working-directory: apps/web
+        run: npx vite build
+      - name: Bundle budget
+        working-directory: apps/web
+        run: node scripts/check-bundle.mjs
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: memberadmin
+          POSTGRES_PASSWORD: memberadmin
+          POSTGRES_DB: memberadmin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U memberadmin"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    # Same values as .env.example expects; nothing here is a real secret. There is no .env in
+    # CI, and the `dotenv -e ../../.env` package scripts never override exported variables.
+    env:
+      NODE_ENV: test
+      LOG_LEVEL: warn
+      PORT: '3000'
+      APP_URL_TEMPLATE: 'http://{tenant}.localhost:5173'
+      ROOT_DOMAIN: localhost
+      # Owner role for migrations; `apply-rls.ts` (run by db:deploy) creates the unprivileged
+      # memberadmin_app role that the app and the tests connect as.
+      DATABASE_MIGRATION_URL: 'postgresql://memberadmin:memberadmin@localhost:5432/memberadmin?schema=public'
+      DATABASE_URL: 'postgresql://memberadmin_app:memberadmin_app@localhost:5432/memberadmin?schema=public&connection_limit=10'
+      REDIS_URL: 'redis://localhost:6379'
+      SESSION_SECRET: 'github-ci-test-secret-do-not-use-in-production'
+      ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      SMTP_URL: 'smtp://localhost:1025'
+      MAIL_FROM_NAME: MemberAdmin
+      MAIL_FROM_ADDRESS: 'noreply@memberadmin.test'
+      MOLLIE_API_KEY: 'test_replace_me'
+      MOLLIE_WEBHOOK_URL: 'https://api.memberadmin.test/webhooks/mollie'
+      STORAGE_ENDPOINT: 'http://localhost:9000'
+      STORAGE_BUCKET: memberadmin
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # xmllint validates generated pain.008 files against the bank XSD in the finance tests.
+      - name: Install xmllint
+        run: command -v xmllint || (sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils)
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Migrate and apply RLS
+        run: npm run db:deploy
+      - name: Test
+        run: npm test

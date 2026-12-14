@@ -11,9 +11,21 @@ packages are TypeScript source and are compiled in, everything else is loaded fr
 plus the generated Prisma client). `tsc` only type-checks (`npx tsc --noEmit` in the build stage).
 | SPA | `apps/web/Dockerfile` | unprivileged nginx (uid 101) serving `dist/` | 8080 |
 
-CI (`.gitlab-ci.yml`): `web` job (tsc, eslint, vite build, bundle budget) in `verify`;
-`build` and `build-web` (buildah) push `$CI_REGISTRY_IMAGE` and `$CI_REGISTRY_IMAGE/web`
-from the default branch or a tag.
+CI (GitHub Actions, `.github/workflows/`):
+
+- `ci.yml`, every push to master and every PR: ESLint + Prettier, `tsc`, the SPA build with its
+  bundle budget, and vitest against Postgres + Redis service containers (`npm run db:deploy` first).
+- `images.yml` pushes `ghcr.io/<owner>/memberadmin` (API/worker), `ghcr.io/<owner>/memberadmin-web`
+  and `ghcr.io/<owner>/memberadmin-backup` from master (tags `master`, `sha-<short>`) and from `v*`
+  tags (semver tags); pull requests only build and Trivy-scan them. The SPA bakes in the root domain:
+  set the repository variable `VITE_ROOT_DOMAIN` (Settings > Secrets and variables > Actions >
+  Variables) or the master build fails.
+- `e2e.yml`, PRs, nightly and on demand: the Playwright suite against API, worker, Vite, fake
+  Mollie, Postgres, Redis and Mailpit on the runner; screenshots, traces and service logs are
+  uploaded as the `e2e-results` artifact. Not blocking until the known failing specs are fixed.
+
+Locally, `npm install` / `npm ci` enables `.githooks/pre-commit` (Prettier + ESLint on staged
+files); skip it once with `git commit --no-verify`.
 
 ## Containers and env
 
@@ -207,7 +219,7 @@ so a run that never happens also alerts.
      with `pg_dump` >= server major version, `age`, `rclone` installed. Remotes are defined by env:
      `RCLONE_CONFIG_S3EU_TYPE=s3 RCLONE_CONFIG_S3EU_ENDPOINT=... RCLONE_CONFIG_S3EU_ACCESS_KEY_ID=...
 RCLONE_CONFIG_S3EU_SECRET_ACCESS_KEY=...` and `BACKUP_REMOTE=s3eu:bucket/prod`.
-     The CI job `build-backup` publishes the image as `$CI_REGISTRY_IMAGE/backup`.
+     CI publishes the image as `ghcr.io/<owner>/memberadmin-backup` (`images.yml`).
 5. Separately back up (offline, encrypted, **not** only in the bucket): `ENCRYPTION_KEY`,
    `SESSION_SECRET`, the `.env`/secrets file. They are not in the database dump.
 
@@ -245,13 +257,11 @@ means the backups are not restorable: treat as an incident.
 - Manual: `DRILL_AGE_IDENTITY=maas-backup.key BACKUP_REMOTE=s3eu:bucket/prod ops/backup/restore-drill.sh`
   (`DRILL_SOURCE=fresh` dumps the live database into a temp dir first, no upload; read-only on the
   live DB).
-- GitLab: create a monthly pipeline schedule with variable `RESTORE_DRILL=1`; the `restore-drill`
-  job (`.gitlab-ci.yml`) runs the backup image with a `postgres:17-alpine` service. Needs CI
-  variables `BACKUP_REMOTE`, `RCLONE_CONFIG_S3EU_*` (read-only key), `DRILL_AGE_IDENTITY` (File
-  variable). Trade-off: this places a decryption key in CI. Safer: add a second, drill-only age
-  recipient (`AGE_RECIPIENTS_FILE`) and keep the offline disaster key out of CI, accepting that a
-  CI compromise plus bucket access can read backups; or run the drill from a workstation/cron host.
-  Use a separate healthcheck URL for the drill.
+- Scheduled: run the manual command monthly from a workstation or the cron host (not from CI:
+  the drill needs a decryption key, and keeping it out of CI means a CI compromise plus bucket
+  access cannot read backups). If you do automate it elsewhere, add a second, drill-only age
+  recipient (`AGE_RECIPIENTS_FILE`) so the offline disaster key never leaves its storage, and use a
+  separate healthcheck URL for the drill.
 - Last verified 2026-11-03: dev database (70 tables, 68 RLS policies) dumped read-only, restored
   into a throwaway postgres:17 container, all 70 row counts matched, app role without tenant
   context saw 0 tenants, the API answered `GET /api/tenant/bootstrap` with `Host: demo.localhost`.
