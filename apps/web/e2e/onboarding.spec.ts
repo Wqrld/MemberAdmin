@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { test, expect } from "@playwright/test"
 import { getMail, linkMatching, waitForMail } from "./helpers/mail"
-import { RUN } from "./helpers/env"
+import { RUN, WEB_PORT } from "./helpers/env"
 
 /**
  * A brand-new association: provision via /start, sign in through the magic link
@@ -10,7 +10,7 @@ import { RUN } from "./helpers/env"
  */
 const slug = `setup-${RUN}`
 const owner = `owner@${slug}.test`
-const t = (p: string) => `http://${slug}.localhost:5173${p}`
+const t = (p: string) => `http://${slug}.localhost:${WEB_PORT}${p}`
 const shots = path.join(process.cwd(), "e2e", ".results", "onboarding")
 
 test("setup checklist on a freshly provisioned association", async ({
@@ -20,7 +20,7 @@ test("setup checklist on a freshly provisioned association", async ({
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     locale: "nl-NL",
-    baseURL: "http://localhost:5173",
+    baseURL: `http://localhost:${WEB_PORT}`,
   })
   const page = await ctx.newPage()
   const errors: string[] = []
