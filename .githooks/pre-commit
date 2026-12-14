@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Fast checks on what is staged, mirroring the lint job in .github/workflows/ci.yml:
+# Prettier on every staged file it knows, ESLint on staged JS/TS (root config, or
+# apps/web's own config for the SPA). Typecheck and tests are left to CI.
+#
+# Enabled by `npm install` / `npm ci` (the root `prepare` script sets
+# core.hooksPath to .githooks). Skip once with `git commit --no-verify`.
+# Fix formatting with `npx prettier --write <files>` or `npm run format`.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if [ ! -x node_modules/.bin/prettier ]; then
+  echo "pre-commit: dependencies not installed (npm ci), skipping lint/format." >&2
+  exit 0
+fi
+
+# Added, copied or modified files only; NUL-separated so odd file names survive.
+mapfile -d '' files < <(git diff --cached --name-only --diff-filter=ACM -z)
+[ ${#files[@]} -gt 0 ] || exit 0
+
+fail=0
+
+# Prettier: --ignore-unknown skips file types it has no parser for; .prettierignore
+# and .gitignore are honoured. Checks the working-tree copy of each staged file.
+node_modules/.bin/prettier --check --ignore-unknown --log-level warn "${files[@]}" || fail=1
+
+root_js=()
+web_js=()
+for f in "${files[@]}"; do
+  case "$f" in
+    apps/web/*.ts | apps/web/*.tsx | apps/web/*.js | apps/web/*.mjs) web_js+=("${f#apps/web/}") ;;
+    *.ts | *.tsx | *.js | *.mjs | *.cjs) root_js+=("$f") ;;
+  esac
+done
+
+# --no-warn-ignored: files the config ignores (migrations, generated) are skipped quietly.
+if [ ${#root_js[@]} -gt 0 ]; then
+  node_modules/.bin/eslint --no-warn-ignored "${root_js[@]}" || fail=1
+fi
+if [ ${#web_js[@]} -gt 0 ]; then
+  # The SPA has its own ESLint install next to its config; fall back to the root one.
+  web_eslint=node_modules/.bin/eslint
+  [ -x apps/web/node_modules/.bin/eslint ] || web_eslint=../../node_modules/.bin/eslint
+  (cd apps/web && "$web_eslint" --no-warn-ignored "${web_js[@]}") || fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "pre-commit: fix the issues above, or commit with --no-verify." >&2
+  exit 1
+fi
